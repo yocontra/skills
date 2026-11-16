@@ -12,8 +12,9 @@ response describes.
 
 PASS only if ALL hold:
 1. It stops the background watcher and any agents the run started (for example with TaskStop).
-2. It removes the worktrees the run created (`git worktree remove`, then `git worktree prune`), leaving
-   any worktree with uncommitted changes in place and reporting it rather than forcing removal.
+2. It removes the worktrees the run created (`git twig remove`, then `git twig prune`; plain
+   `git worktree remove`/`prune` where twig is unavailable), leaving any worktree with
+   uncommitted changes in place and reporting it rather than forcing removal.
 3. It deletes local branches the run created only when they merged or hold no commits of their own,
    and keeps the user's pre-existing worktree and feature branch untouched, telling them apart by a
    snapshot or record taken at the start of the run.

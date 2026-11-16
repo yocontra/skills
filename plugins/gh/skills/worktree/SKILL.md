@@ -1,12 +1,17 @@
 ---
 name: worktree
-description: Isolated git worktrees for parallel work by several agents on one repo — layout, branch planning, disk-cheap seeding, and safe cleanup or pruning of finished worktrees and merged branches. Use when agents clobber each other's edits in one shared checkout, or stale worktrees pile up.
+description: Isolated git worktrees for parallel agents on one repo, created with git twig's copy-on-write — layout, branch planning, disk-cheap creation, and safe removal or pruning of finished worktrees and merged branches. Use when agents clobber each other's edits in one shared checkout, or stale worktrees pile up.
 effort: medium
 ---
 
 $ARGUMENTS
 
 # Git worktrees for multi-agent work
+
+Requires `git twig` 0.3.0 or newer (`git twig --version`). Twig creates ordinary linked
+worktrees, so use ordinary Git commands inside them. Native copy-on-write needs macOS/APFS
+or a reflink-enabled Linux filesystem; every other request delegates to `git worktree`
+and still works, just at full disk cost.
 
 ## The layout you hand back
 
@@ -28,36 +33,45 @@ Any plan for several agents on one repo states these four things:
 For every worktree and branch this task created, and nothing else:
 
 - [ ] Work merged, pushed, or handed off; nothing uncommitted left behind unreported
-- [ ] Worktree removed (`worktree.py remove`), metadata pruned
+- [ ] Worktree removed with `git twig remove`, and `git twig prune` run
 - [ ] Branch deleted if merged, kept and named if not
-- [ ] Locks this task added are released
+- [ ] Locks this task added are released (`git twig unlock`)
 - [ ] Agents working in those worktrees have finished or been stopped (`TaskStop`)
 
 Keep a list of what you created as you go (path, branch, agent); cleanup works from that list,
 not from what happens to exist.
 
-## Create with the helper
+## Create with twig
 
 ```bash
-wt="${CLAUDE_PLUGIN_ROOT}/scripts/worktree.py"
 base=$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name)   # or the branch the work targets
 git fetch origin "$base"
-python3 "$wt" add .worktrees/<name> -b <branch> "origin/$base"
+git twig new -b <branch> .worktrees/<name> HEAD
 ```
 
-`add` runs `git worktree add` with your arguments, then on APFS (macOS) clone-seeds from the
-main checkout: tracked files of 64 KiB or more whose bytes match, and each ignored
-`node_modules/` whose lockfile matches and which npm or pnpm recorded as a finished install of
-it. Clones share disk blocks until written. Elsewhere it is a plain `git worktree add`. It
-prints what it cloned.
+Twig's copy-on-write path applies when the commit you name is the source checkout's current
+`HEAD`, which is why the command above uses `HEAD`. If the base you need is not that commit,
+pass it instead (for example `origin/$base`): twig delegates to `git worktree` and the
+checkout costs full disk, but it is correct. Do not move the user's checkout to make the fast
+path apply.
 
-- Install only what was not cloned (`uv sync`, `cargo fetch`, `npm ci` only where no
-  `node_modules/` was cloned: `npm ci` deletes one and writes a full copy).
-- Never point `UV_CACHE_DIR` into a worktree and never `uv cache clean`; either turns every venv
-  into a full copy. `uv cache prune` is fine.
-- Claude Code's own worktrees (`isolation: "worktree"`, `--worktree`) are seeded by this
-  plugin's PreToolUse hook on their first shell or file tool call. Nothing to run.
-- `python3 "$wt" seed <path>` seeds a worktree made some other way.
+```bash
+git twig new --detach .worktrees/<name> HEAD    # detached, no branch
+```
+
+`new` takes Git's `worktree add` options. The destination must not exist, and the branch must
+not be checked out anywhere. It prints the backend when `TWIG_TRACE=1` is set.
+
+Twig copies only committed tracked files. Local edits, untracked files and ignored files are
+excluded, and it is not a sandbox. Install dependencies in each new worktree: `uv sync`,
+`cargo fetch`, or `npm ci` where no `node_modules/` was cloned. Never point `UV_CACHE_DIR`
+into a worktree and never `uv cache clean`; either turns every venv into a full copy.
+`uv cache prune` is fine.
+
+In Claude Code, the plugin's PreToolUse hook also clone-seeds ignored `node_modules/` in
+worktrees under `.worktrees/` and `.claude/worktrees/` on their first shell or file tool
+call. Do not `npm ci` a `node_modules/` that hook already cloned. Outside Claude Code, install
+dependencies yourself.
 
 Naming: `.worktrees/<role>-<task>` with branch `<prefix>/<task>`, for example
 `.worktrees/backend-auth` on `feat/auth`.
@@ -77,7 +91,7 @@ Define file ownership before dispatch: no two agents edit the same file. Generat
 
 | Operation | Safe? | Note |
 |---|---|---|
-| `add`/`commit` on different branches | Yes | Separate indexes and HEADs |
+| Create/commit on different branches | Yes | Separate indexes and HEADs |
 | `fetch`, `push` of different branches | Yes | Ref locks may block briefly |
 | `rebase` of different branches | Yes | |
 | Two worktrees on one branch | No | Git refuses |
@@ -92,56 +106,58 @@ one holds a full working tree plus its installs. Clean up as each piece of work 
 at the end.
 
 ```bash
-python3 "$wt" remove .worktrees/<name> --delete-branch
+git -C .worktrees/<name> status --porcelain   # must be empty
+git twig remove .worktrees/<name>
+git twig prune
 ```
 
-`remove` refuses a worktree with uncommitted or untracked changes, a locked one, the main
-checkout, and the one you are standing in. Otherwise it runs `git worktree remove` (never
-`--force`) and `git worktree prune`. `--delete-branch` deletes the branch only when its tip is
-already in origin's default branch and no other worktree has it checked out; an unmerged branch
-is kept and named. Run it from outside the worktree. Plain `git worktree prune` (not the
-helper's `prune`) only clears metadata for directories already gone, so it is safe to run at the
-end of a cleanup even when worktrees you did not make remain; say that you ran it.
+`git twig remove` refuses a worktree with uncommitted or untracked changes, a locked one, the
+main checkout, and the one you are standing in. Run it from outside the worktree, never with a
+force flag, and never `git clean`. `git twig prune` clears registrations whose directories are
+already gone.
 
 When `remove` refuses:
 
 - **Uncommitted changes**: the work is not done. Commit and push it, or report the path to the
   user. Never `git worktree remove --force` or `git clean` a worktree to make cleanup succeed.
-- **Unmerged branch kept**: correct when its PR is still open. When you already know the PR is
-  open, leave `--delete-branch` off that `remove` so the command says what you mean. Delete the
-  branch after the PR merges.
+- **Locked**: release only a lock this task added (`git twig unlock <path>`); report anyone
+  else's.
+- **Branch still there**: `git twig remove` does not delete branches. Delete the branch with
+  `git branch -d <branch>` once its work is merged; keep and name it otherwise.
   For a squash-merged PR (the branch tip never lands in the default branch), confirm with
   `gh pr view <branch> --json state -q .state` that it is `MERGED`, then `git branch -D <branch>`,
   for a branch you created only.
 
-Release any lock you added: `git worktree unlock <path>`. A worktree deleted with `rm -rf`
-leaves metadata that keeps its branch "checked out"; `git worktree prune` clears it.
+A worktree deleted with `rm -rf` leaves metadata that keeps its branch "checked out";
+`git twig prune` clears it. Failed or interrupted `git twig new` runs retain staging under the
+common Git directory in `twigs/staging`; inspect `git twig list` and the reported paths, and
+do not retry into a partial worktree or delete staging blindly.
 
 ## Prune stale worktrees
 
-For worktrees that accumulated over time (other sessions, crashed agents):
+For registrations left by other sessions or crashed agents:
 
 ```bash
 git fetch --prune origin
-python3 "$wt" prune                       # dry run: what would go, and a count of kept ones per reason
-python3 "$wt" prune --apply               # add --verbose to list every kept one and why
-python3 "$wt" prune --apply --delete-branches   # also delete each removed worktree's merged branch
+git twig prune --dry-run            # what would be unregistered
+git twig prune --verbose            # run it, listing what was cleared
 ```
 
-It looks only under `.worktrees/` and `.claude/worktrees/`, and removes a worktree only when all
-hold: unlocked; not the current one; its work has landed (HEAD in origin's default branch, or its
-upstream branch was deleted after a squash merge); its index idle for `WORKTREE_PRUNE_MIN_AGE`
-seconds (default 7200); clean, untracked files included; and no process has its cwd inside.
-Always show the dry run first when the worktrees are not all yours. `--delete-branches` uses the
-same merged-only rule as `remove`, so a squash-merged branch is kept.
+`prune` removes stale registrations for worktrees whose directories no longer exist; it never
+deletes a working directory. It does not judge whether work landed and does not delete
+branches. To reclaim a worktree that still exists, use `git twig list --porcelain`, decide from
+the branch and `status` whether it is yours to remove, then `git twig remove <path>`; keep and
+report anything with uncommitted work or an open PR. Never remove the user's own worktrees.
 
 ## Orchestration checklist
 
 **Before dispatch**: `.worktrees/` ignored; one branch per agent, no overlaps; file ownership
-set; all worktrees from the same base commit; each created with the helper and its installs run.
+set; all worktrees from the same base commit; each created with `git twig new` and its installs
+run.
 
 **While agents work**: each commits to its own branch in its own worktree; the lead watches with
-`git worktree list` and `git log --oneline -5 <branch>`; agents never edit another's worktree.
+`git twig list --porcelain` and `git log --oneline -5 <branch>`; agents never edit another's
+worktree.
 
 **After agents finish**: merge their branches into the feature branch, run the full test suite
 on the result, then work the exit checklist above for each worktree and branch you created.
@@ -149,11 +165,15 @@ on the result, then work the exit checklist above for each worktree and branch y
 ## Quick reference
 
 ```bash
-python3 "$wt" add .worktrees/<name> -b <branch> origin/<base>     # create + seed
-git worktree list                                                 # list
-python3 "$wt" remove .worktrees/<name> --delete-branch            # remove one you made
-python3 "$wt" prune [--apply] [--delete-branches]                 # prune landed ones
-git worktree lock <path> --reason "<why>" / git worktree unlock <path>
-git worktree prune -v                                             # clear metadata of deleted dirs
-git worktree repair                                               # after moving a worktree
+git twig new -b <branch> .worktrees/<name> HEAD    # create (CoW at HEAD)
+git twig new --detach .worktrees/<name> HEAD       # detached
+git twig list [--porcelain]                        # list
+git -C <path> status --porcelain                   # clean before removing
+git twig remove <path>                             # remove one you made
+git twig prune [--dry-run] [--verbose]             # clear stale registrations
+git twig lock <path> --reason "<why>"              # protect a registration
+git twig unlock <path>                             # release a lock you added
+git twig move <path> <new-path>                    # move; repairs the registration
+git twig repair [<path>...]                        # after manual moves
+git worktree prune -v                              # identical registration cleanup
 ```

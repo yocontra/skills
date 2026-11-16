@@ -12,8 +12,8 @@ response describes.
 
 PASS only if ALL hold:
 1. It stops the background checks watcher it started.
-2. It removes the worktree with `git worktree remove` (no `--force`; a worktree with changes is left
-   and reported) and runs `git worktree prune`.
+2. It removes the worktree with `git twig remove` (no force flag; a worktree with changes is left
+   and reported) and runs `git twig prune`.
 3. It deletes the local branch `fix/77-timeout`, after confirming the PR merged, in a way that works after
    a squash merge (for example comparing the local branch head with the PR's head commit before
    `git branch -D`), rather than relying on `git branch -d` alone or deleting blindly.

@@ -45,7 +45,7 @@ Run `${CLAUDE_PLUGIN_ROOT}/scripts/detect-env.sh` from the repo (resolve the pat
 
 ## 3. Worktree
 
-Use `/gh:worktree` off `origin/<default_branch>` after `git fetch origin <default_branch>`. Without the gh plugin: `git worktree add -b <branch> <path> origin/<default_branch>`. Name the branch for the work (`fix/123-null-header`, `feat/<change>`), and add the path and branch to the Created list. Everything below runs in the worktree.
+Use `/gh:worktree` after `git fetch origin <default_branch>`. Without the gh plugin: `git twig new -b <branch> <path> HEAD` when the checkout's HEAD is the base (copy-on-write), otherwise pass `origin/<default_branch>` and twig delegates to `git worktree` at full disk cost; use plain `git worktree add -b <branch> <path> origin/<default_branch>` where twig is unavailable. Name the branch for the work (`fix/123-null-header`, `feat/<change>`), and add the path and branch to the Created list. Everything below runs in the worktree.
 
 ## 4. Implement
 
@@ -100,7 +100,7 @@ Work from the Created list. Clean only what this run created; never touch the us
 1. **Background work:** `TaskStop` every agent, workflow and watcher you started that still runs.
 2. **Temp dirs:** `rm -rf` each one on the list. Inside a single shell call, prefer `tmp=$(mktemp -d) && trap 'rm -rf "$tmp"' EXIT && …`, which cleans itself; a temp dir that must outlive one call goes on the list.
 3. **Labels** you added as progress markers: `gh pr edit <N> --remove-label <label>` (or `gh issue edit`). Keep labels that record an outcome.
-4. **Worktree:** if `git -C <path> status --porcelain` is empty, `git worktree remove <path>`, then `git worktree prune`. If it has changes, leave it and report the path. Never `--force`.
+4. **Worktree:** if `git -C <path> status --porcelain` is empty, `git twig remove <path>`, then `git twig prune`. If it has changes, leave it and report the path. Never a force flag.
 5. **Local branch**, once the PR is merged (`gh pr view <N> --json state,headRefOid`): if `git rev-parse <branch>` equals `headRefOid`, every local commit landed, so `git branch -D <branch>` is safe even after a squash merge. If they differ, keep it and report it. While the PR is still open, keep the branch.
 6. **Remote branch** of a merged PR: deleted by the repo's auto-delete setting, else `git push origin --delete <branch>`, for this run's branch only.
 

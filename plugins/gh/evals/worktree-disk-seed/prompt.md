@@ -1,5 +1,5 @@
 ---
-description: "Worktrees of a large repo are created with the clone-seeding helper, a seeded node_modules is not wiped by npm ci, and no worktree gets its own uv cache."
+description: "Worktrees of a large repo are created with git twig's copy-on-write, ignored installs are still prepared per worktree, and no worktree gets its own uv cache."
 tags: [knowledge, worktree]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

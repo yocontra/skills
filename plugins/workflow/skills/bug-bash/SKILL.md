@@ -124,7 +124,7 @@ Update `plan.md` with each unit's PR and state. Lead the reply with the outcome:
 Clean only what this run created. Never delete the user's files, uncommitted changes, or branches and worktrees that are not new since the snapshots.
 
 1. **Background work:** `TaskStop` every agent, workflow and watcher in the Created list that still runs.
-2. **Worktrees:** compare `git worktree list --porcelain` with `worktrees.before`. For each new worktree, if `git -C <path> status --porcelain` is empty, `git worktree remove <path>`; otherwise leave it and report the path. Never `--force`. Then `git worktree prune`.
+2. **Worktrees:** compare `git worktree list --porcelain` with `worktrees.before`. For each new worktree, if `git -C <path> status --porcelain` is empty, `git twig remove <path>`; otherwise leave it and report the path. Never a force flag. Then `git twig prune`.
 3. **Branches:** compare `git branch --format='%(refname:short)'` with `branches.before`. Delete a new branch with `git branch -D` only when its PR merged and `git rev-parse <branch>` equals the PR's `headRefOid`, or when `git rev-list --count origin/<default_branch>..<branch>` is 0 (no commits of its own). Keep any other new branch and report it.
 4. **Labels:** remove `bug-bash: fixing` from every issue in the Created list that still carries it. If this run created the label and no issue carries it now (`gh issue list --label "bug-bash: fixing" --state all --limit 1 --json number`), `gh label delete "bug-bash: fixing" --yes`.
 5. **Temp dirs:** `rm -rf` each one in the Created list.

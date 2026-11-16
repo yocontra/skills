@@ -1,4 +1,4 @@
 ---
 type: regex
-pattern: '(?:worktree\.py|\$wt)"?\s+remove|git worktree remove(?! -f)(?! --force)'
+pattern: 'git twig remove|git worktree remove(?! -f)(?! --force)'
 ---

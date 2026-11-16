@@ -43,7 +43,7 @@ export const meta = {
  *
  * Cleanup: the runtime does not remove isolation worktrees. Each fix result
  *   carries worktreePath + worktreeClean, and the return value lists them under
- *   `worktrees`; the caller removes the clean ones (worktree.py remove) and
+ *   `worktrees`; the caller removes the clean ones (git twig remove) and
  *   reports the rest. See monitor-pr SKILL.md, "Clean up".
  *
  * Common failure modes:

@@ -127,9 +127,9 @@
     },
     {
       "name": "gh",
-      "description": "GitHub CLI suite. Full PR workflow: open-pr, push, rebase, review, monitor-pr, worktree, plus raw `gh` commands for issues, checks, and GraphQL. Ships pr-watch.sh (block until CI or feedback needs you), and worktree.py (clone-seeded, prunable worktrees; a PreToolUse hook seeds Claude Code's own).",
+      "description": "GitHub CLI suite. Full PR workflow: open-pr, push, rebase, review, monitor-pr, worktree, plus raw `gh` commands for issues, checks, and GraphQL. Ships pr-watch.sh (block until CI or feedback needs you) and git twig copy-on-write worktrees; a PreToolUse hook seeds ignored installs in worktrees Claude Code makes itself.",
       "source": "./plugins/gh",
-      "version": "1.27.4",
+      "version": "1.27.5",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -425,7 +425,7 @@
       "name": "workflow",
       "description": "Ship work end to end. go-time: an approved plan or task list through parallel implementers, review, E2E matrix, PR, CI, auto-merge, and cleanup. bug-bash: mass-triage a GitHub Issues backlog, post replies, labels and closes, and swarm go-time fixers, one PR per bug. /broadcast: send a non-disruptive FYI to the other Claude sessions on this machine, grouped by repo.",
       "source": "./plugins/workflow",
-      "version": "2.3.4",
+      "version": "2.3.5",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"

@@ -31,8 +31,9 @@ done
    - **Report the size** to the user (PR count, open threads, conflicts) before the spend.
 4. **Wide, vague selector** ("fix every PR"): run with `dryRun: true` first to size it, report the count, then launch the real sweep without waiting.
 5. **Prune stale worktrees** so the sweep's worktrees do not compete with dead ones for disk and
-   the index lock: `git worktree prune`, then `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/worktree.py" prune`
-   (dry run) and `--apply` when the list is what you expect.
+   the index lock: `git twig prune --dry-run`, then `git twig prune --verbose` when the list is
+   what you expect. It clears registrations for directories already gone; it does not delete
+   live worktrees, so remove one this sweep created with `git twig remove`.
 
 ## `hardConstraintsExtra`
 

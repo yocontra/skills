@@ -82,12 +82,15 @@ Pick a workspace → loop { checks → fix → feedback → fix → push → res
 
 ```bash
 git fetch origin <base>
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/worktree.py" add --detach .worktrees/pr-<N> origin/<base>
+git twig new --detach .worktrees/pr-<N> HEAD
 cd .worktrees/pr-<N> && gh pr checkout <N> --detach
 ```
 
-Detached, it creates no local branch. Push with `git push <remote> HEAD:refs/heads/<head>`.
-See `/gh:worktree` for why `.worktrees/` and how seeding works.
+`HEAD` is the copy-on-write fast path; `gh pr checkout` then replaces it with the PR head.
+If twig is unavailable, `git worktree add --detach .worktrees/pr-<N> origin/<base>` produces
+the same ordinary worktree at full disk cost. Detached, it creates no local branch. Push with
+`git push <remote> HEAD:refs/heads/<head>`. See `/gh:worktree` for why `.worktrees/` and how
+seeding works.
 
 ### Each round
 
@@ -215,12 +218,12 @@ stops early or fails.
    `worktrees` result:
 
    ```bash
-   python3 "${CLAUDE_PLUGIN_ROOT}/scripts/worktree.py" remove <path>
+   git twig remove <path>
    ```
 
    It refuses a worktree with uncommitted changes, and that is the point: report the path and
-   what is in it instead of forcing it. Never `--force`, never `git clean`. Run it from the main
-   checkout, not from inside the worktree. A sweep result with `clean: false` gets the same
+   what is in it instead of forcing it. Never a force flag, never `git clean`. Run it from the
+   main checkout, not from inside the worktree. A sweep result with `clean: false` gets the same
    treatment: report it, do not remove it.
 3. **Branches**: the loop and the sweep work detached and create no local branches. If you did
    create one, delete it with `git branch -d <name>` once its PR merged; never delete a branch you

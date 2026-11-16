@@ -126,9 +126,10 @@ class WorktreeTest(unittest.TestCase):
     def script(self, *args, cwd=None, check=True):
         return run(sys.executable, str(SCRIPT), *args, cwd=cwd or self.main, env=self.env, check=check)
 
-    def add(self, name, *extra):
+    def worktree(self, name):
         wt = self.main / ".worktrees" / name
-        self.script("add", str(wt), "-b", name, *extra)
+        git("worktree", "add", "-q", "-b", name, str(wt), cwd=self.main)
+        self.script("seed", str(wt))
         return wt
 
     def assertClone(self, a, b):
@@ -143,8 +144,8 @@ class WorktreeTest(unittest.TestCase):
     # --- seeding ---------------------------------------------------------------
 
     @needs_clones
-    def test_add_clones_matching_tracked_files_and_node_modules(self):
-        wt = self.add("a")
+    def test_seed_clones_matching_tracked_files_and_node_modules(self):
+        wt = self.worktree("a")
         self.assertClone(wt / "model.bin", self.main / "model.bin")
         for d in ("web", "pn", "ws", "ws/packages/a"):
             self.assertClone(wt / d / "node_modules/pkg/index.js", self.main / d / "node_modules/pkg/index.js")
@@ -153,7 +154,7 @@ class WorktreeTest(unittest.TestCase):
 
     @needs_clones
     def test_clones_are_independent_of_the_main_checkout(self):
-        wt = self.add("a")
+        wt = self.worktree("a")
         (wt / "model.bin").write_bytes(b"changed")
         (wt / "web/node_modules/pkg/index.js").write_bytes(b"changed")
         self.assertEqual((self.main / "model.bin").read_bytes(), BIG)
@@ -161,37 +162,19 @@ class WorktreeTest(unittest.TestCase):
 
     def test_edited_main_copy_is_not_shared(self):
         (self.main / "model.bin").write_bytes(b"x" * len(BIG))
-        wt = self.add("a")
+        wt = self.worktree("a")
         self.assertEqual((wt / "model.bin").read_bytes(), BIG)
         self.assertNotClone(wt / "model.bin", self.main / "model.bin")
         self.assertEqual(git("status", "--porcelain", cwd=wt), "")
 
     def test_uncommitted_chmod_in_main_does_not_reach_the_worktree(self):
         (self.main / "model.bin").chmod(0o755)
-        wt = self.add("a")
+        wt = self.worktree("a")
         self.assertEqual((wt / "model.bin").stat().st_mode & 0o777, 0o644)
         self.assertEqual(git("status", "--porcelain", cwd=wt), "")
 
-    @needs_clones
-    def test_add_seeds_only_the_worktree_it_created(self):
-        other = self.main / ".claude/worktrees/other"
-        # A worktree another agent creates while add runs: git is wrapped to add it too.
-        wrapper = self.tmp / "bin/git"
-        wrapper.parent.mkdir()
-        real_git = shutil.which("git")
-        wrapper.write_text(
-            f'#!/bin/sh\nif [ "$1 $2" = "worktree add" ] && [ ! -e "{other}" ]; then\n'
-            f'  "{real_git}" worktree add -q -b other "{other}" >/dev/null\nfi\nexec "{real_git}" "$@"\n'
-        )
-        wrapper.chmod(0o755)
-        self.env["PATH"] = f"{wrapper.parent}:{self.env['PATH']}"
-        wt = self.add("mine")
-        self.assertTrue((wt / "web/node_modules").exists())
-        self.assertTrue(other.exists())
-        self.assertFalse((other / "web/node_modules").exists())
-
     def test_seed_runs_once_per_worktree(self):
-        wt = self.add("a")
+        wt = self.worktree("a")
         subprocess.run(["rm", "-rf", str(wt / "web/node_modules")], check=True)
         self.script("seed", str(wt))
         self.assertFalse((wt / "web/node_modules").exists())
@@ -199,14 +182,14 @@ class WorktreeTest(unittest.TestCase):
     @needs_clones
     def test_lockfile_mismatch_leaves_node_modules_out(self):
         (self.main / "web/package-lock.json").write_text('{"lockfileVersion": 3, "x": 1}\n')
-        wt = self.add("a")
+        wt = self.worktree("a")
         self.assertFalse((wt / "web/node_modules").exists())
         self.assertTrue((wt / "pn/node_modules").exists())
 
     def test_install_without_a_record_is_not_cloned(self):
         (self.main / "pn/node_modules/.pnpm/lock.yaml").unlink()
         (self.main / "ws/node_modules/.package-lock.json").unlink()
-        wt = self.add("a")
+        wt = self.worktree("a")
         self.assertFalse((wt / "pn/node_modules").exists())
         self.assertFalse((wt / "ws/node_modules").exists())
         # A workspace member is judged by the install at its lockfile's root.
@@ -216,7 +199,7 @@ class WorktreeTest(unittest.TestCase):
         # The lockfile moved (a pull) and nobody reinstalled: the record pins an older version.
         (self.main / "web/node_modules/.package-lock.json").write_text(npm_record("0.9.0"))
         (self.main / "pn/node_modules/.pnpm/lock.yaml").write_text("lockfileVersion: '8.0'\n")
-        wt = self.add("a")
+        wt = self.worktree("a")
         self.assertFalse((wt / "web/node_modules").exists())
         self.assertFalse((wt / "pn/node_modules").exists())
 
@@ -225,11 +208,11 @@ class WorktreeTest(unittest.TestCase):
         # A branch switch rewrites the lockfile without changing it.
         lock = self.main / "web/package-lock.json"
         lock.write_bytes(lock.read_bytes())
-        wt = self.add("a")
+        wt = self.worktree("a")
         self.assertTrue((wt / "web/node_modules/pkg/index.js").exists())
 
     def test_yarn_install_is_never_cloned(self):
-        wt = self.add("a")
+        wt = self.worktree("a")
         self.assertFalse((wt / "yarn/node_modules").exists())
 
     def test_committed_symlink_does_not_carry_a_clone_outside_the_worktree(self):
@@ -242,16 +225,9 @@ class WorktreeTest(unittest.TestCase):
         commit_all(other, "web is a symlink")
         git("push", "-q", "origin", "HEAD:linked", cwd=other)
         git("fetch", "-q", "origin", cwd=self.main)
-        self.script("add", str(self.main / ".worktrees/a"), "-b", "a", "origin/linked")
+        git("worktree", "add", "-q", "-b", "a", str(self.main / ".worktrees/a"), "origin/linked", cwd=self.main)
+        self.script("seed", str(self.main / ".worktrees/a"))
         self.assertFalse((outside / "node_modules").exists())
-
-    def test_add_with_options_before_the_path_seeds_the_new_worktree(self):
-        wt = self.main / ".worktrees/opts"
-        self.script("add", "--lock", "--reason", "busy", "-b", "opts", str(wt), "origin/main")
-        self.assertClone(wt / "model.bin", self.main / "model.bin")
-        listing = git("worktree", "list", "--porcelain", cwd=self.main)
-        self.assertIn(f"worktree {wt}\nHEAD", listing)
-        self.assertIn("locked busy", listing)
 
     @needs_clones
     def test_seed_an_existing_plain_worktree_and_warn_on_a_local_uv_cache(self):
@@ -297,8 +273,8 @@ class WorktreeTest(unittest.TestCase):
             self.assertEqual((proc.returncode, proc.stdout, proc.stderr), (0, "", ""))
         self.assertEqual(git("status", "--porcelain", cwd=self.main), "")
 
-    def test_hook_skips_a_worktree_seeded_by_add(self):
-        wt = self.add("a")
+    def test_hook_skips_a_worktree_seeded_by_seed(self):
+        wt = self.worktree("a")
         subprocess.run(["rm", "-rf", str(wt / "pn/node_modules")], check=True)
         self.assertEqual(self.hook(wt).stderr, "")
         self.assertFalse((wt / "pn/node_modules").exists())
@@ -330,139 +306,6 @@ class WorktreeTest(unittest.TestCase):
         writer.communicate(payload.encode(), timeout=60)  # raises BrokenPipeError if the hook stopped reading
         self.assertEqual(writer.returncode, 0)
         self.assertTrue((wt / "web/node_modules").exists())
-
-    # --- prune -----------------------------------------------------------------
-
-    def prune(self, *args, cwd=None):
-        return self.script("prune", *args, cwd=cwd, check=False)
-
-    def test_prune_removes_only_landed_idle_clean_worktrees(self):
-        landed = self.add("landed")
-        dirty = self.add("dirty")
-        (dirty / "new.txt").write_text("wip\n")
-        ahead = self.add("ahead")
-        git("commit", "-q", "--allow-empty", "-m", "unpushed", cwd=ahead)
-        locked = self.add("locked")
-        git("worktree", "lock", str(locked), cwd=self.main)
-        self.env["WORKTREE_PRUNE_MIN_AGE"] = "0"
-        dry = self.prune("--verbose")
-        self.assertIn(f"remove  {landed}\n", dry.stdout)
-        self.assertTrue(landed.exists())
-        out = self.prune("--apply", "--verbose")
-        self.assertEqual(out.returncode, 0, out.stderr)
-        self.assertIn(f"removed {landed}\n", out.stdout)
-        self.assertIn(f"keep    {dirty} (uncommitted changes)\n", out.stdout)
-        self.assertIn(f"keep    {ahead} (work not in origin/main)\n", out.stdout)
-        self.assertIn(f"keep    {locked} (locked)\n", out.stdout)
-        self.assertFalse(landed.exists())
-        self.assertTrue(dirty.exists() and ahead.exists())
-        self.assertEqual(git("branch", "--list", "landed", cwd=self.main), "landed")
-
-    def test_prune_output_is_bounded_without_verbose(self):
-        for name in ("k1", "k2"):
-            self.add(name)
-        out = self.prune().stdout
-        self.assertEqual(out.splitlines(), ["0 would be removed, 2 kept (2 used in the last 120 min). Re-run with --apply to remove."])
-
-    def test_prune_keeps_a_worktree_a_process_runs_in(self):
-        wt = self.add("busy")
-        proc = subprocess.Popen(["sleep", "60"], cwd=wt / "web")
-        self.addCleanup(proc.wait)
-        self.addCleanup(proc.kill)
-        self.env["WORKTREE_PRUNE_MIN_AGE"] = "0"
-        out = self.prune("--apply", "--verbose").stdout
-        self.assertIn(f"keep    {wt} (a process runs in it)\n", out)
-
-    def test_prune_removes_a_squash_merged_branch_whose_upstream_is_gone(self):
-        wt = self.add("squashed")
-        git("commit", "-q", "--allow-empty", "-m", "work", cwd=wt)
-        git("push", "-q", "-u", "origin", "squashed", cwd=wt)
-        git("push", "-q", "origin", "--delete", "squashed", cwd=self.main)
-        git("fetch", "-q", "--prune", cwd=self.main)
-        self.env["WORKTREE_PRUNE_MIN_AGE"] = "0"
-        out = self.prune("--apply").stdout
-        self.assertIn(f"removed {wt}\n", out)
-
-    def test_prune_keeps_the_holder_of_a_kept_nested_worktree(self):
-        outer = self.add("outer")
-        inner = outer / ".worktrees/inner"
-        git("worktree", "add", "-q", "-b", "inner", str(inner), cwd=self.main)
-        (inner / "wip.txt").write_text("wip\n")
-        self.env["WORKTREE_PRUNE_MIN_AGE"] = "0"
-        out = self.prune("--apply", "--verbose").stdout
-        self.assertIn(f"keep    {outer} (holds kept worktree {inner})\n", out)
-
-    def test_prune_keeps_a_worktree_with_no_index_yet(self):
-        wt = self.main / ".worktrees/bare"
-        git("worktree", "add", "-q", "--no-checkout", "-b", "bare", str(wt), cwd=self.main)
-        out = self.prune("--apply", "--verbose")
-        self.assertEqual(out.returncode, 0, out.stderr)
-        self.assertIn(f"keep    {wt} (used in the last 120 min)\n", out.stdout)
-
-    def test_prune_keeps_the_current_worktree(self):
-        wt = self.add("here")
-        self.env["WORKTREE_PRUNE_MIN_AGE"] = "0"
-        out = self.prune("--apply", "--verbose", cwd=wt).stdout
-        self.assertIn(f"keep    {wt} (current worktree)\n", out)
-
-    def test_prune_delete_branches_deletes_only_merged_ones(self):
-        landed = self.add("landed")
-        squashed = self.add("squashed")
-        git("commit", "-q", "--allow-empty", "-m", "work", cwd=squashed)
-        git("push", "-q", "-u", "origin", "squashed", cwd=squashed)
-        git("push", "-q", "origin", "--delete", "squashed", cwd=self.main)
-        git("fetch", "-q", "--prune", cwd=self.main)
-        self.env["WORKTREE_PRUNE_MIN_AGE"] = "0"
-        out = self.prune("--apply", "--delete-branches").stdout
-        self.assertIn(f"removed {landed}\n", out)
-        self.assertIn("deleted branch landed\n", out)
-        self.assertIn("kept branch squashed (not merged into origin/main)\n", out)
-        self.assertEqual(git("branch", "--list", "landed", cwd=self.main), "")
-        self.assertEqual(git("branch", "--list", "squashed", cwd=self.main), "squashed")
-
-    # --- remove ----------------------------------------------------------------
-
-    def test_remove_deletes_a_clean_worktree_and_its_merged_branch(self):
-        wt = self.add("done")
-        out = self.script("remove", str(wt), "--delete-branch")
-        self.assertIn(f"removed {wt}\n", out.stdout)
-        self.assertIn("deleted branch done\n", out.stdout)
-        self.assertFalse(wt.exists())
-        self.assertNotIn(str(wt), git("worktree", "list", cwd=self.main))
-        self.assertEqual(git("branch", "--list", "done", cwd=self.main), "")
-
-    def test_remove_keeps_uncommitted_work(self):
-        wt = self.add("wip")
-        (wt / "new.txt").write_text("wip\n")
-        out = self.script("remove", str(wt), "--delete-branch", check=False)
-        self.assertEqual(out.returncode, 1)
-        self.assertIn("uncommitted changes", out.stderr)
-        self.assertTrue((wt / "new.txt").exists())
-        self.assertEqual(git("branch", "--list", "--format=%(refname:short)", "wip", cwd=self.main), "wip")
-
-    def test_remove_keeps_an_unmerged_branch(self):
-        wt = self.add("ahead")
-        git("commit", "-q", "--allow-empty", "-m", "unpushed", cwd=wt)
-        out = self.script("remove", str(wt), "--delete-branch")
-        self.assertFalse(wt.exists())
-        self.assertIn("kept branch ahead (not merged into origin/main)\n", out.stdout)
-        self.assertEqual(git("branch", "--list", "ahead", cwd=self.main), "ahead")
-
-    def test_remove_without_flag_keeps_the_branch(self):
-        wt = self.add("keep")
-        self.script("remove", str(wt))
-        self.assertFalse(wt.exists())
-        self.assertEqual(git("branch", "--list", "keep", cwd=self.main), "keep")
-
-    def test_remove_refuses_the_main_checkout_and_locked_worktrees(self):
-        out = self.script("remove", str(self.main), check=False)
-        self.assertNotEqual(out.returncode, 0)
-        self.assertTrue(self.main.exists())
-        wt = self.add("locked")
-        git("worktree", "lock", str(wt), cwd=self.main)
-        out = self.script("remove", str(wt), check=False)
-        self.assertNotEqual(out.returncode, 0)
-        self.assertTrue(wt.exists())
 
 
 if __name__ == "__main__":
