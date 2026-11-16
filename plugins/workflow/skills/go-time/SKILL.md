@@ -45,7 +45,7 @@ Run `${CLAUDE_PLUGIN_ROOT}/scripts/detect-env.sh` from the repo (resolve the pat
 
 ## 3. Worktree
 
-Use `/gh:worktree` after `git fetch origin <default_branch>`. Without the gh plugin: `git twig new -b <branch> <path> HEAD` when the checkout's HEAD is the base (copy-on-write), otherwise pass `origin/<default_branch>` and twig delegates to `git worktree` at full disk cost; use plain `git worktree add -b <branch> <path> origin/<default_branch>` where twig is unavailable. Name the branch for the work (`fix/123-null-header`, `feat/<change>`), and add the path and branch to the Created list. Everything below runs in the worktree.
+Use `/gh:worktree` after `git fetch origin <default_branch>`. Without the gh plugin: `git twig new -b <branch> .claude/worktrees/<name> HEAD` when the checkout's HEAD is the base (copy-on-write), otherwise pass `origin/<default_branch>` and twig delegates to `git worktree` at full disk cost; use plain `git worktree add -b <branch> .claude/worktrees/<name> origin/<default_branch>` where twig is unavailable. Never place the worktree beside the repo or in `/tmp`. Name the branch for the work (`fix/123-null-header`, `feat/<change>`), and add the path and branch to the Created list. Everything below runs in the worktree.
 
 ## 4. Implement
 

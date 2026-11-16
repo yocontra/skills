@@ -20,10 +20,11 @@ Any plan for several agents on one repo states these four things:
 1. **One worktree and one branch per agent.** Never two agents in one checkout.
 2. **A branch lives in one worktree at a time.** Git refuses a second checkout
    (`fatal: 'x' is already used by worktree at …`), so plan branch names before dispatching.
-3. **Worktrees you create live in `.worktrees/` at the repo root, and `.worktrees/` is
-   ignored.** Check with `git check-ignore -q .worktrees`; if it is not ignored, add it to
+3. **Worktrees live in one place: `.claude/worktrees/` at the repo root, and it is
+   ignored.** That is the same directory Claude Code uses for its own isolation worktrees, so
+   every worktree of this repo is in one tree instead of scattered siblings or `/tmp` paths.
+   Check with `git check-ignore -q .claude/worktrees`; if it is not ignored, add it to
    `.git/info/exclude` (local, no commit needed) unless the user wants it in `.gitignore`.
-   Claude Code puts its own isolation worktrees in `.claude/worktrees/`.
 4. **What is shared and what is not.** Objects, refs and config are shared: a commit in one
    worktree is visible in all at once. HEAD, the index, the working tree, and every build
    artifact (`node_modules/`, `.venv/`, `target/`) are per worktree, and a fresh one has none.
@@ -46,7 +47,7 @@ not from what happens to exist.
 ```bash
 base=$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name)   # or the branch the work targets
 git fetch origin "$base"
-git twig new -b <branch> .worktrees/<name> HEAD
+git twig new -b <branch> .claude/worktrees/<name> HEAD
 ```
 
 Twig's copy-on-write path applies when the commit you name is the source checkout's current
@@ -56,8 +57,12 @@ checkout costs full disk, but it is correct. Do not move the user's checkout to 
 path apply.
 
 ```bash
-git twig new --detach .worktrees/<name> HEAD    # detached, no branch
+git twig new --detach .claude/worktrees/<name> HEAD    # detached, no branch
 ```
+
+Every worktree goes under `.claude/worktrees/`; do not invent a sibling path, a `/tmp` tree, or
+a per-agent directory elsewhere. To bring an existing stray in, move it once it is clean:
+`git twig move <path> .claude/worktrees/<name>`.
 
 `new` takes Git's `worktree add` options. The destination must not exist, and the branch must
 not be checked out anywhere. It prints the backend when `TWIG_TRACE=1` is set.
@@ -69,12 +74,12 @@ into a worktree and never `uv cache clean`; either turns every venv into a full 
 `uv cache prune` is fine.
 
 In Claude Code, the plugin's PreToolUse hook also clone-seeds ignored `node_modules/` in
-worktrees under `.worktrees/` and `.claude/worktrees/` on their first shell or file tool
-call. Do not `npm ci` a `node_modules/` that hook already cloned. Outside Claude Code, install
-dependencies yourself.
+worktrees under `.claude/worktrees/` (and the legacy `.worktrees/`) on their first shell or
+file tool call. Do not `npm ci` a `node_modules/` that hook already cloned. Outside Claude
+Code, install dependencies yourself.
 
-Naming: `.worktrees/<role>-<task>` with branch `<prefix>/<task>`, for example
-`.worktrees/backend-auth` on `feat/auth`.
+Naming: `.claude/worktrees/<role>-<task>` with branch `<prefix>/<task>`, for example
+`.claude/worktrees/backend-auth` on `feat/auth`.
 
 ## Branch strategies
 
@@ -106,8 +111,8 @@ one holds a full working tree plus its installs. Clean up as each piece of work 
 at the end.
 
 ```bash
-git -C .worktrees/<name> status --porcelain   # must be empty
-git twig remove .worktrees/<name>
+git -C .claude/worktrees/<name> status --porcelain   # must be empty
+git twig remove .claude/worktrees/<name>
 git twig prune
 ```
 
@@ -133,7 +138,22 @@ A worktree deleted with `rm -rf` leaves metadata that keeps its branch "checked 
 common Git directory in `twigs/staging`; inspect `git twig list` and the reported paths, and
 do not retry into a partial worktree or delete staging blindly.
 
-## Prune stale worktrees
+## Audit and prune
+
+`worktree.py audit` is read-only and reports only what breaks the one-directory rule:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/worktree.py" audit
+```
+
+- **Outside `.claude/worktrees/`**: a linked worktree somewhere else. If it is clean and this
+  task created it, `git twig move <path> .claude/worktrees/<name>`. If it is dirty or not
+  yours, report the path and what is in it; do not move or remove it.
+- **Unregistered under `.claude/worktrees/`**: a directory Git does not know, usually a failed
+  `git twig new` or a deleted registration. Inspect it (`git -C <path> status`, `ls`), report
+  what it holds, and remove it only when the user confirms; unknown contents are data.
+- **Missing registrations**: the directory is gone. Clear them with
+  `git twig prune --dry-run`, then `git twig prune --verbose`.
 
 For registrations left by other sessions or crashed agents:
 
@@ -151,7 +171,7 @@ report anything with uncommitted work or an open PR. Never remove the user's own
 
 ## Orchestration checklist
 
-**Before dispatch**: `.worktrees/` ignored; one branch per agent, no overlaps; file ownership
+**Before dispatch**: `.claude/worktrees/` ignored; one branch per agent, no overlaps; file ownership
 set; all worktrees from the same base commit; each created with `git twig new` and its installs
 run.
 
@@ -165,9 +185,10 @@ on the result, then work the exit checklist above for each worktree and branch y
 ## Quick reference
 
 ```bash
-git twig new -b <branch> .worktrees/<name> HEAD    # create (CoW at HEAD)
-git twig new --detach .worktrees/<name> HEAD       # detached
+git twig new -b <branch> .claude/worktrees/<name> HEAD    # create (CoW at HEAD)
+git twig new --detach .claude/worktrees/<name> HEAD       # detached
 git twig list [--porcelain]                        # list
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/worktree.py" audit   # strays, orphans, stale registrations
 git -C <path> status --porcelain                   # clean before removing
 git twig remove <path>                             # remove one you made
 git twig prune [--dry-run] [--verbose]             # clear stale registrations

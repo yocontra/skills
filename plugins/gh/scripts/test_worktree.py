@@ -127,7 +127,7 @@ class WorktreeTest(unittest.TestCase):
         return run(sys.executable, str(SCRIPT), *args, cwd=cwd or self.main, env=self.env, check=check)
 
     def worktree(self, name):
-        wt = self.main / ".worktrees" / name
+        wt = self.main / ".claude/worktrees" / name
         git("worktree", "add", "-q", "-b", name, str(wt), cwd=self.main)
         self.script("seed", str(wt))
         return wt
@@ -225,13 +225,14 @@ class WorktreeTest(unittest.TestCase):
         commit_all(other, "web is a symlink")
         git("push", "-q", "origin", "HEAD:linked", cwd=other)
         git("fetch", "-q", "origin", cwd=self.main)
-        git("worktree", "add", "-q", "-b", "a", str(self.main / ".worktrees/a"), "origin/linked", cwd=self.main)
-        self.script("seed", str(self.main / ".worktrees/a"))
+        wt = self.main / ".claude/worktrees/a"
+        git("worktree", "add", "-q", "-b", "a", str(wt), "origin/linked", cwd=self.main)
+        self.script("seed", str(wt))
         self.assertFalse((outside / "node_modules").exists())
 
     @needs_clones
     def test_seed_an_existing_plain_worktree_and_warn_on_a_local_uv_cache(self):
-        wt = self.main / ".worktrees/plain"
+        wt = self.main / ".claude/worktrees/plain"
         git("worktree", "add", "-q", "-b", "plain", str(wt), cwd=self.main)
         self.assertFalse((wt / "web/node_modules").exists())
         self.env["UV_CACHE_DIR"] = str(wt / ".uv-cache")
@@ -244,6 +245,38 @@ class WorktreeTest(unittest.TestCase):
         err = self.script("seed", str(self.main)).stderr
         self.assertIn("nothing to seed", err)
         self.assertEqual(git("status", "--porcelain", cwd=self.main), "")
+
+    # --- audit -----------------------------------------------------------------
+
+    def test_audit_is_ok_with_only_canonical_worktrees(self):
+        self.worktree("a")
+        out = self.script("audit").stdout
+        self.assertEqual(out.strip(), f"ok: every linked worktree is under {self.main / '.claude/worktrees'}")
+
+    def test_audit_flags_outside_unregistered_and_missing(self):
+        inside = self.worktree("inside")
+        outside = self.main / "stray-worktrees/outside"
+        outside.parent.mkdir()
+        git("worktree", "add", "-q", "-b", "outside", str(outside), cwd=self.main)
+        orphan = self.main / ".claude/worktrees/orphan"
+        orphan.mkdir()
+        gone = self.main / ".claude/worktrees/gone"
+        git("worktree", "add", "-q", "-b", "gone", str(gone), cwd=self.main)
+        shutil.rmtree(gone)
+        out = self.script("audit").stdout
+        self.assertIn("outside", out)
+        self.assertIn(str(outside), out)
+        self.assertIn("unregistered under", out)
+        self.assertIn(str(orphan), out)
+        self.assertIn("missing registrations", out)
+        self.assertIn(str(gone), out)
+        self.assertNotIn(str(inside), out)
+
+    def test_audit_flags_an_unignored_canonical_directory(self):
+        self.worktree("a")
+        (self.main / ".gitignore").write_text("node_modules/\n.worktrees/\n")
+        out = self.script("audit").stdout
+        self.assertIn("not ignored", out)
 
     # --- hook ------------------------------------------------------------------
 

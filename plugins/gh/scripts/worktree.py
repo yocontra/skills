@@ -21,8 +21,11 @@ editable installs) and .mypy_cache/ (measured: mypy rewrote the whole cloned
 cache, so it saved nothing and ran slower). Off macOS, or across volumes,
 nothing is cloned.
 
-Subcommand:
+Subcommands:
   seed <worktree>              seed an existing linked worktree.
+  audit                        report worktrees outside `.claude/worktrees/`,
+                               unregistered directories there, and missing
+                               registrations. Read-only.
 
 seed-hook.sh, the plugin's PreToolUse hook, runs `seed` once per worktree on
 the first shell or file tool call made inside it, which covers worktrees Claude
@@ -338,11 +341,76 @@ def seed_unlocked(main: Path, wt: Path) -> None:
         log(f"UV_CACHE_DIR={uv_cache} is inside the worktree, so its venv shares nothing; unset it")
 
 
+def audit() -> int:
+    """Report worktrees that break the one-canonical-directory convention.
+
+    Read-only. Prints only actionable findings: linked worktrees outside
+    `.claude/worktrees/`, directories under it that Git does not know, and
+    registrations whose directories are gone. Removal stays a human decision."""
+    root = main_checkout(os.getcwd())
+    if root is None:
+        raise SystemExit("worktree: audit needs a repo with a main checkout")
+    canonical = (root / ".claude/worktrees").resolve()
+    entries = worktrees(root)[1:]
+    registered = {Path(e["worktree"]).resolve() for e in entries if "worktree" in e}
+    found = False
+
+    if canonical.is_dir() and subprocess.run(
+        ["git", "check-ignore", "-q", ".claude/worktrees"], cwd=root
+    ).returncode != 0:
+        found = True
+        print("not ignored: add `.claude/worktrees/` to .git/info/exclude or .gitignore")
+
+    outside = [e for e in entries if not Path(e["worktree"]).resolve().is_relative_to(canonical)]
+    if outside:
+        found = True
+        print(f"outside {canonical}:")
+        for e in outside:
+            p = Path(e["worktree"])
+            branch = e.get("branch", "").removeprefix("refs/heads/") or "(detached)"
+            flags = []
+            if "locked" in e:
+                flags.append("locked")
+            if not p.is_dir():
+                flags.append("missing")
+            elif subprocess.run(
+                ["git", "--no-optional-locks", "status", "--porcelain"], cwd=p, stdout=subprocess.PIPE, text=True
+            ).stdout.strip():
+                flags.append("dirty")
+            print(f"  {p}  {branch}" + (f"  [{', '.join(flags)}]" if flags else ""))
+
+    if canonical.is_dir():
+        unregistered = [
+            child for child in sorted(canonical.iterdir()) if child.is_dir() and child.resolve() not in registered
+        ]
+        if unregistered:
+            found = True
+            print(f"unregistered under {canonical}:")
+            for p in unregistered:
+                known = subprocess.run(
+                    ["git", "rev-parse", "--git-dir"], cwd=p, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+                ).returncode == 0
+                print(f"  {p}" + ("" if known else "  (not a git worktree)"))
+
+    missing = [e for e in entries if "worktree" in e and not Path(e["worktree"]).is_dir()]
+    if missing:
+        found = True
+        print("missing registrations (prune after unlocking any locked one):")
+        for e in missing:
+            print(f"  {e['worktree']}" + ("  (locked)" if "locked" in e else ""))
+
+    if not found:
+        print(f"ok: every linked worktree is under {canonical}")
+    return 0
+
+
 def cli(argv: list[str]) -> int:
     cmd, rest = (argv[0], argv[1:]) if argv else ("", [])
     if cmd == "seed" and len(rest) == 1:
         seed(Path(rest[0]))
         return 0
+    if cmd == "audit" and not rest:
+        return audit()
     print(__doc__, file=sys.stderr)
     return 2
 

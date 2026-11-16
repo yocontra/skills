@@ -82,14 +82,14 @@ Pick a workspace → loop { checks → fix → feedback → fix → push → res
 
 ```bash
 git fetch origin <base>
-git twig new --detach .worktrees/pr-<N> HEAD
-cd .worktrees/pr-<N> && gh pr checkout <N> --detach
+git twig new --detach .claude/worktrees/pr-<N> HEAD
+cd .claude/worktrees/pr-<N> && gh pr checkout <N> --detach
 ```
 
 `HEAD` is the copy-on-write fast path; `gh pr checkout` then replaces it with the PR head.
-If twig is unavailable, `git worktree add --detach .worktrees/pr-<N> origin/<base>` produces
+If twig is unavailable, `git worktree add --detach .claude/worktrees/pr-<N> origin/<base>` produces
 the same ordinary worktree at full disk cost. Detached, it creates no local branch. Push with
-`git push <remote> HEAD:refs/heads/<head>`. See `/gh:worktree` for why `.worktrees/` and how
+`git push <remote> HEAD:refs/heads/<head>`. See `/gh:worktree` for why `.claude/worktrees/` and how
 seeding works.
 
 ### Each round
