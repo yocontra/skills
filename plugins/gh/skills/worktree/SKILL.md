@@ -149,9 +149,10 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/worktree.py" audit
 - **Outside `.claude/worktrees/`**: a linked worktree somewhere else. If it is clean and this
   task created it, `git twig move <path> .claude/worktrees/<name>`. If it is dirty or not
   yours, report the path and what is in it; do not move or remove it.
-- **Unregistered under `.claude/worktrees/`**: a directory Git does not know, usually a failed
-  `git twig new` or a deleted registration. Inspect it (`git -C <path> status`, `ls`), report
-  what it holds, and remove it only when the user confirms; unknown contents are data.
+- **Unregistered under `.claude/worktrees/` or the legacy `.worktrees/`**: a directory Git does
+  not know, usually a failed `git twig new`, an old worktree, or unrelated data. Inspect it
+  (`git -C <path> status`, `ls`), report what it holds, and remove it only when the user
+  confirms; unknown contents are data.
 - **Missing registrations**: the directory is gone. Clear them with
   `git twig prune --dry-run`, then `git twig prune --verbose`.
 

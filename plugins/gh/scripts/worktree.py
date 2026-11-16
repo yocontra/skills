@@ -341,6 +341,22 @@ def seed_unlocked(main: Path, wt: Path) -> None:
         log(f"UV_CACHE_DIR={uv_cache} is inside the worktree, so its venv shares nothing; unset it")
 
 
+def report_unregistered(directory: Path, registered: set[Path]) -> int:
+    """Print directories under `directory` that are not registered worktrees."""
+    orphans = [
+        child for child in sorted(directory.iterdir()) if child.is_dir() and child.resolve() not in registered
+    ]
+    if not orphans:
+        return 0
+    print(f"unregistered under {directory}:")
+    for p in orphans:
+        known = subprocess.run(
+            ["git", "rev-parse", "--git-dir"], cwd=p, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        ).returncode == 0
+        print(f"  {p}" + ("" if known else "  (not a git worktree)"))
+    return len(orphans)
+
+
 def audit() -> int:
     """Report worktrees that break the one-canonical-directory convention.
 
@@ -379,18 +395,12 @@ def audit() -> int:
                 flags.append("dirty")
             print(f"  {p}  {branch}" + (f"  [{', '.join(flags)}]" if flags else ""))
 
-    if canonical.is_dir():
-        unregistered = [
-            child for child in sorted(canonical.iterdir()) if child.is_dir() and child.resolve() not in registered
-        ]
-        if unregistered:
-            found = True
-            print(f"unregistered under {canonical}:")
-            for p in unregistered:
-                known = subprocess.run(
-                    ["git", "rev-parse", "--git-dir"], cwd=p, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-                ).returncode == 0
-                print(f"  {p}" + ("" if known else "  (not a git worktree)"))
+    if canonical.is_dir() and report_unregistered(canonical, registered):
+        found = True
+
+    legacy = root / ".worktrees"
+    if legacy.is_dir() and report_unregistered(legacy, registered):
+        found = True
 
     missing = [e for e in entries if "worktree" in e and not Path(e["worktree"]).is_dir()]
     if missing:

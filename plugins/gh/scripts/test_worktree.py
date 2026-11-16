@@ -260,6 +260,8 @@ class WorktreeTest(unittest.TestCase):
         git("worktree", "add", "-q", "-b", "outside", str(outside), cwd=self.main)
         orphan = self.main / ".claude/worktrees/orphan"
         orphan.mkdir()
+        legacy_orphan = self.main / ".worktrees/legacy-orphan"
+        legacy_orphan.mkdir(parents=True)
         gone = self.main / ".claude/worktrees/gone"
         git("worktree", "add", "-q", "-b", "gone", str(gone), cwd=self.main)
         shutil.rmtree(gone)
@@ -268,6 +270,7 @@ class WorktreeTest(unittest.TestCase):
         self.assertIn(str(outside), out)
         self.assertIn("unregistered under", out)
         self.assertIn(str(orphan), out)
+        self.assertIn(str(legacy_orphan), out)
         self.assertIn("missing registrations", out)
         self.assertIn(str(gone), out)
         self.assertNotIn(str(inside), out)

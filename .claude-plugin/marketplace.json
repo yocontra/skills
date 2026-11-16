@@ -129,7 +129,7 @@
       "name": "gh",
       "description": "GitHub CLI suite. Full PR workflow: open-pr, push, rebase, review, monitor-pr, worktree, plus raw `gh` commands for issues, checks, and GraphQL. Ships pr-watch.sh (block until CI or feedback needs you) and git twig copy-on-write worktrees; a PreToolUse hook seeds ignored installs in worktrees Claude Code makes itself.",
       "source": "./plugins/gh",
-      "version": "1.27.6",
+      "version": "1.27.7",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
