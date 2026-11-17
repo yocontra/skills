@@ -1243,3 +1243,5 @@ Zuul
 Kani
 Verus
 statecharts?
+mcp__pulsar__list_agents
+mcp__pulsar__send

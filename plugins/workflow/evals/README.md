@@ -28,7 +28,8 @@ yet: `baseline-p0.json` lists every case with a null score until the first `--ab
 run fills it in.
 
 - **broadcast** — `broadcast-routing`: a general message goes to every peer as a `FYI from user:` note
-  that does not take over the recipient's turn; `broadcast-targeted`: a message about one PR goes to
+  that does not take over the recipient's turn; `broadcast-pulsar`: with pulsar loaded, agents in
+  every harness get the message; `broadcast-targeted`: a message about one PR goes to
   the session whose recent PRs match, not to every session, and sends without asking to confirm.
 
 - **Routing** — `go-time-routing` names an approved OpenSpec change and expects a merge without asking; `approved-plan-oblique-routing`
