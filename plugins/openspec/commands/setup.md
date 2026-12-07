@@ -11,7 +11,7 @@ Switch this repo to OpenSpec planning with the smallest footprint, then migrate 
 
 ## 1. CLI
 
-Read the pinned version from `${CLAUDE_PLUGIN_ROOT}/openspec-version` and compare it with `openspec --version`. If `openspec` is missing or at a different version, install the pin with `npm install -g @fission-ai/openspec@<pin>` (the public npm package), check the version again, and say so in the report. If the install fails, stop and give the user that command as the blocker.
+Read the pinned version from `${CLAUDE_PLUGIN_ROOT}/openspec-version` and compare it with `openspec --version`. The pin is a minimum: a newer CLI is fine. If `openspec` is missing or older than the pin, install the pin with `npm install -g @fission-ai/openspec@<pin>` (the public npm package), check the version again, and say so in the report. If the install fails, stop and give the user that command as the blocker.
 
 ## 2. Settings and structure
 

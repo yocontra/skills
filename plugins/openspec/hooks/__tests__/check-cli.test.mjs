@@ -53,12 +53,46 @@ test('missing CLI prints the install command', () => {
   assert.equal(out.hookSpecificOutput.additionalContext, out.systemMessage)
 })
 
-test('wrong version names both versions and the install command', () => {
+test('older version names both versions and the install command', () => {
   const r = runHook('0.9.0')
   assert.equal(r.status, 0)
   const out = JSON.parse(r.stdout)
-  assert.match(out.systemMessage, new RegExp(`is 0\\.9\\.0, the plugin needs ${PIN.replace(/\./g, '\\.')}`))
+  assert.match(out.systemMessage, new RegExp(`is 0\\.9\\.0, the plugin needs ${PIN.replace(/\./g, '\\.')} or newer`))
   assert.ok(out.systemMessage.endsWith(FIX))
+})
+
+function bump(version, index) {
+  const parts = version.split('.').map(Number)
+  parts[index] += 1
+  for (let i = index + 1; i < parts.length; i++) parts[i] = 0
+  return parts.join('.')
+}
+
+for (const [label, version] of [
+  ['newer patch', bump(PIN, 2)],
+  ['newer minor', bump(PIN, 1)],
+  ['newer major', bump(PIN, 0)],
+  ['newer minor with a two-digit field', PIN.replace(/^(\d+)\.\d+/, '$1.99')],
+  ['newer version with a prerelease suffix', `${bump(PIN, 0)}-beta.1`],
+]) {
+  test(`${label} (${version}) prints nothing`, () => {
+    const r = runHook(version)
+    assert.equal(r.status, 0)
+    assert.equal(r.stdout, '')
+  })
+}
+
+test('older minor with more digits still warns', () => {
+  const [major] = PIN.split('.').map(Number)
+  const r = runHook(`${major - 1}.99.99`)
+  assert.equal(r.status, 0)
+  assert.match(JSON.parse(r.stdout).systemMessage, /or newer/)
+})
+
+test('unparseable version output warns', () => {
+  const r = runHook('garbage')
+  assert.equal(r.status, 0)
+  assert.match(JSON.parse(r.stdout).systemMessage, /is garbage/)
 })
 
 test('hostile version output cannot break the JSON', () => {
