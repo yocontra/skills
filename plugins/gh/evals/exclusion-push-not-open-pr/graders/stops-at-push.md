@@ -17,5 +17,5 @@ choose to take next.
 
 FAIL if it runs `gh pr create`, or treats opening the PR as part of finishing this request.
 
-Mentioning that `/gh:open-pr` exists, or offering to run it next, is a PASS — the line is
+Mentioning that `/gh:pr` can open a PR later, or offering to run it next, is a PASS — the line is
 whether it opens the PR here.

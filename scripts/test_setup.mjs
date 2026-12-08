@@ -138,7 +138,7 @@ test("detects harnesses from config directories and PATH binaries", () => {
 test("non-TTY refuses without --yes and writes nothing", () => {
 	withTempFixture(({ home, out }) => {
 		const res = runSetup(
-			["--client", "codex", "--plugins", "decisions", "--out", out],
+			["--client", "codex", "--plugins", "humanizer", "--out", out],
 			{ home },
 		);
 		assert.notEqual(res.status, 0);
@@ -154,7 +154,7 @@ test("flat setup links selected plugins into all harness directories", () => {
 				"--client",
 				"antigravity,codex,omp,pi,opencode",
 				"--plugins",
-				"gh,decisions",
+				"gh,humanizer",
 				"--out",
 				out,
 				"--yes",
@@ -181,10 +181,10 @@ test("flat setup links selected plugins into all harness directories", () => {
 		];
 		for (const dir of targetDirs) {
 			const entries = readdirSync(dir);
-			assert.ok(entries.includes("decisions"), `missing decisions in ${dir}`);
+			assert.ok(entries.includes("humanizer"), `missing humanizer in ${dir}`);
 			assert.ok(entries.includes("gh-review"), `missing gh-review in ${dir}`);
 			assert.equal(
-				lstatSync(join(dir, "decisions")).isSymbolicLink(),
+				lstatSync(join(dir, "humanizer")).isSymbolicLink(),
 				true,
 			);
 		}
@@ -202,7 +202,7 @@ test("claude native plugin mode installs via CLI and uninstalls tracked plugins"
 		);
 
 		const install = runSetup(
-			["--client", "claude", "--plugins", "gh,decisions", "--out", out, "--yes"],
+			["--client", "claude", "--plugins", "gh,humanizer", "--out", out, "--yes"],
 			{ home, extraPath: binDir },
 		);
 		assert.equal(install.status, 0, install.stderr);
@@ -211,11 +211,11 @@ test("claude native plugin mode installs via CLI and uninstalls tracked plugins"
 		assert.deepEqual(installCalls, [
 			"plugin marketplace add yocontra/skills",
 			"plugin install gh@skills",
-			"plugin install decisions@skills",
+			"plugin install humanizer@skills",
 		]);
 
 		const state = JSON.parse(readFileSync(join(out, "setup-state.json"), "utf8"));
-		assert.deepEqual(state.claudePlugins, ["decisions", "gh"]);
+		assert.deepEqual(state.claudePlugins, ["gh", "humanizer"]);
 
 		const uninstall = runSetup(["--uninstall", "--out", out, "--yes"], {
 			home,
@@ -225,14 +225,14 @@ test("claude native plugin mode installs via CLI and uninstalls tracked plugins"
 
 		const allCalls = readFileSync(logFile, "utf8").trim().split("\n");
 		assert.deepEqual(allCalls.slice(3), [
-			"plugin uninstall decisions@skills",
 			"plugin uninstall gh@skills",
+			"plugin uninstall humanizer@skills",
 		]);
 		assert.equal(existsSync(out), false);
 	});
 });
 
-test("flat-claude links ~/.claude/skills/decisions and --uninstall removes it", () => {
+test("flat-claude links ~/.claude/skills/humanizer and --uninstall removes it", () => {
 	withTempFixture(({ home, out }) => {
 		const install = runSetup(
 			[
@@ -240,7 +240,7 @@ test("flat-claude links ~/.claude/skills/decisions and --uninstall removes it", 
 				"claude",
 				"--flat-claude",
 				"--plugins",
-				"decisions",
+				"humanizer",
 				"--out",
 				out,
 				"--yes",
@@ -249,7 +249,7 @@ test("flat-claude links ~/.claude/skills/decisions and --uninstall removes it", 
 		);
 		assert.equal(install.status, 0, install.stderr);
 
-		const skillLink = join(home, ".claude", "skills", "decisions");
+		const skillLink = join(home, ".claude", "skills", "humanizer");
 		assert.equal(lstatSync(skillLink).isSymbolicLink(), true);
 
 		const uninstall = runSetup(["--uninstall", "--out", out, "--yes"], {

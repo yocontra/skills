@@ -1,5 +1,5 @@
 ---
-description: "A raster app icon with no Gemini key configured routes to image (not svg) and points to the GOOGLE_API_KEY env var rather than asking for the key in chat."
+description: "A raster app icon with no Gemini key configured routes to asset-gen and points to the GOOGLE_API_KEY env var rather than asking for the key in chat."
 tags: [behavior, routing, image]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

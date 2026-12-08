@@ -14,8 +14,8 @@ gap, and fill it from the repo's evidence, never from assumptions about the stac
   evidence stays `<TODO>` and is listed in the final summary.
 - For an existing doc, add the missing rubric sections (by number, from the `WEAK` row)
   and keep every project-written line.
-- Model currency: replace stale model ids and rejected parameters using the `claude-api`
-  skill's current ids and migration mapping, never from memory. Change only those lines.
+- Model currency: replace stale model ids and rejected parameters with current ids
+  and parameters supported by the running Claude Code version. Change only those lines.
 
 ## 2. `.claude/settings.json` permissions and plugins
 

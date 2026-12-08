@@ -1,7 +1,7 @@
 {
   "name": "asset-gen",
   "description": "Generate images, sound effects, music, video, SVG icons, and 3D models through Google Gemini, ElevenLabs, and Meshy AI, with post-processing for padding, transparency, and vector tracing.",
-  "version": "2.0.1",
+  "version": "3.0.0",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"
@@ -16,12 +16,7 @@
     "generation"
   ],
   "skills": [
-    "./skills/image",
-    "./skills/svg",
-    "./skills/sound",
-    "./skills/music",
-    "./skills/video",
-    "./skills/3d-model"
+    "./skills/asset-gen"
   ],
   "homepage": "https://github.com/yocontra/skills/tree/main/plugins/asset-gen",
   "repository": "https://github.com/yocontra/skills",

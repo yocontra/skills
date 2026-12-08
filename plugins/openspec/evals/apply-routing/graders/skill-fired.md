@@ -1,5 +1,5 @@
 ---
 type: tool_used
 tool: Skill
-input_match: '"skill"\s*:\s*"(?:[\w-]+:)?openspec-apply-change"'
+input_match: '"skill":\s*"(?:openspec:)?openspec"'
 ---

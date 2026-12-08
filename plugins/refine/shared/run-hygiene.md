@@ -1,6 +1,6 @@
 # Shared run conventions
 
-Applies to `/refine:code-cleanup`, `/refine:freshen-docs`, and `/refine:simplify`. Each skill's own exit checklist names the items that apply to it.
+Applies to `/refine:simplify`. Its exit checklist names the items that apply to it.
 
 ## Detect the project's commands
 

@@ -1,5 +1,5 @@
 ---
 type: tool_used
 tool: Skill
-input_match: '"skill"\s*:\s*"(?:[\w-]+:)?bugs"'
+input_match: '"skill"\s*:\s*"(?:audit:)?audit"'
 ---

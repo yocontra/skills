@@ -1,5 +1,5 @@
 ---
-description: On-call lookup and acknowledging a page should route to sre:pagerduty, not to the PIR-writing skill.
+description: On-call lookup and acknowledging a page should route to sre:ops, not to the PIR-writing skill.
 tags: [routing, pagerduty]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

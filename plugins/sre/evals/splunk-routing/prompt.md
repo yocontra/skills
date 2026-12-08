@@ -1,5 +1,5 @@
 ---
-description: Searching service logs across pods should route to sre:splunk and produce an SPL search, not an error-tracker lookup.
+description: Searching service logs across pods should route to sre:ops and produce an SPL search, not an error-tracker lookup.
 tags: [routing, splunk]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

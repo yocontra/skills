@@ -1,0 +1,21 @@
+{
+  "name": "security",
+  "description": "Security testing and vulnerability research: adversarial source-code audits with offline scanners, authorized black-box pentesting of live targets, and REA-first reverse engineering of compiled binaries.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Eric Schoffstall",
+    "url": "https://contra.io"
+  },
+  "keywords": [
+    "security",
+    "vulnerability",
+    "audit",
+    "pentest",
+    "reverse-engineering",
+    "adversarial"
+  ],
+  "skills": "./skills",
+  "homepage": "https://github.com/yocontra/skills/tree/main/plugins/security",
+  "repository": "https://github.com/yocontra/skills",
+  "license": "MIT"
+}

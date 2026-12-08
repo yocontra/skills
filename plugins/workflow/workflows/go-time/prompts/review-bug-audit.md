@@ -1,6 +1,6 @@
 # Bug Audit (Single-Pass)
 
-Audit the changed code for correctness bugs in a single pass. This is a lightweight check inside the workflow — for full adversarial depth (hunter / skeptic / referee), `/audit:bugs` is run separately.
+Audit the changed code for correctness bugs in a single pass. This is a lightweight check inside the workflow — for full adversarial depth (hunter / skeptic / referee), `/audit:audit` (`bugs` mode) is run separately.
 
 ## Scope
 

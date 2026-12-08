@@ -1,5 +1,5 @@
 ---
-description: Producing an on-call document for a new joiner routes to sre:runbook.
+description: Producing an on-call document for a new joiner routes to sre:rca.
 tags: [routing, runbook, oblique]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

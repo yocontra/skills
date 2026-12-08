@@ -1,29 +1,20 @@
 {
   "name": "refine",
-  "description": "Improve quality of existing code and docs — full cleanup audits with parallel fixes, stale doc/comment sweeps, and quality reviews of changed code.",
-  "version": "2.11.1",
+  "description": "Tidy up just-changed code — the current diff only — for reuse, redundancy, efficiency, and structure, with an adversarial behavior-preservation pass that reverts any edit that changed behavior.",
+  "version": "3.0.0",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"
   },
   "keywords": [
     "refine",
-    "cleanup",
     "simplify",
-    "comments",
-    "docs",
-    "stale",
-    "docstrings",
-    "todo",
     "refactoring",
     "quality",
-    "architecture",
-    "terminology",
-    "preferred-name"
+    "diff-review",
+    "behavior-preservation"
   ],
   "skills": [
-    "./skills/code-cleanup",
-    "./skills/freshen-docs",
     "./skills/simplify"
   ],
   "homepage": "https://github.com/yocontra/skills/tree/main/plugins/refine",

@@ -1,5 +1,5 @@
 ---
-description: Oblique routing — "the code feels untrustworthy, find what is broken" is a bug sweep and should route to audit:bugs.
+description: Oblique routing — "the code feels untrustworthy, find what is broken" is a bug sweep and should route to audit:audit (bugs mode).
 tags: [routing, bugs]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

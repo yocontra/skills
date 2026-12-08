@@ -77,7 +77,7 @@ Run the test command in full, plus any QA flow the repo's instructions require b
 
 ## 7. Commit and PR
 
-Stage the change and commit it yourself with `git commit`, in as few logical commits as the work allows. Then `/gh:push` and `/gh:open-pr`. Without the gh plugin: `git push -u origin <branch>` and `gh pr create --base <default_branch> --body-file <file>`, with the body file in a temp dir you created for it.
+Stage the change and commit it yourself with `git commit`, in as few logical commits as the work allows. Then `/gh:pr`. Without the gh plugin: `git push -u origin <branch>` and `gh pr create --base <default_branch> --body-file <file>`, with the body file in a temp dir you created for it.
 
 - The PR body carries `## E2E matrix`, and `CI: none — local suites are the gate` when `ci=none`.
 - For an issue fix: the issue number in the PR title, and `Fixes #<N>` in the body so the merge closes it.

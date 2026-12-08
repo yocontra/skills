@@ -7,8 +7,9 @@ Recommend only plugins that exist in this marketplace: the table below. Never in
 | Evidence | Recommend plugin |
 |----------|------------------|
 | GitHub remote in `git.remote` (github.com or a GitHub Enterprise host), `github-actions` in `ci.providers`, `gh` in scripts | `gh` |
-| Sentry DSNs or `sentry.properties`, Splunk queries, PagerDuty service ids, `runbooks/`, incident or PIR docs | `sre` |
+| Sentry DSNs or `sentry.properties`, Splunk queries, PagerDuty service ids, `runbooks/`, incident or PIR docs | `sre` (`sre:ops`, `sre:rca`) |
 | `openspec/` directory, `openspec` in scripts or docs | `openspec` (and `workflow`, which executes an approved `tasks.md`) |
+| `coremltools`, `.mlpackage`, `ExecuTorch`, `LiteRT`, `ONNX Runtime Mobile`, `llama.cpp` / `.gguf` mobile inference | `mobile-ml` |
 
 ## Output rules
 
@@ -37,7 +38,7 @@ Suppress the `RECOMMEND` row when a discovered skill matching the service **bund
 Skill-only meta-plugins are intentionally absent because they are not project-specific:
 
 - `humanizer` (writing), `manager` (manager workflows), `status` (standups), `agent-cost-report` (token spend)
-- `audit`, `refine` (development workflows, not project bindings)
+- `audit`, `refine`, `api-design`, `security` (development and security workflows, not project bindings)
 - `agent-ready` itself
 
 Mention these at most once, in a closing line, and never as `RECOMMEND` rows.

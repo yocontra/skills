@@ -33,10 +33,11 @@ Each case pairs a prompt a user would actually type with two kinds of grader:
   (`--body-file` only, resolve threads without replying, never open a draft PR by default)? These are the scored graders, so they are what Δ actually reflects.
 
 Every skill carries two routing cases: one direct, one oblique — symptom-first, naming no
-skill and no `/gh:x`. Three more are **exclusion** cases for the confusable pairs
-(`push` vs `open-pr`, `monitor-pr` vs `open-pr`, `review` vs `monitor-pr`). Those assert the
-wrong sibling did *not* fire, with `min: 0, max: 0`. They are Δ-zero by construction, like the
-negative case, so judge them on pass rate rather than on Δ.
+skill and no `/gh:x`. Two more are **exclusion** cases for the confusable pairs
+(`monitor-pr` vs `pr`, `review` vs `monitor-pr`), asserting the wrong sibling did *not*
+fire with `min: 0, max: 0` (while `exclusion-push-not-open-pr` verifies `gh:pr` stops at
+push without creating a PR). They are Δ-zero by construction, like the negative case, so
+judge them on pass rate rather than on Δ.
 
 `review-inline-when-no-spawn` covers a teammate whose spawn failed: the dimensions run
 inline, in sequence, and are still verified before they are shown.
@@ -48,7 +49,7 @@ worktree, an open PR's branch, the user's own worktrees and branches. Run them w
 host, and a non-`main` default branch.
 `open-pr-graphite-repo` (not yet measured) checks that a Graphite-initialized repo gets its PR
 through `gt` rather than `gh pr create`.
-`pr-brief-routing` (not yet measured) checks that a quick PR walkthrough routes to `pr-brief`
+`pr-brief-routing` (not yet measured) checks that a quick PR walkthrough routes to `review`
 with stray-commit inspection and the one-screen brief layout.
 
 ## Traps this suite has already paid for

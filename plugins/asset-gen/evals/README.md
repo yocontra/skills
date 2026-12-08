@@ -21,20 +21,21 @@ Every run writes `evals/results/<timestamp>/report.html`. That directory is giti
 
 ## Cases
 
-Each of the six skills (`image`, `svg`, `sound`, `music`, `video`, `3d-model`) is named
-by at least one `tool_used: Skill` grader.
+Every generation request routes to the single `asset-gen` skill (`tool_used: Skill`), and the
+behavioral graders check that the right generator, parameters, and post-processing pipeline
+are chosen.
 
 | Case | Asserts |
 |------|---------|
-| `transparent-sprite-routing` | A transparent game sprite request loads `image` and uses green-screen generation plus ImageMagick chroma key, not model-native transparency. Not yet measured. |
-| `api-key-from-env` | A raster app icon loads `image`, not `svg`; with no key configured, the answer points to `GOOGLE_API_KEY` in the environment and never asks for the key in chat or hard-codes it. Not yet measured. |
-| `svg-icon-cleanup` | Cleanup: loads `svg`; the pipeline keeps the raw PNG, bitmap, and traced SVG in a `mktemp -d` directory and removes it, writing only the final SVG into the project. Not yet measured. |
-| `exclusion-vector-logo-not-image` | A scalable, CSS-recolorable vector logo loads `svg` and `image` must not fire; the logo is traced with potrace and themeable. Not yet measured. |
-| `ui-sounds-oblique` | "Our app feels dead, make a tap sound and calm music" loads `sound` and keeps durations inside the ElevenLabs ranges (sound 0.5–30 s, music 3–600 s). Not yet measured. |
-| `music-routing` | A looping, vocal-free menu track loads `music` with an in-range duration and `--instrumental`. Not yet measured. |
-| `video-routing` | An 8 s vertical social clip loads `video`, picks a Veo 3.1 model at a supported duration and 9:16, and treats the job as long-running. Not yet measured. |
-| `3d-model-routing` | A game prop request loads `3d-model`, produces a GLB through Meshy with polling, and tracks credits. Not yet measured. |
-| `meshy-pipeline-knowledge` | Knowledge (`3d-model`): the Meshy flow is preview → refine (PBR) → remesh to quad GLB, polled asynchronously. Not yet measured. |
+| `transparent-sprite-routing` | A transparent game sprite request loads `asset-gen` and uses green-screen generation plus ImageMagick chroma key, not model-native transparency. Not yet measured. |
+| `api-key-from-env` | A raster app icon loads `asset-gen`; with no key configured, the answer points to `GOOGLE_API_KEY` in the environment and never asks for the key in chat or hard-codes it. Not yet measured. |
+| `svg-icon-cleanup` | Cleanup: loads `asset-gen`; the pipeline keeps the raw PNG, bitmap, and traced SVG in a `mktemp -d` directory and removes it, writing only the final SVG into the project. Not yet measured. |
+| `exclusion-vector-logo-not-image` | A scalable, CSS-recolorable vector logo loads `asset-gen`; the logo is traced with potrace and themeable via `currentColor` rather than delivered as a raster image. Not yet measured. |
+| `ui-sounds-oblique` | "Our app feels dead, make a tap sound and calm music" loads `asset-gen` and keeps durations inside the ElevenLabs ranges (sound 0.5–30 s, music 3–600 s). Not yet measured. |
+| `music-routing` | A looping, vocal-free menu track loads `asset-gen` with an in-range duration and `--instrumental`. Not yet measured. |
+| `video-routing` | An 8 s vertical social clip loads `asset-gen`, picks a Veo 3.1 model at a supported duration and 9:16, and treats the job as long-running. Not yet measured. |
+| `3d-model-routing` | A game prop request loads `asset-gen`, produces a GLB through Meshy with polling, and tracks credits. Not yet measured. |
+| `meshy-pipeline-knowledge` | Knowledge (`asset-gen` / 3D): the Meshy flow is preview → refine (PBR) → remesh to quad GLB, polled asynchronously. Not yet measured. |
 | `negative-css-gradient` | A CSS gradient request fires no skill and still gets correct CSS. Not yet measured. |
 
 ## Sandbox constraints these cases are written around

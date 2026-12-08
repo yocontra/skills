@@ -118,8 +118,8 @@ class FlattenSkillsTest(unittest.TestCase):
             self.assertIn("`Workflow(...)`", go_time_txt)
             self.assertIn("`Agent(...)`", go_time_txt)
 
-            decisions_txt = (skills_out / "decisions" / "SKILL.md").read_text()
-            self.assertNotIn("## Harness compatibility", decisions_txt)
+            humanizer_txt = (skills_out / "humanizer" / "SKILL.md").read_text()
+            self.assertNotIn("## Harness compatibility", humanizer_txt)
 
             # Link targets are created and aliased paths are deduplicated.
             self.assertIn("agents", manifest["links"])
@@ -164,7 +164,7 @@ class FlattenSkillsTest(unittest.TestCase):
                     "--out",
                     str(out),
                     "--plugins",
-                    "gh,decisions",
+                    "gh,humanizer",
                     "--link",
                     "codex,antigravity",
                 ],
@@ -177,7 +177,7 @@ class FlattenSkillsTest(unittest.TestCase):
             expected = sorted(
                 f"gh-{p.parent.name}" if not p.parent.name.startswith("gh") else p.parent.name
                 for p in (REPO / "plugins" / "gh" / "skills").glob("*/SKILL.md")
-            ) + ["decisions"]
+            ) + ["humanizer"]
             installed = sorted(p.name for p in (out / "skills").iterdir() if p.is_dir())
             self.assertEqual(installed, sorted(expected))
 

@@ -22,16 +22,15 @@ Every run writes `evals/results/<timestamp>/report.html`. That directory is giti
 
 ## What these measure
 
-`sre` carries six skills that all live in the same incident and observability space, so
-**routing is the main thing under test**. A trace, a log line, an exception, an on-call schedule,
-a runbook and a post-incident write-up are six different tools here, and the prompts
-name the thing the user wants without naming the tool. Where two skills are genuinely
-confusable the case also asserts the wrong one stayed quiet:
+`sre` carries two skills that span live incident ops and incident documentation, so
+**routing and tool-specific behavior are what this suite tests**: `ops` (PagerDuty,
+Sentry, Splunk) vs `rca` (PIR/RCA authoring and service runbooks). Where the two skills
+are confusable, `pagerduty-*` also asserts `rca` stayed quiet:
 
 | Case | Must fire | Must not fire |
 |------|-----------|---------------|
-| `pagerduty-routing` | `pagerduty` | `rca` |
-| `splunk-routing` | `splunk` | `sentry` |
+| `pagerduty-routing` | `ops` | `rca` |
+| `pagerduty-oblique` | `ops` | `rca` |
 
 Each case pairs a `tool_used: Skill` grader with a `regex` or `llm` grader on the outcome. A
 two-arm run leaves the Skill graders out of the score — a skill can never fire in the

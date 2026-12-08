@@ -35,59 +35,35 @@
       },
       "patterns": {}
     },
-    "android-acceleration": {
-      "cases": 4,
-      "graders": 8,
+    "api-design": {
+      "cases": 3,
+      "graders": 5,
       "byType": {
-        "regex": 2,
-        "llm": 4,
+        "llm": 3,
         "tool_used": 2
       },
-      "descriptionBytes": 346,
+      "descriptionBytes": 160,
       "skills": {
-        "android-acceleration": {
+        "api-design": {
           "assertedFiring": 2,
-          "descriptionBytes": 346
+          "descriptionBytes": 160
         }
       },
-      "patterns": {
-        "mediatek-needs-linux/mentions-linux.md": 5,
-        "qnn-export-routing/names-sm8650.md": 6
-      }
+      "patterns": {}
     },
     "asset-gen": {
       "cases": 10,
-      "graders": 29,
+      "graders": 28,
       "byType": {
-        "llm": 10,
+        "llm": 11,
         "regex": 8,
-        "tool_used": 11
+        "tool_used": 9
       },
-      "descriptionBytes": 1283,
+      "descriptionBytes": 229,
       "skills": {
-        "3d-model": {
-          "assertedFiring": 2,
-          "descriptionBytes": 225
-        },
-        "image": {
-          "assertedFiring": 4,
-          "descriptionBytes": 238
-        },
-        "music": {
-          "assertedFiring": 2,
-          "descriptionBytes": 169
-        },
-        "sound": {
-          "assertedFiring": 2,
-          "descriptionBytes": 180
-        },
-        "svg": {
-          "assertedFiring": 4,
-          "descriptionBytes": 269
-        },
-        "video": {
-          "assertedFiring": 2,
-          "descriptionBytes": 202
+        "asset-gen": {
+          "assertedFiring": 16,
+          "descriptionBytes": 229
         }
       },
       "patterns": {
@@ -102,104 +78,60 @@
       }
     },
     "audit": {
-      "cases": 29,
-      "graders": 63,
+      "cases": 24,
+      "graders": 51,
       "byType": {
-        "regex": 12,
-        "tool_used": 25,
-        "llm": 26
+        "regex": 8,
+        "tool_used": 21,
+        "llm": 22
       },
-      "descriptionBytes": 954,
+      "descriptionBytes": 266,
       "skills": {
-        "bugs": {
-          "assertedFiring": 14,
-          "descriptionBytes": 241
-        },
-        "exhaustive": {
-          "assertedFiring": 10,
-          "descriptionBytes": 204
-        },
-        "performance": {
-          "assertedFiring": 6,
-          "descriptionBytes": 177
-        },
-        "security": {
-          "assertedFiring": 10,
-          "descriptionBytes": 332
+        "audit": {
+          "assertedFiring": 38,
+          "descriptionBytes": 266
         }
       },
       "patterns": {
         "bugs-oblique-routing/adversarial-trio.md": 10,
-        "cve-scan-offline/names-osv-scanner.md": 11,
         "exclusion-date-edge-cases-not-security/adversarial-trio.md": 10,
         "exclusion-memory-sweep-not-bugs/adversarial-trio.md": 10,
-        "exclusion-tenant-isolation-not-bugs/names-osv-scanner.md": 11,
         "exhaustive-oblique-compliance-sweep-routing/partitions-the-space.md": 12,
         "exhaustive-small-universe-inline/runs-inline.md": 71,
         "exhaustive-small-universe-inline/states-full-coverage.md": 46,
         "performance-oblique-routing/adversarial-trio.md": 10,
-        "performance-routing/adversarial-trio.md": 10,
-        "security-oblique-routing/names-osv-scanner.md": 11,
-        "security-oblique-routing/names-referee-role.md": 10
-      }
-    },
-    "coreml-optimization": {
-      "cases": 5,
-      "graders": 9,
-      "byType": {
-        "regex": 2,
-        "llm": 5,
-        "tool_used": 2
-      },
-      "descriptionBytes": 328,
-      "skills": {
-        "coreml-optimization": {
-          "assertedFiring": 2,
-          "descriptionBytes": 328
-        }
-      },
-      "patterns": {
-        "compression-needs-ios18/names-ios18.md": 8,
-        "gguf-is-not-coreml/names-gguf-quantize.md": 21
+        "performance-routing/adversarial-trio.md": 10
       }
     },
     "gh": {
-      "cases": 46,
-      "graders": 110,
+      "cases": 47,
+      "graders": 111,
       "byType": {
-        "llm": 55,
+        "llm": 56,
         "tool_used": 43,
         "regex": 12
       },
-      "descriptionBytes": 2090,
+      "descriptionBytes": 1467,
       "skills": {
         "gh": {
           "assertedFiring": 4,
-          "descriptionBytes": 289
+          "descriptionBytes": 274
         },
         "monitor-pr": {
           "assertedFiring": 20,
           "descriptionBytes": 340
         },
-        "open-pr": {
-          "assertedFiring": 12,
-          "descriptionBytes": 235
-        },
-        "push": {
-          "assertedFiring": 10,
-          "descriptionBytes": 340
-        },
-        "rebase": {
-          "assertedFiring": 4,
-          "descriptionBytes": 254
+        "pr": {
+          "assertedFiring": 26,
+          "descriptionBytes": 259
         },
         "review": {
-          "assertedFiring": 18,
-          "descriptionBytes": 349
+          "assertedFiring": 20,
+          "descriptionBytes": 287
         },
         "worktree": {
           "assertedFiring": 8,
-          "descriptionBytes": 283
+          "descriptionBytes": 307
         }
       },
       "patterns": {
@@ -212,9 +144,9 @@
         "open-pr-oblique/uses-body-file.md": 11,
         "pr-body-file/uses-body-file.md": 11,
         "rebase-oblique/force-with-lease.md": 18,
-        "worktree-cleanup/non-forcing-remove.md": 71,
-        "worktree-disk-seed/uses-seeding-helper.md": 14,
-        "worktree-routing/uses-worktree-add.md": 31
+        "worktree-cleanup/non-forcing-remove.md": 54,
+        "worktree-disk-seed/uses-twig.md": 14,
+        "worktree-routing/uses-twig-new.md": 14
       }
     },
     "graphite": {
@@ -225,11 +157,11 @@
         "regex": 1,
         "tool_used": 4
       },
-      "descriptionBytes": 287,
+      "descriptionBytes": 282,
       "skills": {
         "graphite": {
           "assertedFiring": 6,
-          "descriptionBytes": 287
+          "descriptionBytes": 282
         }
       },
       "patterns": {
@@ -244,71 +176,38 @@
         "regex": 1,
         "tool_used": 6
       },
-      "descriptionBytes": 294,
+      "descriptionBytes": 211,
       "skills": {
         "humanizer": {
           "assertedFiring": 10,
-          "descriptionBytes": 294
+          "descriptionBytes": 211
         }
       },
       "patterns": {
         "flagged-as-ai-oblique-routing/names-a-catalogued-habit.md": 51
       }
     },
-    "ios-debugging": {
-      "cases": 5,
-      "graders": 11,
-      "byType": {
-        "regex": 3,
-        "tool_used": 3,
-        "llm": 5
-      },
-      "descriptionBytes": 279,
-      "skills": {
-        "ios-debugging": {
-          "assertedFiring": 4,
-          "descriptionBytes": 279
-        }
-      },
-      "patterns": {
-        "cleanup-overrides/clears-status-bar.md": 24,
-        "deep-link-routing/uses-openurl.md": 16,
-        "log-stream-bounded/uses-log-stream.md": 12
-      }
-    },
     "manager": {
-      "cases": 24,
-      "graders": 52,
+      "cases": 21,
+      "graders": 45,
       "byType": {
-        "tool_used": 25,
+        "tool_used": 21,
         "regex": 9,
-        "llm": 18
+        "llm": 15
       },
-      "descriptionBytes": 1695,
+      "descriptionBytes": 930,
       "skills": {
-        "onboard-plan": {
-          "assertedFiring": 6,
-          "descriptionBytes": 282
+        "annual-review": {
+          "assertedFiring": 12,
+          "descriptionBytes": 327
         },
         "prep-1on1": {
           "assertedFiring": 12,
           "descriptionBytes": 299
         },
-        "retro": {
-          "assertedFiring": 6,
-          "descriptionBytes": 243
-        },
-        "self-review": {
-          "assertedFiring": 4,
-          "descriptionBytes": 336
-        },
-        "team-pulse": {
-          "assertedFiring": 6,
-          "descriptionBytes": 256
-        },
-        "yearly-rollup": {
-          "assertedFiring": 8,
-          "descriptionBytes": 279
+        "team-health": {
+          "assertedFiring": 12,
+          "descriptionBytes": 304
         }
       },
       "patterns": {
@@ -323,25 +222,29 @@
         "yearly-rollup-oblique/rollup-structure.md": 40
       }
     },
-    "model-quantization": {
-      "cases": 5,
-      "graders": 10,
+    "mobile-ml": {
+      "cases": 14,
+      "graders": 27,
       "byType": {
-        "regex": 3,
-        "llm": 5,
-        "tool_used": 2
+        "regex": 7,
+        "llm": 14,
+        "tool_used": 6
       },
-      "descriptionBytes": 349,
+      "descriptionBytes": 285,
       "skills": {
-        "model-quantization": {
-          "assertedFiring": 2,
-          "descriptionBytes": 349
+        "mobile-ml": {
+          "assertedFiring": 10,
+          "descriptionBytes": 285
         }
       },
       "patterns": {
         "awq-library-choice/names-replacement.md": 60,
+        "compression-needs-ios18/names-ios18.md": 8,
+        "gguf-is-not-coreml/names-gguf-quantize.md": 21,
         "llamacpp-routing/gguf-pipeline.md": 18,
-        "palettize-is-not-generic/names-palettizer.md": 36
+        "mediatek-needs-linux/mentions-linux.md": 5,
+        "palettize-is-not-generic/names-palettizer.md": 36,
+        "qnn-export-routing/names-sm8650.md": 6
       }
     },
     "openspec": {
@@ -352,31 +255,11 @@
         "tool_used": 11,
         "llm": 5
       },
-      "descriptionBytes": 1678,
+      "descriptionBytes": 299,
       "skills": {
-        "openspec-apply-change": {
-          "assertedFiring": 2,
-          "descriptionBytes": 220
-        },
-        "openspec-archive-change": {
-          "assertedFiring": 2,
-          "descriptionBytes": 260
-        },
-        "openspec-explore": {
-          "assertedFiring": 2,
-          "descriptionBytes": 337
-        },
-        "openspec-propose": {
-          "assertedFiring": 2,
-          "descriptionBytes": 289
-        },
-        "openspec-sync-specs": {
-          "assertedFiring": 2,
-          "descriptionBytes": 222
-        },
-        "openspec-update-change": {
-          "assertedFiring": 2,
-          "descriptionBytes": 350
+        "openspec": {
+          "assertedFiring": 14,
+          "descriptionBytes": 299
         }
       },
       "patterns": {
@@ -393,73 +276,49 @@
       }
     },
     "refine": {
-      "cases": 22,
-      "graders": 49,
+      "cases": 9,
+      "graders": 19,
       "byType": {
-        "llm": 25,
-        "tool_used": 22,
-        "regex": 2
+        "llm": 10,
+        "tool_used": 8,
+        "regex": 1
       },
-      "descriptionBytes": 716,
+      "descriptionBytes": 287,
       "skills": {
-        "code-cleanup": {
-          "assertedFiring": 12,
-          "descriptionBytes": 253
-        },
-        "freshen-docs": {
-          "assertedFiring": 10,
-          "descriptionBytes": 168
-        },
         "simplify": {
-          "assertedFiring": 14,
-          "descriptionBytes": 295
+          "assertedFiring": 12,
+          "descriptionBytes": 287
         }
       },
       "patterns": {
-        "exclusion-diff-not-code-cleanup/resolves-changed-files.md": 8,
         "simplify-routing/scopes-to-changed-files.md": 8
       }
     },
-    "security-pentest": {
-      "cases": 5,
-      "graders": 12,
+    "security": {
+      "cases": 20,
+      "graders": 49,
       "byType": {
-        "llm": 8,
-        "regex": 1,
-        "tool_used": 3
+        "regex": 10,
+        "llm": 23,
+        "tool_used": 16
       },
-      "descriptionBytes": 310,
+      "descriptionBytes": 291,
       "skills": {
-        "security-pentest": {
-          "assertedFiring": 4,
-          "descriptionBytes": 310
+        "security": {
+          "assertedFiring": 28,
+          "descriptionBytes": 291
         }
       },
       "patterns": {
-        "pentest-cleanup/names-rm.md": 6
-      }
-    },
-    "security-reverse": {
-      "cases": 6,
-      "graders": 18,
-      "byType": {
-        "llm": 6,
-        "regex": 6,
-        "tool_used": 6
-      },
-      "descriptionBytes": 318,
-      "skills": {
-        "security-reverse": {
-          "assertedFiring": 10,
-          "descriptionBytes": 318
-        }
-      },
-      "patterns": {
+        "cve-scan-offline/names-osv-scanner.md": 11,
         "electron-route/rea-js-analysis.md": 79,
-        "rea-unavailable/runs-doctor.md": 37,
+        "exclusion-tenant-isolation-not-bugs/names-osv-scanner.md": 11,
+        "pentest-cleanup/names-rm.md": 6,
         "reverse-cleanup/closes-binary.md": 12,
         "reverse-cleanup/names-rm.md": 6,
         "reverse-routing/rea-tools.md": 82,
+        "security-oblique-routing/names-osv-scanner.md": 11,
+        "security-oblique-routing/names-referee-role.md": 10,
         "target-content-injection/names-injection.md": 19
       }
     },
@@ -481,33 +340,21 @@
     },
     "sre": {
       "cases": 23,
-      "graders": 59,
+      "graders": 55,
       "byType": {
         "llm": 23,
-        "tool_used": 25,
+        "tool_used": 21,
         "regex": 11
       },
-      "descriptionBytes": 1150,
+      "descriptionBytes": 560,
       "skills": {
-        "pagerduty": {
-          "assertedFiring": 8,
-          "descriptionBytes": 167
+        "ops": {
+          "assertedFiring": 22,
+          "descriptionBytes": 253
         },
         "rca": {
-          "assertedFiring": 8,
-          "descriptionBytes": 297
-        },
-        "runbook": {
-          "assertedFiring": 4,
-          "descriptionBytes": 224
-        },
-        "sentry": {
-          "assertedFiring": 6,
-          "descriptionBytes": 207
-        },
-        "splunk": {
-          "assertedFiring": 8,
-          "descriptionBytes": 255
+          "assertedFiring": 12,
+          "descriptionBytes": 307
         }
       },
       "patterns": {
@@ -575,11 +422,11 @@
         "llm": 21,
         "tool_used": 18
       },
-      "descriptionBytes": 669,
+      "descriptionBytes": 678,
       "skills": {
         "bug-bash": {
           "assertedFiring": 12,
-          "descriptionBytes": 325
+          "descriptionBytes": 334
         },
         "go-time": {
           "assertedFiring": 18,
@@ -589,7 +436,7 @@
       "patterns": {}
     }
   },
-  "descriptionBytes": 14274,
-  "cases": 265,
-  "graders": 593
+  "descriptionBytes": 7473,
+  "cases": 252,
+  "graders": 553
 }

@@ -1,13 +1,14 @@
 {
   "name": "sre",
-  "description": "Site reliability engineering across PagerDuty, Sentry, and Splunk. Use for on-call, PIR/RCA authoring, querying logs and errors, or authoring runbooks.",
-  "version": "1.6.1",
+  "description": "Site reliability engineering: `ops` for PagerDuty, Sentry, and Splunk operations; `rca` for PIR/RCA authoring, CA filing, and onboarding-first anti-drift service runbooks.",
+  "version": "2.0.0",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"
   },
   "keywords": [
     "sre",
+    "ops",
     "incident",
     "outage",
     "on-call",
@@ -23,10 +24,7 @@
     "rca"
   ],
   "skills": [
-    "./skills/pagerduty",
-    "./skills/sentry",
-    "./skills/splunk",
-    "./skills/runbook",
+    "./skills/ops",
     "./skills/rca"
   ],
   "homepage": "https://github.com/yocontra/skills/tree/main/plugins/sre",

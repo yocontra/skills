@@ -1,5 +1,5 @@
 ---
-description: An ask for on-call documentation for a service should route to sre:runbook and produce onboarding-first structure.
+description: An ask for on-call documentation for a service should route to sre:rca and produce onboarding-first, anti-drift structure.
 tags: [routing, runbook]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

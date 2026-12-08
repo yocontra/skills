@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review a PR, or local changes before they are pushed, the way reviewers will; parallel agents for logic, security, performance, errors, architecture, tests, CLAUDE.md compliance. Use when asked what reviewers will flag, what is wrong with some code, or whether it breaks a stated rule. Convention findings cite the CLAUDE.md path and quote the rule.
+description: Review a PR or local changes before push across logic, security, performance, errors, architecture, tests, and CLAUDE.md rules (citing path and quote), or walk through a PR on one screen (brief, size bar, Mermaid map, risk). Use for code reviews, pre-PR checks, or quick PR walkthroughs.
 effort: high
 ---
 
@@ -12,7 +12,7 @@ Parallel code review across seven dimensions, with adversarial verification and 
 
 Each dimension is a different review lens. A diff under 50 changed lines is reviewed inline, with no agents; one under 150 gets two combined agents (logic, security, errors and performance; architecture, tests and conventions); a larger one gets one agent per dimension. Existing review comments are fetched first so agents skip already-covered feedback, and a triage gate stops the whole pipeline on diffs that don't warrant it.
 
-Works on an **open PR** (default) or a **local changeset before any PR exists** — use [Pre-PR mode](#pre-pr-mode-local-changeset) to get the same review reviewers will run, so you can fix issues before opening the PR.
+Works on an **open PR** (default), a **local changeset before any PR exists** — use [Pre-PR mode](#pre-pr-mode-local-changeset) to get the same review reviewers will run, so you can fix issues before opening the PR — or as a **one-screen walkthrough / PR brief** ([references/pr-brief.md](references/pr-brief.md)) when asked for a quick overview before reviewing or merging.
 
 | Agent | Focus |
 |-------|-------|
@@ -50,6 +50,7 @@ When you do spawn, never pass `name` to `Agent`: a named spawn makes a teammate.
 
 | Flag | Behavior |
 |---|---|
+| `--brief` (or "walk me through this PR", "PR brief", "quick overview before reviewing") | **One-screen PR brief** — stray-commit check, 10-block size bar, Mermaid change map (<=12 nodes), Confidence/Risk lines; no agents or GitHub post. See [references/pr-brief.md](references/pr-brief.md). |
 | (default) | Present the surviving findings, then post them as one review (on a PR) and link it. |
 | `--local` / `--pre-pr` (or "before I open a PR", "review my local changes", "review this before I push") | **Pre-PR mode** — review the local changeset (committed + uncommitted + untracked) against the base branch, no PR required. Present findings locally instead of publishing to GitHub. See [Pre-PR mode](#pre-pr-mode-local-changeset). |
 | `--fix` (pre-PR mode only) | Apply the surviving findings' suggested fixes to the working tree. Without it, findings are presented as text only. |

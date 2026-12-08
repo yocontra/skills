@@ -1,5 +1,5 @@
 ---
-description: Grepping raw application log lines in a time window routes to sre:splunk.
+description: Grepping raw application log lines in a time window routes to sre:ops (Splunk).
 tags: [routing, splunk, oblique]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

@@ -1,5 +1,5 @@
 ---
-description: Exclusion — a memory-and-throughput sweep is audit:performance, and audit:bugs must not fire on it.
+description: A memory-and-throughput sweep routes to audit (performance mode) and runs the adversarial trio.
 tags: [exclusion, performance, bugs]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

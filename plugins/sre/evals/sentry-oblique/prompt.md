@@ -1,5 +1,5 @@
 ---
-description: Grouping a production stacktrace and resolving it routes to sre:sentry, not the log-search skill.
+description: Grouping a production stacktrace and resolving it routes to sre:ops (Sentry).
 tags: [routing, sentry, oblique, exclusion]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

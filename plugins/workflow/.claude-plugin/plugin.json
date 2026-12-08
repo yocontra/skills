@@ -1,7 +1,7 @@
 {
   "name": "workflow",
-  "description": "Ship work end to end. go-time: an approved plan or task list through parallel implementers, review, E2E matrix, PR, CI, auto-merge, and cleanup. bug-bash: mass-triage a GitHub Issues backlog, post replies, labels and closes, and swarm go-time fixers, one PR per bug. swarm: multi-stage parallel research and spike synthesis. /broadcast: send a non-disruptive FYI to the other Claude sessions on this machine, grouped by repo.",
-  "version": "2.4.1",
+  "description": "Ship work end to end. go-time: an approved plan or task list through parallel implementers, review, E2E matrix, PR, CI, auto-merge, and cleanup. bug-bash: mass-triage a GitHub Issues backlog, post replies, labels and closes, and fan out go-time fixers, one PR per bug. /broadcast: send a non-disruptive FYI to the other Claude sessions on this machine, grouped by repo.",
+  "version": "3.0.0",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"
@@ -17,15 +17,13 @@
     "merge",
     "audit",
     "bug-bash",
-    "swarm",
     "triage",
     "github-issues",
     "broadcast"
   ],
   "skills": [
     "./skills/go-time",
-    "./skills/bug-bash",
-    "./skills/swarm"
+    "./skills/bug-bash"
   ],
   "homepage": "https://github.com/yocontra/skills/tree/main/plugins/workflow",
   "repository": "https://github.com/yocontra/skills",

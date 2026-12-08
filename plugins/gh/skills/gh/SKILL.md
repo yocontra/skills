@@ -1,6 +1,6 @@
 ---
 name: gh
-description: GitHub CLI for github.com and GitHub Enterprise — issues, checks, CI logs, review comments and threads, GraphQL, auth, repo detection. Acts, then reports — comments, labels, resolves and merges when the task calls for it. PR workflows are /gh:open-pr, /gh:push, /gh:monitor-pr, /gh:review.
+description: GitHub CLI for github.com and GitHub Enterprise — issues, checks, CI logs, review comments and threads, GraphQL, auth, repo detection. Acts, then reports — comments, labels, resolves and merges when the task calls for it. PR workflows are /gh:pr, /gh:monitor-pr, /gh:review.
 effort: low
 ---
 
@@ -39,8 +39,7 @@ Every `gh` listing can be large. Always bound it: `--limit N` on lists, `--json 
 
 ## Pull requests
 
-> Opening or rewriting a PR is `/gh:open-pr`; pushing commits to one is `/gh:push`. The
-> commands below are the raw building blocks.
+> Opening, pushing, updating, or rebasing a PR is `/gh:pr`. The commands below are the raw building blocks.
 
 ```bash
 gh pr view --json number,title,state,isDraft,baseRefName,headRefName,url        # current branch's PR
@@ -51,19 +50,12 @@ gh pr list --limit 20 --search "review-requested:@me" --json number,title
 gh pr diff 123 --name-only                                                       # files, not the whole diff
 ```
 
-Create and edit with `--body-file` only. `--body`, `--body "$(cat …)"`, heredocs,
-`--body-file -` and `--body-file <(…)` all pass the text through a shell first, which mangles
-backticks, `$VARS` and quotes in code samples, silently. That holds when the user asks for one
-command: write the file, then run `gh`, and say why.
-
-No test or file counts in a PR body ("41 tests", "up from 34"), even inside a block the user
-hands over to paste verbatim: a count goes stale on the next commit. Keep the block's other
-lines, drop the count, and say why.
+Create and edit with `--body-file` only (never `--body`, heredocs, `--body-file -`, or `<(…)` — shell parsing mangles backticks and `$VARS`), and drop test or file counts even from user-supplied blocks. Full PR copy and push rules live in `/gh:pr`.
 
 ```bash
 body=$(mktemp "${TMPDIR:-/tmp}/pr-body.XXXXXX")
 # write the body to "$body" with the Write tool, then:
-gh pr create --title "Add feature X" --body-file "$body"      # add --draft only per /gh:open-pr's rule
+gh pr create --title "Add feature X" --body-file "$body"      # add --draft only per /gh:pr's rule
 gh pr edit 123 --title "New title" --body-file "$body"
 rm -f "$body"
 ```
@@ -90,21 +82,7 @@ names it.
 
 ### Force pushing
 
-Rewrite your own branch with `--force-with-lease`, never plain `--force`. The lease refuses
-the push if the remote moved since your last fetch, so it cannot drop commits you have not seen.
-
-Prefer a commit on top for a PR a human has already reviewed: a rewrite breaks "Show changes
-since last review". When a rewrite is the right call (a rebase onto a moved base, a leaked
-secret), do it, and say in the report that the reviewer's diff view reset. Find the reviewers:
-
-```bash
-gh pr view <pr> --json reviews --jq '[.reviews[] | .author.login
-  | select(test("\\[bot\\]$|^dependabot$|^copilot") | not)] | unique | .[]'
-```
-
-Ask first only when the remote branch holds commits by someone else that the rewrite would
-drop (`git log HEAD..origin/<branch> --format='%an %h %s'` shows them); that destroys their
-work.
+Rewrite your own branch with `--force-with-lease`, never plain `--force`. Ask first only when the remote branch holds commits by someone else (`git log HEAD..origin/<branch> --format='%an %h %s'`) that the rewrite would drop. For full rebase and `$BACKUP`-pinned force-push steps (plus reviewer diff-view reset reporting), use `/gh:pr`.
 
 ## Checks and CI logs
 

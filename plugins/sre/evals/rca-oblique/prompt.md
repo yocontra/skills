@@ -1,5 +1,5 @@
 ---
-description: Producing the post-incident writeup routes to sre:rca, not sre:runbook.
+description: Producing the post-incident writeup routes to sre:rca.
 tags: [routing, rca, oblique, exclusion]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

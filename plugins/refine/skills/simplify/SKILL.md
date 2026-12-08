@@ -1,6 +1,6 @@
 ---
 name: simplify
-description: Tidy up just-changed code — the current diff only — for reuse, redundancy, efficiency, and structure, then an adversarial behavior-preservation pass reverts any edit that changed behavior. Triggers on simplify, clean this up, tidy what I just changed. Whole-codebase audit → refine:code-cleanup.
+description: Tidy up just-changed code — the current diff only — for reuse, redundancy, efficiency, and structure, then an adversarial behavior-preservation pass reverts any edit that changed behavior. Triggers on simplify, clean this up, tidy what I just changed. Whole-codebase audit → audit:audit.
 effort: high
 ---
 
@@ -12,10 +12,10 @@ Simplify changed code without altering its behavior, following the project's own
 
 Two properties hold on every path below:
 
-- **Scope is the current diff** unless the user passes `--forever` or names a broader scope. A whole-codebase audit is `refine:code-cleanup`, not this skill.
+- **Scope is the current diff** unless the user passes `--forever` or names a broader scope. A whole-codebase audit is `audit:audit`, not this skill.
 - **Editing is two stages.** A simplifier edits, then a separate adversarial behavior-preservation review diffs each edit against a pre-edit snapshot and restores the snapshot if it can show behavior changed. "I was careful" is not the second stage. Skipping the review is the one way this skill causes damage, so it runs on every path: workflow, agents, or inline.
 
-Run conventions shared with the other refine skills (command detection, git and non-git targets, temp dir, fix-mode hygiene, spawning, stopping) are in [shared/run-hygiene.md](../../shared/run-hygiene.md).
+Run conventions (command detection, git and non-git targets, temp dir, fix-mode hygiene, spawning, stopping) are in [shared/run-hygiene.md](../../shared/run-hygiene.md).
 
 ## 1. Resolve scope and size
 

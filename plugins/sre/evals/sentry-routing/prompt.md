@@ -1,5 +1,5 @@
 ---
-description: Chasing a production exception and its stacktrace should route to sre:sentry, not to the log-search skill.
+description: Chasing a production exception and its stacktrace should route to sre:ops (Sentry), not log search.
 tags: [routing, sentry]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

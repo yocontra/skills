@@ -1,6 +1,6 @@
 ---
 name: api-design
-description: "Design or audit an API, module boundary, or codebase structure using six lenses and real call-site ergonomics. Code-level bug/perf/security sweep → audit:bugs."
+description: "Design or audit an API, module boundary, or codebase structure using six lenses and real call-site ergonomics. Code-level bug/perf/security sweep → audit:audit."
 argument-hint: "[design <goal> | audit <path>] [--model <worker-model>]"
 effort: high
 ---

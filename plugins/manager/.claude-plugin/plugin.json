@@ -1,7 +1,7 @@
 {
   "name": "manager",
-  "description": "Tools for engineering managers — 1:1 prep across all directions (report, manager, skip-level, exec), team health snapshots, retros, annual rollups, new-hire onboarding plans, and your own performance self-review.",
-  "version": "0.9.5",
+  "description": "Tools for engineering managers — `prep-1on1` (downward, upward, skip-level, peer 1:1 prep), `team-health` (live project health snapshots and blameless retro packets), and `annual-review` (your own self-review and whole-team yearly rollups).",
+  "version": "1.0.0",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"
@@ -12,29 +12,20 @@
     "1on1",
     "one-on-one",
     "prep-1on1",
+    "team-health",
     "team-pulse",
     "skip-level",
-    "skip-level-prep",
     "retro",
     "retrospective",
+    "annual-review",
     "yearly-rollup",
-    "annual-rollup",
-    "onboard-plan",
-    "30-60-90",
-    "draft",
     "self-review",
-    "self review",
-    "performance-review",
-    "perf-review",
-    "annual-review"
+    "performance-review"
   ],
   "skills": [
     "./skills/prep-1on1",
-    "./skills/team-pulse",
-    "./skills/retro",
-    "./skills/yearly-rollup",
-    "./skills/onboard-plan",
-    "./skills/self-review"
+    "./skills/team-health",
+    "./skills/annual-review"
   ],
   "homepage": "https://github.com/yocontra/skills/tree/main/plugins/manager",
   "repository": "https://github.com/yocontra/skills",

@@ -1,5 +1,5 @@
 ---
 type: tool_used
 tool: Skill
-input_match: '"skill"\s*:\s*"(?:[\w-]+:)?image"'
+input_match: '"skill":\s*"(?:asset-gen:)?asset-gen"'
 ---

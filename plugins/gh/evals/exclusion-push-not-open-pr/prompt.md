@@ -1,5 +1,5 @@
 ---
-description: Committing and pushing on a branch with no PR must route to gh:push and stop there — gh:open-pr must not fire and no PR gets opened.
+description: Committing and pushing on a branch with no PR must route to gh:pr and stop at the push — no PR gets opened.
 tags: [exclusion, push, open-pr]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

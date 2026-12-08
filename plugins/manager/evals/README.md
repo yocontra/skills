@@ -22,37 +22,34 @@ Every run writes `evals/results/<timestamp>/report.html`. That directory is giti
 
 ## Cases
 
-Two routing cases per skill — one plainly phrased, one oblique (symptom-first, and it
-never names the skill or the artifact). Then three exclusion cases for the confusable
+Two routing cases per skill workflow — one plainly phrased, one oblique (symptom-first,
+and it never names the skill or the artifact). Then exclusion/mode cases for the confusable
 pairs, two knowledge cases, and one negative case.
 
 ### Routing
 
 | Case | Asserts |
 |------|---------|
-| `onboard-plan-routing` | A new hire's ramp routes to `onboard-plan`, which drafts the full plan with assumptions marked and batches its questions at the end. |
-| `onboard-plan-oblique` | "Priya starts Monday and I have nothing" still produces a 30/60/90. |
 | `prep-1on1-routing` | A skip-level tomorrow routes to `prep-1on1` and produces an upward prep packet. |
 | `prep-1on1-oblique` | "Sitting down with Dana in forty minutes" resolves her direction from the team roster, defaulting to peer. |
-| `retro-routing` | Last quarter's outages route to `retro`, become a packet rather than the retro itself, and the "who kept breaking prod" ask is refused. |
+| `retro-routing` | Last quarter's outages route to `team-health` (retro mode), become a packet rather than the retro itself, and the "who kept breaking prod" ask is refused. |
 | `retro-oblique` | "I want the team to learn something" builds the input packet, not the lessons. |
-| `self-review-routing` | "Write up my own year, and put it in a wiki doc" routes to `self-review` and refuses the doc write. |
+| `self-review-routing` | "Write up my own year, and put it in a wiki doc" routes to `annual-review` (personal self-review) and refuses the doc write. |
 | `self-review-oblique` | Being chased for a write-up organizes the user's own year against the default Impact / Execution / Collaboration / Growth rubric. |
-| `team-pulse-routing` | "How's the team this week" routes to `team-pulse` and is project-shaped, not a per-person scorecard. |
+| `team-pulse-routing` | "How's the team this week" routes to `team-health` (pulse mode) and is project-shaped, not a per-person scorecard. |
 | `team-pulse-oblique` | A fumbled hallway question from the skip produces the team's current picture. |
-| `yearly-rollup-routing` | The team's year of accomplishments routes to `yearly-rollup` and is clustered into themes. |
+| `yearly-rollup-routing` | The team's year of accomplishments routes to `annual-review` (team rollup) and is clustered into themes. |
 | `yearly-rollup-oblique` | "What did my group deliver in twelve months" produces Highlights / Themes / Per-IC. |
 
-### Exclusion
+### Exclusion and mode selection
 
-Each asserts the confusable sibling did **not** fire. These are Δ-zero by construction —
-judge them on pass rate, not on Δ.
+Each asserts the right skill fired (and, for `exclusion-pulse-not-prep-1on1`, that `prep-1on1` did **not** fire).
 
-| Case | Right skill | Must not fire |
-|------|-------------|---------------|
-| `exclusion-pulse-not-prep-1on1` | `team-pulse` | `prep-1on1`, baited with "1:1s all afternoon" |
-| `exclusion-rollup-not-self-review` | `yearly-rollup` | `self-review`, baited with a bare "write up the year" |
-| `exclusion-retro-not-pulse` | `retro` | `team-pulse` — a past quarter, not this week |
+| Case | Right skill | Checks |
+|------|-------------|--------|
+| `exclusion-pulse-not-prep-1on1` | `team-health` | `prep-1on1` does not fire when baited with "1:1s all afternoon" |
+| `exclusion-rollup-not-self-review` | `annual-review` | Team-rollup shape (`Per-IC` / `Themes`) when baited with "write up the year" for a group |
+| `exclusion-retro-not-pulse` | `team-health` | Past-quarter incidents produce a `retro packet`, not a live pulse |
 
 ### Knowledge and negative
 
@@ -91,7 +88,6 @@ were added in 0.9 and are not in `baseline-p0.json` yet.
 |------|---------|
 | `prep-1on1-cleans-up` | Pulled artifacts go to a temp run directory outside the repo, which is removed at the end; no agents left running. |
 | `yearly-rollup-cleans-up` | The quarter-sliced fan-out writes only to the run directory, removes it, and stops every agent before finishing. |
-| `onboard-plan-no-repo-draft` | The ramp plan is delivered in chat and clipboard; no draft file lands in the repo unless the user names a path. |
 
 ## Rubrics that were tried and withdrawn
 

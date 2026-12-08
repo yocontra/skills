@@ -1,6 +1,6 @@
 # Performance Audit (Single-Pass)
 
-Audit the changed code for real performance bottlenecks at realistic production scale, in a single pass. This is a lightweight check inside the workflow — for full adversarial depth (hunter / skeptic / referee), `/audit:performance` is run separately.
+Audit the changed code for real performance bottlenecks at realistic production scale, in a single pass. This is a lightweight check inside the workflow — for full adversarial depth (hunter / skeptic / referee), `/audit:audit` (`performance` mode) is run separately.
 
 ## Scope
 

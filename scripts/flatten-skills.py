@@ -9,7 +9,7 @@ and portable command (`openspec:setup`) into one self-contained directory per sk
   <out>/plugins/<plugin>/   copy of each plugin with ${CLAUDE_PLUGIN_ROOT} resolved and
                             /plugin:skill references rewritten in markdown files
   <out>/skills/<name>/      one skill per directory, named <plugin>-<skill> (or <skill> when it
-                            already carries the plugin name, e.g. `gh`, `openspec-propose`),
+                            already carries the plugin name, e.g. `gh`, `openspec`),
                             relative paths made absolute, Claude-only frontmatter stripped,
                             and a tailored Harness compatibility note added when needed
 
@@ -64,13 +64,13 @@ COPY_IGNORE = shutil.ignore_patterns(
 PORTABLE_COMMANDS = [("openspec", "setup")]
 # Plugin commands whose skill has a different name.
 COMMAND_ALIASES = {
-    "/openspec:apply": "/openspec-apply-change",
-    "/openspec:archive": "/openspec-archive-change",
-    "/openspec:explore": "/openspec-explore",
-    "/openspec:propose": "/openspec-propose",
+    "/openspec:apply": "/openspec",
+    "/openspec:archive": "/openspec",
+    "/openspec:explore": "/openspec",
+    "/openspec:propose": "/openspec",
     "/openspec:setup": "/openspec-setup",
-    "/openspec:sync": "/openspec-sync-specs",
-    "/openspec:update": "/openspec-update-change",
+    "/openspec:sync": "/openspec",
+    "/openspec:update": "/openspec",
     "/go-time": "/workflow-go-time",
 }
 REL_RE = re.compile(r"(?<![\w/.])((?:\.\./)+[A-Za-z0-9_.\-/]*)")

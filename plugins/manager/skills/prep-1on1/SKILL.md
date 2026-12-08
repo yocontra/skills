@@ -13,7 +13,7 @@ $ARGUMENTS
 > evaluations of others are a known risk. Also follow your
 > organization's policy on AI use in people decisions. This skill
 > prepares one conversation. Drafting your *own* self-review is
-> `self-review`. If asked to evaluate someone, decline and offer
+> `manager:annual-review`. If asked to evaluate someone, decline and offer
 > conversation prep instead.
 
 # 1:1 prep
@@ -42,9 +42,7 @@ Read the ones for the detected direction, after Step 1.
 | [data-pulls.md](references/data-pulls.md) — calendar window, artifact commands, identity and triage traps | Steps 2–3 |
 | [talking-points-rubric.md](references/talking-points-rubric.md) | downward |
 | [template-downward.md](references/template-downward.md) | downward |
-| [interrogation.md](references/interrogation.md) — six upward sections and the closing batch | upward |
-| [house-style.md](references/house-style.md) — asks / decisions / FYI | upward |
-| [template-upward.md](references/template-upward.md) | upward |
+| [upward.md](references/upward.md) — six sections, altitude trimming, house style, and closing questions | upward |
 | [team-list.md](../../lib/team-list.md) — roster recipe | Step 1 |
 
 Load the `humanizer` skill, when it is installed, before generating prose; every talking point
@@ -95,7 +93,7 @@ members, the preps differ completely, so ask which one.
 
 | Target | Direction | Shape |
 |--------|-----------|-------|
-| The user | — | refuse; suggest `/manager:self-review` |
+| The user | — | refuse; suggest `/manager:annual-review` |
 | Reports to the user, N levels down | `downward:N` | artifacts |
 | Above the user: manager, skip, exec | `upward:1`, `upward:2`, `upward:3+` | own activity, drafted |
 | Neither | `peer` | artifacts, framed around shared work |
@@ -171,19 +169,19 @@ new artifacts, carry-over, and stale items. Aim for 3–5 points;
 `downward:2+` gets 2–3 themes with no PR detail. Peers get shared-context
 framing, never onboarding prompts.
 
-**Upward.** Draft every section in
-[interrogation.md](references/interrogation.md) from your own activity
-and carry-over, marking with `TODO:` what only you can supply. Apply
-[house-style.md](references/house-style.md): every bullet implies an
-action or is tagged FYI; name the thing, the people, and what changes.
-The open questions go in one batch after the packet (Step 6); do not
-hold the packet for answers.
+**Upward.** Draft the sections in [upward.md](references/upward.md) from
+your own activity and carry-over, marking with `TODO:` what only you can
+supply. Every bullet implies an action or is tagged FYI, naming the
+thing, the people, and what changes; trim sections by altitude:
 
 | Direction | Sections |
 |-----------|----------|
 | `upward:1` | all six |
 | `upward:2` | drop Personal/Growth unless the user raises it |
 | `upward:3+` | Decisions, Asks, FYI only; ≤ 5 bullets total |
+
+The open questions go in one batch after the packet (Step 6); do not hold
+the packet for answers.
 
 ### Step 6: Deliver the packet
 
@@ -212,8 +210,8 @@ them to paste. Writing to a local file happens only at a path the user
 names.
 
 For upward packets, follow it with the closing batch of open questions
-from interrogation.md. When the user answers, update the affected
-sections and reprint them.
+from [upward.md](references/upward.md). When the user answers, update the
+affected sections and reprint them.
 
 ### Step 7: Summary
 

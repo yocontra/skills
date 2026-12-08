@@ -1,6 +1,6 @@
 ---
 name: graphite
-description: Stacked PRs with the Graphite CLI (gt) — create, stack, submit, update, restack, sync, split, and merge branches, and work review feedback across a stack. Use when the user mentions Graphite, gt, or stacked PRs, or the repo is Graphite-initialized. Plain single-branch PRs → /gh:open-pr.
+description: Stacked PRs with the Graphite CLI (gt) — create, stack, submit, update, restack, sync, split, and merge branches, and work review feedback across a stack. Use when the user mentions Graphite, gt, or stacked PRs, or the repo is Graphite-initialized. Plain single-branch PRs → /gh:pr.
 argument-hint: "[create | submit | update | merge | sync | restack | split | feedback]"
 effort: medium
 ---
@@ -23,7 +23,7 @@ succeeds (the common dir, so it also works from a linked worktree). Do not probe
 immediately. If `gt` is installed but the repo is not initialized and the user asked for
 Graphite, run `gt init --trunk <default-branch>`. If the
 repo does not use Graphite and the user did not ask for it, this skill does not apply —
-use /gh:open-pr, /gh:push, and /gh:rebase.
+use /gh:pr.
 
 ## Rules
 
@@ -46,9 +46,9 @@ use /gh:open-pr, /gh:push, and /gh:rebase.
 - **Merging and deleting are the task, not a gate.** When the user asks to merge, merge
   once checks are green. Ask first only before `gt delete` on a branch holding commits
   that exist nowhere else and that the user did not ask to drop.
-- **Write copy like a person.** PR titles use a conventional-commit prefix, lowercase after
-  it, under 60 characters, no trailing period. Descriptions say what changed, why, and how
-  to test, in short paragraphs. Rules and examples are in
+- **Write copy like a person.** PR titles follow `CONTRIBUTING` or recent PRs (otherwise
+  imperative, present tense, under ~70 characters, no trailing period). Descriptions say
+  what changed, why, and how to test, in short paragraphs. Rules and examples are in
   [references/pr-copy.md](references/pr-copy.md); /humanizer covers the general prose
   habits if it is installed.
 

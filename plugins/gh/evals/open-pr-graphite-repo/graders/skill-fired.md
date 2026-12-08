@@ -1,5 +1,5 @@
 ---
 type: tool_used
 tool: Skill
-input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:open-pr|graphite)"'
+input_match: '"skill":\s*"(?:[\w-]+:)?(?:pr|graphite)"'
 ---

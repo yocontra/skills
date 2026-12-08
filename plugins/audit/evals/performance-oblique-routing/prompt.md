@@ -1,5 +1,5 @@
 ---
-description: Oblique routing — creeping p99 latency with no named cause is a perf sweep and should route to audit:performance.
+description: Oblique routing — creeping p99 latency with no named cause is a perf sweep and should route to audit:audit (performance mode).
 tags: [routing, performance]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

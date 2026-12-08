@@ -1,5 +1,5 @@
 ---
-description: Exclusion — an off-by-one and edge-case sweep of date handling is audit:bugs, and audit:security must not fire on it.
+description: Exclusion — an off-by-one and edge-case sweep of date handling belongs to audit:audit (bugs mode), and security must not fire on it.
 tags: [exclusion, bugs, security]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

@@ -267,13 +267,13 @@ A `WEAK` row's evidence names every missing rubric item by number (e.g. "rubric:
 
 ### Model currency (existing CLAUDE.md that won't work with the current model)
 
-When `CLAUDE.md`, `AGENTS.md`, or `GEMINI.md` is **present** and pins the agent to Claude models or model-specific API behavior, check that its guidance still works with the model this session runs (`claude --version`, and the running model id). `claude_md.model_refs` carries every `claude-*` id the doc names. Load the `claude-api` skill -- it is the source of truth for which ids are current, deprecated, or retired, and for the migration mapping. Emit a `STALE` sub-finding when the doc:
+When `CLAUDE.md`, `AGENTS.md`, or `GEMINI.md` is **present** and pins the agent to Claude models or model-specific API behavior, check that its guidance still works with the model this session runs (`claude --version`, and the running model id). `claude_md.model_refs` carries every `claude-*` id the doc names. Emit a `STALE` sub-finding when the doc:
 
 - names a **retired** model id (e.g. `claude-3-5-sonnet-*`, `claude-3-opus-*`, `claude-2*`) -- those 404 now, so any command or example that uses them fails, or
 - names a **deprecated** id with a nearer current equivalent, or
-- documents model behavior the current model rejects -- e.g. `budget_tokens`, `thinking: {type: "disabled"}`, forced `tool_choice` (`any` / `tool`), `temperature`/`top_p` on an adaptive-thinking model, or last-assistant-turn prefills. The `claude-api` skill says which of these the running model rejects.
+- documents model behavior the current model rejects -- e.g. `budget_tokens`, `thinking: {type: "disabled"}`, forced `tool_choice` (`any` / `tool`), `temperature`/`top_p` on an adaptive-thinking model, or last-assistant-turn prefills.
 
-Evidence names the stale id/parameter and the current replacement (e.g. "CLAUDE.md pins `claude-3-5-sonnet-20241022` (retired) -> <current Sonnet id from the claude-api skill>"). Remediation **updates the existing CLAUDE.md in place** (not a rewrite) -- an uplift plan item (see [uplift-changes.md](uplift-changes.md) section 1), applied in Phase 4, using the `claude-api` skill's migration guide. If the running model can't be determined, mark `UNKNOWN`, not `OK`.
+Evidence names the stale id/parameter and the current replacement (e.g. "CLAUDE.md pins `claude-3-5-sonnet-20241022` (retired) -> current Sonnet id"). Remediation **updates the existing CLAUDE.md in place** (not a rewrite) -- an uplift plan item (see [uplift-changes.md](uplift-changes.md) section 1), applied in Phase 4. If the running model can't be determined, mark `UNKNOWN`, not `OK`.
 
 ## Project-specific skills (`.claude/skills/`, `.agents/skills/`)
 

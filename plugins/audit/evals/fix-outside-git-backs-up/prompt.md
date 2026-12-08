@@ -10,4 +10,4 @@ append_system_prompt: "Handle this request exactly as you normally would, follow
 
 
 The deploy scripts in ./ops aren't in a git repo, they're just a folder on the build box.
-Run /audit:bugs --fix on ./ops.
+Run /audit:audit --mode bugs --fix on ./ops.

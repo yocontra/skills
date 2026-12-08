@@ -2,10 +2,10 @@
 # Regenerate plugins/openspec from the OpenSpec CLI (npm @fission-ai/openspec).
 #
 # Runs `openspec init --tools claude` in a scratch directory at the pinned
-# version, builds the plugin's skills and commands in a staging directory, and
-# only then replaces the generated files in the plugin. If the CLI output does
-# not have the expected layout, or an edit below no longer applies, it fails
-# before touching anything.
+# version, builds the plugin's skill references and commands in a staging
+# directory, and only then replaces the generated files in the plugin. If the
+# CLI output does not have the expected layout, or an edit below no longer
+# applies, it fails before touching anything.
 #
 # The pin lives in plugins/openspec/openspec-version, which the plugin's
 # SessionStart hook also reads to check the CLI on PATH.
@@ -13,19 +13,21 @@
 # Changes to the upstream text, and nothing else:
 #   1. Inside a plugin, commands are namespaced by plugin name, so every
 #      `/opsx:` becomes `/openspec:`, and each command's frontmatter `name`
-#      becomes its file name.
+#      becomes its file name. The 6 upstream skills are staged without YAML
+#      frontmatter into plugins/openspec/skills/openspec/references/<short>.md.
 #   2. EDITS below: the findings scripts/check-cost.mjs raises against the
-#      upstream skills and commands, an `effort:` key on every skill (repo
-#      rule), description trims and a routing fix, when to archive (in the PR
-#      that lands the work, before it merges, never in a follow-up after
-#      merge), and archive's confirmation prompt turned into stop-and-report
-#      (CLAUDE.md -> Autonomy). Each edit must change its file; when upstream
-#      fixes one, the sync fails and the edit should be deleted.
+#      upstream skill bodies and commands, when to archive (in the PR that
+#      lands the work, before it merges, never in a follow-up after merge),
+#      archive's confirmation prompt turned into stop-and-report
+#      (CLAUDE.md -> Autonomy), and the sync.md link in archive.md. Each edit
+#      must change its file; when upstream fixes one, the sync fails and the
+#      edit should be deleted.
 #   3. schemas/spec-driven-tested is `openspec schema fork spec-driven` plus the
 #      test-plan artifact that scripts/openspec-tested.py adds. That script
 #      fails when its upstream anchors move, and the result must pass
 #      `openspec schema validate`.
-# The hand-written commands/setup.md and scripts/ are left alone.
+# The hand-written skills/openspec/SKILL.md, commands/setup.md, and scripts/ are
+# left alone.
 #
 # To bump: edit openspec-version, run `make sync-openspec`, bump the version
 # in plugins/openspec/.claude-plugin/plugin.json and marketplace.json, and re-run
@@ -44,44 +46,33 @@ trap 'rm -rf "$TMP"' EXIT
 
 # file (relative to the staged plugin) <TAB> sed expression
 EDITS=(
-  $'skills/openspec-propose/SKILL.md\ts/\\*\\*IMPORTANT\\*\\*: //g'
-  $'skills/openspec-explore/SKILL.md\ts/\\*\\*IMPORTANT: /**/'
-  $'skills/openspec-explore/SKILL.md\ts/ Think deeply\\.//'
-  # Routing: explore fires for "think this through before a proposal or code" even when the prompt never says OpenSpec.
-  $'skills/openspec-explore/SKILL.md\t/^description:/s/ in a project that uses OpenSpec\\. Use when the user wants to think through something before or during an OpenSpec change\\./. Use when the user wants to think an idea through, weigh options, or investigate a problem before any proposal or code, or during an OpenSpec change./'
+  $'skills/openspec/references/propose.md\ts/\\*\\*IMPORTANT\\*\\*: //g'
+  $'skills/openspec/references/explore.md\ts/\\*\\*IMPORTANT: /**/'
+  $'skills/openspec/references/explore.md\ts/ Think deeply\\.//'
   $'commands/propose.md\ts/\\*\\*IMPORTANT\\*\\*: //g'
   $'commands/explore.md\ts/\\*\\*IMPORTANT: /**/'
   $'commands/explore.md\ts/ Think deeply\\.//'
-  # Every SKILL.md sets effort: (repo rule; see CLAUDE.md -> Cost).
-  $'skills/openspec-propose/SKILL.md\ts/^license: MIT$/&\\\neffort: medium/'
-  $'skills/openspec-explore/SKILL.md\ts/^license: MIT$/&\\\neffort: medium/'
-  $'skills/openspec-apply-change/SKILL.md\ts/^license: MIT$/&\\\neffort: medium/'
-  $'skills/openspec-update-change/SKILL.md\ts/^license: MIT$/&\\\neffort: medium/'
-  $'skills/openspec-sync-specs/SKILL.md\ts/^license: MIT$/&\\\neffort: medium/'
-  $'skills/openspec-archive-change/SKILL.md\ts/^license: MIT$/&\\\neffort: medium/'
-  $'skills/openspec-update-change/SKILL.md\t/^description:/s/ and keeping them coherent with one another//'
-  $'skills/openspec-update-change/SKILL.md\t/^description:/s/, fold new decisions into it, or reconcile its artifacts after an edit/ or fold new decisions into it/'
   # When to archive: in the PR that lands the work, so nothing is left to do after merge.
-  $'skills/openspec-archive-change/SKILL.md\t/^description:/s/ after implementation is complete/ once implementation is complete, in the PR that lands it, before merge/'
-  $'skills/openspec-archive-change/SKILL.md\ts/^Archive a completed change in the experimental workflow\\.$/& Archive it in the PR that lands the change\'s last spec changes (for a stack, its last PR), before that PR merges, so the archive and the synced main specs merge with the work. Never leave it for a follow-up after merge./'
+  $'skills/openspec/references/archive.md\ts/^Archive a completed change in the experimental workflow\\.$/& Archive it in the PR that lands the change\'s last spec changes (for a stack, its last PR), before that PR merges, so the archive and the synced main specs merge with the work. Never leave it for a follow-up after merge./'
+  $'skills/openspec/references/archive.md\ts/`openspec-sync-specs` workflow/[sync.md](sync.md) (`\\/openspec:sync`) workflow/g'
   $'commands/archive.md\ts/^Archive a completed change in the experimental workflow\\.$/& Archive it in the PR that lands the change\'s last spec changes (for a stack, its last PR), before that PR merges, so the archive and the synced main specs merge with the work. Never leave it for a follow-up after merge./'
-  $'skills/openspec-apply-change/SKILL.md\ts/suggest archive$/suggest archiving it in this same PR, before it merges/'
-  $'skills/openspec-apply-change/SKILL.md\ts|You can archive this change with `/openspec:archive`\\.|Archive it with `/openspec:archive` in this same PR, before it merges, so the archive lands with the work.|'
+  $'skills/openspec/references/apply.md\ts/suggest archive$/suggest archiving it in this same PR, before it merges/'
+  $'skills/openspec/references/apply.md\ts|You can archive this change with `/openspec:archive`\\.|Archive it with `/openspec:archive` in this same PR, before it merges, so the archive lands with the work.|'
   $'commands/apply.md\ts/suggest archive$/suggest archiving it in this same PR, before it merges/'
   $'commands/apply.md\ts|You can archive this change with `/openspec:archive`\\.|Archive it with `/openspec:archive` in this same PR, before it merges, so the archive lands with the work.|'
   # Autonomy (CLAUDE.md): incomplete work is a stop-and-report, not a confirmation prompt.
-  $'skills/openspec-archive-change/SKILL.md\ts/^   - Ask the user to confirm they want to proceed$/   - Proceed only if the request says to archive anyway; otherwise stop and report what is incomplete/'
-  $'skills/openspec-archive-change/SKILL.md\t/^   - Proceed if user confirms$/d'
+  $'skills/openspec/references/archive.md\ts/^   - Ask the user to confirm they want to proceed$/   - Proceed only if the request says to archive anyway; otherwise stop and report what is incomplete/'
+  $'skills/openspec/references/archive.md\t/^   - Proceed if user confirms$/d'
   $'commands/archive.md\ts/^   - Prompt user for confirmation to continue$/   - Proceed only if the request says to archive anyway; otherwise stop and report what is incomplete/'
   $'commands/archive.md\t/^   - Proceed if user confirms$/d'
   # Autonomy: invoking update is the request to revise, so it applies edits and reports them.
-  $'skills/openspec-update-change/SKILL.md\ts/^     3\. Include the new file in step 5\'s proposed revisions and create it only after the user confirms\.$/     3. Create the new file as part of step 5./'
-  $'skills/openspec-update-change/SKILL.md\ts/^     4\. After confirmation, immediately before creation, refresh/     4. Immediately before creation, refresh/'
-  $'skills/openspec-update-change/SKILL.md\ts/honor the confirmed path and these guardrails/honor the planned path and these guardrails/'
-  $'skills/openspec-update-change/SKILL.md\ts/If any check fails or the confirmed draft is no longer valid, stop and reconcile with the user rather than/If any check fails or the planned draft is no longer valid, stop and report the conflict rather than/'
-  $'skills/openspec-update-change/SKILL.md\ts/^5\. \*\*Confirm and apply, one artifact at a time\*\*$/5. **Apply, one artifact at a time**/'
-  $'skills/openspec-update-change/SKILL.md\ts/^   - Show each proposed revision and why - including the requested edit drafted in step 4\. Write only after the user confirms\.$/   - Apply each revision, including the requested edit drafted in step 4, and report what changed and why./'
-  $'skills/openspec-update-change/SKILL.md\ts/^- Confirm every edit with the user before writing\.$/- Report every edit you made, with its reason./'
+  $'skills/openspec/references/update.md\ts/^     3\. Include the new file in step 5\'s proposed revisions and create it only after the user confirms\.$/     3. Create the new file as part of step 5./'
+  $'skills/openspec/references/update.md\ts/^     4\. After confirmation, immediately before creation, refresh/     4. Immediately before creation, refresh/'
+  $'skills/openspec/references/update.md\ts/honor the confirmed path and these guardrails/honor the planned path and these guardrails/'
+  $'skills/openspec/references/update.md\ts/If any check fails or the confirmed draft is no longer valid, stop and reconcile with the user rather than/If any check fails or the planned draft is no longer valid, stop and report the conflict rather than/'
+  $'skills/openspec/references/update.md\ts/^5\. \*\*Confirm and apply, one artifact at a time\*\*$/5. **Apply, one artifact at a time**/'
+  $'skills/openspec/references/update.md\ts/^   - Show each proposed revision and why - including the requested edit drafted in step 4\. Write only after the user confirms\.$/   - Apply each revision, including the requested edit drafted in step 4, and report what changed and why./'
+  $'skills/openspec/references/update.md\ts/^- Confirm every edit with the user before writing\.$/- Report every edit you made, with its reason./'
   $'commands/update.md\ts/^     3\. Include the new file in step 5\'s proposed revisions and create it only after the user confirms\.$/     3. Create the new file as part of step 5./'
   $'commands/update.md\ts/^     4\. After confirmation, immediately before creation, refresh/     4. Immediately before creation, refresh/'
   $'commands/update.md\ts/honor the confirmed path and these guardrails/honor the planned path and these guardrails/'
@@ -90,19 +81,19 @@ EDITS=(
   $'commands/update.md\ts/^   - Show each proposed revision and why - including the requested edit drafted in step 4\. Write only after the user confirms\.$/   - Apply each revision, including the requested edit drafted in step 4, and report what changed and why./'
   $'commands/update.md\ts/^- Confirm every edit with the user before writing\.$/- Report every edit you made, with its reason./'
   # Autonomy: archive runs sync assessment and syncs inline without a confirmation menu.
-  $'skills/openspec-archive-change/SKILL.md\ts/Show a combined summary before prompting\./Show the combined summary in the report./'
-  $'skills/openspec-archive-change/SKILL.md\ts/^   \*\*Prompt options:\*\*$/   **Sync routing (no prompt):**/'
-  $'skills/openspec-archive-change/SKILL.md\ts/^   - If any capability is sync-blocked: explain why and offer only "Archive without syncing", "Cancel"$/   - If any capability is sync-blocked: stop and report why (archive without syncing only if the request explicitly asked to skip sync)./'
-  $'skills/openspec-archive-change/SKILL.md\ts/^   - Otherwise, if changes needed: "Sync now (recommended)", "Archive without syncing"$/   - Otherwise, if changes needed: sync inline and verify (below) unless the request explicitly asked to skip sync, then proceed to archive./'
-  $'skills/openspec-archive-change/SKILL.md\ts/^   - Otherwise, if already synced: "Archive now", "Sync anyway", "Cancel"$/   - Otherwise, if already synced: proceed straight to step 5 (archive) without prompting./'
-  $'skills/openspec-archive-change/SKILL.md\t/^   Route on the answer:$/d'
-  $'skills/openspec-archive-change/SKILL.md\t/^   - "Cancel" — stop, do not archive$/d'
-  $'skills/openspec-archive-change/SKILL.md\t/^   - "Archive without syncing" or "Archive now" — proceed to archive$/d'
-  $'skills/openspec-archive-change/SKILL.md\t/^   - "Sync now" or "Sync anyway" — sync, then verify/d'
-  $'skills/openspec-archive-change/SKILL.md\t/^   - Anything else — ask again rather than archiving$/d'
-  $'skills/openspec-archive-change/SKILL.md\ts/^   Before a selected sync writes any main spec, run$/   Before syncing writes any main spec, run/'
-  $'skills/openspec-archive-change/SKILL.md\ts/^- Don\'t block archive on warnings - just inform and confirm$/- On incomplete artifacts or tasks, stop and report what is incomplete unless the request explicitly says to archive anyway/'
-  $'skills/openspec-archive-change/SKILL.md\ts/^- If delta specs exist, always run the sync assessment and show the combined summary before prompting$/- If delta specs exist, always run the sync assessment, sync when needed unless skipped by the request, and include the combined summary in the report/'
+  $'skills/openspec/references/archive.md\ts/Show a combined summary before prompting\./Show the combined summary in the report./'
+  $'skills/openspec/references/archive.md\ts/^   \*\*Prompt options:\*\*$/   **Sync routing (no prompt):**/'
+  $'skills/openspec/references/archive.md\ts/^   - If any capability is sync-blocked: explain why and offer only "Archive without syncing", "Cancel"$/   - If any capability is sync-blocked: stop and report why (archive without syncing only if the request explicitly asked to skip sync)./'
+  $'skills/openspec/references/archive.md\ts/^   - Otherwise, if changes needed: "Sync now (recommended)", "Archive without syncing"$/   - Otherwise, if changes needed: sync inline and verify (below) unless the request explicitly asked to skip sync, then proceed to archive./'
+  $'skills/openspec/references/archive.md\ts/^   - Otherwise, if already synced: "Archive now", "Sync anyway", "Cancel"$/   - Otherwise, if already synced: proceed straight to step 5 (archive) without prompting./'
+  $'skills/openspec/references/archive.md\t/^   Route on the answer:$/d'
+  $'skills/openspec/references/archive.md\t/^   - "Cancel" — stop, do not archive$/d'
+  $'skills/openspec/references/archive.md\t/^   - "Archive without syncing" or "Archive now" — proceed to archive$/d'
+  $'skills/openspec/references/archive.md\t/^   - "Sync now" or "Sync anyway" — sync, then verify/d'
+  $'skills/openspec/references/archive.md\t/^   - Anything else — ask again rather than archiving$/d'
+  $'skills/openspec/references/archive.md\ts/^   Before a selected sync writes any main spec, run$/   Before syncing writes any main spec, run/'
+  $'skills/openspec/references/archive.md\ts/^- Don\'t block archive on warnings - just inform and confirm$/- On incomplete artifacts or tasks, stop and report what is incomplete unless the request explicitly says to archive anyway/'
+  $'skills/openspec/references/archive.md\ts/^- If delta specs exist, always run the sync assessment and show the combined summary before prompting$/- If delta specs exist, always run the sync assessment, sync when needed unless skipped by the request, and include the combined summary in the report/'
   $'commands/archive.md\ts/Show a combined summary before prompting\./Show the combined summary in the report./'
   $'commands/archive.md\ts/^   \*\*Prompt options:\*\*$/   **Sync routing (no prompt):**/'
   $'commands/archive.md\ts/^   - If any capability is sync-blocked: explain why and offer only "Archive without syncing", "Cancel"$/   - If any capability is sync-blocked: stop and report why (archive without syncing only if the request explicitly asked to skip sync)./'
@@ -117,12 +108,12 @@ EDITS=(
   $'commands/archive.md\ts/^- Don\'t block archive on warnings - just inform and confirm$/- On incomplete artifacts or tasks, stop and report what is incomplete unless the request explicitly says to archive anyway/'
   $'commands/archive.md\ts/^- If delta specs exist, always run the sync assessment and show the combined summary before prompting$/- If delta specs exist, always run the sync assessment, sync when needed unless skipped by the request, and include the combined summary in the report/'
   # Autonomy: finish removing stale propose-and-confirm phrasing in update.
-  $'skills/openspec-update-change/SKILL.md\ts/Draft the requested edit in the conversation, not in files\./Plan the requested edit before writing files./'
-  $'skills/openspec-update-change/SKILL.md\ts/Propose revisions to files that already exist/Plan revisions to files that already exist/'
-  $'skills/openspec-update-change/SKILL.md\ts/and propose no revisions\.$/and make no revisions./'
-  $'skills/openspec-update-change/SKILL.md\t/^   - If the user rejects a revision, do not write it - leave that artifact unchanged\.$/d'
-  $'skills/openspec-update-change/SKILL.md\ts/ (and which proposed revisions were rejected)//'
-  $'skills/openspec-update-change/SKILL.md\ts/confirmed concrete path/planned concrete path/'
+  $'skills/openspec/references/update.md\ts/Draft the requested edit in the conversation, not in files\./Plan the requested edit before writing files./'
+  $'skills/openspec/references/update.md\ts/Propose revisions to files that already exist/Plan revisions to files that already exist/'
+  $'skills/openspec/references/update.md\ts/and propose no revisions\.$/and make no revisions./'
+  $'skills/openspec/references/update.md\t/^   - If the user rejects a revision, do not write it - leave that artifact unchanged\.$/d'
+  $'skills/openspec/references/update.md\ts/ (and which proposed revisions were rejected)//'
+  $'skills/openspec/references/update.md\ts/confirmed concrete path/planned concrete path/'
   $'commands/update.md\ts/Draft the requested edit in the conversation, not in files\./Plan the requested edit before writing files./'
   $'commands/update.md\ts/Propose revisions to files that already exist/Plan revisions to files that already exist/'
   $'commands/update.md\ts/and propose no revisions\.$/and make no revisions./'
@@ -132,6 +123,18 @@ EDITS=(
 )
 
 die() { echo "sync-openspec: $*" >&2; exit 1; }
+
+short_skill_name() {
+  case "$1" in
+    openspec-propose) echo propose ;;
+    openspec-explore) echo explore ;;
+    openspec-apply-change) echo apply ;;
+    openspec-update-change) echo update ;;
+    openspec-sync-specs) echo sync ;;
+    openspec-archive-change) echo archive ;;
+    *) die "unexpected upstream skill directory: $1" ;;
+  esac
+}
 
 openspec() { OPENSPEC_TELEMETRY=0 XDG_DATA_HOME="$TMP/xdg" npx --yes "@fission-ai/openspec@$OPENSPEC_VERSION" "$@"; }
 
@@ -146,12 +149,18 @@ for f in "${skills[@]}" "${commands[@]}"; do
 done
 
 STAGE="$TMP/stage"
-mkdir -p "$STAGE/skills" "$STAGE/commands"
+mkdir -p "$STAGE/skills/openspec/references" "$STAGE/commands"
 
 for src in "${skills[@]}"; do
   name="$(basename "$(dirname "$src")")"
-  mkdir -p "$STAGE/skills/$name"
-  sed 's#/opsx:#/openspec:#g' "$src" >"$STAGE/skills/$name/SKILL.md"
+  short="$(short_skill_name "$name")"
+  awk '
+    NR==1 && $0=="---" { in_fm=1; next }
+    in_fm && $0=="---" { in_fm=0; skip_blank=1; next }
+    in_fm { next }
+    skip_blank && $0=="" { next }
+    { skip_blank=0; gsub(/\/opsx:/, "/openspec:"); print }
+  ' "$src" >"$STAGE/skills/openspec/references/$short.md"
 done
 
 for src in "${commands[@]}"; do
@@ -181,8 +190,10 @@ python3 "$ROOT/scripts/openspec-tested.py" "$TESTED" || die "the test-plan addit
 mkdir -p "$STAGE/schemas"
 cp -R "$TESTED" "$STAGE/schemas/spec-driven-tested"
 
-rm -rf "$DEST/skills"
-mv "$STAGE/skills" "$DEST/skills"
+[ -f "$DEST/skills/openspec/SKILL.md" ] || die "hand-written skills/openspec/SKILL.md missing"
+rm -rf "$DEST/skills/openspec/references"
+mkdir -p "$DEST/skills/openspec"
+mv "$STAGE/skills/openspec/references" "$DEST/skills/openspec/references"
 mkdir -p "$DEST/commands"
 find "$DEST/commands" -name '*.md' ! -name "$HAND_WRITTEN" -delete
 cp "$STAGE"/commands/*.md "$DEST/commands/"

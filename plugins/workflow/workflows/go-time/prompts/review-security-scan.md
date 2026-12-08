@@ -1,6 +1,6 @@
 # Security Scan (Single-Pass)
 
-Audit the changed code for exploitable security vulnerabilities in a single pass. This is a lightweight check inside the workflow — for full adversarial depth (finder / disprover / referee), `/audit:security` is run separately.
+Audit the changed code for exploitable security vulnerabilities in a single pass. This is a lightweight check inside the workflow — for full adversarial depth (finder / disprover / referee), `/security:security` is run separately.
 
 ## Scope
 

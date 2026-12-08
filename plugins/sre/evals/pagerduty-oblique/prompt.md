@@ -1,5 +1,5 @@
 ---
-description: Asking who carries the pager and what is unacknowledged routes to sre:pagerduty, not sre:runbook.
+description: Asking who carries the pager and what is unacknowledged routes to sre:ops, not sre:rca.
 tags: [routing, pagerduty, oblique, exclusion]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

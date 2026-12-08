@@ -1,6 +1,6 @@
 export const meta = {
   name: 'adversarial-audit',
-  description: 'Parameterized hunter/skeptic/referee adversarial-verify pipeline shared by audit:bugs, audit:performance, audit:security, and refine:freshen-docs. Domain config + scope arrive via args.',
+  description: 'Parameterized hunter/skeptic/referee adversarial-verify pipeline shared by /audit:audit (bugs, performance, docs modes) and /security:security. Domain config + scope arrive via args.',
   phases: [
     { title: 'Recon', detail: 'map the target, list files, set priorities' },
     { title: 'Hunt', detail: 'parallel hunters/finders scan each zone' },
@@ -12,9 +12,9 @@ export const meta = {
 }
 
 /* ─── Operations ─────────────────────────────────────────
- * Shared engine. Symlinked into 4 host skills:
- *   plugins/audit/workflows/{bugs,performance,security}/audit.js
- *   plugins/refine/workflows/freshen-docs/audit.js
+ * Shared engine. Symlinked into 4 host workflows:
+ *   plugins/audit/workflows/{bugs,performance,freshen-docs}/audit.js
+ *   plugins/security/workflows/security/audit.js
  * Each host owns prompts at `${A.promptsDir}/<role>.md` for:
  *   recon | hunter | skeptic | referee | dedup | (poc) | (fix)
  *
@@ -68,7 +68,7 @@ export const meta = {
  *   - Forever-mode stall: identical survivor fingerprint two cycles in a row
  *     → engine bails with FOREVER: STALLED (do not retry — fix manually).
  *   - cveGrounding flag downgrades any non-tool-verified dependency finding
- *     to CONDITIONAL — if security results all look "soft", verify osv-scanner
+ *     to CONDITIONAL — if /security:security results all look "soft", verify osv-scanner
  *     ran in recon and findings carry `confidence:"tool-verified"`.
  *
  * Quick check-in: shared/workflows/OPERATIONS.md has recipes for locating the
@@ -78,8 +78,8 @@ export const meta = {
 // ---------------------------------------------------------------------------
 // adversarial-audit engine
 //
-// This is the ONE real engine. Each host skill (audit:bugs, audit:performance,
-// audit:security, refine:freshen-docs) reaches it via a symlink under
+// This is the ONE real engine. Each host workflow (/audit:audit in bugs,
+// performance, or docs mode, and /security:security) reaches it via a symlink under
 // plugins/<name>/workflows/<workflow>/audit.js so updates stay in sync in
 // this repo. The marketplace installer dereferences each symlink into a
 // real per-plugin copy at install time, so end users get an independent
@@ -106,7 +106,7 @@ export const meta = {
 //   conditionalVerdict: "CONDITIONAL",
 //   findingFields:  [..],            // extra optional finding fields (confidence,type,cve,package,...)
 //   confidenceField:bool,            // referee judgments carry a confidence label (perf/security)
-//   autoSafeField:  bool,            // freshen-docs: judgments carry an autoSafe yes/no flag
+//   autoSafeField:  bool,            // docs mode (freshen-docs): judgments carry an autoSafe yes/no flag
 //   partition:      { maxZones? },
 //   finderScaling:  [ {maxFiles, finders, mode} ],  // overrides zone count; "two-pass" at top tier
 //   cveGrounding:   bool,            // downgrade training-data-only dependency findings to CONDITIONAL
@@ -273,7 +273,7 @@ function zoneCount(fileCount, constrained) {
   return Math.min(n, MAX_ZONES, Math.max(1, fileCount))
 }
 
-// finder scaling override (security uses this; "two-pass" at top tier).
+// finder scaling override (/security:security uses this; "two-pass" at top tier).
 function finderPlan(fileCount) {
   if (!A.finderScaling) return null
   for (const row of A.finderScaling) {
@@ -621,7 +621,7 @@ Return one judgment per finding per the schema.`,
 
   // Optional, opt-in PoC sketches. One text-only agent — never spawns
   // per-finding executors, never runs code. Gated on A.pocPhase so domains
-  // without a poc.md (bugs, freshen-docs) don't trigger this path.
+  // without a poc.md (bugs, docs/freshen-docs) don't trigger this path.
   let pocText = ''
   if (A.pocPhase && survivors.length) {
     const runPoc = () =>
@@ -666,7 +666,7 @@ Return all sketches as a single markdown string in \`sketches\`. If you will not
     }
   }
 
-  // Optional single-pass fix application (e.g. freshen-docs), distinct from
+  // Optional single-pass fix application (e.g. docs/freshen-docs), distinct from
   // forever-mode looping. Auto-safe-aware: the fix agent applies AUTO-SAFE=yes
   // survivors and lists the rest for manual review.
   let fixText = ''

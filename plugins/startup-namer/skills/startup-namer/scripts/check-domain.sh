@@ -14,20 +14,42 @@ check_rdap() {
   local domain="$1"
   local tld="${domain##*.}"
 
-  # RDAP bootstrap: resolve the correct RDAP server for this TLD
-  local rdap_base
-  rdap_base=$(curl -sf -m 15 "https://data.iana.org/rdap/dns.json" | \
-    python3 -c "
+  # RDAP bootstrap: resolve the correct RDAP server for this TLD (cache dns.json for 24h)
+  local cache_file="${TMPDIR:-/tmp}/startup-namer-rdap-dns.json"
+  local needs_refresh=0
+  if [[ ! -s "$cache_file" ]]; then
+    needs_refresh=1
+  else
+    local mtime now
+    mtime=$(stat -c %Y "$cache_file" 2>/dev/null || stat -f %m "$cache_file" 2>/dev/null || echo 0)
+    now=$(date +%s)
+    if (( now - mtime >= 86400 )); then
+      needs_refresh=1
+    fi
+  fi
+  if (( needs_refresh )); then
+    local cache_tmp="${cache_file}.tmp.$$"
+    if curl -sf -m 15 "https://data.iana.org/rdap/dns.json" -o "$cache_tmp" 2>/dev/null && [[ -s "$cache_tmp" ]]; then
+      mv -f "$cache_tmp" "$cache_file"
+    else
+      rm -f "$cache_tmp"
+    fi
+  fi
+  local rdap_base="https://rdap.org"
+  if [[ -s "$cache_file" ]]; then
+    rdap_base=$(python3 -c "
 import sys, json
-data = json.load(sys.stdin)
-tld = sys.argv[1]
+with open(sys.argv[1]) as f:
+    data = json.load(f)
+tld = sys.argv[2]
 for entry in data.get('services', []):
     tlds, urls = entry
     if tld in tlds:
         print(urls[0].rstrip('/'))
         sys.exit(0)
 print('https://rdap.org')
-" "$tld" 2>/dev/null || echo "https://rdap.org")
+" "$cache_file" "$tld" 2>/dev/null || echo "https://rdap.org")
+  fi
 
   local url="${rdap_base}/domain/${domain}"
   local http_code

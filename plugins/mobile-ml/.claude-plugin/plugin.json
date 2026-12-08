@@ -1,0 +1,26 @@
+{
+  "name": "mobile-ml",
+  "description": "On-device mobile ML optimization and quantization for Core ML/ANE, Android NPUs/GPUs/CPUs (ExecuTorch, LiteRT, LiteRT-LM, ORT Mobile, Gemini Nano), and cross-platform GGUF, AWQ, GPTQ, and ONNX workflows.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Eric Schoffstall",
+    "url": "https://contra.io"
+  },
+  "keywords": [
+    "mobile-ml",
+    "coreml",
+    "ane",
+    "android",
+    "executorch",
+    "qnn",
+    "litert",
+    "quantization",
+    "gguf",
+    "awq",
+    "gptq"
+  ],
+  "skills": "./skills",
+  "homepage": "https://github.com/yocontra/skills/tree/main/plugins/mobile-ml",
+  "repository": "https://github.com/yocontra/skills",
+  "license": "MIT"
+}

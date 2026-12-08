@@ -24,7 +24,7 @@ harness's global skills folder. Common options:
 
 - `--yes` (`-y`): apply without prompting
 - `--client <names>`: target specific harnesses (for example `--client codex,antigravity`)
-- `--plugins <names>`: install a subset of plugins (run `npx github:yocontra/skills list` to list all 24)
+- `--plugins <names>`: install a subset of plugins (run `npx github:yocontra/skills list` to list all 18)
 - `--dry-run`: preview changes without writing files
 - `--uninstall`: remove symlinks, flattened files, and plugins installed by setup
 
@@ -99,80 +99,69 @@ it created. Plugin hooks stay Claude Code-only.
 
 | Plugin | Trigger | Description |
 |--------|---------|-------------|
-| [audit](plugins/audit/) | `/audit:bugs`, `/audit:performance`, `/audit:security`, `/audit:exhaustive` | Adversarial code auditing -- bugs, performance, and security via hunter/skeptic/referee agents sized to the target; `exhaustive` checks every item in a named set with a coverage proof |
+| [audit](plugins/audit/) | `/audit:audit` (bugs, performance, docs, exhaustive) | Adversarial code and doc auditing (bugs, performance, stale docs/comments) via hunter/skeptic/referee trios, plus exhaustive 100%-coverage fixed-set sweeps |
 | [api-design](plugins/api-design/) | `/api-design:api-design`, designing or auditing module boundaries | Design or audit an API, module boundary, or codebase structure using six design lenses and real call-site ergonomics |
-| [refine](plugins/refine/) | `/refine:code-cleanup`, `/refine:simplify`, `/refine:freshen-docs` | Improve existing code & docs -- cleanup audits, simplification of changed code, stale-doc/comment sweeps |
+| [refine](plugins/refine/) | `/refine:simplify` | Improve changed code — simplify the current diff for reuse, redundancy, and structure with an adversarial behavior-preservation pass |
 
 ### Planning and execution
 
 | Plugin | Trigger | Description |
 |--------|---------|-------------|
-| [workflow](plugins/workflow/) | `/workflow:go-time`, an approved plan or OpenSpec change to ship; `/workflow:bug-bash`, a GitHub Issues backlog to triage; `/workflow:swarm`, parallel research or spike swarm | Execute approved work end to end — parallel implementers, sized self-review, E2E matrix, PR, CI and feedback, merge, cleanup. Bug bash triages issues with repro and skeptic agents, posts replies, and swarms go-time fixers. Swarm runs parallel workers across disjoint angles with one lossless strong synthesis pass. `/workflow:broadcast` sends a non-disruptive FYI to the other Claude sessions on this machine, grouped by repo |
-| [first-principles](plugins/first-principles/) | `/first-principles:first-principles`, "can't" or apparent SDK/library limit | Trace primary sources, prior art, and the exact mechanism to find a lower seam or purpose-built layer instead of settling for a workaround |
-| [openspec](plugins/openspec/) | "Propose a change", explore, apply, archive, "set up openspec", `/openspec:*` | OpenSpec spec-driven planning — propose, explore, apply, update, sync, and archive changes via the `openspec` CLI; `/openspec:setup` adopts it in a repo and migrates existing plans. Enable with `"openspec@skills": true` |
+| [workflow](plugins/workflow/) | `/workflow:go-time`, an approved plan or OpenSpec change to ship; `/workflow:bug-bash`, a GitHub Issues backlog to triage | Execute approved work end to end — parallel implementers, sized self-review, E2E matrix, PR, CI and feedback, merge, cleanup. Bug bash triages issues with repro and skeptic agents, posts replies, and fans out go-time fixers. `/workflow:broadcast` sends a non-disruptive FYI to the other Claude sessions on this machine, grouped by repo |
+| [openspec](plugins/openspec/) | `/openspec:openspec`, `/openspec:*`, "set up openspec" | OpenSpec spec-driven planning — unified `openspec` skill (propose, explore, apply, update, sync, archive) and `/openspec:*` commands via the `openspec` CLI, plus `/openspec:setup` to adopt it in a repo and migrate existing plans |
 
 ### GitHub and PRs
 
 | Plugin | Trigger | Description |
 |--------|---------|-------------|
-| [gh](plugins/gh/) | PRs, reviews, checks, GitHub, worktrees, `/gh:pr-brief` | GitHub CLI — PRs, issues, CI checks, review comments, GraphQL, one-screen PR briefs, plus git worktrees for parallel agents |
+| [gh](plugins/gh/) | PRs, reviews, checks, GitHub, worktrees | GitHub CLI — `pr` (commit, push, open, update, rebase), `review` (code review + one-screen PR brief), `monitor-pr`, `worktree`, plus raw `gh` commands for issues, checks, and GraphQL |
 | [graphite](plugins/graphite/) | `gt`, stacked PRs | Graphite CLI stacks — create, submit, restack, sync, merge, and work review feedback across a stack |
 
 ### Operations
 
 | Plugin | Trigger | Description |
 |--------|---------|-------------|
-| [sre](plugins/sre/) | Outages, on-call, incidents, logs, errors, runbooks, PIR | Site reliability — PagerDuty, Sentry, Splunk, runbooks, RCA |
+| [sre](plugins/sre/) | Outages, on-call, incidents, logs, errors, runbooks, PIR | Site reliability — `ops` (PagerDuty, Sentry, Splunk) and `rca` (PIR/RCA authoring, CA filing, anti-drift service runbooks) |
 
 ### Agent tooling
 
 | Plugin | Trigger | Description |
 |--------|---------|-------------|
-| [agent-ready](plugins/agent-ready/) | New project, "make this repo agent-ready", first-time setup | `/agent-ready:uplift` audits a repo read-only (CLIs, auth, MCP servers, env vars, permissions, CI, test/lint/build commands), then applies the CLAUDE.md, settings, hooks and docs changes (`--report`: read-only) |
+| [agent-ready](plugins/agent-ready/) | New project, "make this repo agent-ready", first-time setup | `/agent-ready:uplift` audits a repo (CLIs, auth, MCP servers, env vars, permissions, CI, test/lint/build commands), reports gaps, and applies the CLAUDE.md, settings, hooks, and docs changes (`--report`: read-only) |
 | [agent-cost-report](plugins/agent-cost-report/) | Agent cost, token spend, cache rewrites | Claude Code spend report from local transcripts: subagent share, idle-gap cache rewrites by cause, tool errors, hook denials |
 | [skill-improver](plugins/skill-improver/) | "Review my skill", SKILL.md or plugin audits | Reviews and fixes skills and plugins against this repo's budgets and anti-patterns; ships `lint-skill.mjs` |
 
-### Status reporting
+### Status and management
 
 | Plugin | Trigger | Description |
 |--------|---------|-------------|
-| [status](plugins/status/) | `/status:catch-up`, `/status:standup`, `/status:weekly` | Plain-English catch-ups, daily standup, and weekly management status from git commits and PRs |
-| [decisions](plugins/decisions/) | `/decisions:decisions`, open calls one at a time | Walk through genuine open product or design decisions strictly one per message in mobile-friendly Markdown |
-
-### Management
-
-| Plugin | Trigger | Description |
-|--------|---------|-------------|
-| [manager](plugins/manager/) | 1:1 prep, team pulse, retros, onboarding plans, self-review | Engineering-manager toolkit — prep-1on1 (any direction), team-pulse, retro, yearly-rollup, onboard-plan, self-review |
+| [status](plugins/status/) | `/status:standup`, `/status:weekly` | Daily Slack standup and weekly management status from git commits, PRs, and issues |
+| [manager](plugins/manager/) | 1:1 prep, team health, retros, self-review, yearly rollup | Engineering-manager toolkit — `prep-1on1` (any direction), `team-health` (live pulse + retro packets), and `annual-review` (self-review + yearly rollup) |
 
 ### Writing
 
 | Plugin | Trigger | Description |
 |--------|---------|-------------|
-| [humanizer](plugins/humanizer/) | Writing, editing, prose, AI patterns | Writing guide for clearer prose — 33 readability habits with before/after examples |
+| [humanizer](plugins/humanizer/) | Writing, editing, prose, AI patterns | Writing guide for clearer prose — cuts filler, hedging, buzzwords, and em-dash stacks while keeping technical terms consistent |
 | [startup-namer](plugins/startup-namer/) | Company, product, or app names | Batches of name candidates vetted for domains, WHOIS, USPTO trademarks, and SEO competition |
 
 ### Security
 
 | Plugin | Trigger | Description |
 |--------|---------|-------------|
-| [security-pentest](plugins/security-pentest/) | Authorized live URL, API, or host | Black-box pentest with hunter/skeptic/referee agents re-testing every finding against the running target |
-| [security-reverse](plugins/security-reverse/) | Binary, firmware, APK, .NET, JAR, Electron, .ipa, WASM | REA-first: decompile and trace attack surface with the REA MCP server, then audit the recovered code (manual Ghidra/JADX toolchain as fallback) |
+| [security](plugins/security/) | Source security audit, live URL/API pentest, or binary/APK/firmware reversing | Unified security router: adversarial source-code audits with offline scanners, authorized black-box live pentesting, and REA-first reverse engineering of compiled artifacts |
 
-### On-device ML and mobile
+### On-device ML
 
 | Plugin | Trigger | Description |
 |--------|---------|-------------|
-| [coreml-optimization](plugins/coreml-optimization/) | Core ML, ANE, coremltools | Conversion, ANE placement, split einsum, palettization/INT4, stateful KV cache, Foundation Models |
-| [model-quantization](plugins/model-quantization/) | AWQ, GPTQ, GGUF, ONNX, ExecuTorch | Cross-platform quantization and conversion, mobile memory budgeting, quality validation |
-| [android-acceleration](plugins/android-acceleration/) | Android NPU/GPU inference | ExecuTorch (QNN, MediaTek, Exynos), LiteRT, ONNX Runtime Mobile, Gemini Nano, JNI bridges, profiling |
-| [ios-debugging](plugins/ios-debugging/) | iOS simulator | simctl, deep links, idb accessibility tree, logs, location/push/status-bar overrides |
+| [mobile-ml](plugins/mobile-ml/) | Core ML/ANE, Android NPU/GPU/CPU, GGUF/AWQ/GPTQ/ONNX | On-device mobile ML router covering Core ML/ANE, ExecuTorch/LiteRT/ORT/Gemini Nano on Android, and cross-platform quantization |
 
 ### Assets
 
 | Plugin | Trigger | Description |
 |--------|---------|-------------|
-| [asset-gen](plugins/asset-gen/) | `/asset-gen:image`, `/asset-gen:svg`, `/asset-gen:sound`, `/asset-gen:music`, `/asset-gen:video`, `/asset-gen:3d-model` | One skill per asset type: raster images and sprites (Gemini), traced SVG icons, sound effects and music (ElevenLabs), video (ElevenLabs Flows: Veo, Seedance), and GLB models (Meshy). Keys come from env |
+| [asset-gen](plugins/asset-gen/) | `/asset-gen:asset-gen` (images, SVGs, SFX, music, video, 3D) | Unified asset generator: raster images and traced SVG icons (Gemini), sound effects and music (ElevenLabs), video (Veo, Seedance), and GLB 3D models (Meshy). Keys come from env |
 
 ## Development
 

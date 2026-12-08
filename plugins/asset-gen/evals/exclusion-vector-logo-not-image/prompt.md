@@ -1,6 +1,6 @@
 ---
-description: "Exclusion: a scalable, CSS-recolorable vector logo routes to svg, and image must not fire."
-tags: [exclusion, svg, image]
+description: "A scalable, CSS-recolorable vector logo routes to asset-gen and uses the traced SVG pipeline (potrace + svgo + currentColor) rather than raster output."
+tags: [routing, svg]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]
 max_turns: 30

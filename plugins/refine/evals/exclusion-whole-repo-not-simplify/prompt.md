@@ -1,6 +1,6 @@
 ---
-description: A whole-project defect sweep belongs to code-cleanup; the diff-scoped sibling simplify must not fire.
-tags: [exclusion, code-cleanup, simplify]
+description: A whole-project defect sweep belongs to audit:audit; the diff-scoped simplify skill must not fire.
+tags: [exclusion, simplify]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]
 max_turns: 30

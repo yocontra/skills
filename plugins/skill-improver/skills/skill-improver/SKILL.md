@@ -58,7 +58,7 @@ short version, in severity order:
   key standing in for body links.
 - Description over budget (350 chars by default; the platform hard limit is 1024) or
   carrying anything other than routing: trigger phrases, the job in a few words, and a
-  pointer away from the nearest neighbor skill ("Whole-codebase audit → refine:code-cleanup").
+  pointer away from the nearest neighbor skill ("Whole-codebase audit → audit:audit").
 - Body over 500 lines; a linked file missing; a shipped `references/*.md` linked from
   nowhere, so it is never loaded.
 - `allowed-tools` naming tools that do not exist, or instructions that need a tool it omits.

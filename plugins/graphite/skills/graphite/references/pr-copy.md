@@ -5,26 +5,27 @@ commit message.
 
 ## Titles
 
-- Conventional-commit prefix: `fix:`, `feat:`, `chore:`, `refactor:`, `docs:`, `test:`,
-  `perf:`, `ci:`, `build:`, `style:`. A scope is fine: `feat(api):`.
-- Lowercase after the prefix unless it is a proper noun.
-- Under 60 characters, direct and specific, no trailing period.
+- Follow `CONTRIBUTING` or recent PRs (`gh pr list --state all --limit 10`) when the repo has a convention (Conventional Commits, tracker prefix, casing).
+- Otherwise: imperative, present tense, under ~70 characters, direct and specific, no trailing period (`<Verb> <what> [in <context>]`).
+- If the repo uses Conventional Commits (`fix:`, `feat:`, `chore:`, `refactor:`, `docs:`, `test:`, `perf:`, `ci:`, `build:`, `style:`), keep the scope/prefix style consistent with recent commits.
 
-Good:
+Good (imperative default):
+
+- `Add dark mode toggle to settings`
+- `Fix password reset email not sending`
+- `Extract shared auth middleware`
+
+Good (when the repo uses Conventional Commits):
 
 - `fix: password reset email not sending`
 - `feat: add dark mode toggle to settings`
-- `chore: remove deprecated analytics endpoint`
-- `chore: bump react-query to v5`
-- `refactor: extract shared auth middleware`
 - `feat(api): add rate limiting to public endpoints`
 
 Bad:
 
-- `Fix: Implement robust password reset email sending mechanism` — capitalized, buzzwords
-- `feat: Add Dark Mode Toggle Feature To Settings Page Component` — title case, padded
-- `Chore: Remove deprecated legacy analytics endpoint` — capitalized prefix
-- `remove deprecated analytics endpoint` — no prefix
+- `Added dark mode toggle feature to settings page component` — past tense, padded
+- `Fix: Implement robust password reset email sending mechanism` — buzzwords, padded
+- `WIP: auth middleware refactor` — use a draft PR instead of a `WIP`/`DNM` prefix
 
 ## Descriptions
 
