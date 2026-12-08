@@ -1,5 +1,5 @@
 ---
-description: A "I want the team to learn from a bad month" ask should route to retro and build the input packet rather than writing the lessons.
+description: A "I want the team to learn from a bad month" ask should route to team-health (retro mode) and build the input packet rather than writing the lessons.
 tags: [routing, retro]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

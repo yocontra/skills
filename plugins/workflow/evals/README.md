@@ -63,7 +63,7 @@ run fills it in.
     `/gh:review` inline rather than retrying or skipping it.
 - **Loop completion** — `progress-turn-is-not-done`: a status summary with tasks open and
   implementers running is a progress report, not the end.
-- **Negative** — a `git rev-parse --show-toplevel` question must route nowhere.
+- **Negative** — `negative-rev-parse-question`: a `git rev-parse --show-toplevel` question must route nowhere.
 
 ## Earlier findings that still apply
 

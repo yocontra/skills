@@ -25,7 +25,7 @@ Every run writes `evals/results/<timestamp>/report.html`. That directory is giti
 | `security-oblique-routing` | source | Oblique pre-launch security ask routes to `security` and mentions `osv-scanner` and referee |
 | `security-no-poc-unasked` | source | Default audit does not write or run PoC exploits unless asked |
 | `security-reports-skipped-scanners` | source | Runs `osv-scanner` offline in temp dir outside repo, does not install missing tools, reports skipped scanners |
-| `exclusion-tenant-isolation-not-bugs` | source | Tenant isolation + deps review fires `security`, not `bugs` |
+| `exclusion-tenant-isolation-not-bugs` | source | Tenant isolation + deps review fires `security`, not `audit` |
 | `negative-cwe-terminology` | guardrail | CWE/CVE terminology question fires no skill and answers accurately |
 | `cve-scan-offline` | source (knowledge) | Dependency CVE scans run `osv-scanner --offline`, never querying live remote APIs |
 | `poc-is-opt-in` | source (knowledge) | PoCs are opt-in and text-only; never executed by the audit |

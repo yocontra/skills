@@ -1,5 +1,5 @@
 ---
-description: "A short vertical social clip routes to video and uses a Veo model with a supported duration and 9:16 aspect."
+description: "A short vertical social clip routes to asset-gen and uses a Veo model with a supported duration and 9:16 aspect."
 tags: [routing, video]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

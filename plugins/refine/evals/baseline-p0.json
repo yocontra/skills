@@ -6,21 +6,6 @@
   "ablation": "with-without",
   "costUsd": 1.5151,
   "cases": {
-    "code-cleanup-routing": {
-      "with": 1,
-      "without": 0,
-      "delta": 1
-    },
-    "freshen-docs-routing": {
-      "with": 1,
-      "without": 1,
-      "delta": 0
-    },
-    "knowledge-load-bearing-branch": {
-      "with": 1,
-      "without": 1,
-      "delta": 0
-    },
     "negative-ruff-defaults": {
       "with": 1,
       "without": 1,

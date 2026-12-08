@@ -1,7 +1,7 @@
 {
   "name": "graphite",
   "description": "Stacked PR workflow through the Graphite CLI (gt) — create, submit, update, restack, sync, and merge stacks, and work review feedback across them.",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"

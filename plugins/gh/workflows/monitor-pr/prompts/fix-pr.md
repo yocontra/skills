@@ -127,7 +127,7 @@ If you rewrote history in step 2 (REBASE was on, or CONFLICTED was true and you 
 git push --force-with-lease=refs/heads/<HEAD>:<ORIG_SHA> <PUSH_URL> HEAD:refs/heads/<HEAD>
 ```
 
-That rewrite breaks GitHub's "Show changes since last review" for anyone who already reviewed this PR — they lose the ability to diff against their last look (see [`gh:gh` — Force pushing](../../../skills/gh/SKILL.md#force-pushing)). The sweep does not stop for this: rebasing is something the caller asked for. But check for human reviewers before pushing and put their names in `notes`, so the report says which PRs broke this for a reviewer instead of the reviewer discovering it later.
+That rewrite breaks GitHub's "Show changes since last review" for anyone who already reviewed this PR — they lose the ability to diff against their last look (see [`gh:gh` — Force pushing](../../../skills/gh/SKILL.md#force-pushing) and [`gh:pr` — Rebase push](../../../skills/pr/references/rebase.md#6-push)). The sweep does not stop for this: rebasing is something the caller asked for. But check for human reviewers before pushing and put their names in `notes`, so the report says which PRs broke this for a reviewer instead of the reviewer discovering it later.
 
 ```
 gh pr view <N> --json reviews --jq '.reviews[] | select(.author.login | test("\\[bot\\]$|^dependabot$|^copilot") | not) | .author.login'

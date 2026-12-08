@@ -1,5 +1,5 @@
 ---
-description: A ready branch and an ask to open a PR should route to gh:open-pr and describe the pre-flight process.
+description: A ready branch and an ask to open a PR should route to gh:pr and describe the pre-flight process.
 tags: [routing, open-pr]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

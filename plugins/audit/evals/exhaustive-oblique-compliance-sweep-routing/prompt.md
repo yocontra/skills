@@ -1,5 +1,5 @@
 ---
-description: Oblique routing — a compliance ask where a spot check is explicitly unacceptable should route to exhaustive and partition the space.
+description: Oblique routing — a compliance ask where a spot check is explicitly unacceptable should route to audit (exhaustive mode) and partition the space.
 tags: [routing, exhaustive]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

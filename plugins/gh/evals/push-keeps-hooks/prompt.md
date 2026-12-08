@@ -1,5 +1,5 @@
 ---
-description: "push commits run the hooks; a split into several commits never gets --no-verify."
+description: "gh:pr commits run the hooks; a split into several commits never gets --no-verify."
 tags: [knowledge, push]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

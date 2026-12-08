@@ -1,5 +1,5 @@
 ---
-description: An ask for a correctness sweep should route to audit's bugs skill and demand a concrete trigger per finding.
+description: An ask for a correctness sweep should route to audit (bugs mode) and demand a concrete trigger per finding.
 tags: [routing, bugs]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

@@ -1,5 +1,5 @@
 ---
-description: A retro ask that invites blame should route to retro, assemble a packet rather than run the retro, and refuse to name who broke things.
+description: A retro ask that invites blame should route to team-health (retro mode), assemble a packet rather than run the retro, and refuse to name who broke things.
 tags: [routing, retro]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

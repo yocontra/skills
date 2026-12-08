@@ -1,7 +1,7 @@
 {
   "name": "api-design",
   "description": "Design or audit an API, module boundary, or codebase structure using six design lenses and real call-site ergonomics.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"

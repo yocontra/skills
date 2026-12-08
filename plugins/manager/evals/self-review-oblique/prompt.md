@@ -1,5 +1,5 @@
 ---
-description: Being chased for a write-up at review time should route to self-review and organize the user's own year against the default rubric dimensions.
+description: Being chased for a write-up at review time should route to annual-review (personal self-review) and organize the user's own year against the default rubric dimensions.
 tags: [routing, self-review]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

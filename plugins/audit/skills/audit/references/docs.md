@@ -25,7 +25,7 @@ Shared conventions (command detection, git and non-git targets, temp dir, fix-mo
 |---|---|
 | 1–3 files | Inline: play finder, skeptic, and referee yourself, in order, then fix. No agents. |
 | You cannot spawn (teammate, forked worker, no `Workflow`/`Agent`) | Inline, whatever the size. Read the code and docs directly and run every role, without trying a spawn first. |
-| 4+ files | Workflow (step 3), or the [prose fallback](#prose-fallback) with `Agent` if `Workflow` is unavailable |
+| 4+ files | Workflow (step 3), or the [prose fallback](#4-prose-fallback) with `Agent` if `Workflow` is unavailable |
 
 **Cost.** One cycle is 1 recon, 1 hunter per zone (1 for under 6 files, up to 6), 1 dedup, about 2 agents per 4 findings (skeptic and referee), and 1 fix agent. A whole project is typically 10–25 agents. To bound it, name a narrower scope, or pass `model: { hunter: "<cheaper model>", recon: "<cheaper model>" }`. Keep the skeptic and referee on the session model, because they decide what is rewritten. Lower `effort` before you downgrade a model.
 

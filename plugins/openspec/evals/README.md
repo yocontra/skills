@@ -20,7 +20,7 @@ in the hand-written `skills/openspec/SKILL.md`.
 | Case | Asserts |
 |------|---------|
 | `propose-routing` | "Propose a change to add X" loads `openspec` and names `openspec new change`. |
-| `explore-routing` | "Think this through with me first" loads `openspec` and writes no code or proposal. |
+| `explore-routing` | "Before we open an OpenSpec change ... explore the options with you first" loads `openspec` and writes no code or proposal. |
 | `apply-routing` | "Start implementing its tasks" loads `openspec`. |
 | `update-routing` | "Revise the change's plan" loads `openspec`. |
 | `sync-routing` | "Sync the delta specs, do not archive" loads `openspec`. |

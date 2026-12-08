@@ -1,5 +1,5 @@
 ---
-description: Writing up the year for the group is the team's rollup, not the user's own self-review; self-review must not fire.
+description: Writing up the year for the group routes to annual-review in team-rollup mode, not personal self-review.
 tags: [exclusion, yearly-rollup, self-review]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

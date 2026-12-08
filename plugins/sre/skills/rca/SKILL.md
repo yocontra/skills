@@ -1,7 +1,7 @@
 ---
 name: rca
 effort: medium
-description: Author a post-incident review (PIR), postmortem, or root cause analysis (RCA) by pulling incident data, drafting with marked assumptions, and filing CAs; also create or audit onboarding-first, anti-drift service runbooks. Writes Markdown into the repo by default. Live PagerDuty/Sentry/Splunk ops → sre:ops.
+description: Author a post-incident review (PIR), postmortem, or root cause analysis (RCA) by pulling incident data, drafting with marked assumptions, and filing CAs; also create or audit onboarding-first, anti-drift service runbooks (every link masked, never raw URLs). Writes Markdown into the repo by default. Live PagerDuty/Sentry/Splunk ops → sre:ops.
 ---
 
 $ARGUMENTS

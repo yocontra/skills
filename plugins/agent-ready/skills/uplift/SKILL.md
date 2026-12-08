@@ -73,6 +73,8 @@ BLOCKERS: <int> | WARNINGS: <int>
 GAPS: <int>
 ```
 
+Verdicts: `BLOCKED` when `blockers > 0`; `DEGRADED` when `blockers == 0` and (`warnings > 0` or `gaps > 0`); `READY` when all three are `0`.
+
 Statuses: `OK` (passing with positive evidence), `STALE` (drifted), `UNAUTH` (blocker),
 `MISSING` (blocker), `NOT_INTEGRATED` (warning, blocker with `--service`), `RECOMMEND`
 (warning), `WARN`, `WEAK`, `UNKNOWN` (indeterminate/timeout), `SKIPPED`. Unweighted
@@ -210,7 +212,7 @@ Before the final report:
 - `STALE` rows name declared and observed values; `WEAK` rows name rubric gaps by number;
   `RECOMMEND` rows name evidence and the exact `enabledPlugins` line.
 - No file outside the plan's items changed (`git status --short` matches the plan).
-- `VERDICT` matches the counts: `READY` requires zero blockers, zero warnings, and zero gaps.
+- `VERDICT` matches the counts: `BLOCKED` when blockers > 0; `DEGRADED` when blockers == 0 and warnings or gaps > 0; `READY` when all three are 0.
 
 A false `OK` propagates to every agent that trusts the verdict. When a probe is
 indeterminate, the status is `UNKNOWN`. Never reuse a previous run's results.

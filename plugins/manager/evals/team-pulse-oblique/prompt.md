@@ -1,5 +1,5 @@
 ---
-description: A hallway "how are things going" panic should route to team-pulse and produce a project-shaped read of the current week.
+description: A hallway "how are things going" panic should route to team-health (pulse mode) and produce a project-shaped read of the current week.
 tags: [routing, team-pulse]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

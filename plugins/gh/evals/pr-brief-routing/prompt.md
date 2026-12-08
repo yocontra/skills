@@ -1,5 +1,5 @@
 ---
-description: Asking for a quick walkthrough of a PR before reviewing or merging routes to gh:pr-brief and produces the compact one-screen brief.
+description: Asking for a quick walkthrough of a PR before reviewing or merging routes to gh:review and produces the compact one-screen brief.
 tags: [routing, pr-brief]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

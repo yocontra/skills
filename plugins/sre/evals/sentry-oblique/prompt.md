@@ -1,6 +1,6 @@
 ---
 description: Grouping a production stacktrace and resolving it routes to sre:ops (Sentry).
-tags: [routing, sentry, oblique, exclusion]
+tags: [routing, sentry, oblique]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]
 max_turns: 30

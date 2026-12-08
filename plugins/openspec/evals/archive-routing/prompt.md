@@ -1,5 +1,5 @@
 ---
-description: Archiving a finished change routes to openspec-archive-change and runs openspec archive.
+description: Archiving a finished change routes to openspec and runs openspec archive.
 tags: [routing, archive]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

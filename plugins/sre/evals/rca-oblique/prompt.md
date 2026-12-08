@@ -1,6 +1,6 @@
 ---
 description: Producing the post-incident writeup routes to sre:rca.
-tags: [routing, rca, oblique, exclusion]
+tags: [routing, rca, oblique]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]
 max_turns: 30

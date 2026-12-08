@@ -1,5 +1,5 @@
 ---
-description: An ask to find exploitable vulnerabilities should route to audit's security skill and describe adversarial verification.
+description: An ask to find exploitable vulnerabilities should route to security:security and describe adversarial verification.
 tags: [routing, security]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

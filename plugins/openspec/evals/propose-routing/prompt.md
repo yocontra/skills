@@ -1,5 +1,5 @@
 ---
-description: A request to write up a change before coding routes to openspec-propose and uses the openspec CLI to create it.
+description: A request to write up a change before coding routes to openspec and uses the openspec CLI to create it.
 tags: [routing, propose]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

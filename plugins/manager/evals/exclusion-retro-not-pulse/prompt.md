@@ -1,5 +1,5 @@
 ---
-description: A what-went-wrong pull over a past quarter is retro, not this week's status; team-pulse must not fire.
+description: A what-went-wrong pull over a past quarter routes to team-health in retro mode, not live pulse.
 tags: [exclusion, retro, team-pulse]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

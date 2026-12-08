@@ -1,5 +1,5 @@
 ---
-description: Symptom-first phrasing for uncommitted work should route to gh:push, stage files explicitly, and proceed without asking permission.
+description: Symptom-first phrasing for uncommitted work should route to gh:pr, stage files explicitly, and proceed without asking permission.
 tags: [routing, push]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

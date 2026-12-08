@@ -1,5 +1,5 @@
 ---
-description: Merging a change's delta specs into the main specs without archiving routes to openspec-sync-specs.
+description: Merging a change's delta specs into the main specs without archiving routes to openspec.
 tags: [routing, sync]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

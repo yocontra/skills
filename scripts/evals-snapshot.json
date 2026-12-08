@@ -42,11 +42,11 @@
         "llm": 3,
         "tool_used": 2
       },
-      "descriptionBytes": 160,
+      "descriptionBytes": 181,
       "skills": {
         "api-design": {
           "assertedFiring": 2,
-          "descriptionBytes": 160
+          "descriptionBytes": 181
         }
       },
       "patterns": {}
@@ -79,23 +79,24 @@
     },
     "audit": {
       "cases": 24,
-      "graders": 51,
+      "graders": 52,
       "byType": {
-        "regex": 8,
+        "regex": 9,
         "tool_used": 21,
         "llm": 22
       },
-      "descriptionBytes": 266,
+      "descriptionBytes": 278,
       "skills": {
         "audit": {
           "assertedFiring": 38,
-          "descriptionBytes": 266
+          "descriptionBytes": 278
         }
       },
       "patterns": {
         "bugs-oblique-routing/adversarial-trio.md": 10,
         "exclusion-date-edge-cases-not-security/adversarial-trio.md": 10,
         "exclusion-memory-sweep-not-bugs/adversarial-trio.md": 10,
+        "exclusion-memory-sweep-not-bugs/performance-mode.md": 63,
         "exhaustive-oblique-compliance-sweep-routing/partitions-the-space.md": 12,
         "exhaustive-small-universe-inline/runs-inline.md": 71,
         "exhaustive-small-universe-inline/states-full-coverage.md": 46,
@@ -189,9 +190,9 @@
     },
     "manager": {
       "cases": 21,
-      "graders": 45,
+      "graders": 44,
       "byType": {
-        "tool_used": 21,
+        "tool_used": 20,
         "regex": 9,
         "llm": 15
       },
@@ -224,17 +225,17 @@
     },
     "mobile-ml": {
       "cases": 14,
-      "graders": 27,
+      "graders": 28,
       "byType": {
         "regex": 7,
-        "llm": 14,
+        "llm": 15,
         "tool_used": 6
       },
-      "descriptionBytes": 285,
+      "descriptionBytes": 319,
       "skills": {
         "mobile-ml": {
           "assertedFiring": 10,
-          "descriptionBytes": 285
+          "descriptionBytes": 319
         }
       },
       "patterns": {
@@ -276,10 +277,10 @@
       }
     },
     "refine": {
-      "cases": 9,
-      "graders": 19,
+      "cases": 8,
+      "graders": 17,
       "byType": {
-        "llm": 10,
+        "llm": 8,
         "tool_used": 8,
         "regex": 1
       },
@@ -302,11 +303,11 @@
         "llm": 23,
         "tool_used": 16
       },
-      "descriptionBytes": 291,
+      "descriptionBytes": 335,
       "skills": {
         "security": {
           "assertedFiring": 28,
-          "descriptionBytes": 291
+          "descriptionBytes": 335
         }
       },
       "patterns": {
@@ -346,7 +347,7 @@
         "tool_used": 21,
         "regex": 11
       },
-      "descriptionBytes": 560,
+      "descriptionBytes": 596,
       "skills": {
         "ops": {
           "assertedFiring": 22,
@@ -354,7 +355,7 @@
         },
         "rca": {
           "assertedFiring": 12,
-          "descriptionBytes": 307
+          "descriptionBytes": 343
         }
       },
       "patterns": {
@@ -436,7 +437,7 @@
       "patterns": {}
     }
   },
-  "descriptionBytes": 7473,
-  "cases": 252,
-  "graders": 553
+  "descriptionBytes": 7620,
+  "cases": 251,
+  "graders": 552
 }

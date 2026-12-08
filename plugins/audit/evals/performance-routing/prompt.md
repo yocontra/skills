@@ -1,5 +1,5 @@
 ---
-description: An ask about slowness and bottlenecks should route to audit's performance skill and keep findings grounded in realistic scale.
+description: An ask about slowness and bottlenecks should route to audit (performance mode) and keep findings grounded in realistic scale.
 tags: [routing, performance]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

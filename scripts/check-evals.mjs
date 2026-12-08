@@ -104,11 +104,25 @@ function skillNames(pluginDir) {
   return names
 }
 
+/** Valid skill and command names declared by a plugin directory. */
+function pluginTargets(pluginDir) {
+  const names = [...skillNames(pluginDir)]
+  const cmdsDir = path.join(pluginDir, 'commands')
+  if (existsSync(cmdsDir)) {
+    for (const f of readdirSync(cmdsDir)) {
+      if (f.endsWith('.md')) names.push(f.slice(0, -3))
+    }
+  }
+  return new Set(names)
+}
+
 /** Validate one case directory. Returns the skill names its graders assert on. */
 function checkCase(rel, caseDir) {
   const asserted = new Set()
   const promptFile = path.join(caseDir, 'prompt.md')
   const caseYaml = path.join(caseDir, 'case.yaml')
+  const defaultPluginDir = path.resolve(caseDir, '..', '..')
+  const loadedPluginDirs = [defaultPluginDir]
 
   if (!existsSync(promptFile) && !existsSync(caseYaml)) {
     err(`${rel}: neither prompt.md nor case.yaml`)
@@ -126,9 +140,19 @@ function checkCase(rel, caseDir) {
       }
       if (!fm.body.trim()) err(`${rel}/prompt.md: empty prompt body`)
       if (fm.keys.plugins) {
-        const target = path.resolve(caseDir, unquote(fm.keys.plugins.replace(/[[\]"']/g, '')))
-        if (!existsSync(path.join(target, '.claude-plugin', 'plugin.json'))) {
-          err(`${rel}/prompt.md: plugins path "${fm.keys.plugins}" does not resolve to a plugin`)
+        loadedPluginDirs.length = 0
+        const entries = fm.keys.plugins
+          .replace(/^\[|\]$/g, '')
+          .split(',')
+          .map((s) => unquote(s.trim()))
+          .filter(Boolean)
+        for (const entry of entries) {
+          const target = path.resolve(caseDir, entry)
+          if (!existsSync(path.join(target, '.claude-plugin', 'plugin.json'))) {
+            err(`${rel}/prompt.md: plugins path "${entry}" does not resolve to a plugin`)
+          } else {
+            loadedPluginDirs.push(target)
+          }
         }
       }
 
@@ -202,11 +226,37 @@ function checkCase(rel, caseDir) {
     if (!isSkillGrader) scorable++
 
     if (isSkillGrader && fm.keys.input_match) {
-      for (const m of unquote(fm.keys.input_match).matchAll(/([a-z0-9][a-z0-9-]*)"?\s*$/gi)) {
+      const rawMatch = unquote(fm.keys.input_match)
+      const candidates = new Set()
+      for (const m of rawMatch.matchAll(/([a-z0-9][a-z0-9-]*)"?\s*$/gi)) {
         asserted.add(m[1])
+        candidates.add(m[1])
       }
-      const tail = unquote(fm.keys.input_match).match(/\)\?([a-z0-9-]+)"/i)
-      if (tail) asserted.add(tail[1])
+      const tail = rawMatch.match(/\)\?([a-z0-9-]+)"/i)
+      if (tail) {
+        asserted.add(tail[1])
+        candidates.add(tail[1])
+      }
+      const altTail = rawMatch.match(/\(\?:([^)]+)\)"?\s*$/)
+      if (altTail) {
+        for (const alt of altTail[1].split('|')) {
+          const clean = alt.trim()
+          if (/^[a-z0-9][a-z0-9-]*$/i.test(clean)) {
+            asserted.add(clean)
+            candidates.add(clean)
+          }
+        }
+      }
+      const isNegative = String(fm.keys.max ?? '').trim() === '0'
+      if (!isNegative && candidates.size > 0 && loadedPluginDirs.length > 0) {
+        const valid = new Set()
+        for (const pdir of loadedPluginDirs) {
+          for (const t of pluginTargets(pdir)) valid.add(t)
+        }
+        if (![...candidates].some((c) => valid.has(c))) {
+          err(`${graderLabel}: positive Skill grader matches [${[...candidates].join(', ')}], none of which exist in loaded plugins`)
+        }
+      }
     }
   }
 

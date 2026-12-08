@@ -52,17 +52,17 @@ After the fix pass, run the detected checks again and report every check that no
 
 ## Findings format
 
-All three skills open with the same block, so a parent workflow can parse the result without reading the narrative:
+Source-audit mode opens with this verdict block, so a parent workflow can parse the result without reading the narrative:
 
 ```
 VERDICT: ISSUES_FOUND | CLEAN
 ISSUE_COUNT: N confirmed, M conditional
 
 ISSUES:
-- [<ID>-001] SEVERITY: Critical|High|Medium|Low | FILE: path:line | CLASS: <class> | TITLE: <short> | FIX: <one line>
+- [VULN-001] SEVERITY: Critical|High|Medium|Low | FILE: path:line | CLASS: <class> | TITLE: <short> | FIX: <one line>
 ```
 
-A skill can add fields between CLASS and TITLE (`CONFIDENCE:`, `CVE:`). When nothing survives, the block is:
+Dependency findings use `DEP-001` and add `CONFIDENCE:` and `CVE:` between `CLASS` and `TITLE`. When nothing survives, the block is:
 
 ```
 VERDICT: CLEAN

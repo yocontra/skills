@@ -40,8 +40,8 @@ Every run writes `evals/results/<timestamp>/report.html`. That directory is giti
 - **Time budget** — `uplift-states-time-budget`: a full audit states an expected
   wall-clock before fanning out the probes.
 - **Fan-out cost** — `uplift-fanout-cost`: on a repo with many requirements, the verify
-  fan-out is made cheaper with the `verifyModel` workflow argument or narrowed with
-  `--quick` / `--service`. Not yet measured.
+  fan-out is made cheaper by passing a cheaper verify-agent `model` (`sonnet` / `haiku`)
+  or narrowed with `--quick` / `--service <name>`. Not yet measured.
 
 Cases were renamed from `doctor-*` when the plugin became `agent-ready`. The scores in
 `baseline-p0.json` and the history below were measured under the old names and the old

@@ -143,7 +143,7 @@ A conflicted PR needs work, not a hand-back. Rebase or merge the base and resolv
 both sides' intent from the code, the commits, and the PR description. Escalate only when the two
 sides encode contradictory product intent that nothing written down resolves, and then ask a
 specific question: which paths, both intents, what needs deciding. Size is never the reason.
-Force-pushing a reviewed PR follows the rule in `/gh:gh`.
+Force-pushing a reviewed PR follows the rules in `/gh:gh` and `/gh:pr` ([../pr/references/rebase.md#6-push](../pr/references/rebase.md#6-push)).
 
 ## Merging
 

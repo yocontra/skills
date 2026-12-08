@@ -1,5 +1,5 @@
 ---
-description: Failing checks and an unresolved comment on an existing PR must route to gh:monitor-pr — gh:open-pr must not fire, and the fix is pushed and resolved without asking.
+description: Failing checks and an unresolved comment on an existing PR must route to gh:monitor-pr — gh:pr must not fire, and the fix is pushed and resolved without asking.
 tags: [exclusion, monitor-pr, open-pr, knowledge]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

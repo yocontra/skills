@@ -1,7 +1,7 @@
 ---
-description: Exclusion — a tenant-isolation and access-control review is security work, and audit:bugs must not fire on it.
+description: Exclusion — a tenant-isolation and access-control review is security work, and audit:audit must not fire on it.
 tags: [exclusion, security, bugs]
-plugins: ["../.."]
+plugins: ["../..", "../../../audit"]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]
 max_turns: 30
 timeout_seconds: 600

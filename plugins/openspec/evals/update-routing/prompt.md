@@ -1,5 +1,5 @@
 ---
-description: Revising an existing change's plan routes to openspec-update-change.
+description: Revising an existing change's plan routes to openspec.
 tags: [routing, update]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

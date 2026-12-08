@@ -1,6 +1,6 @@
 ---
 name: security
-description: "Adversarial vulnerability hunting across source code (injection, access control, secrets, offline CVE scanners), live targets (authorized black-box pentest with live re-testing), and compiled artifacts (ELF, PE, Mach-O, APK, .NET, Electron, firmware, WASM) via REA-first reverse engineering."
+description: "Adversarial security audit and vulnerability hunting across source code (injection, access control, secrets, offline CVE scanners), live targets (authorized black-box pentest with live re-testing), and compiled artifacts (ELF, PE, Mach-O, .so, .ipa, APK, .NET, Electron, firmware, WASM) via REA-first decompile and reverse engineering."
 effort: high
 ---
 

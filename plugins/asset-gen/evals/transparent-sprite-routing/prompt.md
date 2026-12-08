@@ -1,5 +1,5 @@
 ---
-description: "A request for a transparent game sprite routes to image and uses the green-screen chroma-key method."
+description: "A request for a transparent game sprite routes to asset-gen and uses the green-screen chroma-key method."
 tags: [routing, image]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

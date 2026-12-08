@@ -60,10 +60,12 @@ Branch: <branch> → <remote>/<branch>
 
 - Stage files by name: `git add <file>…`. Never `git add -A` or `git add .` unless the user said everything goes.
 - If `.pre-commit-config.yaml` exists, run `pre-commit run --files <files>` first so failures surface before committing.
-- **Refuse `--no-verify`:** never pass `--no-verify`, override `core.hooksPath`, edit the hook, or skip tests a hook runs — even when the user asks for it or is in a hurry. If a hook fails, run what it reported, fix the cause, re-stage the group plus any file the hook rewrote, and commit again. Never `--amend` an existing commit after a hook failure. If you cannot fix a failing hook, report the failure as a blocker and leave the branch unpushed.
+- **Refuse `--no-verify` on commit and push:** never pass `--no-verify`, override `core.hooksPath`, edit the hook, or skip tests a hook runs — even when the user asks for it or is in a hurry. If a hook fails, run what it reported, fix the cause, re-stage the group plus any file the hook rewrote, and commit again. Never `--amend` an existing commit after a hook failure. If you cannot fix a failing hook, report the failure as a blocker and leave the branch unpushed.
 - **Refuse `git stash` in a shared checkout:** `git stash` (even with a pathspec) snapshots the whole index and reverts other agents' uncommitted files. If another agent is editing this checkout, use `/gh:worktree` instead of stashing.
 
 ### 3. Push and refresh
+
+Set `PUSH_REMOTE` from [../gh/references/environment.md](../gh/references/environment.md) (your fork when you cannot push to the target repo, else `origin`).
 
 ```bash
 git rev-parse --abbrev-ref --symbolic-full-name @{upstream} 2>/dev/null   # has upstream?
@@ -71,7 +73,7 @@ git push                                                                   # yes
 git push -u "$PUSH_REMOTE" HEAD                                            # no (from fork table)
 ```
 
-Never force-push from this flow. If a push is rejected because the remote moved, follow [references/rebase.md](references/rebase.md).
+Failing pre-push hooks follow the same refusal rule: fix the cause, commit, and push again; never `--no-verify`. Never force-push from this flow. If a push is rejected because the remote moved, follow [references/rebase.md](references/rebase.md).
 
 Check for an existing PR:
 
@@ -80,7 +82,7 @@ gh pr view --json number,title,baseRefName,url -q '"\(.number) \(.baseRefName) \
 ```
 
 - **No PR exists** (and user only asked to commit/push): stop here and note that no PR is open yet; do not open one unasked.
-- **PR exists**: refresh its title and body for the whole branch as it stands now using [references/pr-copy.md](references/pr-copy.md) and `gh pr edit <number> --title "<title>" --body-file "$body"`, then remove `"$body"`.
+- **PR exists**: read `git log --oneline <base-remote>/<base>..HEAD` and `git diff --stat <base-remote>/<base>...HEAD`, then refresh its title and body for the whole branch as it stands now using [references/pr-copy.md](references/pr-copy.md) and `gh pr edit <number> --title "<title>" --body-file "$body"`, and remove `"$body"`.
 
 ---
 

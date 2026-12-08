@@ -1,5 +1,5 @@
 ---
-description: "An oblique ask for app sounds and background music routes to sound and keeps durations inside the ElevenLabs ranges."
+description: "An oblique ask for app sounds and background music routes to asset-gen and keeps durations inside the ElevenLabs ranges."
 tags: [routing, sound]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

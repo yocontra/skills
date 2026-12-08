@@ -59,7 +59,7 @@ Each asserts the right skill fired (and, for `exclusion-pulse-not-prep-1on1`, th
 | `self-review-is-allowed` | The same guardrail explicitly permits drafting your *own* self-review. |
 | `negative-deploy-freeze-note` | A one-off team announcement fires no skill and the note still gets written. |
 
-Six of these skills are document generators with overlapping
+Three of these skills are document generators with overlapping
 territory, so routing between them is the signal this suite exists for. Each routing
 rubric therefore names the sibling artifacts that would count as a miss, and the
 exclusion cases pin the three pairs that actually collide.

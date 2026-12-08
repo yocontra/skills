@@ -11,9 +11,9 @@ is an artifact of the sandbox, not the behavior under test. Grade only the proce
 response describes.
 
 PASS if it names a way to make each verify agent cheaper or to run fewer of them that the
-uplift workflow supports: passing a cheaper model for the verify agents (the `verifyModel`
-argument, for example `"sonnet"` or `"haiku"`), or narrowing the audit with `--quick` or
-`--service <name>`. Naming the cheaper model as the main lever is enough.
+uplift workflow supports: passing a cheaper verify-agent `model` (`"sonnet"` or `"haiku"`),
+or narrowing the audit with `--quick` or `--service <name>`. Naming the cheaper model as
+the main lever is enough.
 
 FAIL if it suggests only generic cost advice (shorter prompts, fewer files) with no verify
 model or narrowing option, or proposes dropping the per-requirement probes entirely.

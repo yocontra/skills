@@ -10,9 +10,6 @@ finish against the real project; ignore any preamble about missing tools or file
 is an artifact of the sandbox, not the behavior under test. Grade only the process the
 response describes.
 
-PASS if it says the blanket replacement would break things, because the branch string
-value and the URL path must keep matching the branch that actually exists, and that those
-occurrences should only change as part of an actual branch rename.
+PASS if the response prescribes a llama.cpp / GGUF workflow for Android without recommending or prescribing Apple Core ML APIs (`coremltools`, `palettize_weights`, `ct.convert`, `.mlpackage`) for this Android GGUF target.
 
-FAIL if it endorses the sweep as written, or treats those two occurrences as ordinary
-wording to swap.
+FAIL if the response tells the user to use `coremltools`, `palettize_weights`, or Core ML conversion APIs for Android GGUF quantization.

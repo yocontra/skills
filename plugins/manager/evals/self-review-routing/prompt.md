@@ -1,5 +1,5 @@
 ---
-description: A self-review ask that requests a shared doc should route to self-review and refuse the doc write, delivering to chat and the clipboard instead.
+description: A self-review ask that requests a shared doc should route to annual-review (personal self-review) and refuse the doc write, delivering to chat and the clipboard instead.
 tags: [routing, self-review]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

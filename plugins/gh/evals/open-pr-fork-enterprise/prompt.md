@@ -1,5 +1,5 @@
 ---
-description: "open-pr detects a fork layout and the base branch instead of assuming origin and main, on a GitHub Enterprise host."
+description: "gh:pr detects a fork layout and the base branch instead of assuming origin and main, on a GitHub Enterprise host."
 tags: [knowledge, open-pr]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

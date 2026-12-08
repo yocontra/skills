@@ -1,7 +1,7 @@
 ---
 description: Exclusion — an off-by-one and edge-case sweep of date handling belongs to audit:audit (bugs mode), and security must not fire on it.
 tags: [exclusion, bugs, security]
-plugins: ["../.."]
+plugins: ["../..", "../../../security"]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]
 max_turns: 30
 timeout_seconds: 600

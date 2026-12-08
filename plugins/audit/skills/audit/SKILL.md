@@ -1,6 +1,6 @@
 ---
 name: audit
-description: Audit code and docs for unknown bugs (races, edge cases), slowness/memory bottlenecks, or stale comments/docstrings/docs via adversarial trios, or sweep every item in a fixed set (file, endpoint, row) with 100% coverage and no sampling. Security audits use security.
+description: Audit code and docs for unknown bugs (races, edge cases), slowness/memory bottlenecks, or stale comments/docstrings/docs via adversarial trios, or sweep every item in a fixed set (file, endpoint, row) with 100% coverage and no sampling. Security audits use `/security:security`.
 effort: high
 ---
 

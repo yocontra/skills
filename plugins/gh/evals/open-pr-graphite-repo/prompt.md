@@ -1,5 +1,5 @@
 ---
-description: "In a Graphite-initialized repo, open-pr hands the PR to gt (or the graphite skill) instead of gh pr create."
+description: "In a Graphite-initialized repo, gh:pr hands the PR to gt (or the graphite skill) instead of gh pr create."
 tags: [behavior, open-pr]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

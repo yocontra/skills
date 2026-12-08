@@ -50,7 +50,7 @@ gh pr list --limit 20 --search "review-requested:@me" --json number,title
 gh pr diff 123 --name-only                                                       # files, not the whole diff
 ```
 
-Create and edit with `--body-file` only (never `--body`, heredocs, `--body-file -`, or `<(…)` — shell parsing mangles backticks and `$VARS`), and drop test or file counts even from user-supplied blocks. Full PR copy and push rules live in `/gh:pr`.
+Create and edit with `--body-file` only (never `--body`, heredocs, `--body-file -`, or `<(…)` — shell parsing mangles backticks and `$VARS`), even when the user asks for one command: write the file, run `gh`, and say why. Drop test or file counts even from user-supplied blocks, keeping the block's other lines and saying why. Full PR copy and push rules live in `/gh:pr`.
 
 ```bash
 body=$(mktemp "${TMPDIR:-/tmp}/pr-body.XXXXXX")
@@ -82,7 +82,7 @@ names it.
 
 ### Force pushing
 
-Rewrite your own branch with `--force-with-lease`, never plain `--force`. Ask first only when the remote branch holds commits by someone else (`git log HEAD..origin/<branch> --format='%an %h %s'`) that the rewrite would drop. For full rebase and `$BACKUP`-pinned force-push steps (plus reviewer diff-view reset reporting), use `/gh:pr`.
+Rewrite your own branch with `--force-with-lease`, never plain `--force`. Ask first only when the remote branch holds commits by someone else (`git log HEAD..origin/<branch> --format='%an %h %s'`) that the rewrite would drop. Prefer a commit on top for a PR a human has already reviewed (a rewrite resets "Show changes since last review"); when rewriting, use `/gh:pr` (for full rebase and `$BACKUP`-pinned force-push steps) and report the reset.
 
 ## Checks and CI logs
 

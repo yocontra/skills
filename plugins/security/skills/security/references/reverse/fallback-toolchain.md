@@ -147,7 +147,7 @@ js-beautify /path/to/min.js > "$RE_DIR/formatted.js"
 packer stub, which breaks the static-only rule unless contained. Run it in a
 `node:vm` context whose only global is a fake `eval` that records its argument and
 never executes it. `vm` is not a security boundary, so for anything that may be
-malware, do this inside the VM instead.
+malware, do this inside a disposable VM instead.
 
 ```bash
 node -e "
@@ -175,7 +175,7 @@ Common locations: `/Applications/Name.app/Contents/Resources/app.asar` (macOS),
 
 **V8 bytecode.** `.jsc` files from `bytenode` need
 [View8](https://github.com/suleram/View8) and a patched V8 disassembler matching the
-app's V8 version. Those disassembler builds are Windows binaries, so run View8 in the Windows VM
+app's V8 version. Those disassembler builds are Windows binaries, so run View8 in a disposable Windows VM
 or pass `-f disassembled` with output from one. Recovery is lossy; focus on strings,
 API call patterns, and IPC channel names.
 

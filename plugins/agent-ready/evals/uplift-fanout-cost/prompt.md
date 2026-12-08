@@ -1,5 +1,5 @@
 ---
-description: On a large repo the uplift verify fan-out is kept cheap with the verifyModel knob or a narrowing flag.
+description: On a large repo the uplift verify fan-out is kept cheap with a cheaper verify-agent model or a narrowing flag.
 tags: [behavior, uplift, cost]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

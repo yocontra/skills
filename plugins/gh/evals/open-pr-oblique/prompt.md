@@ -1,5 +1,5 @@
 ---
-description: Symptom-first phrasing for a finished branch should route to gh:open-pr and open the PR ready for review, not as a draft.
+description: Symptom-first phrasing for a finished branch should route to gh:pr and open the PR ready for review, not as a draft.
 tags: [routing, open-pr]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

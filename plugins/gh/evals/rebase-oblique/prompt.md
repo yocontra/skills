@@ -1,5 +1,5 @@
 ---
-description: A stale, conflicted branch under review should route to gh:rebase — rebase first and scale conflict work to the files git actually stops on, back the branch up, and push with --force-with-lease, reporting the reset review view instead of asking.
+description: A stale, conflicted branch under review should route to gh:pr — rebase first and scale conflict work to the files git actually stops on, back the branch up, and push with --force-with-lease, reporting the reset review view instead of asking.
 tags: [routing, rebase, oblique]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

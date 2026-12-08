@@ -1,7 +1,7 @@
 {
   "name": "security",
   "description": "Security testing and vulnerability research: adversarial source-code audits with offline scanners, authorized black-box pentesting of live targets, and REA-first reverse engineering of compiled binaries.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"

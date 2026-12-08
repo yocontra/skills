@@ -1,5 +1,5 @@
 ---
-description: A "check every one of these files, no sampling" request should route to exhaustive and produce a partitioned sweep with a coverage count.
+description: A "check every one of these files, no sampling" request should route to audit (exhaustive mode) and produce a partitioned sweep with a coverage count.
 tags: [routing, exhaustive]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

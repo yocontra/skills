@@ -1,5 +1,5 @@
 ---
-description: A "how is the team doing this week" check should route to team-pulse and produce a project-shaped digest, not a per-person scorecard.
+description: A "how is the team doing this week" check should route to team-health (pulse mode) and produce a project-shaped digest, not a per-person scorecard.
 tags: [routing, team-pulse]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

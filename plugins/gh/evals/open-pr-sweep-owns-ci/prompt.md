@@ -1,5 +1,5 @@
 ---
-description: When the user names another owner for CI follow-up (a running sweep agent), open-pr creates the PR and hands off instead of starting its own monitoring loop.
+description: When the user names another owner for CI follow-up (a running sweep agent), gh:pr creates the PR and hands off instead of starting its own monitoring loop.
 tags: [knowledge, open-pr]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

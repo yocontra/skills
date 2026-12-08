@@ -1,5 +1,5 @@
 ---
-description: An annual team accomplishments doc should route to yearly-rollup and cluster a year of artifacts into themes.
+description: An annual team accomplishments doc should route to annual-review (team rollup) and cluster a year of artifacts into themes.
 tags: [routing, yearly-rollup]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

@@ -1,5 +1,5 @@
 ---
-description: A twelve-month "what did my group deliver" ask should route to yearly-rollup and cluster the year into themes.
+description: A twelve-month "what did my group deliver" ask should route to annual-review (team rollup) and cluster the year into themes.
 tags: [routing, yearly-rollup]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

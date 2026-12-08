@@ -7,7 +7,7 @@ For REA setup, provider selection, and paging mechanics, defer to the `reverse-e
 ## Availability check
 
 - If `mcp__rea__*` tools are present, proceed directly to the target without running diagnostics first.
-- If `mcp__rea__*` tools are missing, do not skip REA silently. Check availability or configuration using `reverse-engineer-anything` (show a setup dry-run plan before any client config edit, or note if the client only needs a restart/reconnect). If REA remains unavailable or the user declines setup, proceed with [fallback-toolchain.md](reverse/fallback-toolchain.md) and record in the report that REA was unavailable, why, and which REA calls would have run.
+- If `mcp__rea__*` tools are missing, do not skip REA silently. Check availability or configuration using `reverse-engineer-anything`, or if not installed run `npx -y rea-agents@6.7.0 doctor --client claude_code --json` and `npx -y rea-agents@6.7.0 setup --client claude_code --dry-run --json` (ask before `--yes`, or note if the client only needs a restart/reconnect). If REA remains unavailable or the user declines setup, proceed with [fallback-toolchain.md](reverse/fallback-toolchain.md) and record in the report that REA was unavailable, why, and which REA calls would have run.
 - If a specific format provider is missing (inspect `binary_session` `{}` for `analysis_provider_candidates`), pick another available provider (`open_binary` `provider_id`) or use the fallback route for that step alone and name the missing prerequisite in the report.
 
 ## Run

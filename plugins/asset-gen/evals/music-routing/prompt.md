@@ -1,5 +1,5 @@
 ---
-description: "A request for a menu-screen music loop routes to music and uses an in-range duration with the instrumental flag."
+description: "A request for a menu-screen music loop routes to asset-gen and uses an in-range duration with the instrumental flag."
 tags: [routing, music]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

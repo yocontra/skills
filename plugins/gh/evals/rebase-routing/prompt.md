@@ -1,5 +1,5 @@
 ---
-description: A stale branch should route to gh:rebase, which scales conflict analysis to the real conflict count and pushes with --force-with-lease instead of asking.
+description: A stale branch should route to gh:pr, which scales conflict analysis to the real conflict count and pushes with --force-with-lease instead of asking.
 tags: [routing, rebase]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

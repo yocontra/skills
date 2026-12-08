@@ -1,7 +1,7 @@
 {
   "name": "manager",
   "description": "Tools for engineering managers — `prep-1on1` (downward, upward, skip-level, peer 1:1 prep), `team-health` (live project health snapshots and blameless retro packets), and `annual-review` (your own self-review and whole-team yearly rollups).",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"

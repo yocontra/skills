@@ -1,5 +1,5 @@
 ---
-description: A mention of 1:1s must not pull prep-1on1 when the ask is the week's team state; team-pulse owns it.
+description: A mention of 1:1s must not pull prep-1on1 when the ask is the week's team state; team-health owns it.
 tags: [exclusion, team-pulse, prep-1on1]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

@@ -1,5 +1,5 @@
 ---
-description: Starting implementation of an approved change routes to openspec-apply-change.
+description: Starting implementation of an approved change routes to openspec.
 tags: [routing, apply]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

@@ -1,5 +1,5 @@
 ---
-description: "A game-prop request routes to 3d-model and runs the Meshy pipeline with credit tracking."
+description: "A game-prop request routes to asset-gen and runs the Meshy pipeline with credit tracking."
 tags: [routing, 3d-model]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

@@ -3,12 +3,12 @@
 What each uplift plan item contains. Plan an item only when an audit row shows the
 gap, and fill it from the repo's evidence, never from assumptions about the stack.
 
-## 1. CLAUDE.md or AGENTS.md
+## 1. CLAUDE.md, AGENTS.md, or GEMINI.md
 
-- If neither exists, create `CLAUDE.md` from [claude-md-template.md](claude-md-template.md).
-  If the repo already has `AGENTS.md` (or a team convention for it), edit that instead;
-  do not create both. A one-line `CLAUDE.md` containing `@AGENTS.md` is enough when other
-  agents read `AGENTS.md`.
+- If none exists, create `CLAUDE.md` from [claude-md-template.md](claude-md-template.md).
+  If the repo already has `AGENTS.md` or `GEMINI.md` (or a team convention for it), edit
+  that instead; do not create a duplicate. A one-line `CLAUDE.md` containing `@AGENTS.md`
+  (or `@GEMINI.md`) is enough when other agents read `AGENTS.md` or `GEMINI.md`.
 - Fill only sections the scan supports: Quick Commands from `dev_loop` verbatim, CI
   pointer from `ci.providers`, Related Repos from sibling evidence. A section with no
   evidence stays `<TODO>` and is listed in the final summary.

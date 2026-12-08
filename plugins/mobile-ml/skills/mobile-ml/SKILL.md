@@ -1,7 +1,7 @@
 ---
 name: mobile-ml
 effort: medium
-description: "On-device mobile ML optimization and quantization for Core ML/ANE (coremltools, split einsum, palettization, stateful KV cache, Foundation Models), Android NPU/GPU/CPU (ExecuTorch QNN/NeuroPilot/Exynos/XNNPACK, LiteRT, LiteRT-LM, ORT Mobile, Gemini Nano), and GGUF, AWQ, GPTQ, or ONNX."
+description: "On-device mobile ML optimization and quantization for Core ML/ANE (coremltools, split einsum, palettization, stateful KV cache, Foundation Models), Android NPU/GPU/CPU (ExecuTorch QNN/NeuroPilot/Exynos/XNNPACK, LiteRT, LiteRT-LM, ORT Mobile, Gemini Nano), GGUF/llama.cpp, AWQ, GPTQ, ONNX, and phone RAM/KV-cache sizing."
 ---
 
 $ARGUMENTS

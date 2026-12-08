@@ -1,5 +1,5 @@
 ---
-description: An ask to commit and push one coherent feature should route to gh:push, ship it as a single commit, and refresh the open PR's description.
+description: An ask to commit and push one coherent feature should route to gh:pr, ship it as a single commit, and refresh the open PR's description.
 tags: [routing, push]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

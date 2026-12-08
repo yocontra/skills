@@ -27,7 +27,7 @@
       "name": "agent-ready",
       "description": "Make any repo agent-ready. `uplift` audits CLIs, auth, MCP servers, env vars, settings.json permissions, CI and CLAUDE.md on macOS or Linux, reports readiness, then applies CLAUDE.md/AGENTS.md, scoped permissions, hooks, MCP config, runnable dev-loop commands, setup docs and .gitignore entries.",
       "source": "./plugins/agent-ready",
-      "version": "0.6.0",
+      "version": "0.6.1",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -48,7 +48,7 @@
       "name": "api-design",
       "description": "Design or audit an API, module boundary, or codebase structure using six design lenses and real call-site ergonomics.",
       "source": "./plugins/api-design",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -85,7 +85,7 @@
       "name": "audit",
       "description": "Adversarial code and doc auditing (bugs, performance, stale docs/comments) with hunter/skeptic/referee trios, plus exhaustive 100%-coverage fixed-set sweeps with a coverage proof. For security audits, use the security plugin.",
       "source": "./plugins/audit",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -110,7 +110,7 @@
       "name": "gh",
       "description": "GitHub CLI suite for github.com and GitHub Enterprise. Full PR workflow: pr (commit, push, open, update, rebase), review (code review + one-screen PR brief), monitor-pr, worktree, plus raw `gh` commands for issues, checks, and GraphQL. Detects host, fork layout, base branch and PR conventions, and cleans up the worktrees, watchers and temp files it creates. Ships pr-watch.sh (block until CI or feedback needs you) and git twig copy-on-write worktrees; a PreToolUse hook seeds ignored installs in worktrees Claude Code makes itself.",
       "source": "./plugins/gh",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -134,7 +134,7 @@
       "name": "graphite",
       "description": "Stacked PR workflow through the Graphite CLI (gt) \u2014 create, submit, update, restack, sync, and merge stacks, and work review feedback across them.",
       "source": "./plugins/graphite",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -152,7 +152,7 @@
       "name": "humanizer",
       "description": "Writing guide for clearer, natural prose \u2014 cuts filler, hedging, buzzwords, and em-dash stacks while keeping technical terms consistent.",
       "source": "./plugins/humanizer",
-      "version": "3.0.0",
+      "version": "3.0.1",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -169,7 +169,7 @@
       "name": "manager",
       "description": "Tools for engineering managers \u2014 `prep-1on1` (downward, upward, skip-level, peer 1:1 prep), `team-health` (live project health snapshots and blameless retro packets), and `annual-review` (your own self-review and whole-team yearly rollups).",
       "source": "./plugins/manager",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -195,7 +195,7 @@
       "name": "mobile-ml",
       "description": "On-device mobile ML optimization and quantization for Core ML/ANE, Android NPUs/GPUs/CPUs (ExecuTorch, LiteRT, LiteRT-LM, ORT Mobile, Gemini Nano), and cross-platform GGUF, AWQ, GPTQ, and ONNX workflows.",
       "source": "./plugins/mobile-ml",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -254,7 +254,7 @@
       "name": "security",
       "description": "Security testing and vulnerability research: adversarial source-code audits with offline scanners, authorized black-box pentesting of live targets, and REA-first reverse engineering of compiled binaries.",
       "source": "./plugins/security",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -289,7 +289,7 @@
       "name": "sre",
       "description": "Site reliability engineering: `ops` for PagerDuty, Sentry, and Splunk operations; `rca` for PIR/RCA authoring, CA filing, and onboarding-first anti-drift service runbooks.",
       "source": "./plugins/sre",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"

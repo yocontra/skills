@@ -62,7 +62,7 @@ _>90 days (likely abandoned — close or revive):_
 - @<login>: <short title> — <N>d (<link>)
 ```
 
-`<state>` indicates *why* it's stuck: `awaiting review`, `awaiting author`, `merge conflict`, `failing CI`. Cap active stuck at 10 (oldest-first) and ancient at 5 examples (plus count). If active count is zero but ancient count is non-zero, still print the section. Stuck PRs are project blockers, not an IC scoreboard; `@<login>` is for ping convenience only.
+`<state>` indicates *why* it's stuck: `awaiting review`, `awaiting author`, `merge conflict`, `failing CI`, `inactive`. Cap active stuck at 10 (oldest-first) and ancient at 5 examples (plus count). If active count is zero but ancient count is non-zero, still print the section. Stuck PRs are project blockers, not an IC scoreboard; `@<login>` is for ping convenience only.
 
 ## Overdue issues
 
