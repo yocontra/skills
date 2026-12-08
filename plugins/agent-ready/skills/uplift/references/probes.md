@@ -246,10 +246,10 @@ Build an explicit list, not just path-string matches:
 
 ## Agent doc adequacy
 
-Check `CLAUDE.md` (or `AGENTS.md`) at the project root against this rubric. Items are numbered in the order they should appear in the document. Each missing section is a sub-finding under a single `Agent doc` row, and the fix references the canonical template at [claude-md-template.md](claude-md-template.md).
+Check `CLAUDE.md` (or `AGENTS.md` / `GEMINI.md`) at the project root against this rubric. Items are numbered in the order they should appear in the document. Each missing section is a sub-finding under a single `Agent doc` row, and the fix references the canonical template at [claude-md-template.md](claude-md-template.md).
 
 1. **Project overview** -- one-paragraph description of what the project is, plus a tech-stack table (Backend / Frontend / Tooling / Infrastructure / Auth), and (when the project deploys to kube) a deployment-cells table mapping each environment to its namespace / cluster / cloud account.
-2. **Project skills** -- table of project-specific skills under `.claude/skills/<name>/SKILL.md`, each row pairing a task description with a skill name. Absence of any `.claude/skills/` directory is itself a sub-finding.
+2. **Project skills** -- table of project-specific skills under `.claude/skills/<name>/SKILL.md` or `.agents/skills/<name>/SKILL.md`, each row pairing a task description with a skill name. Absence of any project skills directory is itself a sub-finding.
 3. **Universal rules** -- numbered code-style invariants ("fail fast", "no Any", "DRY", "no manual retry loops", typing rules per language). Each rule on its own line.
 4. **Git commits** -- repo-specific commit constraints (conventional-commit prefixes, CODEOWNERS gates, required checks).
 5. **Development environment** -- canonical setup commands (`source venv/bin/activate`, `make setup`, `uv sync`) and pinned tools (uv, pyenv, prek versions).
@@ -267,7 +267,7 @@ A `WEAK` row's evidence names every missing rubric item by number (e.g. "rubric:
 
 ### Model currency (existing CLAUDE.md that won't work with the current model)
 
-When `CLAUDE.md` (or `AGENTS.md`) is **present** and pins the agent to Claude models or model-specific API behavior, check that its guidance still works with the model this session runs (`claude --version`, and the running model id). `claude_md.model_refs` carries every `claude-*` id the doc names. Load the `claude-api` skill -- it is the source of truth for which ids are current, deprecated, or retired, and for the migration mapping. Emit a `STALE` sub-finding when the doc:
+When `CLAUDE.md`, `AGENTS.md`, or `GEMINI.md` is **present** and pins the agent to Claude models or model-specific API behavior, check that its guidance still works with the model this session runs (`claude --version`, and the running model id). `claude_md.model_refs` carries every `claude-*` id the doc names. Load the `claude-api` skill -- it is the source of truth for which ids are current, deprecated, or retired, and for the migration mapping. Emit a `STALE` sub-finding when the doc:
 
 - names a **retired** model id (e.g. `claude-3-5-sonnet-*`, `claude-3-opus-*`, `claude-2*`) -- those 404 now, so any command or example that uses them fails, or
 - names a **deprecated** id with a nearer current equivalent, or
@@ -275,11 +275,11 @@ When `CLAUDE.md` (or `AGENTS.md`) is **present** and pins the agent to Claude mo
 
 Evidence names the stale id/parameter and the current replacement (e.g. "CLAUDE.md pins `claude-3-5-sonnet-20241022` (retired) -> <current Sonnet id from the claude-api skill>"). Remediation **updates the existing CLAUDE.md in place** (not a rewrite) -- an uplift plan item (see [uplift-changes.md](uplift-changes.md) section 1), applied in Phase 4, using the `claude-api` skill's migration guide. If the running model can't be determined, mark `UNKNOWN`, not `OK`.
 
-## Project-specific skills (`.claude/skills/`)
+## Project-specific skills (`.claude/skills/`, `.agents/skills/`)
 
 Independent of the rubric, inventory the project's own skill library:
 
-- List every `.claude/skills/<name>/SKILL.md` and capture each skill's frontmatter `name` and `description`.
-- Cross-reference against the project skills table in `CLAUDE.md` -- each skill in `.claude/skills/` should appear in the table; each row in the table should resolve to a real `SKILL.md`.
+- List every `.claude/skills/<name>/SKILL.md` and `.agents/skills/<name>/SKILL.md` and capture each skill's frontmatter `name` and `description`.
+- Cross-reference against the project skills table in `CLAUDE.md` -- each project skill should appear in the table; each row in the table should resolve to a real `SKILL.md`.
 - Mismatches (skill-without-table-row, table-row-without-skill, frontmatter-name-differs-from-directory-name) are sub-findings under a `Project skills` row.
-- A project with no `.claude/skills/` is `WEAK`, never `OK` -- an absent desired artifact is a gap, not a passing probe. Suggest scaffolding skills for recurring needs the evidence shows (the concern table in the inventory prompt): cloud accounts -> `cloud-accounts`, datastores and queues -> `services`, migrations -> `migrations`, and so on. List each as a `manual` fix for the user to author (uplift does not invent project-specific skill content).
+- A project with no `.claude/skills/` or `.agents/skills/` directory is `WEAK`, never `OK` -- an absent desired artifact is a gap, not a passing probe. Suggest scaffolding skills for recurring needs the evidence shows (the concern table in the inventory prompt): cloud accounts -> `cloud-accounts`, datastores and queues -> `services`, migrations -> `migrations`, and so on. List each as a `manual` fix for the user to author (uplift does not invent project-specific skill content).

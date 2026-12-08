@@ -193,7 +193,7 @@ Turn every failing, `WEAK`, `WARN`, and `RECOMMEND` row into a numbered uplift p
 item names the file, whether it is new or an edit, the rows it fixes, and a one-line
 summary. Typical items, each only when the audit shows the gap:
 
-1. `CLAUDE.md` (or `AGENTS.md` if the repo already uses it) from the template, or the
+1. `CLAUDE.md` (or `AGENTS.md` / `GEMINI.md` if the repo already uses one) from the template, or the
    missing sections of an existing one, or stale model ids in it.
 2. `.claude/settings.json` permissions: scoped allow rules for the repo's real, verified
    dev-loop commands; deny rules for `.env*` and secret files; recommended plugins.

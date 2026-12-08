@@ -61,6 +61,7 @@ Workflow({
 - It runs dependency-ordered waves of up to 5 implementers, each held to [implement-task.md](../../workflows/go-time/prompts/implement-task.md): owned files only, tests with the code, no git, no scratch left behind.
 - `audit: true` (or `--audit`) only for a large feature: a new subsystem, a new user-facing surface, or a migration. It adds a 5-way review and audit (completeness, quality, bugs, security, performance) and a fix loop. Everything else gets the sized review in step 5.
 - **Cost:** agents ≈ 5 per wave of 5 tasks; audit adds (5 + files with findings) per round, up to `fixCap + 1` rounds. Each agent re-pays the system prompt, so agent count drives cost. `model: 'sonnet'` (or `--model sonnet`) runs implementers and fixers cheaper for routine work; reviewers keep the session model. Omit it for design-heavy tasks.
+- **When `Workflow` is unavailable:** run dependency-ordered waves of up to 5 subagents, giving each [implement-task.md](../../workflows/go-time/prompts/implement-task.md) (or implement sequentially when subagent spawning is unavailable). With `--audit`, run the 5 review prompts under `workflows/go-time/prompts/` in parallel and apply targeted fix subagents before proceeding to PR checks.
 - **Time budget:** say the estimate before launch: about 10 minutes per dependency level, plus 5 per fix round with audit. The harness notifies you when it ends. At 2× the estimate, read the journal once.
 - `IMPLEMENTED` or `APPROVED` means the tree is ready. `NEEDS ATTENTION` lists what to resolve or re-run first.
 

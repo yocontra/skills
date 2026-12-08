@@ -22,7 +22,7 @@ Run conventions shared with the other refine skills (command detection, git and 
 - **In git:** files from `git diff --name-only HEAD` plus untracked files the user created this session; size from `git diff --shortstat HEAD` (insertions + deletions = `changedLines`). Pin `worktree`: `--worktree <path>` → enclosing repo of the first scoped file → `git rev-parse --show-toplevel`, as an absolute path. Subagents inherit the orchestrator's cwd, so without the pin they can edit the wrong tree.
 - **Outside git, or `--forever`, or a named scope:** collect the files with `Glob` (outside git with no paths given, the current directory; say so). Size is the line count of the files.
 - Make the run's temp dir (`mktemp -d`, see the shared conventions) and use `$RUN_DIR/snapshots` as `snapshotDir`. Record the fix-mode baseline.
-- Read the project's `CLAUDE.md` for the standards to pass along, and detect a test or lint command for the gate. If none exists, say so and run without a gate.
+- Read the project's `CLAUDE.md`, `AGENTS.md`, or `GEMINI.md` for the standards to pass along, and detect a test or lint command for the gate. If none exists, say so and run without a gate.
 
 ## 2. Pick the path by size
 

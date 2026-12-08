@@ -121,3 +121,19 @@ Every `llm` grader carries the sandbox paragraph ahead of its criteria, regexes 
 
 Bump `version` in `plugin.json` for any change to a skill or plugin; clients use it to
 detect updates.
+
+## Cross-harness portability
+
+Skills in this repo run on Claude Code as plugins and on other harnesses (Antigravity,
+Codex, `omp`, OpenCode, `pi`, Cursor, Gemini CLI) after flattening via
+`scripts/flatten-skills.py`:
+
+- **No broken tool dependencies:** Every skill using `Workflow(...)` must document a
+  direct prose/subagent fallback when `Workflow` is unavailable.
+- **Harness-neutral paths & instructions:** Keep plugin-relative references resolvable
+  under `${CLAUDE_PLUGIN_ROOT}` or standard relative links so `flatten-skills.py` can
+  rewrite them; look for `AGENTS.md`, `GEMINI.md`, and `.agents/skills/` alongside
+  `CLAUDE.md` and `.claude/skills/`.
+- **Clean flattened output:** Never depend solely on Claude Code hooks or plugin commands
+  for core correctness, and avoid hardcoded `/plugin:skill` names without an entry in
+  `flatten-skills.py`.

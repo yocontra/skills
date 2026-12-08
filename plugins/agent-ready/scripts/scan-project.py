@@ -217,6 +217,7 @@ def scan_claude(root):
     local_settings = r / ".claude/settings.local.json"
     mcp_top = r / ".mcp.json"
     mcp_dot = r / ".claude/.mcp.json"
+    mcp_agents = r / ".agents/mcp_config.json"
 
     enabled = set()
     hook_events = set()
@@ -240,11 +241,7 @@ def scan_claude(root):
         perms["default_mode"] = p.get("defaultMode") or perms["default_mode"]
     perms["broad_allow"] = sorted(set(perms["broad_allow"]))
 
-    mcp_path = None
-    if mcp_top.exists():
-        mcp_path = str(mcp_top)
-    elif mcp_dot.exists():
-        mcp_path = str(mcp_dot)
+    mcp_path = next((str(c) for c in (mcp_top, mcp_dot, mcp_agents) if c.exists()), None)
     mcp_servers = []
     if mcp_path:
         try:
@@ -255,12 +252,17 @@ def scan_claude(root):
             pass
 
     project_skills = []
-    skills_dir = r / ".claude/skills"
-    if skills_dir.exists():
+    seen_skill_paths = set()
+    for skills_dir in (r / ".claude/skills", r / ".agents/skills"):
+        if not skills_dir.exists():
+            continue
         for sd in sorted(skills_dir.iterdir()):
             sk = sd / "SKILL.md"
             if sk.exists():
-                project_skills.append({"name": sd.name, "path": str(sk)})
+                real = str(sk.resolve())
+                if real not in seen_skill_paths:
+                    seen_skill_paths.add(real)
+                    project_skills.append({"name": sd.name, "path": str(sk)})
 
     # Per-project service config the component skills key on: `.claude/config/<svc>.yaml`
     # (kubernetes, terraform, ...). The basename is the component name, so this is
@@ -301,7 +303,7 @@ def scan_gitignore(root):
 
 def scan_claude_md(root):
     r = pathlib.Path(root)
-    for name in ("CLAUDE.md", "AGENTS.md"):
+    for name in ("CLAUDE.md", "AGENTS.md", "GEMINI.md"):
         p = r / name
         if p.exists():
             try:

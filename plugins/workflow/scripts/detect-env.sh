@@ -62,5 +62,5 @@ fi
 echo "test_cmd=$test_cmd"
 
 docs=""
-for f in CLAUDE.md AGENTS.md CONTRIBUTING.md .github/CONTRIBUTING.md; do [ -f "$f" ] && docs="$docs $f"; done
+for f in CLAUDE.md AGENTS.md GEMINI.md CONTRIBUTING.md .github/CONTRIBUTING.md; do [ -f "$f" ] && docs="$docs $f"; done
 echo "instructions=${docs# }"

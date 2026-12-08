@@ -27,7 +27,7 @@
       "name": "agent-ready",
       "description": "Make any repo agent-ready. uplift audits a project read-only (CLIs, auth, MCP servers, env vars, permissions, CI, test/lint/build commands), reports gaps, then applies the CLAUDE.md, settings, hooks and docs changes (--report: read-only).",
       "source": "./plugins/agent-ready",
-      "version": "0.5.4",
+      "version": "0.5.5",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -183,7 +183,7 @@
       "name": "gh",
       "description": "GitHub CLI suite. Full PR workflow: open-pr, push, rebase, review, monitor-pr, pr-brief, worktree, plus raw `gh` commands for issues, checks, and GraphQL. Ships pr-watch.sh (block until CI or feedback needs you) and git twig copy-on-write worktrees; a PreToolUse hook seeds ignored installs in worktrees Claude Code makes itself.",
       "source": "./plugins/gh",
-      "version": "1.28.0",
+      "version": "1.28.1",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -333,7 +333,7 @@
       "name": "refine",
       "description": "Improve quality of existing code and docs — full cleanup audits with parallel fixes, stale doc/comment sweeps, and quality reviews of changed code.",
       "source": "./plugins/refine",
-      "version": "2.11.0",
+      "version": "2.11.1",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -399,7 +399,7 @@
       "name": "skill-improver",
       "description": "Review and fix Claude Code skills and plugins — frontmatter, routing descriptions, cost budgets, unreachable references, approval gates, and prompt anti-patterns.",
       "source": "./plugins/skill-improver",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -481,7 +481,7 @@
       "name": "workflow",
       "description": "Ship work end to end. go-time: an approved plan or task list through parallel implementers, review, E2E matrix, PR, CI, auto-merge, and cleanup. bug-bash: mass-triage a GitHub Issues backlog, post replies, labels and closes, and swarm go-time fixers, one PR per bug. swarm: multi-stage parallel research and spike synthesis. /broadcast: send a non-disruptive FYI to the other Claude sessions on this machine, grouped by repo.",
       "source": "./plugins/workflow",
-      "version": "2.4.0",
+      "version": "2.4.1",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"

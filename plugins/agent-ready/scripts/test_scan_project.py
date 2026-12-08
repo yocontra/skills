@@ -87,6 +87,19 @@ class ScanProjectTest(unittest.TestCase):
             after = sorted(str(p) for p in pathlib.Path(d).rglob("*"))
         self.assertEqual(before, after)
 
+    def test_agents_and_gemini_fallbacks(self):
+        with tempfile.TemporaryDirectory() as d:
+            write(d, "GEMINI.md", "# Project\n\n## Quick commands\n")
+            write(d, ".agents/skills/deploy/SKILL.md", "---\nname: deploy\n---\n")
+            write(d, ".agents/mcp_config.json", json.dumps({"mcpServers": {
+                "linear": {"env": {"API_KEY": "secret-agent-token"}}}}))
+            r = scan(d)
+        self.assertTrue(r["claude_md"]["present"])
+        self.assertTrue(r["claude_md"]["path"].endswith("GEMINI.md"))
+        self.assertEqual([s["name"] for s in r["claude"]["project_skills"]], ["deploy"])
+        self.assertEqual(r["claude"]["mcp_servers"], ["linear"])
+        self.assertNotIn("secret-agent-token", json.dumps(r))
+
 
 if __name__ == "__main__":
     unittest.main()

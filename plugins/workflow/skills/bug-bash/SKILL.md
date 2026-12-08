@@ -77,6 +77,7 @@ Workflow({
 - **Time budget:** about 4 agent runs per issue at ~14 at once, ~8 minutes each (`agentMinutes`): 100 issues take about 4 hours. Say the estimate before launch. The harness tells you when it ends; do not poll.
 - **Cost:** spend scales with issue count: 4 agents per issue plus one per batch. `--model sonnet` runs investigate, repro and plan on Sonnet; the skeptic and dedup keep the session model, because their verdicts decide what gets posted to people.
 - **Failures:** issues in `failed` get one resume (`resumeFromRunId`; finished agents return from cache). Issues that still fail go in the plan as failed, with the error.
+- **When `Workflow` is unavailable:** run the same four roles (investigate, repro in an isolated worktree, skeptic check, and write `<run>/issues/<n>.md` plus draft comment) via parallel subagents per issue batch, or sequentially when subagent spawning is unavailable, then run a deduplication pass over the batch before presenting the plan.
 
 ## 4. Plan
 

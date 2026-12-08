@@ -183,6 +183,8 @@ If `${CLAUDE_PLUGIN_ROOT}` does not expand inside `scriptPath`, resolve it with
 `echo "${CLAUDE_PLUGIN_ROOT}"` and pass the literal path.
 
 Args and the phrasing-to-args table: [references/workflow-args.md](references/workflow-args.md).
+
+If `Workflow` is unavailable in the active harness, run the loop directly: use [discover-prs.md](../../workflows/monitor-pr/prompts/discover-prs.md) to find open PRs, run [fetch_feedback.py](../../workflows/monitor-pr/scripts/fetch_feedback.py) per PR, and dispatch one subagent per actionable PR using [fix-pr.md](../../workflows/monitor-pr/prompts/fix-pr.md) (or process PRs sequentially when subagent spawning is unavailable).
 One of `prs`/`author`/`query` is required. Carry `excludePrs` forward to every later round, and
 pass the target repo's house rules in `hardConstraintsExtra`.
 

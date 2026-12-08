@@ -40,7 +40,8 @@ done
 ## `hardConstraintsExtra`
 
 Fix agents obey the target repo's house rules only if you pass them. Read the repo's `CLAUDE.md`,
-`CONTRIBUTING.md`, and any agent instructions on testing or commits, and lift what a fix agent
+`AGENTS.md`, `GEMINI.md`, `CONTRIBUTING.md`, and any agent instructions on testing or commits, and
+lift what a fix agent
 would otherwise break:
 
 - how to run tests, and which suite matches a change; targeted tests, never the full suite, when

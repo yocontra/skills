@@ -40,13 +40,18 @@ python3 - "$REVIEW_DIR" "$REVIEW_REPO" <<'PY'
 import os, pathlib, sys
 d, repo = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 changed = [l.strip() for l in (d / "changed.txt").read_text().split("\n") if l.strip()]
-out, skipped = [], []
+out, skipped, seen = [], [], set()
 for md in sorted(p.relative_to(repo).as_posix()
-                 for p in repo.rglob("CLAUDE.md")
+                 for name in ("CLAUDE.md", "AGENTS.md", "GEMINI.md")
+                 for p in repo.rglob(name)
                  if not any(part in p.parts for part in (".git", "node_modules", ".worktrees"))):
     mdir = os.path.dirname(md)
     if not any(f == md or mdir == "" or f.startswith(mdir + "/") for f in changed):
         continue
+    real = os.path.realpath(repo / md)
+    if real in seen:
+        continue
+    seen.add(real)
     if (repo / md).stat().st_size > 12_000:
         skipped.append(md)
         continue
