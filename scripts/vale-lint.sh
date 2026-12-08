@@ -30,8 +30,14 @@ if [ -n "$PINNED" ] && [ "$ACTUAL" != "$PINNED" ]; then
   echo "vale $ACTUAL installed; .vale-version pins $PINNED — lint may differ from CI" >&2
 fi
 
-# Ensure style packages are present (idempotent, network only on first run).
-[ -d styles/write-good ] || vale sync
+# Keep the synced packages in step with the installed binary. A stale
+# styles/write-good silently hides rules a newer package adds: the 3.27 pin
+# kept write-good v0.4.1, so CI missed the errors 3.30's package reports.
+SYNC_MARKER="styles/.synced-for"
+if [ ! -d styles/write-good ] || [ "$(cat "$SYNC_MARKER" 2>/dev/null)" != "$ACTUAL" ]; then
+  vale sync
+  printf '%s\n' "$ACTUAL" >"$SYNC_MARKER"
+fi
 
 exec vale \
   --glob='!{plugins/openspec/skills/**,plugins/openspec/schemas/**,plugins/openspec/commands/apply.md,plugins/openspec/commands/archive.md,plugins/openspec/commands/explore.md,plugins/openspec/commands/propose.md,plugins/openspec/commands/sync.md,plugins/openspec/commands/update.md,plugins/humanizer/skills/humanizer/**,plugins/*/evals/**}' \

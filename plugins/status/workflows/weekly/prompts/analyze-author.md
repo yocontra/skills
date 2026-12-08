@@ -48,7 +48,7 @@ One bullet per logical work item. Apply this table:
 
 Filtering without ranking is how the biggest work of the week goes missing. A 200-file platform migration and a one-line test fix are both "one item" in the data; only scale and impact separate them.
 
-So: **list every candidate, score it, sort by score, then cut from the bottom.** Never cut from an unsorted list, and never work top-down through the data in the order it arrived.
+**List every candidate, score it, sort by score, then cut from the bottom.** Never cut from an unsorted list, and never work top-down through the data in the order it arrived.
 
 Score each candidate on two axes:
 

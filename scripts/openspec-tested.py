@@ -3,7 +3,7 @@
 
 Usage: scripts/openspec-tested.py <schema-dir>
 
-<schema-dir> is the output of `openspec schema fork spec-driven
+That directory is the output of `openspec schema fork spec-driven
 spec-driven-tested`. This adds the `test-plan` artifact between design and
 tasks, makes tasks require it, tells tasks and apply how to use it, writes
 its template, and tells every artifact to cite files and commands, never line

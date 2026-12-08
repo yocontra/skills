@@ -29,7 +29,5 @@ jobs:
           curl -fsSL "https://github.com/errata-ai/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_64-bit.tar.gz" \
             | tar -xz -C "$HOME/.local/bin" vale
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - name: Sync Vale packages
-        run: vale sync
       - name: Lint prose + comments
         run: scripts/vale-lint.sh
