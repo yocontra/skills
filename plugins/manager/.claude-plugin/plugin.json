@@ -1,7 +1,7 @@
 {
   "name": "manager",
   "description": "Tools for engineering managers — 1:1 prep across all directions (report, manager, skip-level, exec), team health snapshots, retros, annual rollups, new-hire onboarding plans, and your own performance self-review.",
-  "version": "0.9.4",
+  "version": "0.9.5",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"

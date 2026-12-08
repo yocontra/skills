@@ -2,7 +2,7 @@
 name: security-reverse
 description: REA-first vulnerability research on compiled artifacts with no source (ELF, PE, Mach-O, firmware, APK, .NET, JAR, Electron .asar, .ipa, WASM). Decompiles and traces attack surface with REA MCP tools, then audits for exploitable bugs. For source in hand use /audit:security; for a live URL or host use security-pentest.
 argument-hint: "[path to binary, archive, or bundle]"
-effort: medium
+effort: high
 ---
 
 $ARGUMENTS

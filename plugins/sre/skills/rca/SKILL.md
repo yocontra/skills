@@ -2,12 +2,6 @@
 name: rca
 effort: medium
 description: Author a post-incident review (PIR), postmortem, or root cause analysis (RCA) by pulling incident data and drafting the whole document with marked assumptions, then file corrective actions in the issue tracker. Open questions come in one batch at the end. Writes Markdown into the repo by default.
-allowed-tools:
-  - AskUserQuestion
-  - Read
-  - Write
-  - Edit
-  - Bash
 ---
 
 $ARGUMENTS

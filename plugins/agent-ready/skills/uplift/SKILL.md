@@ -1,6 +1,7 @@
 ---
 name: uplift
 effort: medium
+argument-hint: "[path] [--report|--quick|--json] [--service <name>] [--no-prompt] [--verbose] [--weighted]"
 description: 'Make any repo agent-ready: audit CLIs, auth, MCP, env vars, settings.json permissions, CI, CLAUDE.md; then apply CLAUDE.md/AGENTS.md, scoped permissions, hooks, MCP config, dev-loop commands, setup docs (--report: read-only). Never installs, logs in, or prints secrets. Triggers: "agent-ready", "uplift", "preflight".'
 ---
 
@@ -233,7 +234,7 @@ Before the final report:
 - `STALE` rows name declared and observed values; `WEAK` rows name rubric gaps by number;
   `RECOMMEND` rows name evidence and the exact `enabledPlugins` line.
 - No file outside the plan's items changed (`git status --short` matches the plan).
-- `VERDICT` matches the counts: `READY` needs zero blockers and zero gaps.
+- `VERDICT` matches the counts: `READY` requires zero blockers, zero warnings, and zero gaps.
 
 A false `OK` propagates to every agent that trusts the verdict. When a probe is
 indeterminate, the status is `UNKNOWN`. Never reuse a previous run's results.

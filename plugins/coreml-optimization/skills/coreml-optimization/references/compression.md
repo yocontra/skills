@@ -9,7 +9,7 @@ joint compression on an iOS 17 model.
 import coremltools as ct
 import coremltools.optimize.coreml as cto
 
-model = ct.models.MLModel("model.mlpackage")
+model = ct.models.MLModel("model.mlpackage", compute_units=ct.ComputeUnit.CPU_ONLY)
 ```
 
 ## 4-bit palettization (best for ANE)

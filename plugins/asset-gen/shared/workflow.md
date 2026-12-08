@@ -19,7 +19,9 @@ the checks for its asset type.
 4. **Run, then inspect.** Run the generator and apply the skill's checks to the
    output. Regenerate with a revised prompt when it clearly misses the request, up
    to two retries per asset. Long jobs (video, Meshy pipelines) go to
-   `run_in_background` while other assets proceed.
+   `run_in_background` while other assets proceed. Never finish while a background
+   generation is still running; wait for completion, verify the file on disk, and check
+   exit status before reporting.
 5. **Report**: each file path, its dimensions or duration, the final prompt, any
    post-processing applied, assumptions, and spend where it is metered (Meshy
    credits).

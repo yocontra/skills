@@ -1,7 +1,7 @@
 {
   "name": "security-reverse",
   "description": "REA-first vulnerability research on compiled artifacts: decompile and trace native binaries, firmware, Android, .NET, Java, Electron, iOS, and WASM with the REA MCP server (manual Ghidra/jadx/ilspycmd toolchain as fallback), then audit the recovered code for exploitable bugs.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"

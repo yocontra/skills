@@ -15,9 +15,9 @@ BLOCKERS: <int> | WARNINGS: <int>
 GAPS: <int>
 ```
 
-- `READY` -- zero blockers, zero gaps, zero or some warnings (still actionable).
+- `READY` -- zero blockers, zero warnings, zero gaps.
 - `DEGRADED` -- zero blockers, but one or more warnings or coverage gaps.
-- `BLOCKED` -- one or more unresolved blockers after the interactive remediation pass.
+- `BLOCKED` -- one or more unresolved blockers after Apply and Re-check.
 
 `GAPS` counts probes whose verify agent never returned a result (the workflow's `coverage_gaps`). A gap is not a probe outcome -- the check did not run, so its status is genuinely unknown. Gaps are listed by `Category.Name`, never folded into the warning count, and a run with one or more gaps cannot report `READY` (the agent cannot vouch for what it never probed). Re-run, or scope with `--service`, to close them.
 
@@ -67,7 +67,7 @@ CI
 Cluster correctness
   prod              myservice-prod @ prod-us-west (values-prod.yaml); current-context is prod-us-east  STALE
   uat               myservice-test @ test-us-west (overlays/uat)                             OK
-  dev               namespace declared, cluster confirmed by user (dev-us-west)              OK
+  dev               namespace declared, cluster undiscovered                  UNKNOWN
 
 Dev loop
   build             make build                                  OK
@@ -88,7 +88,7 @@ Env
 
 Sibling repos
   xyz-dep           ~/Projects/xyz-dep                          OK
-  abc-dep           not found                                   MISSING (asked user; awaiting reply)
+  abc-dep           not found                                   MISSING (git clone git@github.com:org/abc-dep.git ../abc-dep)
 
 Plugins enabled
   audit             tools OK                                    OK
@@ -106,7 +106,8 @@ Remediation
   You run (uplift never changes machine state):
   1. brew install just && npm login --scope=@acme
   2. kubectl config use-context prod-us-west
-  3. Provide a path to abc-dep (interactive)
+  3. git clone git@github.com:org/abc-dep.git ../abc-dep
+  4. Provide cluster for dev (interactive)
 
 Uplift plan (applied in Phase 4 unless --report):
   4. edit  .claude/settings.json   allow "Bash(just test:*)", deny "Read(./.env*)"
@@ -140,7 +141,7 @@ Fixes (6; 2 auto-executable). See JSON `fixes[]` for the actionable form.
   "coverage_gaps": ["Category.Name (verify agent did not run)"],
   "rows": [
     {
-      "category": "Tooling | Auth | CI | Dev loop | MCP servers | External service integrations | Service component | Dependency install | Container registry | Env | Sibling repos | Plugins enabled | Plugins recommended | Sandbox permissions | Cluster correctness | Agent doc",
+      "category": "Tooling | Toolchain versions | Auth | CI | Dev loop | MCP servers | External service integrations | Service component | Dependency install | Container registry | Env | Sibling repos | Plugins enabled | Plugins recommended | Sandbox permissions | Cluster correctness | Agent doc | Project skills",
       "name": "string",
       "status": "OK | STALE | UNAUTH | MISSING | NOT_INTEGRATED | RECOMMEND | WARN | WEAK | UNKNOWN | SKIPPED",
       "probe_command": "string (the actual command run)",
@@ -213,6 +214,7 @@ After all rows are emitted, compute a score per dimension and a single overall g
 |-----------|--------|--------|
 | Auth | 2.0 | agent cannot reach any service without it |
 | Tooling | 2.0 | agent cannot run anything without it |
+| Toolchain versions | 1.5 | version drift breaks builds and test runners |
 | Sandbox permissions | 2.0 | binaries on PATH but blocked are equivalent to missing |
 | CI | 1.5 | agent cannot confirm a push is green without reading CI |
 | Dependency install | 2.0 | agent cannot install the project's own deps without access to its private package index -- nothing runs |
@@ -227,6 +229,7 @@ After all rows are emitted, compute a score per dimension and a single overall g
 | Plugins enabled | 1.0 | already-enabled plugins are healthy or not |
 | Plugins recommended | 0.5 | nice-to-have; agent can still operate |
 | Agent doc | 1.0 | affects future agent runs more than this one |
+| Project skills | 0.5 | reusable project workflows save rediscovery |
 
 **Grade mapping:**
 
@@ -265,7 +268,7 @@ The "rows" column is `OK + 0.5 * (warnings) / total`, rendered as `passing/total
 
 - `shell` -- a command to run. `interactive: true` means a TTY is required (e.g. `gh auth login`, `npm login`). Installs, logins and context switches are always for the user to run; uplift lists them and never runs them.
 - `edit` -- modify a file inside the repo. `file` + `operation` (`append`, `replace`, `set`) + `value`. Settings.json merges, CLAUDE.md sections, `.gitignore` lines, Makefile targets. A `permissions.allow` edit names only scoped rules for commands verified in the audit (see [uplift-changes.md](uplift-changes.md)). Uplift applies every `edit` in Phase 4 unless the run is report-only.
-- `prompt` -- ask the user something via `AskUserQuestion`. `question` is the literal text.
+- `prompt` -- an `AskUserQuestion` entry when no default exists and the answer changes the plan (for example, undeclared cluster or namespace). `question` is the literal text.
 - `manual` -- the user must do this by hand (e.g. "ask the platform team to open egress to the artifact host"). `instructions` describes the steps.
 - `template` -- author a file from a referenced template. `template` is a path to a `references/*.md` template file; `target` is the file to create or replace; `sections` is the list of section headings to fill (the template's full structure, narrowed to what the rubric flagged as missing). Used for CLAUDE.md.
 
@@ -336,10 +339,10 @@ Fixes (5; 1 auto-executable):
              - shell: kubectl config use-context prod-us-west
            auto_executable: false  (machine state; the user runs this)
 
-  fix-003  [blocker]  Resolve abc-dep sibling
-           rows: Sibling repos.abc-dep
+  fix-003  [warning]  Resolve dev cluster topology
+           rows: Cluster correctness.dev
            actions:
-             - prompt: "Where is abc-dep?" (~/Projects/abc-dep | ../abc-dep | Skip)
+             - prompt: "Where does myservice deploy in dev? (cluster + namespace)" (dev-us-west | Other)
            auto_executable: false
 
   fix-004  [warning]  Scope permissions and enable openspec and sre plugins

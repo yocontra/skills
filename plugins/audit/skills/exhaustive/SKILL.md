@@ -75,7 +75,7 @@ Print the report in the conversation, using the template in [partitioning.md](re
 
 ## Exit checklist
 
-Use the partition list as the checklist, and mark each partition off as its agent reports. A turn that ends with partitions, re-sweeps, or the verifier still open is a progress report. Launch the next wave. After 2 failed re-sweeps of the same items, stop and list them in the Completeness Declaration.
+Use the partition list as the checklist, and mark each partition off as its agent reports. A turn that ends with partitions, re-sweeps, or the verifier still open is a progress report. Launch the next wave. After 3 re-sweep rounds (matching Reconcile above), stop and list any remaining items in the Completeness Declaration.
 
 - [ ] Items checked = the Phase 0 total, or every unchecked item is listed with the reason.
 - [ ] No sweep or verifier agent is still running. On abort, stop the workflow run or the remaining agents with `TaskStop`.

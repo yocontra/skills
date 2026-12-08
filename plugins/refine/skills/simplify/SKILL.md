@@ -60,13 +60,13 @@ If `${CLAUDE_PLUGIN_ROOT}` does not expand in `scriptPath`, resolve it with `ech
 
 Run both stages in this context, in order:
 
-1. Copy every file in scope into `$RUN_DIR/snapshots/` (one `cp` per file) before the first edit.
+1. Copy every file in scope into `$RUN_DIR/snapshots/` with its path flattened (`/` → `__`, matching the workflow) before the first edit.
 2. Simplify per [prompts/simplify-file.md](../../workflows/simplify/prompts/simplify-file.md).
 3. Review every edit per [prompts/behavior-preservation-review.md](../../workflows/simplify/prompts/behavior-preservation-review.md). Run `diff -u <snapshot> <file>` and judge from the diff, not from your memory of why the edit was safe. Restore a file by copying its snapshot back, never from git, because a checkout would discard the user's uncommitted work. Delete any new file the simplifier created when you revert the edit that created it.
 
 ## Forever mode
 
-With `--forever`, or when a parent workflow asks for continuous simplification, sweep all files in scope, not just changed ones. Re-sweep after each pass until a pass makes no surviving change, with a hard cap of 10 passes. If a pass changes the same set of files as an earlier pass (oscillation), stop and report those files as "conflicting simplification targets — requires manual decision".
+With `--forever`, or when a parent workflow asks for continuous simplification, sweep all files in scope, not just changed ones. On repeat passes, inspect current files and callers fresh (not just the last diff) so earlier fixes that exposed new redundancy get caught. Re-sweep after each pass until a pass makes no surviving change, with a hard cap of 10 passes. If a pass changes the same set of files as an earlier pass (oscillation), stop and report those files as "conflicting simplification targets — requires manual decision".
 
 ## Report
 

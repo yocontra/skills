@@ -54,10 +54,9 @@ Run the domain checks for all names in parallel Bash calls; they are independent
 S="${CLAUDE_PLUGIN_ROOT}/skills/startup-namer/scripts"
 "$S/check-domains-batch.sh" kova                 # .com .io .co .ai .dev .app .so .sh .xyz
 "$S/check-domains-batch.sh" kova com ai          # chosen TLDs only
-"$S/check-domain.sh" gath.er                     # one domain, for hacks
+"$S/check-domain.sh" hover.sh                    # one domain, for hacks
 "$S/whois-lookup.sh" kova.com                    # taken domain worth pursuing
 "$S/check-trademark.sh" kova 9,42                # USPTO search; flag classes 9 and 42
-"$S/seo-check.sh" kova                           # prints the search plan for one name
 ```
 
 - **Domains** (RDAP): `likely` means no registration record, `no` means registered,

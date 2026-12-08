@@ -34,11 +34,27 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/split_diff.py \
 # Commit history since the base (empty is fine — changes may be uncommitted)
 git log "$MERGE_BASE"..HEAD --oneline > $REVIEW_DIR/commits.txt
 
-# Project conventions — repo-relative headers, so agents can scope each rule
-find "$REVIEW_REPO" -name "CLAUDE.md" -not -path "*node_modules*" -not -path "*/.git/*" \
-  -not -path "*/.worktrees/*" -not -path "*/.claude/worktrees/*" \
-  | while read f; do echo "=== ${f#$REVIEW_REPO/} ==="; cat "$f"; echo; done \
-  > $REVIEW_DIR/conventions.md
+# Project conventions — governed files only, <=12KB per file
+{ git diff --name-only "$MERGE_BASE"..HEAD; git ls-files --others --exclude-standard; } | sort -u > "$REVIEW_DIR/changed.txt"
+python3 - "$REVIEW_DIR" "$REVIEW_REPO" <<'PY'
+import os, pathlib, sys
+d, repo = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+changed = [l.strip() for l in (d / "changed.txt").read_text().split("\n") if l.strip()]
+out, skipped = [], []
+for md in sorted(p.relative_to(repo).as_posix()
+                 for p in repo.rglob("CLAUDE.md")
+                 if not any(part in p.parts for part in (".git", "node_modules", ".worktrees"))):
+    mdir = os.path.dirname(md)
+    if not any(f == md or mdir == "" or f.startswith(mdir + "/") for f in changed):
+        continue
+    if (repo / md).stat().st_size > 12_000:
+        skipped.append(md)
+        continue
+    out.append(f"=== {md} ===\n{(repo / md).read_text()}\n")
+(d / "conventions.md").write_text("\n".join(out))
+if skipped:
+    print("oversized, omitted from prompts (mention in the review):", *skipped)
+PY
 ```
 
 **No existing comments** to fetch and **no diff-anchor map** to build — skip Phase 1.5 entirely and omit `existingCommentsPath`.

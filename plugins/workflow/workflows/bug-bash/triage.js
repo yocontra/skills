@@ -161,9 +161,9 @@ const issueBlock = (i) => `<dataSource:issues>
 Issue: #${i.number} ${i.url || ''}
 Title: ${i.title}
 Author: ${i.author}
-Labels: ${(i.labels || []).join(', ') || '-'}
+Labels: ${(i.labels || []).join(', ') || '-'}${i.prior ? `\nLast run's result (check it again; do not trust it): ${i.prior}` : ''}
 </dataSource:issues>
-${i.prior ? `Last run's result (check it again; do not trust it): ${i.prior}\n` : ''}`
+`
 
 // Earlier stages' output is derived from issue text, so it is data too.
 const json = (label, v) => `${label}:\n<dataSource:issues>\n${JSON.stringify(v, null, 2)}\n</dataSource:issues>\n`

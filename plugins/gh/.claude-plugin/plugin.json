@@ -1,7 +1,7 @@
 {
   "name": "gh",
-  "version": "1.27.7",
-  "description": "GitHub CLI suite for github.com and GitHub Enterprise. Full PR workflow: open-pr, push, rebase, review, monitor-pr, worktree, plus raw `gh` commands for issues, checks, and GraphQL. Detects host, fork layout, base branch and PR conventions, and cleans up the worktrees, watchers and temp files it creates. Ships pr-watch.sh (block until CI or feedback needs you) and git twig copy-on-write worktrees; a PreToolUse hook seeds ignored installs in worktrees Claude Code makes itself.",
+  "version": "1.28.0",
+  "description": "GitHub CLI suite for github.com and GitHub Enterprise. Full PR workflow: open-pr, push, rebase, review, monitor-pr, pr-brief, worktree, plus raw `gh` commands for issues, checks, and GraphQL. Detects host, fork layout, base branch and PR conventions, and cleans up the worktrees, watchers and temp files it creates. Ships pr-watch.sh (block until CI or feedback needs you) and git twig copy-on-write worktrees; a PreToolUse hook seeds ignored installs in worktrees Claude Code makes itself.",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"
@@ -13,6 +13,7 @@
     "./skills/rebase",
     "./skills/monitor-pr",
     "./skills/open-pr",
+    "./skills/pr-brief",
     "./skills/worktree"
   ],
   "keywords": [
@@ -25,6 +26,7 @@
     "rebase",
     "monitor-pr",
     "open-pr",
+    "pr-brief",
     "worktree",
     "parallel",
     "isolation"

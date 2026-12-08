@@ -57,22 +57,23 @@ use /gh:open-pr, /gh:push, and /gh:rebase.
 ### Open a PR
 
 ```bash
-gt sync
+gt sync --force
 gt create -am "feat: add user avatar upload"   # branch name derives from the message
 gt submit --no-edit                             # title from the commit subject
 ```
 
-Write the commit subject as the PR title. To set the description, write it to a temp file
-and run `gh pr edit <n> --body-file <file>` after the submit (`gt submit --cli` and
-`--edit-description` both prompt). Changes already on a tracked branch: just
-`gt submit --no-edit`. An untracked branch made with plain git: `gt track --parent <parent>`
-first.
+Write the commit subject as the PR title. To set the description, create a temp file with
+`body=$(mktemp "${TMPDIR:-/tmp}/pr-body.XXXXXX")`, write it with the Write tool, run
+`gh pr edit <n> --body-file "$body"` after the submit (`gt submit --cli` and
+`--edit-description` both prompt), then `rm -f "$body"`. Changes already on a tracked
+branch: just `gt submit --no-edit`. An untracked branch made with plain git:
+`gt track --parent <parent>` first.
 
 ### Stack another PR on top
 
 ```bash
 gt create -am "feat: show avatar in nav"   # stacks on the current branch
-gt ss                                       # gt submit --stack: submit the whole stack
+gt ss --no-edit                            # gt submit --stack: submit the whole stack
 ```
 
 ### Update a PR
@@ -83,7 +84,8 @@ gt submit --no-edit       # push, keep existing title and description
 ```
 
 `gt modify -c -am "msg"` adds a new commit instead of amending. Re-edit the description
-with `gh pr edit <n> --body-file <file>` (`gt submit --edit` is the interactive form).
+with `body=$(mktemp "${TMPDIR:-/tmp}/pr-body.XXXXXX")`, `gh pr edit <n> --body-file "$body"`,
+and `rm -f "$body"` (`gt submit --edit` is the interactive form).
 
 ### Respond to review feedback mid-stack
 
@@ -94,7 +96,7 @@ gt checkout <branch>      # the branch the feedback is on
 gt modify -a
 # resolve each addressed thread over GraphQL — references/review-threads.md
 gt restack                # if modify did not already restack everything above
-gt ss
+gt ss --no-edit
 ```
 
 Resolve threads silently. Do not post "done" or "fixed" comments.
@@ -124,23 +126,23 @@ before merging; /gh:monitor-pr can watch CI.
 ### Sync and resolve conflicts
 
 ```bash
-gt sync
+gt sync --force
 # on conflict: fix the files, then
 git add <files>
 gt continue               # or gt abort to back out
 ```
 
-`gt undo` reverts the last Graphite operation if a restack went wrong.
+`gt undo --force` reverts the last Graphite operation if a restack went wrong.
 
 ### Reshape a stack
 
 - **Split** a branch: `gt split --by-file <pathspec>` moves matching files into a new parent
-  branch without prompting; `--by-commit` and `--by-hunk` are interactive. Then `gt ss`.
-- **Reorder**: `gt reorder` (interactive), then `gt ss`.
+  branch without prompting; `--by-commit` and `--by-hunk` are interactive. Then `gt ss --no-edit`.
+- **Reorder**: `gt reorder` (interactive), then `gt ss --no-edit`.
 - **Move** a branch to a new parent: `gt move --onto <branch>`.
 - **Insert** a branch between the current one and its child: `gt create -i -m "msg"`.
-- **Fold** a branch into its parent: `gt fold`. **Squash** its commits: `gt squash`.
-- **Route fixups**: with staged hunks that belong to different branches, `gt absorb`
+- **Fold** a branch into its parent: `gt fold`. **Squash** its commits: `gt squash --no-edit`.
+- **Route fixups**: with staged hunks that belong to different branches, `gt absorb --force`
   amends each into the right one.
 
 ## Report

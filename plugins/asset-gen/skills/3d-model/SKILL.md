@@ -3,7 +3,7 @@ name: 3d-model
 effort: medium
 description: Generate 3D models as GLB with Meshy AI, text-to-3D (preview, refine, remesh) or image-to-3D, with PBR textures and quad topology, polling async tasks and tracking credits. Use for game props, characters, and other 3D assets.
 argument-hint: "[subject or reference image] [--polycount N]"
-allowed-tools: Bash, Read, Write
+allowed-tools: Bash, Read, Write, Skill
 ---
 
 $ARGUMENTS
@@ -27,7 +27,8 @@ Text-to-3D runs three async tasks:
 | 3. Remesh | Topology and GLB export | 5 | ~60 s |
 
 About 35 credits per model. Check the balance before a batch and report credits
-spent.
+spent. If the balance is below the batch cost or a task returns FAILED or 402, stop
+before launching further steps and report the balance or error.
 
 Defaults, unless the target says otherwise:
 

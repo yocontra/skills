@@ -83,9 +83,11 @@ fields needed, not the whole response:
 
 ```bash
 # text-to-3d (preview and refine)
-curl -s "https://api.meshy.ai/openapi/v2/text-to-3d/<task-id>" -H "Authorization: Bearer $MESHY_API_KEY"
+curl -s "https://api.meshy.ai/openapi/v2/text-to-3d/<task-id>" -H "Authorization: Bearer $MESHY_API_KEY" \
+  | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('status'), d.get('progress'), d.get('model_urls',{}).get('glb',''))"
 # remesh
-curl -s "https://api.meshy.ai/openapi/v1/remesh/<task-id>" -H "Authorization: Bearer $MESHY_API_KEY"
+curl -s "https://api.meshy.ai/openapi/v1/remesh/<task-id>" -H "Authorization: Bearer $MESHY_API_KEY" \
+  | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('status'), d.get('progress'), d.get('model_urls',{}).get('glb',''))"
 ```
 
 A completed task carries `model_urls.glb`. Download it:
@@ -119,7 +121,8 @@ With 2K or 4K textures this costs 30 credits.
 
 ## Full scripted pipeline
 
-Save as a script and run it with `bash` (it uses arrays).
+Write the script into a `mktemp -d` directory (never the project), run it with `bash`
+under `run_in_background` (it uses arrays), and remove the temp dir once the GLB downloads.
 
 ```bash
 #!/usr/bin/env bash

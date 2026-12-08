@@ -55,7 +55,8 @@ PRs in draft state (`isDraft == true`) are never stuck — drafts are
 work in progress. Skip them.
 
 PRs the team-pulse owner authored are still listed if stuck (managers
-ship code too). Don't filter the manager out of their own pulse.
+ship code too). Don't filter the manager out of their own pulse;
+deduplicate if the manager also appears in the roster.
 
 Stuck PRs are surfaced as **project blockers**, not per-person
 scoreboard items. The `@<login>` is for ping convenience only.
@@ -147,8 +148,6 @@ SEV1/P0 > SEV2/P1 > SEV3/P2 > P3.
 - **Old activity that's resolved** — only currently-open issues count.
   A PR that was stuck last week but merged Monday is not in today's
   digest.
-- **The manager's own PRs / issues when running their own pulse** —
-  unless they're truly stuck. Don't double-count.
 - **Done milestones older than 14 days** — already shipped, no need
   to reprint week after week.
 

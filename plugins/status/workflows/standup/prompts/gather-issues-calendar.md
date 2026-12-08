@@ -44,8 +44,9 @@ wait
 - **Closed in window:** keep issues whose `closedAt` falls in the window in local time (`TZ`). For each, find the PR that closed it, a few at a time:
 
   ```bash
-  jq -r '.[] | .url' "$RAW/closed.json" | xargs -P 6 -I{} sh -c \
-    'gh issue view {} --json number,url,closedByPullRequestsReferences --jq "{url, prs: [.closedByPullRequestsReferences[] | {number, url}]}"' > "$RAW/closed-by.jsonl"
+  jq -r '.[] | .url' "$RAW/closed.json" | xargs -P 6 -I{} \
+    gh issue view {} --json number,url,closedByPullRequestsReferences \
+      --jq '{url, prs: [.closedByPullRequestsReferences[] | {number, url}]}' > "$RAW/closed-by.jsonl"
   ```
 
   Emit a closed issue only when both the in-window close and a closing PR are confirmed. No PR means it may be someone else's fix, a duplicate, or won't-fix — skip it.

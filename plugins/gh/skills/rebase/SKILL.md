@@ -84,6 +84,12 @@ git log --oneline "$UP/$BASE".."$BACKUP" > "$REBASE_DIR/local-commits.txt"
 Agents read the files under `$REBASE_DIR` by path and write their analysis there; they never
 edit the repo. Spawn each tier's parallel agents in one message.
 
+**Cost & budget:** Estimate wall-clock before launching (~2 minutes + 1 minute per batch),
+record `START=$(date +%s)`, and include `elapsed Ns / budget Ns` in each agent's prompt.
+Expose `--model <name>` as an override: inheriting the session model preserves prompt-cache
+sharing at 2 agents, while a cheaper model (`sonnet`) pays off at 4–5 agents when the user
+wants to save cost.
+
 | N | Agents |
 |---|---|
 | 1–3 | None: resolve them yourself, inline |
@@ -139,11 +145,18 @@ Check that the remote branch holds nothing you would drop. Commits by someone el
 the remote but not in your history are the one case to stop and ask: the push would destroy
 their work.
 
+Resolve `PUSH_REMOTE` from `@{upstream}` (or the fork layout table in
+[environment.md](../gh/references/environment.md): `origin` when `origin` is your fork,
+`fork` when `origin` is upstream and you push to `fork`), then pin the lease to `$BACKUP`
+so fetching does not defeat `--force-with-lease`:
+
 ```bash
-git fetch origin "$BRANCH"
-git log HEAD..origin/"$BRANCH" --format='%an %h %s' | head -20     # empty, or only your own pre-rebase commits
+PUSH_REMOTE=$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null | cut -d/ -f1)
+PUSH_REMOTE=${PUSH_REMOTE:-origin}
+git fetch "$PUSH_REMOTE" "$BRANCH"
+git log "$BACKUP".."$PUSH_REMOTE/$BRANCH" --format='%an %h %s' | head -20  # empty unless someone pushed since Step 2
 gh pr view --json reviews --jq '[.reviews[] | .author.login | select(test("\\[bot\\]$|^dependabot$|^copilot") | not)] | unique | .[]' 2>/dev/null
-git push --force-with-lease
+git push --force-with-lease="refs/heads/$BRANCH:$(git rev-parse "$BACKUP")" "$PUSH_REMOTE" "$BRANCH"
 ```
 
 A rejected lease means someone pushed meanwhile: stop and report. Never retry with `--force`.

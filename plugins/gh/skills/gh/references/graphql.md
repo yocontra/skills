@@ -129,7 +129,8 @@ What it returns: every unresolved thread, oldest comment to newest within each t
 
 ```bash
 gh api --paginate "repos/$OWNER/$REPO/pulls/$PR_NUM/reviews?per_page=100" \
-  | jq -s 'add | sort_by(.submitted_at) | reverse'
+  | jq -s 'add | sort_by(.submitted_at) | reverse
+           | [.[] | {id, user: .user.login, state, submitted_at, body: (.body // "")[:200]}]'
 ```
 
 AI review bots and many human reviewers post overall PR reviews here — concerns that aren't tied to a line. Sort post-hoc; the REST endpoint has no `sort` parameter. `--paginate` prints one JSON array per page, so `jq -s 'add'` joins them before sorting.
@@ -138,7 +139,8 @@ AI review bots and many human reviewers post overall PR reviews here — concern
 
 ```bash
 gh api --paginate "repos/$OWNER/$REPO/issues/$PR_NUM/comments?per_page=100" \
-  | jq -s 'add | sort_by(.created_at) | reverse'
+  | jq -s 'add | sort_by(.created_at) | reverse
+           | [.[] | {id, user: .user.login, created_at, body: (.body // "")[:200]}]'
 ```
 
 This endpoint ignores `sort` and `direction` and always returns oldest first, so sort post-hoc.

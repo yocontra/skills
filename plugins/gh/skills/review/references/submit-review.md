@@ -71,6 +71,7 @@ This refreshes both the `commit_id` and the per-file commentable-line sets to ma
       "path": "src/example.py",
       "line": 45,
       "startLine": 42,
+      "tier": "Bug",
       "severity": "High",
       "title": "Short title",
       "detail": "Why it matters and what to do.",
@@ -90,7 +91,6 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/build_payload.py \
   --anchors $REVIEW_DIR/diff-anchors.json \
   --repo "$OWNER/$REPO" \
   --host "$HOST" \
-  --summary "Reviewed with parallel agents (logic, security, performance, error handling, architecture, tests, conventions)." \
   --output $REVIEW_DIR/payload.json
 ```
 
@@ -98,7 +98,7 @@ What this does:
 
 - Reads `commit_id` straight from the anchor map (always current).
 - For each finding, checks whether `line` (and `startLine` if set) is in the anchor map for that file.
-  - **In-diff findings** become inline comments with the standard `**[SEVERITY]** TITLE\n\nDETAIL\n\n```suggestion\n…\n```` body.
+  - **In-diff findings** become inline comments with the standard `**[TIER · SEVERITY]** TITLE\n\nDETAIL\n\n```suggestion\n…\n```` body, except findings with `tier == "Nit"`, which `build_payload.py` routes into a `### Polish` checklist in the review body instead of inline threads.
   - **Out-of-diff findings** (callers that should also be updated, existing tests this change breaks, file-level concerns) get rendered as `### [SEVERITY] TITLE — path:line` sections in the review body, each followed by a GitHub permalink so the reader can still jump to the code.
 - Derives `event` from severities (any High/Critical → `REQUEST_CHANGES`, otherwise `COMMENT`) unless `--event` is passed.
 - Includes a count line like `**N findings** (1 high, 2 medium)`.
@@ -145,7 +145,7 @@ A full clone is often hundreds of megabytes, and nothing else removes it, so fin
 ### Inline comment format (what build_payload.py emits)
 
 ````
-**[SEVERITY]** TITLE
+**[TIER · SEVERITY]** TITLE
 
 DETAIL
 
@@ -166,7 +166,7 @@ GitHub renders `suggestion` blocks as a clickable "Apply suggestion" button. The
 ### Notes
 
 - Submit **one review** with all comments — not individual comments. A single review carries the verdict.
-- Only use `APPROVE` if zero findings survived and the code looks good.
+- Zero surviving findings skip `build_payload.py` (which exits 1 on empty `findings`); run `gh pr review --approve` directly only when the user explicitly asked to approve.
 - If a finding spans multiple files, pick the primary file for the inline anchor and mention the others in the detail.
 - **Consolidate co-anchored findings into one comment.** When several distinct findings target the same file/class and their fixes collapse into a single block (one parametrize for several missing test cases, one extracted helper covering several inlined sites), post them as **one** inline comment with one suggestion block — not N comments at the same anchor. The merge phase dedups *identical* findings; this rule covers distinct findings whose *fixes* share an anchor.
 

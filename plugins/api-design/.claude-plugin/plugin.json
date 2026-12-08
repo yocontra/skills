@@ -1,0 +1,23 @@
+{
+  "name": "api-design",
+  "description": "Design or audit an API, module boundary, or codebase structure using six design lenses and real call-site ergonomics.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Eric Schoffstall",
+    "url": "https://contra.io"
+  },
+  "keywords": [
+    "api-design",
+    "architecture",
+    "boundaries",
+    "types",
+    "modularity",
+    "refactoring"
+  ],
+  "skills": [
+    "./skills/api-design"
+  ],
+  "homepage": "https://github.com/yocontra/skills/tree/main/plugins/api-design",
+  "repository": "https://github.com/yocontra/skills",
+  "license": "MIT"
+}

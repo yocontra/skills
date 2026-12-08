@@ -23,9 +23,11 @@ Every run writes `evals/results/<timestamp>/report.html`. That directory is giti
 
 ## What these measure
 
-The plugin has two skills, `go-time` and `bug-bash`, and one command, `/broadcast`. None is measured
+The plugin has three skills, `go-time`, `bug-bash`, and `swarm`, and one command, `/broadcast`. None is measured
 yet: `baseline-p0.json` lists every case with a null score until the first `--ablation with-without`
 run fills it in.
+
+- **swarm** — `swarm-routing` checks disjoint parallel workers, worker model cost knob, and lossless Stage 2 synthesis; `swarm-cleanup` checks temp-dir storage (`mktemp -d`) and `rm -rf` cleanup (not yet measured).
 
 - **broadcast** — `broadcast-routing`: a general message goes to every peer as a `FYI from user:` note
   that does not take over the recipient's turn; `broadcast-targeted`: a message about one PR goes to

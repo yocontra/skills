@@ -17,7 +17,7 @@ A draft is complete when:
 - Every author with merged PRs has a section, including PR-only authors with no commits.
 - Every author's bullet count sits in the band for their merged-PR volume.
 - Every distinct subsystem touched is represented at least once per author.
-- Every shipped PR (merged in the window) is reflected — either as its own bullet or rolled into a coherent themed bullet.
+- Every manager-relevant shipped PR (merged in the window) is reflected — either as its own bullet or rolled into a coherent themed bullet (chores, release artifacts, mechanical PRs, and internal plumbing are intentionally omitted).
 - Every closed or in-flight issue is attributed to the correct author based on PR/commit linkage, not just its assignee.
 
 ## What is missing vs. what is fine

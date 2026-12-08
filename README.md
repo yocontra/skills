@@ -62,20 +62,22 @@ commands are Claude Code features and are not carried over.
 | Plugin | Trigger | Description |
 |--------|---------|-------------|
 | [audit](plugins/audit/) | `/audit:bugs`, `/audit:performance`, `/audit:security`, `/audit:exhaustive` | Adversarial code auditing -- bugs, performance, and security via hunter/skeptic/referee agents sized to the target; `exhaustive` checks every item in a named set with a coverage proof |
+| [api-design](plugins/api-design/) | `/api-design:api-design`, designing or auditing module boundaries | Design or audit an API, module boundary, or codebase structure using six design lenses and real call-site ergonomics |
 | [refine](plugins/refine/) | `/refine:code-cleanup`, `/refine:simplify`, `/refine:freshen-docs` | Improve existing code & docs -- cleanup audits, simplification of changed code, stale-doc/comment sweeps |
 
 ### Planning and execution
 
 | Plugin | Trigger | Description |
 |--------|---------|-------------|
-| [workflow](plugins/workflow/) | `/workflow:go-time`, an approved plan or OpenSpec change to ship; `/workflow:bug-bash`, a GitHub Issues backlog to triage | Execute approved work end to end — parallel implementers, sized self-review, E2E matrix, PR, CI and feedback, merge, cleanup. Bug bash triages issues with repro and skeptic agents, posts approved replies, and swarms go-time fixers. `/workflow:broadcast` sends a non-disruptive FYI to the other Claude sessions on this machine, grouped by repo |
+| [workflow](plugins/workflow/) | `/workflow:go-time`, an approved plan or OpenSpec change to ship; `/workflow:bug-bash`, a GitHub Issues backlog to triage; `/workflow:swarm`, parallel research or spike swarm | Execute approved work end to end — parallel implementers, sized self-review, E2E matrix, PR, CI and feedback, merge, cleanup. Bug bash triages issues with repro and skeptic agents, posts replies, and swarms go-time fixers. Swarm runs parallel workers across disjoint angles with one lossless strong synthesis pass. `/workflow:broadcast` sends a non-disruptive FYI to the other Claude sessions on this machine, grouped by repo |
+| [first-principles](plugins/first-principles/) | `/first-principles:first-principles`, "can't" or apparent SDK/library limit | Trace primary sources, prior art, and the exact mechanism to find a lower seam or purpose-built layer instead of settling for a workaround |
 | [openspec](plugins/openspec/) | "Propose a change", explore, apply, archive, "set up openspec", `/openspec:*` | OpenSpec spec-driven planning — propose, explore, apply, update, sync, and archive changes via the `openspec` CLI; `/openspec:setup` adopts it in a repo and migrates existing plans. Enable with `"openspec@skills": true` |
 
 ### GitHub and PRs
 
 | Plugin | Trigger | Description |
 |--------|---------|-------------|
-| [gh](plugins/gh/) | PRs, reviews, checks, GitHub, worktrees | GitHub CLI — PRs, issues, CI checks, review comments, GraphQL, plus git worktrees for parallel agents |
+| [gh](plugins/gh/) | PRs, reviews, checks, GitHub, worktrees, `/gh:pr-brief` | GitHub CLI — PRs, issues, CI checks, review comments, GraphQL, one-screen PR briefs, plus git worktrees for parallel agents |
 | [graphite](plugins/graphite/) | `gt`, stacked PRs | Graphite CLI stacks — create, submit, restack, sync, merge, and work review feedback across a stack |
 
 ### Operations
@@ -88,7 +90,7 @@ commands are Claude Code features and are not carried over.
 
 | Plugin | Trigger | Description |
 |--------|---------|-------------|
-| [agent-ready](plugins/agent-ready/) | New project, "make this repo agent-ready", first-time setup | `/agent-ready:uplift` audits a repo read-only (CLIs, auth, MCP servers, env vars, permissions, CI, test/lint/build commands), then applies the CLAUDE.md, settings, hooks and docs changes you approve |
+| [agent-ready](plugins/agent-ready/) | New project, "make this repo agent-ready", first-time setup | `/agent-ready:uplift` audits a repo read-only (CLIs, auth, MCP servers, env vars, permissions, CI, test/lint/build commands), then applies the CLAUDE.md, settings, hooks and docs changes (`--report`: read-only) |
 | [agent-cost-report](plugins/agent-cost-report/) | Agent cost, token spend, cache rewrites | Claude Code spend report from local transcripts: subagent share, idle-gap cache rewrites by cause, tool errors, hook denials |
 | [skill-improver](plugins/skill-improver/) | "Review my skill", SKILL.md or plugin audits | Reviews and fixes skills and plugins against this repo's budgets and anti-patterns; ships `lint-skill.mjs` |
 
@@ -96,7 +98,8 @@ commands are Claude Code features and are not carried over.
 
 | Plugin | Trigger | Description |
 |--------|---------|-------------|
-| [status](plugins/status/) | `/status:standup`, `/status:weekly` | Daily standup and weekly management status from git commits and PRs |
+| [status](plugins/status/) | `/status:catch-up`, `/status:standup`, `/status:weekly` | Plain-English catch-ups, daily standup, and weekly management status from git commits and PRs |
+| [decisions](plugins/decisions/) | `/decisions:decisions`, open calls one at a time | Walk through genuine open product or design decisions strictly one per message in mobile-friendly Markdown |
 
 ### Management
 

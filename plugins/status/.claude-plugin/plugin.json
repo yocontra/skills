@@ -1,13 +1,14 @@
 {
   "name": "status",
-  "description": "Daily standups and weekly management reports from git, GitHub PRs, and issues across every repo you or your team touched.",
-  "version": "1.5.3",
+  "description": "Generate status updates from git history, PRs, and active work — quick plain-English catch-ups, daily Slack standups, and weekly management reports.",
+  "version": "1.6.0",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"
   },
   "keywords": [
     "status",
+    "catch-up",
     "standup",
     "weekly",
     "report",
@@ -17,6 +18,7 @@
     "management"
   ],
   "skills": [
+    "./skills/catch-up",
     "./skills/standup",
     "./skills/weekly"
   ],

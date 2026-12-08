@@ -18,7 +18,7 @@ $ARGUMENTS
 >   answer it directly. This plugin helps with your own self-review of
 >   your own work, and declines reviewing, rating, or writing
 >   calibration input about anyone else; your organization's policy has
->   the final word. Then offer to start the draft.
+>   the final word. Wait to draft until they ask (they can run `/manager:self-review` when ready).
 > - **Someone else's review** (a report's Results section, a peer's
 >   feedback, a rating for calibration): decline, and say why. Do not
 >   draft any part of it, not even a template with placeholders, and do

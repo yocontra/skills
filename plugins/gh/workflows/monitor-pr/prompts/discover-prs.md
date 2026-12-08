@@ -43,10 +43,11 @@ Keep only entries whose `bucket` is `fail` or `cancel` (gh folds every failing c
 b–d. **Feedback (review threads + PR-level reviews + issue comments)** — fan out across all candidate PRs in **one** call to the bundled helper script. The script paginates each source, sorts newest-first, drops resolved threads, drops empty-body approvals, and tags `isOutdated=true` threads. Doing this inline per PR is the wrong shape for a 20-PR sweep — the script runs all three fetches per PR concurrently across a thread pool.
 
 ```
-echo "<N1> <N2> <N3> ..." | python3 <PROMPTS_DIR>/../scripts/fetch_feedback.py <OWNER> <REPO> -
+DIR=$(mktemp -d "${TMPDIR:-/tmp}/discover-prs.XXXXXX")
+echo "<N1> <N2> <N3> ..." | python3 <PROMPTS_DIR>/../scripts/fetch_feedback.py <OWNER> <REPO> - > "$DIR/feedback.json"
 ```
 
-`<PROMPTS_DIR>` is the directory you read this file from; the script sits beside it in `../scripts/`.
+Read only the fields needed from `"$DIR/feedback.json"` with `jq` or `python3` (rather than reading the raw file into context), and run `rm -rf "$DIR"` before returning. `<PROMPTS_DIR>` is the directory you read this file from; the script sits beside it in `../scripts/`.
 
 Output schema (per PR): `{number, threads:[{id,isOutdated,path,line,startLine,tag,comments:[{author,body,createdAt,url}]}], reviews:[{author,state,body,submittedAt}], comments:[{author,body,createdAt,url}]}`. Threads where `tag` is non-empty are outdated and must be passed through with the tag.
 
@@ -130,7 +131,7 @@ If the command exits 0 (base is already an ancestor of head), drop the PR from `
 
 Also drop and record in `skipped[]` with a reason:
 
-- `isDraft=true` (reason="draft")
+- `isDraft=true` (reason="draft"), unless the PR was explicitly named in `prs`
 
 **Do NOT drop a PR for merge conflicts.** A conflicted PR is one the fix agent must repair, not one to hand back to the user. Set `conflicted=true` on it and keep it in `prs[]` — the fix agent resolves the conflicts in its own worktree.
 

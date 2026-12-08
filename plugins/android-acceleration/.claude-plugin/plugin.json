@@ -1,7 +1,7 @@
 {
   "name": "android-acceleration",
   "description": "Hardware-accelerated on-device AI inference for Android: ExecuTorch with XNNPACK, Qualcomm QNN, MediaTek NeuroPilot and Samsung Exynos, LiteRT and LiteRT-LM, ONNX Runtime Mobile, ML Kit GenAI (Gemini Nano), JNI bridges, fallback and profiling.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"

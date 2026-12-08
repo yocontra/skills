@@ -3,7 +3,7 @@ name: sound
 effort: medium
 description: Generate sound effects with ElevenLabs, 0.5–30 s with seamless loop support, for UI taps and clicks, notification chimes, game SFX, and ambience. Music and soundtracks go to music.
 argument-hint: "[out.mp3] [seconds] [prompt] [--loop]"
-allowed-tools: Bash, Read, Write
+allowed-tools: Bash, Read, Write, Skill
 ---
 
 $ARGUMENTS

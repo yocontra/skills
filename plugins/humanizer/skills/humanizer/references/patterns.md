@@ -225,9 +225,9 @@
 **Problem:** AI chatbots often decorate headings or bullet points with emojis.
 
 **Before:**
-> Launch Phase: The product launches in Q3
-> Key Insight: Users prefer simplicity
-> Next Steps: Schedule follow-up meeting
+> 🚀 Launch Phase: The product launches in Q3
+> 💡 Key Insight: Users prefer simplicity
+> ✅ Next Steps: Schedule follow-up meeting
 
 **After:**
 > The product launches in Q3. User research showed a preference for simplicity. Next step: schedule a follow-up meeting.
@@ -236,10 +236,10 @@
 
 ### 18. Curly Quotation Marks
 
-**Problem:** ChatGPT uses curly quotes ("\u2026") instead of straight quotes ("...").
+**Problem:** ChatGPT uses curly quotes (“…”) instead of straight quotes ("...").
 
 **Before:**
-> He said \u201cthe project is on track\u201d but others disagreed.
+> He said “the project is on track” but others disagreed.
 
 **After:**
 > He said "the project is on track" but others disagreed.
@@ -551,7 +551,7 @@ Editorial linters rank issues by severity — error, warning, suggestion — and
 - Removed negative parallelism ("It's not just X; it's Y")
 - Removed rule-of-three patterns and synonym cycling ("catalyst/partner/foundation")
 - Removed false ranges ("from X to Y, from A to B")
-- Removed em dashes, emojis, boldface headers, and curly quotes
+- Removed em dashes and boldface headers
 - Removed copula avoidance ("serves as", "functions as", "stands as") in favor of "is"/"are"
 - Removed formulaic challenges section ("Despite challenges... continues to thrive")
 - Removed knowledge-cutoff hedging ("While specific details are limited...")

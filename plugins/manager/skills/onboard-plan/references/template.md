@@ -38,8 +38,8 @@ in flight).>
 
 ## First Week (Day 1-5)
 
-The first week is about wiring up access and meeting people. Don't
-expect to ship anything.
+The first week is about wiring up access, meeting people, and
+landing one small starter task.
 
 ### Setup
 
@@ -149,7 +149,7 @@ Recurring 1:1 cadence: <weekly / bi-weekly / monthly>.
 
 ## Resources
 
-- Company onboarding / HR portal: <link> — benefits, policies, time off
+- Team runbook / on-call guide: <link>
 - Team docs (wiki space or shared folder): <link>
 - Team's plan or roadmap for the year: <link if exists>
 

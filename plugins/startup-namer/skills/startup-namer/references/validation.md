@@ -8,7 +8,6 @@ Scripts are in `${CLAUDE_PLUGIN_ROOT}/skills/startup-namer/scripts/`. Each print
 | `check-domains-batch.sh <name> [tlds...]` | Runs `check-domain.sh` over .com .io .co .ai .dev .app .so .sh .xyz, or the TLDs given. Returns a JSON array. |
 | `whois-lookup.sh <domain>` | Parses `whois` for registrar, dates, registrant, nameservers, status, privacy, and parked or for-sale signals, and adds an `acquisition_notes` line. |
 | `check-trademark.sh <name> [classes]` | Searches USPTO Trademark Search (the tmsearch.uspto.gov backend, no key) for exact and fuzzy sound-alike marks. Returns `live_exact`, `live_similar` (top 15), `dead_count`, and with classes such as `9,42` a `live_same_class` list; each mark has status, classes, owner, goods and services, and a TSDR link. `fuzzy_matches_total` counts every loose match and is not a conflict count. On failure it returns `api_error` plus a `fallback` block with a manual search link and web search queries. |
-| `seo-check.sh <name>` | Prints the SEO search plan for WebSearch: the queries and how to rate them. It does no searching itself. |
 
 ## Nice classes that matter for tech startups
 
@@ -59,7 +58,7 @@ prominent it is. Common dictionary words also make social handles harder to get.
 |---|------|--------------|--------------|-----------|-----|-------|-------|
 | 1 | **Kova** | .com ✅ .io ✅ .ai ✅ | — | ✅ No conflicts | Excellent | ⭐⭐⭐⭐⭐ | Clean across the board |
 | 2 | **Luminary** | .io ✅ .dev ✅ | — | ✅ Clear in Class 42 | Good | ⭐⭐⭐⭐ | .com taken (parked, ~$5k est.) |
-| 3 | **Gath.er** | — | gath.er ✅ | ⚠️ Class 9 (unrelated) | Good | ⭐⭐⭐⭐ | Domain hack available |
+| 3 | **Hover.sh** | — | hover.sh ✅ | ⚠️ Class 9 (unrelated) | Good | ⭐⭐⭐⭐ | Domain hack available |
 ```
 
 - **Best domains**: available TLDs with ✅. Always show .com status, even when taken,

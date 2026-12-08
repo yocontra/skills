@@ -1,7 +1,7 @@
 export const meta = {
   name: 'monitor-pr-sweep',
   description: 'Tend many PRs in parallel: per-PR worktrees fix failing CI checks, address unresolved review feedback, push, and resolve threads. Skips PRs that are already green with no unresolved feedback unless includeGreen is set.',
-  whenToUse: 'When the user asks to monitor/babysit/fix multiple PRs at once — by author ("all open alice PRs"), by search query, or by explicit list. Use as the multi-PR mode of /monitor-pr.',
+  whenToUse: 'When the user asks to monitor/babysit/fix multiple PRs at once — by author ("all open alice PRs"), by search query, or by explicit list. Use as the multi-PR mode of /gh:monitor-pr.',
   phases: [
     { title: 'Discover', detail: 'list candidate PRs and their failing checks + unresolved feedback' },
     { title: 'Fix', detail: 'per-PR worktree: investigate CI failures, address feedback, push, resolve threads' },

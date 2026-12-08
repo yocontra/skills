@@ -3,7 +3,7 @@ name: svg
 effort: medium
 description: Generate vector SVG icons and logos by rendering a high-contrast silhouette with Gemini, tracing it with potrace, and optimizing with svgo, themeable via currentColor. Use for scalable, vector, or SVG icons, logos, and glyphs. Raster PNG or app-store icons go to image.
 argument-hint: "[out.svg] [subject]"
-allowed-tools: Bash, Read, Write
+allowed-tools: Bash, Read, Write, Edit, Skill
 ---
 
 $ARGUMENTS
@@ -19,16 +19,24 @@ then continue. `svgo` runs through `bunx`.
 
 ## Pipeline
 
-Generate a high-contrast PNG, threshold it, trace it to vector, and optimize. Every
-intermediate file stays in a temp directory; only the final SVG lands in the project.
+Generate a high-contrast PNG, inspect it, threshold it, trace it to vector, and
+optimize. Every intermediate file stays in a temp directory; only the final SVG lands
+in the project.
 
 ```bash
 T=$(mktemp -d)
+echo "$T"
 
 # 1. High-contrast source
 bun run "${CLAUDE_PLUGIN_ROOT}/scripts/generate-image.ts" "$T/icon-raw.png" --size 1024x1024 \
   "Simple iconic [subject], flat design, centered, white silhouette on black background, no shadows, no gradients"
+```
 
+Read `"$T/icon-raw.png"` before tracing; when the silhouette is busy, has gradients, or
+is off-center, regenerate with a simpler prompt (up to two retries). Then threshold,
+trace, optimize, and remove `$T` (passing the literal printed path):
+
+```bash
 # 2. Threshold to pure black and white, convert to PBM
 magick "$T/icon-raw.png" -background black -flatten -colorspace gray -threshold 50% -negate "$T/icon-bw.png"
 magick "$T/icon-bw.png" "$T/icon.pbm"
@@ -40,9 +48,6 @@ potrace "$T/icon.pbm" -s -o "$T/icon-traced.svg"
 bunx svgo "$T/icon-traced.svg" -o ./icon.svg
 rm -rf "$T"
 ```
-
-Read the raw PNG before tracing; when the silhouette is busy, has gradients, or is
-off-center, regenerate with a simpler prompt (up to two retries).
 
 ## Make it themeable and tight
 

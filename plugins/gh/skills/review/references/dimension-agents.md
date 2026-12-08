@@ -82,7 +82,7 @@ FILE: <path>:<line_start>-<line_end>
 TIER: Bug | Quality | Nit
 SEVERITY: Critical | High | Medium | Low
 TITLE: <short title>
-DETAIL: <what's wrong and why it matters>
+DETAIL: <what's wrong and why it matters — keep each finding's DETAIL to a few sentences at most>
 EVIDENCE: <quote the actual code that proves this issue — model defaults, function bodies,
   call sites, schema definitions. Show what you verified and where.>
 SUGGESTION: <how to fix — describe the change>

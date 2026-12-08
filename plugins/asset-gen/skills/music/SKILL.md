@@ -3,7 +3,7 @@ name: music
 effort: medium
 description: Generate music with ElevenLabs, 3–600 s with an instrumental option, for background tracks, loops, jingles, and game or app soundtracks. Short sound effects go to sound.
 argument-hint: "[out.mp3] [seconds] [prompt] [--instrumental]"
-allowed-tools: Bash, Read, Write
+allowed-tools: Bash, Read, Write, Skill
 ---
 
 $ARGUMENTS

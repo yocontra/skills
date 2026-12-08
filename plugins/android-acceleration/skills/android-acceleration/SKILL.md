@@ -1,6 +1,6 @@
 ---
 name: android-acceleration
-description: On-device AI inference on Android NPUs, GPUs and CPUs — ExecuTorch (XNNPACK, Qualcomm QNN, MediaTek NeuroPilot, Exynos), LiteRT, LiteRT-LM, ONNX Runtime Mobile, Gemini Nano (ML Kit GenAI). Use for .pte export, backend quantizers (QNN, XNNPACK, NeuroPilot), NPU delegation, JNI inference bridges, backend fallback, and Android inference profiling.
+description: On-device AI inference on Android NPUs, GPUs, CPUs — ExecuTorch (QNN, NeuroPilot, Exynos, XNNPACK), LiteRT, LiteRT-LM, ONNX Runtime Mobile, Gemini Nano. Use for .pte export, NPU delegation, JNI bridges, fallback, profiling. GGUF/AWQ/GPTQ → model-quantization; iOS/ANE → coreml-optimization.
 effort: medium
 ---
 

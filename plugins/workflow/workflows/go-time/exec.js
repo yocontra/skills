@@ -12,7 +12,7 @@ export const meta = {
  * Phases (capped MAX_IMPL=5, FIX_CAP default 3):
  *   Implement  → waves of ≤5 implementers, dep-ordered, file-owned (skipped if !TASKS.length)
  *   Review     → audit only: 5 parallel single-pass reviewers: completeness, quality,
- *                bug-audit, security-scan, perf-audit (each reads ${promptsDir}/<role>.md)
+ *                bug-audit, security-scan, perf-audit (inlined below)
  *   Fix        → audit only: one agent per affected file (parallel), then loop back to
  *                Review until clean OR round == FIX_CAP. Skipped when Review yields 0 issues.
  *
@@ -366,11 +366,10 @@ async function implement() {
             agent(
               `${IMPLEMENT_PROTOCOL}
 ---
-${TEST_LINE}
-TASK ${t.id}:
+${TEST_LINE}${ROOT ? `WORKTREE (run all edits and test commands here): ${ROOT}\n` : ''}TASK ${t.id}:
 ${t.text}
 
-FILES YOU OWN (modify only these): ${(t.files || []).join(', ') || '(see task)'}
+FILES YOU OWN (modify only these): ${(t.files || []).map(normPath).join(', ') || '(see task)'}
 
 PLAN CONTEXT:
 ${PLAN.slice(0, 4000)}`,
@@ -395,12 +394,13 @@ ${PLAN.slice(0, 4000)}`,
 
 // ---- review + audit (5 parallel) ----
 async function reviewRound() {
+  const reviewTarget = `Apply the protocol above to the changed files in ${ROOT || 'the working tree'} (enumerate with \`git -C ${ROOT || '.'} status --porcelain\`, inspect modified files with \`git -C ${ROOT || '.'} diff\`, and read newly created untracked files directly).`
   const passes = [
     {
       key: 'completeness',
       directive: `${REVIEW_COMPLETENESS_PROTOCOL}
 ---
-Apply the protocol above to the changed files in the working tree (use git diff to see them).
+${reviewTarget}
 
 PLAN:
 ${PLAN}`,
@@ -409,25 +409,25 @@ ${PLAN}`,
       key: 'quality',
       directive: `${REVIEW_QUALITY_PROTOCOL}
 ---
-Apply the protocol above to the changed files in the working tree (use git diff to see them).`,
+${reviewTarget}`,
     },
     {
       key: 'bug-audit',
       directive: `${REVIEW_BUG_AUDIT_PROTOCOL}
 ---
-Apply the protocol above to the changed files in the working tree (use git diff to see them).`,
+${reviewTarget}`,
     },
     {
       key: 'security-scan',
       directive: `${REVIEW_SECURITY_SCAN_PROTOCOL}
 ---
-Apply the protocol above to the changed files in the working tree (use git diff to see them).`,
+${reviewTarget}`,
     },
     {
       key: 'perf-audit',
       directive: `${REVIEW_PERF_AUDIT_PROTOCOL}
 ---
-Apply the protocol above to the changed files in the working tree (use git diff to see them).`,
+${reviewTarget}`,
     },
   ]
   const res = await parallel(

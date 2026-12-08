@@ -1,7 +1,7 @@
 {
   "name": "humanizer",
   "description": "Writing guide for clearer, more natural prose. Covers 33 readability habits — inflated language, filler, hedging, repetitive structure, passive voice, intensifiers, clichés — with before/after examples.",
-  "version": "2.4.2",
+  "version": "2.4.3",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"

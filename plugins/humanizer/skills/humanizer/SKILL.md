@@ -2,12 +2,6 @@
 name: humanizer
 effort: medium
 description: Writing guide for clearer, more natural prose — commit messages, PR descriptions, docs, emails. Covers inflated language, filler, em dash overuse, buzzwords, hedging, passive voice, intensifiers, and clichés. Use to write, rewrite, or humanize text, or when a draft reads as AI- or bot-written.
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Grep
-  - Glob
 ---
 
 $ARGUMENTS

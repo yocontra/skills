@@ -22,7 +22,7 @@ Check, in order, and use the first that answers:
 3. The repo: an optional `.claude/config/splunk.yaml` (`host`, `index`, `sourcetype`, `earliest`, `hec_endpoint`), and index or sourcetype names in logging config, Vector/OTel config, `inputs.conf`, or Helm values. These usually name the index to search.
 4. A local install: `command -v splunk` or `$SPLUNK_HOME/bin/splunk` can run searches itself.
 
-Ask the user only for what is still missing: usually the search-head host, a token (Splunk Web → Settings → Tokens), and the index. On Splunk Cloud the REST port is `https://<stack>.splunkcloud.com:8089` and only answers once the stack's admin allows your IP; if it times out, give the user a Splunk Web link instead (below).
+Ask only for what is still missing: usually the search-head host, a token (Splunk Web → Settings → Tokens), and the index. On Splunk Cloud the REST port is `https://<stack>.splunkcloud.com:8089` and only answers once the stack's admin allows your IP; if it times out, give the user a Splunk Web link instead (below).
 
 Check the connection and what you can see:
 
@@ -95,7 +95,7 @@ Creating indexes, HEC tokens, saved searches, or alerts changes shared config; s
 Remove what this session created, and nothing else:
 
 - **Search jobs:** `DELETE /services/search/v2/jobs/<sid>` for every async job you started; finished jobs otherwise hold the user's disk quota for their TTL.
-- **Temp files:** keep downloaded results in `D=$(mktemp -d); trap 'rm -rf "$D"' EXIT`.
+- **Temp files:** keep results needed across commands in a temp directory (`D=$(mktemp -d); echo "$D"`) and remove it with `rm -rf "$D"` before finishing (reserve `trap 'rm -rf "$D"' EXIT` for single-command scratch only).
 - **Test index or HEC token** created for a test: delete exactly that one.
 - **Port-forwards or `kubectl exec` sessions** opened to debug a forwarder: stop them (`kill %1` or the saved PID).
 

@@ -27,7 +27,7 @@
       "name": "agent-ready",
       "description": "Make any repo agent-ready. uplift audits a project read-only (CLIs, auth, MCP servers, env vars, permissions, CI, test/lint/build commands), reports gaps, then applies the CLAUDE.md, settings, hooks and docs changes (--report: read-only).",
       "source": "./plugins/agent-ready",
-      "version": "0.5.3",
+      "version": "0.5.4",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -48,7 +48,7 @@
       "name": "android-acceleration",
       "description": "Hardware-accelerated on-device AI inference for Android: ExecuTorch with XNNPACK, Qualcomm QNN, MediaTek NeuroPilot and Samsung Exynos, LiteRT and LiteRT-LM, ONNX Runtime Mobile, ML Kit GenAI (Gemini Nano), JNI bridges, fallback and profiling.",
       "source": "./plugins/android-acceleration",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -65,10 +65,28 @@
       ]
     },
     {
+      "name": "api-design",
+      "description": "Design or audit an API, module boundary, or codebase structure using six design lenses and real call-site ergonomics.",
+      "source": "./plugins/api-design",
+      "version": "1.0.0",
+      "author": {
+        "name": "Eric Schoffstall",
+        "url": "https://contra.io"
+      },
+      "keywords": [
+        "api-design",
+        "architecture",
+        "boundaries",
+        "types",
+        "modularity",
+        "refactoring"
+      ]
+    },
+    {
       "name": "asset-gen",
       "description": "Generate images, sound effects, music, video, SVG icons, and 3D models through Google Gemini, ElevenLabs, and Meshy AI, with post-processing for padding, transparency, and vector tracing.",
       "source": "./plugins/asset-gen",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -87,7 +105,7 @@
       "name": "audit",
       "description": "Adversarial code auditing with hunter/skeptic/referee agents, sized to the target: correctness bugs, performance, and security. audit:exhaustive checks every item in a named set one by one with a coverage proof.",
       "source": "./plugins/audit",
-      "version": "1.6.4",
+      "version": "1.6.5",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -110,7 +128,7 @@
       "name": "coreml-optimization",
       "description": "Core ML and Apple Neural Engine optimization for iOS and macOS: coremltools conversion, ANE placement, split einsum attention, palettization and joint compression, stateful KV-cache models, MLComputePlan profiling, and Apple Foundation Models.",
       "source": "./plugins/coreml-optimization",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -126,10 +144,46 @@
       ]
     },
     {
+      "name": "decisions",
+      "description": "Walk the user through genuine open decisions strictly one per message in plain Markdown: pick at the top, spaced prose, concrete visuals, no question widgets or trigger boilerplate.",
+      "source": "./plugins/decisions",
+      "version": "1.0.0",
+      "author": {
+        "name": "Eric Schoffstall",
+        "url": "https://contra.io"
+      },
+      "keywords": [
+        "decisions",
+        "product-calls",
+        "communication",
+        "markdown",
+        "mobile",
+        "visuals"
+      ]
+    },
+    {
+      "name": "first-principles",
+      "description": "Break through an apparent tool, API, or library limit by tracing the primary source, prior art, and mechanism to find a lower seam instead of settling for a workaround.",
+      "source": "./plugins/first-principles",
+      "version": "1.0.0",
+      "author": {
+        "name": "Eric Schoffstall",
+        "url": "https://contra.io"
+      },
+      "keywords": [
+        "first-principles",
+        "research",
+        "architecture",
+        "root-cause",
+        "workarounds",
+        "spikes"
+      ]
+    },
+    {
       "name": "gh",
-      "description": "GitHub CLI suite. Full PR workflow: open-pr, push, rebase, review, monitor-pr, worktree, plus raw `gh` commands for issues, checks, and GraphQL. Ships pr-watch.sh (block until CI or feedback needs you) and git twig copy-on-write worktrees; a PreToolUse hook seeds ignored installs in worktrees Claude Code makes itself.",
+      "description": "GitHub CLI suite. Full PR workflow: open-pr, push, rebase, review, monitor-pr, pr-brief, worktree, plus raw `gh` commands for issues, checks, and GraphQL. Ships pr-watch.sh (block until CI or feedback needs you) and git twig copy-on-write worktrees; a PreToolUse hook seeds ignored installs in worktrees Claude Code makes itself.",
       "source": "./plugins/gh",
-      "version": "1.27.7",
+      "version": "1.28.0",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -144,6 +198,7 @@
         "rebase",
         "monitor-pr",
         "open-pr",
+        "pr-brief",
         "worktree",
         "parallel",
         "isolation"
@@ -151,9 +206,9 @@
     },
     {
       "name": "graphite",
-      "description": "Stacked PR workflow through the Graphite CLI (gt) \u2014 create, submit, update, restack, sync, and merge stacks, and work review feedback across them.",
+      "description": "Stacked PR workflow through the Graphite CLI (gt) — create, submit, update, restack, sync, and merge stacks, and work review feedback across them.",
       "source": "./plugins/graphite",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -169,9 +224,9 @@
     },
     {
       "name": "humanizer",
-      "description": "Writing guide for clearer, more natural prose. Covers 33 readability habits \u2014 inflated language, filler, hedging, repetitive structure, passive voice, intensifiers, clich\u00e9s \u2014 with before/after examples.",
+      "description": "Writing guide for clearer, more natural prose. Covers 33 readability habits — inflated language, filler, hedging, repetitive structure, passive voice, intensifiers, clichés — with before/after examples.",
       "source": "./plugins/humanizer",
-      "version": "2.4.2",
+      "version": "2.4.3",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -208,7 +263,7 @@
       "name": "manager",
       "description": "Tools for engineering managers: 1:1 prep in every direction, team health snapshots, retros, annual rollups, new-hire onboarding plans, and your own self-review, built from git, GitHub PRs and issues.",
       "source": "./plugins/manager",
-      "version": "0.9.4",
+      "version": "0.9.5",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -260,7 +315,7 @@
       "name": "openspec",
       "description": "OpenSpec spec-driven planning workflow (propose, explore, apply, update, sync, archive) as skills and /openspec: commands, plus /openspec:setup to adopt it in a repo and migrate existing plans. Wraps the OpenSpec CLI; needs `openspec` on PATH at the version in openspec-version or newer.",
       "source": "./plugins/openspec",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -276,9 +331,9 @@
     },
     {
       "name": "refine",
-      "description": "Improve quality of existing code and docs \u2014 full cleanup audits with parallel fixes, stale doc/comment sweeps, and quality reviews of changed code.",
+      "description": "Improve quality of existing code and docs — full cleanup audits with parallel fixes, stale doc/comment sweeps, and quality reviews of changed code.",
       "source": "./plugins/refine",
-      "version": "2.10.0",
+      "version": "2.11.0",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -300,7 +355,7 @@
     },
     {
       "name": "security-pentest",
-      "description": "Authorized black-box penetration testing of live targets \u2014 hunters probe endpoints, skeptics re-test every finding, referees give the verdict. The live-target complement to audit:security's source review.",
+      "description": "Authorized black-box penetration testing of live targets — hunters probe endpoints, skeptics re-test every finding, referees give the verdict. The live-target complement to audit:security's source review.",
       "source": "./plugins/security-pentest",
       "version": "1.0.0",
       "author": {
@@ -321,7 +376,7 @@
       "name": "security-reverse",
       "description": "REA-first vulnerability research on compiled artifacts: decompile and trace native binaries, firmware, Android, .NET, Java, Electron, iOS, and WASM with the REA MCP server (manual Ghidra/jadx/ilspycmd toolchain as fallback), then audit the recovered code for exploitable bugs.",
       "source": "./plugins/security-reverse",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -342,9 +397,9 @@
     },
     {
       "name": "skill-improver",
-      "description": "Review and fix Claude Code skills and plugins \u2014 frontmatter, routing descriptions, cost budgets, unreachable references, approval gates, and prompt anti-patterns.",
+      "description": "Review and fix Claude Code skills and plugins — frontmatter, routing descriptions, cost budgets, unreachable references, approval gates, and prompt anti-patterns.",
       "source": "./plugins/skill-improver",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -361,7 +416,7 @@
       "name": "sre",
       "description": "Site reliability engineering across PagerDuty, Sentry, and Splunk. Use for on-call, PIR/RCA authoring, querying logs and errors, or authoring runbooks.",
       "source": "./plugins/sre",
-      "version": "1.6.0",
+      "version": "1.6.1",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -387,7 +442,7 @@
       "name": "startup-namer",
       "description": "Brainstorms startup, company, and product names and checks each one: domain availability over RDAP, WHOIS for purchasable domains, USPTO trademark conflicts by Nice class, SEO competition, and domain hacks.",
       "source": "./plugins/startup-namer",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -403,15 +458,16 @@
     },
     {
       "name": "status",
-      "description": "Generate status updates from git history and PRs \u2014 daily standups and weekly management reports. Auto-detects repo and authors from git.",
+      "description": "Generate status updates from git history, PRs, and active work — quick plain-English catch-ups, daily standups, and weekly management reports. Auto-detects repo and authors from git.",
       "source": "./plugins/status",
-      "version": "1.5.3",
+      "version": "1.6.0",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
       },
       "keywords": [
         "status",
+        "catch-up",
         "standup",
         "weekly",
         "report",
@@ -423,9 +479,9 @@
     },
     {
       "name": "workflow",
-      "description": "Ship work end to end. go-time: an approved plan or task list through parallel implementers, review, E2E matrix, PR, CI, auto-merge, and cleanup. bug-bash: mass-triage a GitHub Issues backlog, post replies, labels and closes, and swarm go-time fixers, one PR per bug. /broadcast: send a non-disruptive FYI to the other Claude sessions on this machine, grouped by repo.",
+      "description": "Ship work end to end. go-time: an approved plan or task list through parallel implementers, review, E2E matrix, PR, CI, auto-merge, and cleanup. bug-bash: mass-triage a GitHub Issues backlog, post replies, labels and closes, and swarm go-time fixers, one PR per bug. swarm: multi-stage parallel research and spike synthesis. /broadcast: send a non-disruptive FYI to the other Claude sessions on this machine, grouped by repo.",
       "source": "./plugins/workflow",
-      "version": "2.3.6",
+      "version": "2.4.0",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -441,6 +497,7 @@
         "merge",
         "audit",
         "bug-bash",
+        "swarm",
         "triage",
         "github-issues",
         "broadcast",

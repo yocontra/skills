@@ -3,7 +3,7 @@ name: image
 effort: medium
 description: Generate raster images (PNG, JPG, WebP) with Google Gemini for app icons, favicons, splash screens, UI or game art, transparent sprites, album art, and marketing visuals, or edit an existing image. Vector or SVG icons and logos go to svg.
 argument-hint: "[out.png] [prompt] [--size WxH|preset]"
-allowed-tools: Bash, Read, Write
+allowed-tools: Bash, Read, Write, Skill
 ---
 
 $ARGUMENTS

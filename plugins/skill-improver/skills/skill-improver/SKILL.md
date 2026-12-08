@@ -17,7 +17,12 @@ is not a deliberate choice, then report.
 
 - A file path: read it. A directory: glob `**/SKILL.md` under it (skip `evals/` and
   `node_modules/`). Review skills one after another in this context; do not spawn an
-  agent per skill.
+  agent per skill. For a large directory (more than 10 skills), review in batches so
+  nothing overflows one turn.
+- Pasted inline text (no file path): skip Step 2, run Steps 3–5 directly, and print the
+  fixed `SKILL.md` in your reply.
+- Omitted `<path>`: check `./SKILL.md` if it exists; otherwise ask which `SKILL.md`, skill
+  dir, or plugin dir to review.
 - Read the nearest `.claude-plugin/plugin.json`, and list the skill's `references/` and
   `scripts/` so you know what ships.
 - Find the house rules. If the repo root has a `CLAUDE.md` or `AGENTS.md` with skill
@@ -26,7 +31,9 @@ is not a deliberate choice, then report.
 
 ## 2. Mechanical checks
 
-Run the bundled linter first; it prints derived findings only:
+Run the bundled linter first (when reviewing files on disk); it prints derived findings
+only (if `${CLAUDE_PLUGIN_ROOT}` does not expand, resolve it with `echo` first; if `node`
+is unavailable, apply the same checks manually in Step 3):
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/skills/skill-improver/scripts/lint-skill.mjs" <path> [--desc-max 350] [--body-max 500]

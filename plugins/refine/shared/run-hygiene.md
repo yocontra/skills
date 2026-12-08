@@ -26,7 +26,7 @@ install a tool to make a gate run.
   workflow's `worktree` argument (absolute path). Diff-based scope (`git diff --name-only`,
   `git diff --shortstat`) is available.
 - **Outside git:** there is no diff and no worktree. Use the paths the user named, else the
-  current directory, and state that assumption in the report. Before any fix-mode edit, copy each file it touches into the run's temp dir so that it
+  current directory, and state that assumption in the report. Before any fix-mode edit, copy each file it touches into a backup directory outside `$RUN_DIR` (when `$RUN_DIR` is removed on exit) so that it
   can be restored, and pass that dir as the workflow's snapshot or backup argument.
 
 Never create a worktree, branch, stash, or commit unless the user asked for one. When the

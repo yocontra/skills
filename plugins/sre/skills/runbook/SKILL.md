@@ -2,13 +2,6 @@
 name: runbook
 effort: medium
 description: Runbook and on-call documentation for a production service — create, restructure, or audit one. Onboarding-first structure, anti-drift design, alert inventories, troubleshooting playbooks; every link masked, never a raw URL.
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Bash
-  - Agent
-  - AskUserQuestion
 ---
 
 $ARGUMENTS
@@ -224,7 +217,7 @@ Link to the tracking doc. Emphasize that fixing alert misses gets dedicated time
 
 ## Clean up and exit checklist
 
-This skill writes one document. Anything else it creates is scratch: link-check output, fetched pages, or notes kept between steps go in `D=$(mktemp -d); trap 'rm -rf "$D"' EXIT`, never in the repo. Remove them before finishing. Health-endpoint checks are read-only `curl` calls; do not run commands from a playbook that change production state just to verify them.
+This skill writes one document. Anything else it creates is scratch: link-check output, fetched pages, or notes kept across steps go in a temp directory (`D=$(mktemp -d); echo "$D"`), never in the repo, and are deleted with `rm -rf "$D"` in the exit checklist (reserve `trap 'rm -rf "$D"' EXIT` for single-command scratch only, since each Bash call ends its shell). Health-endpoint checks are read-only `curl` calls; do not run commands from a playbook that change production state just to verify them.
 
 - [ ] Runbook written to the repo path above (or the path the user chose)
 - [ ] Every link masked; every alert row names where it is configured and how it changes

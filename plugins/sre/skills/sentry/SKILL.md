@@ -23,7 +23,7 @@ Also look in the repo for the SDK's DSN (`SENTRY_DSN`, `Sentry.init`, `sentry_sd
 
 `sentry-cli` ignores a configured URL when the token comes from a different source (it warns), so keep URL and token together: both in one `.sentryclirc`, or both in the environment.
 
-Ask the user only for what is still missing. With no token, they create one at `<SENTRY_URL>/settings/account/api/auth-tokens/` with `project:read`, `event:read`, `event:write` (to resolve), and `org:read`, then `export SENTRY_AUTH_TOKEN=...` or run `sentry-cli login`. Do not write the token into a file in the repo.
+Ask only for what is still missing. With no token, they create one at `<SENTRY_URL>/settings/account/api/auth-tokens/` with `project:read`, `event:read`, `event:write` (to resolve), and `org:read`, then `export SENTRY_AUTH_TOKEN=...` or run `sentry-cli login`. Do not write the token into a file in the repo.
 
 Environment names vary (`production`, `prod`, `live`). List what the project actually uses before filtering:
 
@@ -94,7 +94,7 @@ curl -sS -X PUT -H "$H" -H 'Content-Type: application/json' \
 
 ## Clean up
 
-Write any response you need to keep between commands into a temp directory created with `D=$(mktemp -d); trap 'rm -rf "$D"' EXIT`, not into the repo. If you sent a test event (`sentry-cli send-event`) to check a DSN or alert rule, resolve the issue it created, by its ID, before finishing.
+Write any response you need to keep across commands into a temp directory (`D=$(mktemp -d); echo "$D"`), not into the repo, and delete it with `rm -rf "$D"` before finishing (reserve `trap 'rm -rf "$D"' EXIT` for single-command scratch only, since each Bash call ends its shell). If you sent a test event (`sentry-cli send-event`) to check a DSN or alert rule, resolve the issue it created, by its ID, before finishing.
 
 ## Exit checklist
 

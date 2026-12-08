@@ -3,7 +3,7 @@ name: video
 effort: medium
 description: Generate video clips with ElevenLabs Flows (Google Veo 3.1, ByteDance Seedance) for app intros, product shots, cinematic b-roll, and social clips. Needs an ElevenLabs Pro plan with Image & Video access.
 argument-hint: "[out.mp4] [seconds] [prompt] [--model] [--aspect] [--resolution]"
-allowed-tools: Bash, Read, Write
+allowed-tools: Bash, Read, Write, Skill
 ---
 
 $ARGUMENTS

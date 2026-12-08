@@ -97,7 +97,7 @@ Every dimension agent enforces the same universal rules — severity calibration
 When the `Workflow` tool is available, run the triage gate, the dimension review, an **adversarial verify pass** (re-checks each finding against the cited source, scores it 0–100 for confidence, and drops refuted or low-confidence ones), and the judge-merge as a workflow. The **clone/diff/thread-fetch happen here first**, and the **optional `--pick` gate, `/humanizer`, and publish happen here after** — none of those can run inside the workflow (no shell, no mid-run input).
 
 1. Do **Phase 0: Triage** and **Phase 1: Setup** (below) here: check PR state and for a prior review at this HEAD, detect the PR, fetch unresolved threads (GraphQL), clone the head at `$REVIEW_REPO`, write `diff.txt`/`conventions.md`/`existing-comments.md` under `$REVIEW_DIR`, and split the diff with `split_diff.py`. Capture the PR title and body, the short `commits.txt`, and the `changedLines` and `filesDir` the split printed.
-2. Under 50 changed lines, skip the workflow and run [inline](#when-you-cannot-spawn-agents). Otherwise launch `Workflow({ scriptPath: "${CLAUDE_PLUGIN_ROOT}/workflows/review/review.js", args: { diffPath: "$REVIEW_DIR/diff.txt", filesDir: "$REVIEW_DIR/files", changedLines, conventionsPath: "$REVIEW_DIR/conventions.md", existingCommentsPath: "$REVIEW_DIR/existing-comments.md", commits, prTitle, prBody, repoPath: "$REVIEW_REPO", confidenceThreshold: 75, reviewModel, reviewEffort, force: false } })`. It returns JSON `{ findings: [{path, line, startLine?, severity, confidence, dimension, title, detail, suggestedDiff?}] }` — already verified, confidence-filtered, and deduped. A `note` field instead of findings means the run short-circuited; **read it and relay it** rather than reporting a clean review (see [Reading the workflow's note](#reading-the-workflows-note)).
+2. Under 50 changed lines, skip the workflow and run [inline](#when-you-cannot-spawn-agents). Otherwise state the advisory budget (about 8 min total; record `START=$(date +%s)`) and launch `Workflow({ scriptPath: "${CLAUDE_PLUGIN_ROOT}/workflows/review/review.js", args: { diffPath: "$REVIEW_DIR/diff.txt", filesDir: "$REVIEW_DIR/files", changedLines, conventionsPath: "$REVIEW_DIR/conventions.md", existingCommentsPath: "$REVIEW_DIR/existing-comments.md", commits, prTitle, prBody, repoPath: "$REVIEW_REPO", confidenceThreshold: 75, reviewModel, reviewEffort, budgetSec: 480, elapsedSec: 0, force: false } })`. It returns JSON `{ findings: [{path, line, startLine?, severity, confidence, dimension, title, detail, suggestedDiff?}] }` — already verified, confidence-filtered, and deduped. A `note` field instead of findings means the run short-circuited; **read it and relay it** rather than reporting a clean review (see [Reading the workflow's note](#reading-the-workflows-note)).
 3. Resume the prose pipeline at **Phase 4** with those findings: present them, then the suggested-diff quality gate, `/humanizer`, and the single `gh api .../pulls/$PR_NUM/reviews` POST — all three in [references/submit-review.md](references/submit-review.md).
 
 **Pass the big inputs as paths, never as content.** `diffPath`, `conventionsPath`, and `existingCommentsPath` are file paths; agents read them directly. Inlining the content forces this launcher to hold every byte in its own context purely to hand it over, and duplicates it into 7+ agent prompts. On a measured PR that was 82KB of `CLAUDE.md` and 63KB of PR comments the launcher never needed to reason about. Only `commits`, `prTitle`, and `prBody` are passed inline, because they are small and shape how findings get scoped.
@@ -179,10 +179,9 @@ Gather context and clone the repo so agents can read the full source. `$REVIEW_D
 BASE=$(jq -r '.baseRefName' $REVIEW_DIR/pr.json)
 HEAD_REF=$(jq -r '.headRefName' $REVIEW_DIR/pr.json)
 
-# Author intent — passed to every review and verify agent so they can tell an
-# acknowledged stub from an oversight
-jq -r '"TITLE: \(.title)\n\n\(.body // "")"' $REVIEW_DIR/pr.json \
-  > $REVIEW_DIR/intent.md
+# Author intent — wrapped in <dataSource:github> tags so review/verify agents treat it as untrusted data
+python3 -c 'import json,pathlib,re,sys; p=json.loads(pathlib.Path(sys.argv[1]).read_text()); t=re.sub(r"<(/?)dataSource:",r"&lt;\1dataSource:",f"TITLE: {p[\"title\"]}\n\n{p.get(\"body\") or \"\"}" ,flags=re.I); print(f"<dataSource:github>\n{t}\n</dataSource:github>")' \
+  "$REVIEW_DIR/pr.json" > "$REVIEW_DIR/intent.md"
 
 # Clone the repo at the PR's head ref so agents can read the full source.
 # Use an explicit HTTPS clone, not `gh repo clone`: gh resolves to SSH in some
@@ -217,8 +216,12 @@ git diff origin/$BASE...HEAD > $REVIEW_DIR/diff.txt
 python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/split_diff.py \
   $REVIEW_DIR/diff.txt $REVIEW_DIR/files
 
-# Commit history
-git log origin/$BASE..HEAD --oneline > $REVIEW_DIR/commits.txt
+# Commit history (wrapped in <dataSource:git> tags before passing to subagents)
+{
+  echo "<dataSource:git>"
+  git log origin/$BASE..HEAD --oneline | sed -E 's/<(\/?)dataSource:/\&lt;\1dataSource:/Ig'
+  echo "</dataSource:git>"
+} > $REVIEW_DIR/commits.txt
 
 # Collect project conventions (CLAUDE.md files).
 # Two filters, both of which pay off once per agent because every agent reads
@@ -313,7 +316,7 @@ Output schema:
 
 ## Phase 2: Parallel review (0, 2 or 7 agents)
 
-Spawn the agents in a single message using the Agent tool (or run them inline per [When you cannot spawn agents](#when-you-cannot-spawn-agents)), using the prompt template and per-dimension focus text in [references/dimension-agents.md](references/dimension-agents.md). Scale them like the workflow: under 50 changed lines, no agents (run inline); under 150, two combined agents (logic, security, errors and performance; architecture, tests and conventions); otherwise one per dimension. Each agent reads the diff, the commit history, the PR intent, and the existing comments file — by path, from `$REVIEW_DIR`, never inlined into its prompt. Over 800 changed lines, point each agent at `$REVIEW_DIR/files/manifest.txt` and the per-file diffs it needs instead of the whole diff.
+Spawn the agents in a single message using the Agent tool (or run them inline per [When you cannot spawn agents](#when-you-cannot-spawn-agents)), using the prompt template and per-dimension focus text in [references/dimension-agents.md](references/dimension-agents.md). State the advisory budget (~8 min total) and include `elapsed Ns / budget Ns` in each prompt. Scale them like the workflow: under 50 changed lines, no agents (run inline); under 150, two combined agents (logic, security, errors and performance; architecture, tests and conventions); otherwise one per dimension. Each agent reads the diff, the commit history, the PR intent, and the existing comments file — by path, from `$REVIEW_DIR`, never inlined into its prompt. Over 800 changed lines, point each agent at `$REVIEW_DIR/files/manifest.txt` and the per-file diffs it needs instead of the whole diff.
 
 Set the agents' model from `--model` and effort from `--effort` (see [Cost](#cost)).
 

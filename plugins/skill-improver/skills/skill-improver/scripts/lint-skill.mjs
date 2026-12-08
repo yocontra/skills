@@ -88,7 +88,8 @@ function description(fm) {
   const raw = [first, ...more].filter(Boolean).join(' ').trim()
   const q = raw[0]
   if (q === '"' || q === "'") {
-    const closed = raw.length > 1 && raw.endsWith(q)
+    const valid = q === '"' ? /^"(?:[^"\\]|\\.)*"$/ : /^'(?:[^']|'')*'$/
+    const closed = raw.length > 1 && valid.test(raw)
     return { kind: 'quoted', text: closed ? raw.slice(1, -1) : raw, closed }
   }
   return { kind: 'plain', text: raw }
@@ -96,7 +97,7 @@ function description(fm) {
 
 function links(text, fromDir) {
   const out = new Set()
-  const prose = text.replace(FENCE, '')
+  const prose = text.replace(FENCE, '').replace(/`[^`\n]+`/g, '')
   for (const m of prose.matchAll(/]\(\s*([^)\s#]+\.[A-Za-z0-9]+)(?:#[^)\s]*)?\s*\)/g)) {
     if (/^[a-z][a-z0-9+.-]*:/i.test(m[1]) || m[1].startsWith('$')) continue
     out.add(path.resolve(fromDir, m[1]))
@@ -130,8 +131,9 @@ for (const file of files) {
     else if (!KNOWN_KEYS.has(k)) add(rel, 'FRONTMATTER', `unknown key \`${k}\``, 'warn')
   }
   if (!keys.name) add(rel, 'FRONTMATTER', 'missing `name`', 'warn')
-  if (keys.name && keys.name !== path.basename(dir)) {
-    add(rel, 'FRONTMATTER', `name \`${keys.name}\` differs from directory \`${path.basename(dir)}\``, 'warn')
+  const skillName = keys.name ? keys.name.replace(/^['"]|['"]$/g, '') : ''
+  if (skillName && skillName !== path.basename(dir)) {
+    add(rel, 'FRONTMATTER', `name \`${skillName}\` differs from directory \`${path.basename(dir)}\``, 'warn')
   }
   if (!('effort' in keys)) add(rel, 'FRONTMATTER', 'no `effort:` set', 'warn')
 
@@ -191,7 +193,7 @@ for (const file of files) {
   }
 
   const WORDS = { four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 }
-  const fan = Math.max(0, ...[...body.matchAll(/(\d+|four|five|six|seven|eight|nine|ten|eleven|twelve)[\s-]+parallel[\s-]+(?:agents|subagents)/gi)]
+  const fan = Math.max(0, ...[...body.matchAll(/(\d+|four|five|six|seven|eight|nine|ten|eleven|twelve)[\s-]+parallel[\s-]+(?:[a-z-]+[\s-]+)?(?:agents|subagents)/gi)]
     .map((x) => WORDS[x[1].toLowerCase()] ?? Number(x[1])))
   if (fan >= 4 && !(/\bmodel\b/i.test(body) && /\bcost\b/i.test(body))) {
     add(rel, 'FANOUT', 'declares parallel agents but documents no model knob and no cost note', 'warn')

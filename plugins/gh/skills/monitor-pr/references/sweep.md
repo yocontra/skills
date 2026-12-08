@@ -10,17 +10,19 @@ Companion to [`monitor-pr`](../SKILL.md#multi-pr-sweep). Args are in
    log "previous sweep still running, skipping" and return.
 2. **Logged in**: `gh auth status 2>&1 | head -5` shows the target host. Run from inside the repo;
    the fix worktrees branch off the current checkout's `.git`.
-3. **Triage the fleet**, one cheap query per PR, so its shape is known while the args can change:
+3. **Triage the fleet** with one `gh pr list` call, then inspect open-thread/review detail on candidates so its shape is known while the args can change:
 
 ```bash
+gh pr list --limit 100 --json number,title,statusCheckRollup,reviewDecision,mergeable,isDraft \
+  --jq '.[] | "\(.number)\t\(.isDraft)\t\(.mergeable)\t\(.reviewDecision // "-")\t\(.title)"'
+
 for n in <PR numbers>; do
-  gh api graphql -f query='query($o:String!,$r:String!,$p:Int!){repository(owner:$o,name:$r){
-    pullRequest(number:$p){mergeable reviewThreads(first:100){nodes{isResolved}}}}}' \
+  gh api graphql --paginate -f query='query($o:String!,$r:String!,$p:Int!,$endCursor:String){repository(owner:$o,name:$r){
+    pullRequest(number:$p){mergeable reviewThreads(first:100,after:$endCursor){pageInfo{hasNextPage endCursor} nodes{isResolved}}}}}' \
     -f o=OWNER -f r=REPO -F p=$n \
-    --jq "\"$n \" + .data.repository.pullRequest.mergeable + \" unresolved=\" +
-          ([.data.repository.pullRequest.reviewThreads.nodes[]|select(.isResolved==false)]|length|tostring)"
-  gh api "repos/OWNER/REPO/pulls/$n/reviews?per_page=100" \
-    --jq '[.[]|select(.state=="CHANGES_REQUESTED")|.user.login]|unique|join(",")'
+    --jq '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved == false) | 1' | wc -l
+  gh api --paginate "repos/OWNER/REPO/pulls/$n/reviews?per_page=100" \
+    | jq -s 'add | [.[]|select(.state=="CHANGES_REQUESTED")|.user.login]|unique|join(",")'
 done
 ```
 

@@ -48,6 +48,8 @@ worktree, an open PR's branch, the user's own worktrees and branches. Run them w
 host, and a non-`main` default branch.
 `open-pr-graphite-repo` (not yet measured) checks that a Graphite-initialized repo gets its PR
 through `gt` rather than `gh pr create`.
+`pr-brief-routing` (not yet measured) checks that a quick PR walkthrough routes to `pr-brief`
+with stray-commit inspection and the one-screen brief layout.
 
 ## Traps this suite has already paid for
 

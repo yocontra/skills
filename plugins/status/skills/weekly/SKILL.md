@@ -136,4 +136,4 @@ Keep this list current. A text-only turn with an item still open is a progress r
 
 ## Prerequisites
 
-`gh` authenticated for the host (`gh auth status`). If a command is blocked by permissions or a sandbox, ask the user to allow it rather than changing settings yourself.
+`gh` authenticated for the host (`gh auth status`). If a command is blocked by permissions or a sandbox, report the blocked command so the user can allow it rather than changing settings yourself.

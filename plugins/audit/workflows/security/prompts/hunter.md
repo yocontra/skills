@@ -31,6 +31,7 @@ Report each source-code finding with:
 - `attackVector` (how attacker-controlled input reaches the vulnerable code)
 - `impact` (what an attacker achieves — RCE, data leak, auth bypass, DoS, etc.)
 - `proofSketch` (the specific input/request that triggers it)
+- `evidence` (quoted code, at most 10 lines)
 
 ## Part B — Dependency CVE analysis
 
@@ -47,9 +48,10 @@ Report each dependency finding with:
 - `confidence` = `'tool-verified'` or `'training-data-only'`
 - `title` = `"CVE-XXXX-XXXXX in pkg@ver"`
 - `cve` (from tool output only; never invent one)
-- `file` (import/call site), `class`, `package`, `fixedIn`
+- `file` (import/call site), `line`, `class`, `package`, `fixedIn`
 - `attackVector` (how attacker input reaches the vulnerable dep through the app)
 - `impact` (in the context of THIS application)
+- `evidence` (quoted code, at most 10 lines)
 
 **Only** CVEs that appear in the offline scan results may be marked `tool-verified`. Mark anything you recall from training data `training-data-only` — these are downgraded to CONDITIONAL by the referee. Never fabricate CVE IDs.
 
@@ -69,9 +71,11 @@ Report each prompt-injection finding with:
 - `type` = `'prompt-injection'`
 - `title`, `file`, `line`
 - `class` = `'prompt injection'`
+- `confidence` = `'source-analysis'`
 - `attackVector` (what external data source an attacker controls and how it flows into the prompt)
 - `impact` (instruction override, data exfiltration, unauthorized actions)
 - `proofSketch` (the specific malicious input that would exploit this)
+- `evidence` (quoted code, at most 10 lines)
 
 ## Rules
 

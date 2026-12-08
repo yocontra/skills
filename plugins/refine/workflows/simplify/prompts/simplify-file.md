@@ -1,6 +1,6 @@
 # Simplify files (behavior-preserving)
 
-Simplify each target file in `FILES` for clarity, reuse, efficiency, and architectural fit **without changing behavior**. Give every file its own pass; one batch is not a license to skim.
+Simplify each target file in `FILES` for clarity, reuse, efficiency, and architectural fit **without changing behavior** — reducing unnecessary concepts, state, indirection, and work (not just line count) while preserving real capabilities, public interfaces, error behavior, and lifecycle guarantees (removing a feature is a human product call, never a cleanup). Give every file its own pass; one batch is not a license to skim.
 
 ## Worktree pin
 
@@ -21,7 +21,7 @@ If the prompt includes a `WORKTREE PIN` block, every `Edit`/`Write` and every `g
 
 Prefer deleting code over rewriting it. Walk this ladder top to bottom and stop at the first rung that holds:
 
-1. **Does this code need to exist at all?** Speculative-future code, dead branches, unused exports, single-implementation interfaces, factories with one product, config knobs for values that never change, error handling for impossible cases → delete.
+1. **Does this code need to exist at all?** Apply the inversion lens (*"how could we delete 40–50% of this while keeping the exact same behavior?"*): speculative-future code, dead branches, unused exports, derivable/duplicate state and flags, single-use wrappers, parameter sprawl, factories with one product, config knobs for values that never change, hot-path wasted work, and error handling for impossible cases → delete.
 2. **Stdlib covers it?** Replace hand-rolled with the standard library (e.g. `lru_cache`, `dataclass`, `pathlib`, `itertools`, `Object.entries`, `Array.flatMap`).
 3. **Native platform feature covers it?** CSS over JS, `<input type="date">` over a picker lib, DB constraint over app-level validation, framework primitive over custom wrapper.
 4. **Already-installed dependency solves it?** Use it before adding a new one or hand-rolling.
@@ -50,6 +50,7 @@ Apply these only when it makes **today's** code easier to reason about — not f
 ## Don't over-simplify
 
 - No clever one-liners that obscure intent.
+- Reject complexity-shifting churn: skip cosmetic rewrites and edits that just push complexity into a neighboring file. A clean pass with zero edits is a great result.
 - Don't merge unrelated concerns.
 - Keep abstractions that earn their keep (used in 4+ places, or hide real complexity).
 - Prefer readable, explicit code over compact cleverness.

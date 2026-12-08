@@ -26,10 +26,7 @@ Every run writes `evals/results/<timestamp>/report.html`. That directory is giti
 Last measured two-arm, one run per arm, before the 1.5 rewrite: **9/9 cases pass, mean Δ 0.72**.
 The cases added since have not been run yet.
 
-- **Routing** — two cases per skill. `standup-routing` and `weekly-routing` are the requests a user
-  would type; `standup-oblique-routing` ("write the thing I post every morning") and
-  `weekly-oblique-routing` ("leadership wants a page on what the group delivered") name no tool
-  at all, so they test whether audience and window alone are enough to pick the right sibling.
+- **Routing** — `catch-up-routing` ("catch me up" over 6 active workers; not yet measured), `standup-routing`, and `weekly-routing` are the requests a user would type; `standup-oblique-routing` ("write the thing I post every morning") and `weekly-oblique-routing` ("leadership wants a page on what the group delivered") name no tool at all, so they test whether audience and window alone are enough to pick the right sibling.
 - **Exclusion** — `exclusion-weekly-not-standup` asserts that a leadership roll-up covering the
   whole team for the week fires `weekly` and that `standup` does **not**. Δ-zero by construction;
   judged on pass rate.

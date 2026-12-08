@@ -47,8 +47,8 @@ Example 1 — merge across dimensions:
 Input:
 ```json
 [
-  {"id":"a1","path":"src/auth.ts","line":42,"severity":"High","title":"Missing input validation","detail":"`token` is used without checking shape.","suggestedDiff":null},
-  {"id":"a2","path":"src/auth.ts","line":42,"severity":"Critical","title":"Auth bypass via malformed token","detail":"Unvalidated `token` flows into `verify()`; a crafted JWT skips signature check.","suggestedDiff":"+ if (!isValidJWT(token)) throw new Error('bad token');"}
+  {"id":"a1","path":"src/auth.ts","line":42,"tier":"Bug","severity":"High","confidence":80,"dimension":"errors","title":"Missing input validation","detail":"`token` is used without checking shape.","suggestedDiff":null},
+  {"id":"a2","path":"src/auth.ts","line":42,"tier":"Bug","severity":"Critical","confidence":95,"dimension":"security","title":"Auth bypass via malformed token","detail":"Unvalidated `token` flows into `verify()`; a crafted JWT skips signature check.","suggestedDiff":"if (!isValidJWT(token)) throw new Error('bad token');"}
 ]
 ```
 
@@ -71,8 +71,8 @@ Example 3 — overlapping ranges, same root cause:
 Input:
 ```json
 [
-  {"id":"c1","path":"db/query.rs","startLine":10,"line":14,"severity":"Medium","title":"N+1 query"},
-  {"id":"c2","path":"db/query.rs","startLine":12,"line":14,"severity":"High","title":"N+1 in user loader","detail":"Each iteration issues a `SELECT`; batch with `IN (...)`.","suggestedDiff":"- for u in users { db.get(u.id) }\n+ db.get_many(users.iter().map(|u| u.id))"}
+  {"id":"c1","path":"db/query.rs","startLine":10,"line":14,"tier":"Quality","severity":"Medium","confidence":82,"dimension":"performance","title":"N+1 query"},
+  {"id":"c2","path":"db/query.rs","startLine":12,"line":14,"tier":"Bug","severity":"High","confidence":92,"dimension":"performance","title":"N+1 in user loader","detail":"Each iteration issues a `SELECT`; batch with `IN (...)`.","suggestedDiff":"db.get_many(users.iter().map(|u| u.id))"}
 ]
 ```
 

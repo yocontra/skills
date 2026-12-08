@@ -26,7 +26,7 @@ Open every run, on any path, by telling the user what the sweep costs. One cycle
 
 ## 2. Resolve scope and pick the path
 
-- **Scope:** the user's named paths (collect them with `Glob`), else the project root. In git, pin `worktree` to an absolute path: `--worktree <path>` → enclosing repo of the first scoped file → `git rev-parse --show-toplevel`. Fix agents edit whatever tree they land in, so the pin keeps them in the right one. Outside git, use the named paths, else the current directory (say so in the report), and pass `backupDir: "<RUN_DIR>/backup"`.
+- **Scope:** the user's named paths (collect them with `Glob`), else the project root. In git, pin `worktree` to an absolute path: `--worktree <path>` → enclosing repo of the first scoped file → `git rev-parse --show-toplevel`. Fix agents edit whatever tree they land in, so the pin keeps them in the right one. Outside git, use the named paths, else the current directory (say so in the report), create a separate `BACKUP_DIR=$(mktemp -d "${TMPDIR:-/tmp}/code-cleanup-backup.XXXXXX")` outside `$RUN_DIR`, and pass `backupDir: "$BACKUP_DIR"`.
 - Make the run's temp dir (`mktemp -d`), record the fix-mode baseline, and detect the project's test and lint commands.
 - **1–3 files:** run inline. Apply the relevant axis prompts yourself, then triage, then fix. No agents.
 - **Teammate, forked worker, or no `Workflow`/`Agent` tool:** run the audit, triage, and fix roles inline, one after another, in this context, with the same prompts. Do not try a spawn first.
@@ -42,7 +42,7 @@ Workflow({
   args: {
     ...<${CLAUDE_PLUGIN_ROOT}/skills/code-cleanup/cleanup.config.json, axes trimmed to the scope>,
     scope: { rootDescription: "<root>", files: [...] },
-    worktree: "<absolute path, or omit outside git>", backupDir: "<only outside git>",
+    worktree: "<absolute path, or omit outside git>", backupDir: "<$BACKUP_DIR outside git>",
     auditModel: "<model or omit>", fixModel: "<model or omit>",
     auditEffort: "<effort or omit>", fixEffort: "<effort or omit>",
     forever: { enabled: <bool>, cap: 10 },
@@ -85,5 +85,5 @@ Keep this list current. A turn that ends while an item is open is a progress rep
 - [ ] Every workflow run or agent this skill started has returned or been stopped with `TaskStop`.
 - [ ] The tree matches the baseline except for the intended fixes: stray untracked files are deleted, and there is no new stash, commit, or branch (see [fix-mode hygiene](../../shared/run-hygiene.md#fix-mode-hygiene)).
 - [ ] Test and lint ran, or the report says no command was found.
-- [ ] `rm -rf "$RUN_DIR"`. Outside git, keep the backup until the user accepts the fixes, and print its path.
+- [ ] `rm -rf "$RUN_DIR"`. Outside git, keep `$BACKUP_DIR` until the user accepts the fixes, and print its path.
 - [ ] The summary is printed. No report file is left in the repo.

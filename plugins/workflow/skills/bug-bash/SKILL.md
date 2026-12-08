@@ -1,6 +1,6 @@
 ---
 name: bug-bash
-description: Mass-triage and fix a GitHub Issues backlog. Takes a gh issue search, label, milestone or issue URLs; defaults to your open assigned issues (else label bug). Per-issue investigate, repro and skeptic agents; posts replies, labels and closes; then a swarm of /go-time fixers, one PR per bug. Use for "bug bash", backlog triage.
+description: Mass-triage and fix a GitHub Issues backlog. Takes a gh issue search, label, milestone or issue URLs; defaults to your open assigned issues (else label bug). Per-issue investigate, repro and skeptic agents; posts replies, labels and closes; then a swarm of /workflow:go-time fixers, one PR per bug. Use for "bug bash", backlog triage.
 argument-hint: "[search query | --label L | --milestone M | issue URLs] [--parallel N] [--model sonnet] [--triage-only]"
 effort: medium
 ---
@@ -104,7 +104,7 @@ Ask in one `AskUserQuestion` call only for a `needs-decision` issue whose answer
 
 If the repo has no `bug-bash: fixing` label, create it (`gh label create "bug-bash: fixing" --description "A bug-bash fixer is working on this"`) and record it in the Created list.
 
-Run the waves. Start every unit that is ready at once, up to the session limit of 20 running subagents, counting agents already running; `--parallel N` caps that number lower. Start a queued unit each time a fixer reports. On "Concurrent subagent limit reached", do not retry; queue the unit. A unit whose chain has an earlier unit starts only after that unit's PR merges; other units keep going meanwhile. For an earlier unit whose PR has auto-merge armed, start one background watcher that exits when the PR leaves `OPEN` (`run_in_background`: `until [ "$(gh pr view <N> --json state -q .state)" != OPEN ]; do sleep 60; done`; not `gh pr checks --watch`, which exits on green before the merge and loops forever on a check stuck pending), and record it in the Created list.
+Run the waves. Start every unit that is ready at once, up to the session limit of 20 running subagents, counting agents already running; `--parallel N` caps that number lower. Start a queued unit each time a fixer reports. On "Concurrent subagent limit reached", do not retry; queue the unit. A unit whose chain has an earlier unit starts only after that unit's PR merges; other units keep going meanwhile. For an earlier unit whose PR has auto-merge armed, start one background watcher that exits when the PR leaves `OPEN` (`run_in_background`: `until s=$(gh pr view <N> --json state -q .state 2>/dev/null) && { [ "$s" = MERGED ] || [ "$s" = CLOSED ]; }; do sleep 60; done`; not `gh pr checks --watch`, which exits on green before the merge and loops forever on a check stuck pending), and record it in the Created list.
 
 For each unit, before dispatch:
 

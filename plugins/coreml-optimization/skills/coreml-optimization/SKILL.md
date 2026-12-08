@@ -126,8 +126,8 @@ Rules that hold for every path:
 
 1. Palettize the `.mlpackage` before compiling to `.mlmodelc`; the compiler needs the
    palettization metadata.
-2. Save palettized models with `compute_units=ct.ComputeUnit.CPU_ONLY`; the ANE can hang
-   during `.save()` with palettized weights.
+2. Load the model with `compute_units=ct.ComputeUnit.CPU_ONLY` before palettizing and
+   calling `.save()`; the ANE can hang during `.save()` with palettized weights.
 3. Keep the `.mlpackage`. macOS updates break `.mlmodelc`, and recompiling needs the source.
 4. Run the eval suite after compressing. Quality is measured, not assumed.
 

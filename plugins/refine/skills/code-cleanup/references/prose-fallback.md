@@ -44,7 +44,7 @@ Group the survivors by file, so that no two agents edit the same file. Write eac
 `$RUN_DIR/fix-batch-<N>.md` and spawn one agent per group with
 [fix.md](../../../workflows/code-cleanup/prompts/fix.md). Each agent writes a summary of at most
 40 words to `$RUN_DIR/fix-<N>-done.md`. Outside git, each agent first copies every file it will
-edit into `$RUN_DIR/backup/`.
+edit into `$BACKUP_DIR/` (created outside `$RUN_DIR` so removing `$RUN_DIR` keeps the backup intact).
 
 ## Forever-mode report
 

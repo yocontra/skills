@@ -19,7 +19,7 @@ Each phase uses the skill's prompt file as the agent body (`workflows/<skill>/pr
 
 | # | Phase | Agents | Reads | Writes |
 |---|---|---|---|---|
-| 1 | Recon | 1 (`Explore`). Security runs recon itself, because it executes scanners. | scope | `recon-summary.md` (security also writes `dep-graph.md` and `scanners.md`) |
+| 1 | Recon | 1 (`Explore`; orchestrator writes the returned summary to `recon-summary.md`). Security runs recon itself, because it executes scanners. | scope | `recon-summary.md` (security also writes `dep-graph.md` and `scanners.md`) |
 | 2 | Partition | none. Orchestrator only. | recon | zone list |
 | 3 | Hunt | 1 per zone, in parallel | recon, its zone | `hunt-<N>.md` |
 | 4 | Dedup | 1 (skip when no findings) | all `hunt-*.md` | `deduped.md` |
@@ -62,7 +62,7 @@ Referee:
 ```
 Read $AUDIT_DIR/recon-summary.md and $AUDIT_DIR/referee-batch-<N>.md. Read the code yourself and trust neither side.
 Write only to $AUDIT_DIR/referee-<N>.md:
-  FINDING_REF: | VERDICT: <per-skill enum> | REASONING: | CONDITIONS: <if CONDITIONAL> | SEVERITY: Critical|High|Medium|Low | SEVERITY_REASON: | SUGGESTED_FIX:
+  FINDING_REF: | VERDICT: <per-skill enum> | REASONING: | CONDITIONS: <if CONDITIONAL> | SEVERITY: Critical|High|Medium|Low | SEVERITY_REASON: | SUGGESTED_FIX: | CONFIDENCE: <performance and security only>
   END_JUDGMENT
 ```
 

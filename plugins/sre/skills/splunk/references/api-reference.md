@@ -1,6 +1,6 @@
 # Splunk REST API reference
 
-The search API listens on the management port, `https://$SPLUNK_HOST:8089`. Splunk Cloud exposes it at `https://<stack>.splunkcloud.com:8089` once the stack's REST access is enabled for your IP. HEC ingestion uses port 8088 and its own tokens; see the skill body.
+The search API listens on the management port, `https://$SPLUNK_HOST:8089`. Splunk Cloud exposes it at `https://<stack>.splunkcloud.com:8089` once the stack's REST access is enabled for your IP. HEC ingestion uses port 8088 and its own tokens; see [ingest.md](ingest.md).
 
 ## Authentication
 

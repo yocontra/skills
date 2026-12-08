@@ -82,10 +82,11 @@ milestones and projects the work belonged to:
 ```bash
 gh search issues --assignee "$ME" --closed "$CYCLE_START..$CYCLE_END" \
   --json number,title,url,repository,labels --limit 500 > "$RUN_DIR/issues-closed.json"
-# search results carry no milestone; fetch it per issue, six at a time
-jq -r '.[].url' "$RUN_DIR/issues-closed.json" | xargs -P 6 -I{} gh issue view {} --json url,milestone
+# search results carry no milestone; fetch it for up to 50 issues tied to major projects, six at a time
+jq -r '.[].url' "$RUN_DIR/issues-closed.json" | head -50 \
+  | xargs -P 6 -I{} gh issue view {} --json url,milestone > "$RUN_DIR/issues-milestones.jsonl"
 gh search issues --author "$ME" --created "$CYCLE_START..$CYCLE_END" \
-  --json number,title,url,repository,state,labels --limit 500
+  --json number,title,url,repository,state,labels --limit 500 > "$RUN_DIR/issues-created.json"
 ```
 
 Use Jira or Linear only if the user names it as their tracker.

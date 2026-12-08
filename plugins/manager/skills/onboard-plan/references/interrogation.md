@@ -74,7 +74,7 @@ days, and why each?"
 **Sources:** the roster and review activity.
 
 **Default:** suggest the most active reviewer in the hire's main repo
-as buddy, marked `<suggested — confirm before day 1>`. Mentor: none
+as buddy, marked `<suggested — TODO(manager): finalize before day 1>`. Mentor: none
 unless the request names one; the buddy covers week-one questions.
 
 **Closing question, if still open:** "Is the suggested buddy right,

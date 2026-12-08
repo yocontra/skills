@@ -1,7 +1,7 @@
 {
   "name": "audit",
   "description": "Adversarial code auditing with parallel hunter/skeptic/referee trios, plus exhaustive item-by-item sweeps with a coverage proof. Use when auditing a codebase for correctness bugs, performance bottlenecks, or security vulnerabilities, or when every item in a set must be checked.",
-  "version": "1.6.4",
+  "version": "1.6.5",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"

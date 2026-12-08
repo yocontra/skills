@@ -33,7 +33,7 @@ Keep this current; the skill is done when every line is checked or named as bloc
 gh repo view --json nameWithOwner,isFork,parent,viewerPermission,defaultBranchRef \
   -q '"\(.nameWithOwner) fork=\(.isFork) parent=\(.parent.owner.login // "")/\(.parent.name // "") perm=\(.viewerPermission) default=\(.defaultBranchRef.name)"'
 git remote -v | awk '$3 == "(push)"'
-gh pr view --json url -q .url 2>/dev/null       # a PR already exists? then this is /gh:push's refresh, not a new PR
+gh pr view [--repo "$TARGET"] --json url -q .url 2>/dev/null  # a PR already exists? then this is /gh:push's refresh, not a new PR
 ```
 
 Set `BASE` to the branch the user named, else the target repo's default branch. Set
@@ -69,7 +69,7 @@ Describe what is there, not what you remember:
 ```bash
 git log --oneline <base-remote>/$BASE..HEAD | head -50
 git diff --stat <base-remote>/$BASE...HEAD | tail -40
-git diff <base-remote>/$BASE...HEAD -- <the files that carry the change>
+git diff <base-remote>/$BASE...HEAD -- <the files that carry the change> | head -200
 ```
 
 ## 5. Title
@@ -132,7 +132,7 @@ asked for ready: open it without `--draft` and skip the habit check.
 gh pr create --base "$BASE" --title "<title>" --body-file "$body" [--draft] \
   [--repo "$TARGET" --head "<you>:<branch>"]        # the second line only for a fork
 rm -f "$body"
-gh pr view --json number,url -q '"\(.number) \(.url)"'
+gh pr view [--repo "$TARGET"] --json number,url -q '"\(.number) \(.url)"'
 ```
 
 Reviewers: add them only when the user names them or CODEOWNERS does not already request

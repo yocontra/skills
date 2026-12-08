@@ -16,7 +16,7 @@ Apply the "would a manager care?" test to each bullet in the draft. The audience
 - **Bullets that restate a PR title instead of its impact** — the primary defect to hunt. `Skills bundled into the tarball at build time` says what the diff did; it never says why anyone should care. Flag any bullet a reader cannot finish the sentence "...which means users can now ___" or "...which stopped ___ from happening" for.
 - **Meaningless-to-a-manager abstractions** — `A workflow is now a real container for its child resources` names an internal model change with no stated consequence. Flag it; either the consequence gets stated or the bullet goes.
 - **Two unrelated things joined by "and"** — `Issue triage bot, and workflow.yaml is now the source of truth for prod workflows` is two items sharing a line because they shared a PR. Split or drop.
-- **Author sections padded with small items** — flag chore-level and single-fix bullets that sit alongside major work. Bullet budgets scale with volume (see analyze-author.md), but every bullet must clear the impact bar on its own; a heavy week earns more bullets, not lower standards.
+- **Author sections padded with small items** — flag chore-level and single-fix bullets that sit alongside major work. Bullet budgets scale with volume, and every bullet must clear the impact bar on its own; a heavy week earns more bullets, not lower standards.
 
 ## Relevance criteria
 
