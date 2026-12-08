@@ -81,4 +81,22 @@ hooks = [
         pass_filenames = false,
         files = '^plugins/[^/]+/(skills/[^/]+/)?scripts/',
     },
+    # Cross-harness skill flattener tests.
+    {
+        id = "flatten-skills-tests",
+        name = "flatten skills tests",
+        entry = "python3 scripts/test_flatten_skills.py",
+        language = "system",
+        pass_filenames = false,
+        files = '^(scripts/flatten-skills\.py|scripts/test_flatten_skills\.py|plugins/)',
+    },
+    # Cross-harness setup CLI tests.
+    {
+        id = "setup-tests",
+        name = "setup CLI tests",
+        entry = "node --test scripts/test_setup.mjs",
+        language = "system",
+        pass_filenames = false,
+        files = '^(scripts/setup\.mjs|scripts/test_setup\.mjs|scripts/flatten-skills\.py|package\.json|\.claude-plugin/marketplace\.json)',
+    },
 ]

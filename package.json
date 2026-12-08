@@ -1,0 +1,27 @@
+{
+	"name": "@yocontra/skills",
+	"version": "1.0.0",
+	"description": "Cross-harness agent skills and Claude Code plugins for code audits, GitHub PR workflows, OpenSpec planning, SRE, engineering management, and on-device ML.",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/yocontra/skills.git"
+	},
+	"bin": {
+		"skills": "./scripts/setup.mjs"
+	},
+	"files": [
+		"plugins",
+		"!plugins/*/evals/**",
+		"!**/__pycache__/**",
+		"!**/*.pyc",
+		"scripts/flatten-skills.py",
+		"scripts/setup.mjs",
+		".claude-plugin/marketplace.json",
+		"README.md",
+		"LICENSE"
+	],
+	"engines": {
+		"node": ">=18"
+	}
+}

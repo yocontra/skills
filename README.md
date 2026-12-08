@@ -5,12 +5,45 @@ planning, SRE, engineering management, on-device ML, security research, and asse
 generation. Every skill acts and then reports instead of stopping for approval,
 stays inside a description and body budget, and ships with a behavioral eval suite.
 
-They work in Claude Code as plugins, and in Codex, OpenCode, pi, omp, and other
-[Agent Skills](https://agentskills.io) harnesses as plain skill directories.
+They work in Claude Code as plugins, and in Google Antigravity, Codex, OpenCode, pi,
+omp, Cursor, Gemini CLI, and other [Agent Skills](https://agentskills.io) harnesses as
+plain skill directories.
 
 ## Install
 
-### Claude Code
+With Node.js 18+ and Python 3, run the setup CLI to detect your harnesses, preview the
+plan, install Claude Code plugins natively, and link flattened skills into every other
+harness:
+
+```bash
+npx github:yocontra/skills
+```
+
+Setup stores flattened skills in `~/.local/share/agent-skills` and symlinks them into each
+harness's global skills folder. Common options:
+
+- `--yes` (`-y`): apply without prompting
+- `--client <names>`: target specific harnesses (for example `--client codex,antigravity`)
+- `--plugins <names>`: install a subset of plugins (run `npx github:yocontra/skills list` to list all 24)
+- `--dry-run`: preview changes without writing files
+- `--uninstall`: remove symlinks, flattened files, and plugins installed by setup
+
+### Per-harness install
+
+| Harness | Default location or native install | Target with `--client` |
+| --- | --- | --- |
+| Claude Code | Native marketplace (`yocontra/skills`) | `--client claude` (`--flat-claude` for `~/.claude/skills`) |
+| Google Antigravity | `~/.gemini/config/skills` | `--client antigravity` (or `agy`) |
+| Codex | `~/.codex/skills` | `--client codex` |
+| OpenCode | `~/.config/opencode/skills` | `--client opencode` |
+| omp | `~/.agents/skills` | `--client omp` |
+| pi | `~/.pi/agent/skills` | `--client pi` |
+| Cursor | `~/.cursor/skills` | `--client cursor` |
+| Gemini CLI | `~/.gemini/skills` | `--client gemini` |
+| Other Agent Skills | `~/.agents/skills` | `--client agents` |
+
+<details>
+<summary>Claude Code manual install and team .claude/settings.json</summary>
 
 ```bash
 /plugin marketplace add yocontra/skills
@@ -37,23 +70,28 @@ trusts the folder:
 
 [This repo's own `.claude/settings.json`](.claude/settings.json) enables every plugin.
 
-### Codex, OpenCode, pi, omp, and other harnesses
+</details>
 
-These read plain skill directories, so `scripts/flatten-skills.py` turns each plugin
-skill into a self-contained directory (named `<plugin>-<skill>`, e.g. `audit-bugs`,
-`gh-review`) with its scripts and workflow paths resolved, and links them in:
+<details>
+<summary>Install from a local clone and what flattening adapts</summary>
+
+From a local clone, run either `node scripts/setup.mjs` or invoke the flattener directly:
 
 ```bash
 git clone https://github.com/yocontra/skills && cd skills
-python3 scripts/flatten-skills.py --link codex,agents,opencode
+node scripts/setup.mjs
+# or run the flattener directly:
+python3 scripts/flatten-skills.py --link codex,agents,opencode,antigravity
 ```
 
-Targets: `codex` (`~/.codex/skills`), `agents` (`~/.agents/skills`, read by omp and
-other Agent Skills tools), `opencode` (`~/.config/opencode/skills`), `claude`
-(`~/.claude/skills`, if you prefer flat skills to plugins). For pi, point
-`~/.pi/agent/skills` at the output directory (`~/.local/share/agent-skills/skills`).
-Re-run it after `git pull`; it removes only what it created. Plugin hooks and slash
-commands are Claude Code features and are not carried over.
+`scripts/flatten-skills.py` flattens every plugin skill and portable command
+(`openspec-setup`) into self-contained directories (named `<plugin>-<skill>`), resolves
+`${CLAUDE_PLUGIN_ROOT}` and relative paths, strips Claude-only frontmatter keys,
+rewrites `/plugin:skill` names, and appends a `Harness compatibility` section when a
+skill references Claude-specific primitives. Re-run after `git pull`; it removes only what
+it created. Plugin hooks stay Claude Code-only.
+
+</details>
 
 ## Plugins
 
