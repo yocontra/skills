@@ -718,6 +718,7 @@ palettization
 Palettize
 palettize
 palettized
+palettizing
 parallelImpl
 parallelizable
 Parallelization
@@ -1006,6 +1007,7 @@ stormwater
 strikethrough
 stringified
 stringifies
+subagent's
 subagents
 subcharts
 Subcommand
@@ -1224,3 +1226,8 @@ zlib
 zoneCount
 zsh
 Zuul
+[Cc]omplecting
+argmax
+logit
+palettizing
+rebuildable

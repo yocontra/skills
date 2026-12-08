@@ -21,6 +21,15 @@ if ! command -v vale >/dev/null 2>&1; then
   exit 127
 fi
 
+# Vale's parser and package resolution change between minor versions: 3.27
+# skips Python code entirely, so a stale binary reports a clean tree that a
+# current one fails.
+PINNED="$(tr -d '[:space:]' < .vale-version)"
+ACTUAL="$(vale --version | awk '{print $3}')"
+if [ -n "$PINNED" ] && [ "$ACTUAL" != "$PINNED" ]; then
+  echo "vale $ACTUAL installed; .vale-version pins $PINNED — lint may differ from CI" >&2
+fi
+
 # Ensure style packages are present (idempotent, network only on first run).
 [ -d styles/write-good ] || vale sync
 

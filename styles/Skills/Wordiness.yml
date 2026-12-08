@@ -1,7 +1,9 @@
 extends: substitution
 message: "Wordy: prefer '%s' over '%s'."
 link: https://vale.sh/docs/topics/styles/#substitution
-level: warning
+# Error, not warning: Vale exits non-zero only for error-level alerts, so a
+# warning-level rule never gates CI.
+level: error
 ignorecase: true
 action:
   name: replace

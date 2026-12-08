@@ -11,6 +11,7 @@ on:
       - "shared/**"
       - "README.md"
       - ".vale.ini"
+      - ".vale-version"
       - "styles/**"
       - ".github/workflows/vale.yml"
   push:
@@ -22,9 +23,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install Vale
-        env:
-          VALE_VERSION: "3.27.0"
         run: |
+          VALE_VERSION="$(cat .vale-version)"
           mkdir -p "$HOME/.local/bin"
           curl -fsSL "https://github.com/errata-ai/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_64-bit.tar.gz" \
             | tar -xz -C "$HOME/.local/bin" vale
