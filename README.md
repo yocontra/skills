@@ -70,6 +70,12 @@ trusts the folder:
 
 [This repo's own `.claude/settings.json`](.claude/settings.json) enables every plugin.
 
+For non-Claude harnesses (Codex, OpenCode, Antigravity, omp, pi, Cursor) on the same project, link the project's `@skills` plugins into `.agents/skills/` (and ignore `.agents/.skills-cache/` + managed links in `.gitignore`):
+
+```bash
+npx github:yocontra/skills project . --yes
+```
+
 </details>
 
 <details>

@@ -205,6 +205,83 @@ class FlattenSkillsTest(unittest.TestCase):
             self.assertEqual([p.name for p in codex_dir.iterdir()], ["custom-skill"])
             self.assertEqual(list(agy_dir.iterdir()), [])
 
+    def test_project_mode_and_uninstall(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            home = root / "home"
+            proj = root / "repo"
+            home.mkdir()
+            (proj / ".claude").mkdir(parents=True)
+            (proj / ".claude" / "settings.json").write_text(
+                json.dumps({"enabledPlugins": {"security@skills": True, "other@third": True}})
+            )
+            env = clean_env(home)
+
+            # Committed sibling skill under .agents/skills must survive sync and uninstall.
+            skills_dir = proj / ".agents" / "skills"
+            skills_dir.mkdir(parents=True)
+            sibling = skills_dir / "repo-local"
+            sibling.mkdir()
+            (sibling / "SKILL.md").write_text("---\nname: repo-local\n---\n")
+
+            subprocess.run(
+                [sys.executable, str(FLATTEN), "--project", str(proj)],
+                check=True,
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+
+            sec_link = skills_dir / "security"
+            self.assertTrue(sec_link.is_symlink())
+            self.assertEqual(os.readlink(sec_link), "../.skills-cache/skills/security")
+            self.assertTrue((sec_link / "SKILL.md").is_file())
+            self.assertTrue(sibling.is_dir())
+
+            # Updating enabledPlugins removes retired links and installs new ones.
+            (proj / ".claude" / "settings.json").write_text(
+                json.dumps({"enabledPlugins": {"api-design@skills": True}})
+            )
+            subprocess.run(
+                [sys.executable, str(FLATTEN), "--project", str(proj)],
+                check=True,
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertFalse(sec_link.exists() or sec_link.is_symlink())
+            self.assertTrue((skills_dir / "api-design" / "SKILL.md").is_file())
+            self.assertTrue(sibling.is_dir())
+
+            # Uninstall removes managed links and cache while keeping sibling skill.
+            subprocess.run(
+                [sys.executable, str(FLATTEN), "--project", str(proj), "--uninstall"],
+                check=True,
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertFalse((skills_dir / "api-design").exists() or (skills_dir / "api-design").is_symlink())
+            self.assertFalse((proj / ".agents" / ".skills-cache").exists())
+            self.assertTrue(sibling.is_dir())
+
+            # Symlinked .agents/skills -> ../.claude/skills must fail safely.
+            bad_proj = root / "bad-repo"
+            (bad_proj / ".claude" / "skills").mkdir(parents=True)
+            (bad_proj / ".claude" / "settings.json").write_text(
+                json.dumps({"enabledPlugins": {"security@skills": True}})
+            )
+            (bad_proj / ".agents").mkdir()
+            (bad_proj / ".agents" / "skills").symlink_to("../.claude/skills")
+            bad = subprocess.run(
+                [sys.executable, str(FLATTEN), "--project", str(bad_proj)],
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(bad.returncode, 0)
+            self.assertIn("must" if "must" in bad.stderr else "symlink", bad.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

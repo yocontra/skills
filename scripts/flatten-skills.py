@@ -201,6 +201,44 @@ def remove(path: Path) -> None:
         shutil.rmtree(path)
 
 
+def project_plugins_from_settings(project_dir: Path) -> list[str]:
+    settings_path = project_dir / ".claude" / "settings.json"
+    if not settings_path.is_file():
+        raise SystemExit(f"flatten-skills: missing {settings_path} (pass --plugins to select plugins explicitly)")
+    data = json.loads(settings_path.read_text())
+    enabled = data.get("enabledPlugins") or {}
+    return sorted(
+        key[: -len("@skills")]
+        for key, active in enabled.items()
+        if active is True and key.endswith("@skills")
+    )
+
+
+def uninstall_project(project_dir: Path) -> None:
+    out = project_dir / ".agents" / ".skills-cache"
+    skills_dir = project_dir / ".agents" / "skills"
+    manifest_path = out / "manifest.json"
+    if not manifest_path.exists():
+        print(f"flatten-skills: nothing installed at {out}")
+        return
+    old = json.loads(manifest_path.read_text())
+    skills_out = (out / "skills").resolve()
+    removed_links = 0
+    for name in old.get("projectLinks") or old.get("skills") or []:
+        link = skills_dir / name
+        if link.is_symlink():
+            try:
+                if link.resolve().parent == skills_out:
+                    link.unlink()
+                    removed_links += 1
+            except OSError:
+                pass
+    remove(out)
+    if skills_dir.exists() and not skills_dir.is_symlink() and not any(skills_dir.iterdir()):
+        skills_dir.rmdir()
+    print(f"flatten-skills: removed {len(old.get('skills', []))} skills and {removed_links} links from {project_dir}")
+
+
 def uninstall(out: Path) -> None:
     manifest_path = out / "manifest.json"
     if not manifest_path.exists():
@@ -241,15 +279,24 @@ def all_plugin_refs() -> dict[str, str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--out", type=Path, default=DEFAULT_OUT, help=f"output root (default {DEFAULT_OUT})")
+    ap.add_argument("--out", type=Path, default=None, help=f"output root (default {DEFAULT_OUT})")
     ap.add_argument("--link", default="", help=f"comma-separated: {','.join(LINK_DIRS)}")
-    ap.add_argument("--plugins", default="", help="comma-separated plugin names (default: all)")
-    ap.add_argument("--uninstall", action="store_true", help="remove symlinks and files created at --out")
+    ap.add_argument("--project", type=Path, default=None, help="project root: flatten .claude/settings.json @skills plugins into .agents/skills/")
+    ap.add_argument("--plugins", default="", help="comma-separated plugin names (default: all, or enabled @skills in --project)")
+    ap.add_argument("--uninstall", action="store_true", help="remove symlinks and files created at --out or --project")
     args = ap.parse_args()
-    out = args.out.expanduser().resolve()
+    if args.project is not None and (args.out is not None or args.link):
+        ap.error("--project cannot be combined with --out or --link")
+
+    project_dir = args.project.expanduser().resolve() if args.project is not None else None
     if args.uninstall:
-        uninstall(out)
+        if project_dir is not None:
+            uninstall_project(project_dir)
+        else:
+            uninstall((args.out or DEFAULT_OUT).expanduser().resolve())
         return
+
+    out = (project_dir / ".agents" / ".skills-cache") if project_dir is not None else (args.out or DEFAULT_OUT).expanduser().resolve()
 
     links = [x for x in args.link.split(",") if x]
     unknown = set(links) - set(LINK_DIRS)
@@ -257,11 +304,27 @@ def main() -> None:
         ap.error(f"unknown --link target(s): {', '.join(sorted(unknown))}")
 
     available_plugins = sorted(p.name for p in (REPO / "plugins").iterdir() if p.is_dir())
-    selected_plugins = [x.strip() for x in args.plugins.split(",") if x.strip()] if args.plugins else None
+    if args.plugins:
+        selected_plugins = [x.strip() for x in args.plugins.split(",") if x.strip()]
+    elif project_dir is not None:
+        selected_plugins = project_plugins_from_settings(project_dir)
+    else:
+        selected_plugins = None
+
     if selected_plugins is not None:
         unknown_plugins = set(selected_plugins) - set(available_plugins)
         if unknown_plugins:
             ap.error(f"unknown --plugins name(s): {', '.join(sorted(unknown_plugins))}")
+
+    if project_dir is not None:
+        project_skills_dir = project_dir / ".agents" / "skills"
+        if project_skills_dir.is_symlink():
+            raise SystemExit(
+                f"flatten-skills: {project_skills_dir} is a symlink (cannot hold managed @skills links alongside .claude/skills); replace it with a real directory"
+            )
+        if selected_plugins == []:
+            uninstall_project(project_dir)
+            return
 
     plugins_out, skills_out = out / "plugins", out / "skills"
     manifest_path = out / "manifest.json"
@@ -342,9 +405,45 @@ def main() -> None:
             done.append(name)
         linked[target] = done
 
-    manifest_path.write_text(json.dumps({"skills": names, "links": linked}, indent=2) + "\n")
-    where = f", linked into {', '.join(links)}" if links else ""
-    print(f"flatten-skills: {len(names)} skills -> {skills_out}{where}")
+    project_links: list[str] = []
+    if project_dir is not None:
+        project_skills_dir = project_dir / ".agents" / "skills"
+        project_skills_dir.mkdir(parents=True, exist_ok=True)
+        for name in set(old.get("projectLinks") or []):
+            if name not in names:
+                link = project_skills_dir / name
+                if link.is_symlink():
+                    try:
+                        if link.resolve().parent == skills_out.resolve():
+                            link.unlink()
+                    except OSError:
+                        pass
+        for name in names:
+            link = project_skills_dir / name
+            rel_target = Path("..") / ".skills-cache" / "skills" / name
+            if link.is_symlink():
+                if os.readlink(link) == str(rel_target):
+                    project_links.append(name)
+                    continue
+                if link.resolve().parent != skills_out.resolve():
+                    print(f"  ! project: {link} points elsewhere; skipped")
+                    continue
+                link.unlink()
+            elif link.exists():
+                print(f"  ! project: {link} exists and is not a link; skipped")
+                continue
+            link.symlink_to(rel_target)
+            project_links.append(name)
+
+    manifest: dict[str, object] = {"skills": names, "links": linked}
+    if project_dir is not None:
+        manifest["projectLinks"] = project_links
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+    if project_dir is not None:
+        print(f"flatten-skills: {len(project_links)} skills -> {project_dir / '.agents' / 'skills'}")
+    else:
+        where = f", linked into {', '.join(links)}" if links else ""
+        print(f"flatten-skills: {len(names)} skills -> {skills_out}{where}")
 
 
 if __name__ == "__main__":

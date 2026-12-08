@@ -267,3 +267,30 @@ test("package.json bin target points to executable setup.mjs", () => {
 	const binPath = resolve(REPO_ROOT, pkg.bin.skills);
 	accessSync(binPath, constants.X_OK);
 });
+
+test("project mode flattens .claude/settings.json @skills plugins into .agents/skills and uninstalls", () => {
+	withTempFixture(({ root, home }) => {
+		const proj = join(root, "repo");
+		mkdirSync(join(proj, ".claude"), { recursive: true });
+		writeFileSync(
+			join(proj, ".claude", "settings.json"),
+			JSON.stringify({ enabledPlugins: { "security@skills": true } }, null, 2),
+		);
+
+		const dry = runSetup(["project", proj, "--dry-run"], { home });
+		assert.equal(dry.status, 0, dry.stderr);
+		assert.match(dry.stdout, /security/);
+		assert.equal(existsSync(join(proj, ".agents")), false);
+
+		const apply = runSetup(["project", proj, "--yes"], { home });
+		assert.equal(apply.status, 0, apply.stderr);
+		const skillLink = join(proj, ".agents", "skills", "security");
+		assert.equal(lstatSync(skillLink).isSymbolicLink(), true);
+		assert.equal(existsSync(join(skillLink, "SKILL.md")), true);
+
+		const uninstall = runSetup(["--project", proj, "--uninstall", "--yes"], { home });
+		assert.equal(uninstall.status, 0, uninstall.stderr);
+		assert.equal(existsSync(skillLink), false);
+		assert.equal(existsSync(join(proj, ".agents", ".skills-cache")), false);
+	});
+});

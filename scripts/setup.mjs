@@ -173,12 +173,14 @@ function buildRegistry() {
 
 const USAGE = `Usage:
   skills [setup] [options]
+  skills project [dir] [options]
   skills list
   skills help
 
 Install plugins natively in Claude Code and link flattened skills into every
 detected Agent Skills harness (Antigravity, Codex, OpenCode, omp, pi, Cursor,
-Gemini CLI).
+Gemini CLI), or install a project's .claude/settings.json @skills plugins into
+its .agents/skills/ folder for cross-harness use.
 
 Options:
   -y, --yes            Apply changes without prompting
@@ -186,6 +188,7 @@ Options:
       --client <name>  Select specific harness(es), comma-separated or repeated:
                        claude, antigravity (agy), codex, opencode, omp, pi,
                        cursor, gemini, agents
+      --project <dir>  Install .claude/settings.json @skills plugins into <dir>/.agents/skills
       --plugins <name> Install only these plugins, comma-separated or repeated
       --flat-claude    Link flat skills to ~/.claude/skills instead of native plugins
       --out <path>     Flattened output folder (default: ~/.local/share/agent-skills)
@@ -397,6 +400,70 @@ async function runUninstall({ yes, dryRun, outDir, statePath }) {
 	return 0;
 }
 
+function readProjectEnabledSkills(projectDir, allPluginNames) {
+	const settingsPath = join(projectDir, ".claude", "settings.json");
+	if (!existsSync(settingsPath)) {
+		throw new Error(`Missing ${settingsPath} (pass --plugins to select plugins explicitly).`);
+	}
+	const data = JSON.parse(readFileSync(settingsPath, "utf8"));
+	const enabled = data.enabledPlugins || {};
+	const names = Object.entries(enabled)
+		.filter(([k, v]) => v === true && k.endsWith("@skills"))
+		.map(([k]) => k.slice(0, -"@skills".length))
+		.sort();
+	const unknown = names.filter((n) => !allPluginNames.includes(n));
+	if (unknown.length > 0) {
+		throw new Error(`Unknown @skills plugin(s) in ${settingsPath}: ${unknown.join(", ")}`);
+	}
+	return names;
+}
+
+async function runProjectMode({
+	projectDir,
+	selectedPlugins,
+	allPluginNames,
+	dryRun,
+	yes,
+	uninstall,
+}) {
+	if (uninstall) {
+		console.log(`Project uninstall plan (${projectDir}):`);
+		console.log(`  - remove flattened @skills links and .agents/.skills-cache`);
+		if (dryRun) return 0;
+		if (!(await confirmApply(yes))) return 1;
+		const py = which("python3");
+		if (!py) {
+			console.error("python3 is required to remove project skill links.");
+			return 1;
+		}
+		const res = runChecked(
+			py,
+			[FLATTEN_SCRIPT, "--project", projectDir, "--uninstall"],
+			"flatten-skills --project --uninstall",
+		);
+		if (res.stdout.trim()) console.log(res.stdout.trim());
+		return 0;
+	}
+
+	const plugins = selectedPlugins || readProjectEnabledSkills(projectDir, allPluginNames);
+	const scope = plugins.length > 0 ? `${plugins.length} plugin(s): ${plugins.join(", ")}` : "0 @skills plugins";
+	console.log(`Project setup plan (${projectDir}, ${scope}):`);
+	console.log(`  - link flattened skills into ${join(projectDir, ".agents", "skills")}`);
+	if (dryRun) return 0;
+	if (!(await confirmApply(yes))) return 1;
+
+	const py = which("python3");
+	if (!py) {
+		console.error("python3 is required to flatten project skills.");
+		return 1;
+	}
+	const args = [FLATTEN_SCRIPT, "--project", projectDir];
+	if (selectedPlugins) args.push("--plugins", selectedPlugins.join(","));
+	const res = runChecked(py, args, "flatten-skills --project");
+	if (res.stdout.trim()) console.log(res.stdout.trim());
+	return 0;
+}
+
 async function main() {
 	let parsed;
 	try {
@@ -407,6 +474,7 @@ async function main() {
 				yes: { type: "boolean", short: "y" },
 				"all-detected": { type: "boolean" },
 				client: { type: "string", multiple: true },
+				project: { type: "string" },
 				plugins: { type: "string", multiple: true },
 				"flat-claude": { type: "boolean" },
 				out: { type: "string" },
@@ -422,7 +490,7 @@ async function main() {
 	}
 
 	const { values, positionals } = parsed;
-	const subcommand = positionals[0] || "setup";
+	const subcommand = positionals[0] || (values.project ? "project" : "setup");
 
 	if (values.help || subcommand === "help") {
 		console.log(USAGE);
@@ -440,9 +508,34 @@ async function main() {
 		return;
 	}
 
-	if (subcommand !== "setup") {
+	if (subcommand !== "setup" && subcommand !== "project") {
 		console.error(`Unknown command: ${subcommand}\n\n${USAGE}`);
 		process.exit(2);
+	}
+
+	const allPluginNames = marketplacePlugins.map((p) => p.name);
+	const pluginFlags = parseCsvFlag(values.plugins);
+	const unknownPlugins = pluginFlags.filter((p) => !allPluginNames.includes(p));
+	if (unknownPlugins.length > 0) {
+		console.error(
+			`Unknown --plugins name(s): ${unknownPlugins.join(", ")}. Run \`skills list\` to inspect available plugins.`,
+		);
+		process.exit(1);
+	}
+	const selectedPlugins =
+		pluginFlags.length > 0 ? [...new Set(pluginFlags)] : null;
+
+	if (subcommand === "project" || values.project) {
+		const projectDir = resolve(values.project || positionals[1] || ".");
+		process.exitCode = await runProjectMode({
+			projectDir,
+			selectedPlugins,
+			allPluginNames,
+			dryRun: Boolean(values["dry-run"]),
+			yes: Boolean(values.yes),
+			uninstall: Boolean(values.uninstall),
+		});
+		return;
 	}
 
 	const outDir = resolve(values.out || defaultOutDir());
@@ -457,18 +550,6 @@ async function main() {
 		});
 		return;
 	}
-
-	const allPluginNames = marketplacePlugins.map((p) => p.name);
-	const pluginFlags = parseCsvFlag(values.plugins);
-	const unknownPlugins = pluginFlags.filter((p) => !allPluginNames.includes(p));
-	if (unknownPlugins.length > 0) {
-		console.error(
-			`Unknown --plugins name(s): ${unknownPlugins.join(", ")}. Run \`skills list\` to inspect available plugins.`,
-		);
-		process.exit(1);
-	}
-	const selectedPlugins =
-		pluginFlags.length > 0 ? [...new Set(pluginFlags)] : null;
 
 	const registry = buildRegistry();
 	const clientFlags = parseCsvFlag(values.client);
