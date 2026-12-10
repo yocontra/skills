@@ -1,8 +1,8 @@
 ---
 name: uplift
 effort: medium
-argument-hint: "[path] [--report|--quick|--json] [--service <name>] [--no-prompt] [--verbose] [--weighted]"
-description: 'Make any repo agent-ready: audit CLIs, auth, MCP, env vars, settings.json permissions, CI, CLAUDE.md; then apply CLAUDE.md/AGENTS.md, scoped permissions, hooks, MCP config, dev-loop commands, setup docs (--report: read-only). Never installs, logs in, or prints secrets. Triggers: "agent-ready", "uplift", "preflight".'
+argument-hint: "[path] [--report|--quick|--json|--prune-prose] [--service <name>] [--no-prompt] [--verbose] [--weighted]"
+description: 'Make any repo agent-ready: audit CLIs, auth, MCP, env, permissions, CI, docs; apply scoped permissions, hooks, MCP, dev-loop commands (--report: read-only; --prune-prose: replace agent text with lints/tests + ablation). Never installs, logs in, or prints secrets. Triggers: "agent-ready", "uplift", "preflight".'
 ---
 
 $ARGUMENTS
@@ -64,6 +64,7 @@ Keep this current. A turn that ends with an item open is a progress report, not 
 | `--json` | "parseable", "give me JSON" | JSON `{ verdict, blockers, warnings, coverage_gaps, rows, remediation, fixes, rubric }`; implies `--report --no-prompt` |
 | `--verbose` | "show everything" | Include single-evidence `RECOMMEND` rows |
 | `--weighted` | "weighted score" | Weighted rubric (`Auth`, `Tooling`, `Sandbox permissions`, `Dependency install`: 2.0; `Toolchain versions`, `CI`, `Dev loop`, `Container registry`, `Sibling repos`, `Service component`: 1.5; others: 1.0 or 0.5) |
+| `--prune-prose` | "prune prose", "ablation eval", "replace agent docs with lints/tests" | Inventory all agent docs/skills/rules, convert enforceable rules into code/types/lints/tests, and run a blinded 3-replicate ablation (`A`/`B`/`C`); see [prose-ablation.md](references/prose-ablation.md) |
 
 The report always leads with:
 

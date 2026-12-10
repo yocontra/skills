@@ -27,7 +27,7 @@
       "name": "agent-ready",
       "description": "Make any repo agent-ready. `uplift` audits CLIs, auth, MCP servers, env vars, settings.json permissions, CI and CLAUDE.md on macOS or Linux, reports readiness, then applies CLAUDE.md/AGENTS.md, scoped permissions, hooks, MCP config, runnable dev-loop commands, setup docs and .gitignore entries.",
       "source": "./plugins/agent-ready",
-      "version": "0.6.3",
+      "version": "0.7.0",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -272,7 +272,7 @@
       "name": "skill-improver",
       "description": "Review and fix Claude Code skills and plugins \u2014 frontmatter, routing descriptions, cost budgets, unreachable references, approval gates, and prompt anti-patterns.",
       "source": "./plugins/skill-improver",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"

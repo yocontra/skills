@@ -246,7 +246,7 @@ Build an explicit list, not just path-string matches:
 
 ## Agent doc adequacy
 
-Check `CLAUDE.md` (or `AGENTS.md` / `GEMINI.md`) at the project root against this rubric. Items are numbered in the order they should appear in the document. Each missing section is a sub-finding under a single `Agent doc` row, and the fix references the canonical template at [claude-md-template.md](claude-md-template.md).
+Check `CLAUDE.md` (or `AGENTS.md` / `GEMINI.md`) at the project root against this rubric. Items are numbered in the order they should appear in the document. Each missing section is a sub-finding under a single `Agent doc` row, and the fix references the canonical template at [claude-md-template.md](claude-md-template.md). To prune bloated or drifting agent docs into lints/tests and validate what stays with blinded ablation, use `--prune-prose` ([prose-ablation.md](prose-ablation.md)).
 
 1. **Project overview** -- one-paragraph description of what the project is, plus a tech-stack table (Backend / Frontend / Tooling / Infrastructure / Auth), and (when the project deploys to kube) a deployment-cells table mapping each environment to its namespace / cluster / cloud account.
 2. **Project skills** -- table of project-specific skills under `.claude/skills/<name>/SKILL.md` or `.agents/skills/<name>/SKILL.md`, each row pairing a task description with a skill name. Absence of any project skills directory is itself a sub-finding.

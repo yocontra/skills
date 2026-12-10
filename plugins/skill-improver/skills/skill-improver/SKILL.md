@@ -74,7 +74,8 @@ short version, in severity order:
 - Prompt anti-patterns: all-caps emphasis, thoroughness boosters, re-check rituals,
   reasoning scaffolds, motivational preambles. Rewrite real warnings in plain prose.
 - Harness bloat: intermediate review loops, mandatory sub-agents on small tasks, fixed
-  step order without reason, or rules missing when/why (pair with `/doctor prompt-audit`).
+  step order without reason, rules missing when/why, or prose restating code/types or
+  enforceable via lints/tests (pair with `/doctor prompt-audit` or `/agent-ready:uplift --prune-prose`).
 - Unbounded output: commands missing `--limit`, `--json` fields, `head`, or `--tail`.
 - Lookup material inline: move catalogs, enum tables, long templates, and worked examples
   to `references/`, linked from the step that needs them.
