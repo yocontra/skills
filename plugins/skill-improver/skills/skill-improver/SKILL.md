@@ -76,6 +76,14 @@ short version, in severity order:
 - Prompt anti-patterns: all-caps emphasis labels, thoroughness boosters, instructions to
   re-check finished work, scratchpad or visible-reasoning scaffolds, motivational
   preambles. Rewrite real warnings as plain prose; do not delete them.
+- Intermediate review loops: per-tool-call reviewers or repeated quality-review loops
+  where a single final check against clear completion criteria (with bounded retries for
+  specific failures) suffices.
+- Fixed process and ungrounded rules: step-by-step prescriptions where step order does
+  not matter, or blanket rules missing when they apply and why.
+- Mandatory delegation and narrow wrappers: forcing sub-agents on small or single-context
+  work, fixed org-chart specialist rosters where one agent with skills works better, or
+  overlapping single-purpose tools where a general tool (shell, SQL) fits.
 - Unbounded output: commands with no `--limit`, `--json` field list, `head`, or `--tail`;
   "read the whole diff/log" when only a summary is needed.
 - Lookup material inline: catalogs, enum tables, long prompt templates, and worked
@@ -83,10 +91,18 @@ short version, in severity order:
 - Fan-out: four or more parallel agents without a model knob and a cost note; a fixed
   fleet size instead of one scaled to the input; agents spawned to read one file each; no
   bound on each agent's report length.
+- Missing resource signals or problem reporting: hidden or undersized token/time budgets
+  causing premature hand-offs, no pacing guidance (finish quickly vs use resources), no
+  named early-stop modes to avoid, or unattended harnesses lacking a way to report missing
+  files, broken credentials, or silent tool failures.
 - Ambiguous or missing constraints, no output format, no exit condition on a loop, no
   handling for empty or huge input or a failing tool.
 - No `effort:` in frontmatter.
 - Fetched third-party text passed to subagents without being marked as data.
+
+Also pair this review with `/doctor prompt-audit` (for `CLAUDE.md` and skills) or
+`/claude-api prompt-audit` and `/claude-api harness-audit` for prompt and harness code
+anti-patterns.
 
 **Minor** — fix unless clearly intentional:
 

@@ -4,7 +4,7 @@ export const meta = {
   phases: [
     { title: 'Gather', detail: 'two agents write git/PR and issue/calendar files into the run dir' },
     { title: 'Compile', detail: 'group commits into work items and format for Slack' },
-    { title: 'Verify', detail: 'check the draft against the files (at most 2 rounds)' },
+    { title: 'Verify', detail: 'check the draft against the files (at most 1 round)' },
   ],
 }
 
@@ -13,9 +13,9 @@ export const meta = {
  *           args.runDir and returns its path (PATH_SCHEMA). Retried once; on
  *           failure the path is null and compile marks that source TODO.
  * Compile → 1 agent reads both files, returns STANDUP_SCHEMA {standup}.
- * Verify  → up to 2 rounds of verify + recompile; exits early on ok=true.
+ * Verify  → 1 final check and targeted recompile if needed; exits early on ok=true.
  *
- * Fan-out: 3 agents minimum, 7 worst case. No forever mode.
+ * Fan-out: 3 agents minimum, 5 worst case. No forever mode.
  *
  * Cleanup: the workflow creates nothing outside args.runDir. The launcher
  * created that directory with mktemp -d and removes it after the run; every
@@ -28,7 +28,7 @@ export const meta = {
  *     issueTracker: "none", teams: "" }
  *
  * Knobs: issueTracker ("github" default, "none" skips issues), teams (empty =
- *   all work meetings), formatGuide. Verify is capped at 2 rounds in code.
+ *   all work meetings), formatGuide. Verify runs at most 1 round in code.
  *
  * Prompts are copied in from prompts/*.md by scripts/sync-workflow-prompts.mjs;
  * edit the .md, then run the sync.
@@ -332,18 +332,17 @@ async function main() {
   )
 
   phase('Verify')
-  for (let i = 0; i < 2; i++) {
-    const v = await withRetry(
-      () => agent(`${withParams(VERIFY)}\n\n## Gathered files (read these)\n\n${files}\n\n## Draft\n\n${draft.standup}`, {
-        label: `verify:${i + 1}`, phase: 'Verify', schema: VERIFY_SCHEMA, effort: 'medium',
-      }),
-      () => ({ ok: true })
-    )
-    if (v.ok || !(v.problems && v.problems.length)) break
-    log(`verify round ${i + 1}: ${v.problems.length} problem(s), recompiling`)
+  const v = await withRetry(
+    () => agent(`${withParams(VERIFY)}\n\n## Gathered files (read these)\n\n${files}\n\n## Draft\n\n${draft.standup}`, {
+      label: 'verify:1', phase: 'Verify', schema: VERIFY_SCHEMA, effort: 'medium',
+    }),
+    () => ({ ok: true })
+  )
+  if (!v.ok && v.problems && v.problems.length) {
+    log(`verify: ${v.problems.length} problem(s), recompiling`)
     draft = await withRetry(
       () => agent(`${compilePrompt}\n\nThe previous draft had these problems — fix only these:\n${v.problems.join('\n')}\n\nPrevious draft:\n${draft.standup}`, {
-        label: `recompile:${i + 1}`, phase: 'Verify', schema: STANDUP_SCHEMA, effort: 'medium',
+        label: 'recompile:1', phase: 'Verify', schema: STANDUP_SCHEMA, effort: 'medium',
       }),
       () => draft
     )

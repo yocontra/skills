@@ -271,7 +271,8 @@ When `CLAUDE.md`, `AGENTS.md`, or `GEMINI.md` is **present** and pins the agent 
 
 - names a **retired** model id (e.g. `claude-3-5-sonnet-*`, `claude-3-opus-*`, `claude-2*`) -- those 404 now, so any command or example that uses them fails, or
 - names a **deprecated** id with a nearer current equivalent, or
-- documents model behavior the current model rejects -- e.g. `budget_tokens`, `thinking: {type: "disabled"}`, forced `tool_choice` (`any` / `tool`), `temperature`/`top_p` on an adaptive-thinking model, or last-assistant-turn prefills.
+- documents model behavior the current model rejects -- e.g. `budget_tokens`, `thinking: {type: "disabled"}`, forced `tool_choice` (`any` / `tool`), `temperature`/`top_p` on an adaptive-thinking model, or last-assistant-turn prefills, or
+- carries legacy prompt scaffolding (all-caps boosters, verification rituals, or rigid step checklists without when/why rationale) that `/doctor prompt-audit` flags for cleanup.
 
 Evidence names the stale id/parameter and the current replacement (e.g. "CLAUDE.md pins `claude-3-5-sonnet-20241022` (retired) -> current Sonnet id"). Remediation **updates the existing CLAUDE.md in place** (not a rewrite) -- an uplift plan item (see [uplift-changes.md](uplift-changes.md) section 1), applied in Phase 4. If the running model can't be determined, mark `UNKNOWN`, not `OK`.
 

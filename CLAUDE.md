@@ -89,13 +89,18 @@ make pre-commit                      # includes check-cost
 been fixed but left in the file. Never add a new skill to it.
 
 The rest is reviewer-enforced, because no regex catches it. It follows
-[Anthropic's cost guidance](https://claude.com/blog/reducing-cost-and-improving-performance-with-claude-platform),
-whose three levers are cache hit rate, prompt anti-patterns, and effort.
+[Anthropic's cost guidance](https://claude.com/blog/reducing-cost-and-improving-performance-with-claude-platform)
+and [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/),
+whose levers are cache hit rate, prompt anti-patterns, effort, and removing
+scaffolding that frontier models no longer need.
 
-**Run `/claude-api prompt-audit` on anything you add here.** It is built for
-exactly this target — prompts, skills, and tool descriptions in the working
-directory, including CLAUDE.md itself. On Anthropic's migration test it cut cost
-14.6% and *raised* accuracy 5.3%. Do not hand-roll what that command does.
+**Run `/doctor prompt-audit` (for CLAUDE.md and skills) or `/claude-api prompt-audit`
+and `/claude-api harness-audit` on anything you add here.** They check prompts,
+tool descriptions, skills, and harness code against Anthropic's current
+anti-pattern guidance. On Anthropic's migration test, `prompt-audit` cut cost
+14.6% and *raised* accuracy 5.3%; across eight planted anti-patterns, the audits
+cut cost per ticket ~23%. Run evals before and after applying changes to compare
+score and cost rather than assuming. Do not hand-roll what those commands do.
 
 Caching:
 
@@ -174,6 +179,20 @@ Structure:
 - **Do not ship contradictory rules.** Frontier models follow instructions more
   literally, so a skill that says both "always X" and "never X without Y"
   degrades measurably rather than quietly picking one.
+- **Goals and criteria over fixed process.** Give the model the goal, why it
+  matters, and clear completion criteria; avoid prescribing step order unless
+  order or completeness strictly matters. For every rule you keep, state when
+  it applies and why.
+- **Final checks over intermediate reviews.** Verify finished work against clear
+  completion criteria, send specific failures back with a retry cap, and avoid
+  per-tool-call reviewers or redundant intermediate quality-review loops.
+- **Offer sub-agents; do not mandate them.** Tell the model when delegation
+  pays off and let it split work by the context each part needs. Avoid
+  mandatory delegation on small or fact-finding tasks and fixed org-chart
+  specialist rosters when one agent with skills is simpler.
+- **General tools over narrow wrappers.** Prefer general tools with simple
+  interfaces (shell, SQL) over overlapping single-purpose tools; keep narrow
+  tools only when they enforce a boundary or evals show they help.
 
 Long-running and looping skills:
 
@@ -181,7 +200,13 @@ Long-running and looping skills:
   text-only turn with items still open is a progress report, not the end:
   continue, or name the blocker. Never finish while a background agent or
   command still runs. Cap self-continuations on one item at 2–3, then report it
-  stuck.
-- **Give fan-out a time budget.** Estimate it before launch and pass
-  `elapsed Ns / budget Ns` in agent prompts or status lines. The budget is
-  advisory; keep the hard timeouts.
+  stuck. Name specific premature-stop modes to avoid while keeping required
+  approvals.
+- **Show real resource signals.** Give fan-out a time budget (`elapsed Ns /
+  budget Ns` in agent prompts or status lines) and real token limits; say
+  whether to finish quickly or use available resources. Keep hard backstops,
+  and avoid undersized token budgets or countdowns that trigger premature
+  hand-offs.
+- **Report environment problems in unattended runs.** Give unattended workflows
+  an explicit way to report missing files, broken credentials, or silent tool
+  failures so those problems surface instead of causing silent stalls.

@@ -32,9 +32,9 @@ const KNOWN_KEYS = new Set([
 
 const ANTIPATTERNS = [
   [/\b(CRITICAL|IMPORTANT|MANDATORY|WARNING|NEVER|ALWAYS|MUST|DO NOT)\b(?=[^a-z\n]{0,30}[:!])/g, 'all-caps emphasis'],
-  [/\b(?:be (?:maximally|extremely|very) thorough|leave no stone|under no circumstances|at all costs|exhaustively)\b/gi, 'thoroughness booster'],
-  [/\b(?:double[- ]check|verify twice|triple[- ]check|check your work|re-?verify|verify again)\b/gi, 'verification ritual'],
-  [/\b(?:think step[- ]by[- ]step|chain[- ]of[- ]thought|ultrathink|think (?:carefully|hard|harder|deeply)|(?:show|write out|explain) your reasoning)\b|<thinking>/gi, 'reasoning scaffold'],
+  [/(?<!["'`])\b(?:be (?:maximally|extremely|very|extra) thorough|be extra careful|leave no stone|under no circumstances|at all costs|exhaustively)\b/gi, 'thoroughness booster'],
+  [/(?<!["'`])\b(?:double[- ]check|verify twice|triple[- ]check|check your work|re-?verify|verify again)\b/gi, 'verification ritual'],
+  [/(?<!["'`])\b(?:think step[- ]by[- ]step|chain[- ]of[- ]thought|ultrathink|think (?:carefully|hard|harder|deeply)|(?:show|write out|explain) your reasoning)\b|<(?:thinking|brainstorm|scratchpad)>/gi, 'reasoning scaffold'],
   [/(?<!["'`])\b(?:confirm (?:with the user )?before|ask the user\b|offer to|wait for (?:the user'?s? )?(?:approval|confirmation)|keep or edit\?)/gi, 'approval gate'],
   [/(?:^|[\s"'`(])\/(?:Users|home)\/[\w.-]+\//g, 'hard-coded home path'],
 ]

@@ -69,7 +69,7 @@ With an OpenSpec change, tick its `tasks.md` checkboxes as groups land. Archive 
 
 ## 5. Review
 
-Size the diff: `git diff --shortstat origin/<default_branch>...HEAD`. Under 150 changed lines: `/gh:review`. At 150 or more: `/refine:simplify`, then `/gh:review`. Fix every finding, or say in the PR body why it stands. A teammate or fork runs both inline (under `/gh:review`'s "When you cannot spawn agents" section and `/refine:simplify`'s "Inline" section).
+Size the diff: `git diff --shortstat origin/<default_branch>...HEAD`. Under 150 changed lines: `/gh:review`. At 150 or more on code changes: `/refine:simplify`, then `/gh:review` (skip `/refine:simplify` for pure docs, data, or generated files). If `--audit` already ran the full 5-way review and fix loop in Step 4 and no substantial new code landed after it, skip a redundant `/gh:review` and go straight to Step 6. Fix every finding, or say in the PR body why it stands. A teammate or fork runs both inline (under `/gh:review`'s "When you cannot spawn agents" section and `/refine:simplify`'s "Inline" section).
 
 ## 6. Verify and E2E matrix
 
@@ -116,4 +116,5 @@ Then report: the PR and its state, what was cleaned, and anything left in place 
 - **Claim before fixing a side issue** your diff did not cause: ask this project's agents (`ListAgents`, `SendMessage`) and search open PRs (`gh pr list --search <terms> --limit 10`); if someone owns it, link it and continue.
 - **Subagents report once**, at a terminal state, in 300 words or fewer. Never spawn a duplicate of a running agent; message it.
 - **The roster is flat.** Only the lead spawns agents. Teammates and forks never do; they run `/gh:review` and `/refine:simplify` inline. The lead never passes `name` to `Agent`, and keeps at most 20 subagents running at once.
+- **Report environment problems explicitly.** In unattended runs, surface missing files, broken credentials, or silent tool failures as an explicit blocker in the run report rather than retrying blindly or stalling.
 - **Done** means a merged PR, or auto-merge armed on a green, reviewed PR, or a named blocker only the user can clear, and step 10 finished. The report lists what was done, with the PR link, and the assumptions made. Never finish while an agent, workflow or watch you started still runs. After 2–3 attempts with no movement on one step, report it stuck.

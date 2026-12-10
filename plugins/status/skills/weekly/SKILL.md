@@ -84,7 +84,7 @@ METRICS_TEXT=$(cd "$REPO_ROOT" && eval "$METRICS_COMMAND" 2>/dev/null | tail -1)
 
 Read [shared/data-handoff.md](../../shared/data-handoff.md) once: agents write `<dataSource:*>`-wrapped files into `RUN_DIR` and return only paths.
 
-**Fleet and cost.** Scale to the week: one git/PR gather agent, one issue agent unless the tracker is `none`, one analysis agent per author who shipped, two critics, and at most one revise and one compile agent. A quiet two-author week is about seven agents. The per-author analysis agents dominate cost and only group and paraphrase, so they run on `sonnet` by default (`analyzeModel` in the workflow args); pass the session model only when the user asks for a deeper read. Each analysis returns at most 16 one-line bullets, which bounds what the compile step pays for.
+**Fleet and cost.** For a small week (1–3 authors or ≤20 merged PRs total), gather, summarize, and run one relevance/completeness check inline in this context instead of spawning 7+ specialist agents. For larger weeks (4+ authors), scale the fleet to the week: one git/PR gather agent, one issue agent unless the tracker is `none`, one analysis agent per author who shipped, two critics, and at most one revise and one compile agent. The per-author analysis agents dominate cost and only group and paraphrase, so they run on `sonnet` by default (`analyzeModel` in the workflow args); pass the session model only when the user asks for a deeper read. Each analysis returns at most 16 one-line bullets, which bounds what the compile step pays for.
 
 ### Fast path: dynamic workflow
 

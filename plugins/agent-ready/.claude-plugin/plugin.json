@@ -1,7 +1,7 @@
 {
   "name": "agent-ready",
   "description": "Make any repo agent-ready. `uplift` audits CLIs, auth, MCP servers, env vars, settings.json permissions, CI and CLAUDE.md on macOS or Linux, reports readiness, then applies CLAUDE.md/AGENTS.md, scoped permissions, hooks, MCP config, runnable dev-loop commands, setup docs and .gitignore entries.",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"

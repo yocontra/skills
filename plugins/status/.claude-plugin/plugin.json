@@ -1,7 +1,7 @@
 {
   "name": "status",
   "description": "Generate status updates from git history, PRs, and active work — daily Slack standups and weekly management reports.",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"

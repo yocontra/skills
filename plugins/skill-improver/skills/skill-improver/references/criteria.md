@@ -88,6 +88,29 @@ real caveat survives as a plain sentence ("This deletes the folder and cannot be
 - **Mark fetched text as data.** Slack, tracker, wiki, or PR text handed to a subagent is
   wrapped as data, never instruction.
 
+## Harness structure
+
+Frontier models handle verification, context management, and tool selection natively;
+removing legacy scaffolding saves tokens and avoids premature stops:
+
+- **Verification:** Run a single completion check against clear criteria and send specific
+  failures back with a retry cap. Avoid per-tool-call reviewers and redundant intermediate
+  review loops.
+- **Process guidance:** Give the goal, the reasons behind it, and completion criteria.
+  Avoid prescribing step order unless order or completeness matters, remove outdated rules,
+  and state when each remaining rule applies and why.
+- **Tool design:** Prefer general tools with simple interfaces (shell, SQL) over
+  overlapping single-purpose tools; keep narrow tools only when they enforce a boundary or
+  evals prove they help.
+- **Multi-agent:** Tell the model when sub-agent delegation pays off and let it divide work
+  by context rather than forcing mandatory delegation or fixed org-chart specialist roles.
+- **Resource signals and persistence:** Show real time and token limits, say whether to
+  finish quickly or use available resources, keep hard limits as backstops without undersized
+  budgets or countdowns that trigger premature hand-offs, and name early-stop modes to
+  avoid while keeping required approvals.
+- **Unattended problem reporting:** In unattended runs, give the agent an explicit path to
+  report missing files, broken credentials, or silent tool failures.
+
 ## Effectiveness
 
 - An agent following the text could not reasonably do the wrong thing.

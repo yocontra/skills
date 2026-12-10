@@ -156,6 +156,15 @@ def glob_count(root, pattern):
 
 def git_info(root):
     r = pathlib.Path(root)
+    git_override_vars = (
+        "GIT_DIR",
+        "GIT_WORK_TREE",
+        "GIT_INDEX_FILE",
+        "GIT_COMMON_DIR",
+        "GIT_OBJECT_DIRECTORY",
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    )
+    clean_env = {k: v for k, v in os.environ.items() if k not in git_override_vars}
 
     def git(*args):
         try:
@@ -164,7 +173,7 @@ def git_info(root):
             # read-only commands from triggering repo-controlled code paths.
             return subprocess.check_output(
                 ["git", "-C", str(r), "-c", "core.fsmonitor=", "-c", "core.hooksPath=/dev/null", *args],
-                stderr=subprocess.DEVNULL, timeout=3
+                env=clean_env, stderr=subprocess.DEVNULL, timeout=3
             ).decode().strip()
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired, FileNotFoundError):
             return None

@@ -82,7 +82,7 @@ Skipping any source silently drops feedback.
 
 #### 1. Review threads — paginated
 
-`gh api graphql --paginate` walks `pageInfo.hasNextPage` automatically. The query MUST declare `$endCursor: String` and pass it to `after:`.
+`gh api graphql --paginate` walks `pageInfo.hasNextPage` automatically. The query must declare `$endCursor: String` and pass it to `after:`.
 
 ```bash
 gh api graphql --paginate -f query='

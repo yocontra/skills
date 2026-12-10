@@ -91,13 +91,16 @@ const MAX_FANOUT = 4
 const ANTIPATTERNS = [
   [/\b(CRITICAL|IMPORTANT|MANDATORY|WARNING|NEVER|ALWAYS|MUST|DO NOT)\b(?=[^a-z\n]{0,30}[:!])/g,
     'all-caps emphasis booster — frontier models read plain prose fine, and shouting buys extra tool calls'],
-  [/\b(?:be (?:maximally|extremely|very) thorough|leave no stone|under no circumstances|at all costs|exhaustively)\b/gi,
+  [/(?<!["'`])\b(?:be (?:maximally|extremely|very|extra) thorough|be extra careful|leave no stone|under no circumstances|at all costs|exhaustively)\b/gi,
     'thoroughness booster — reads as "spend more tokens"'],
-  [/\b(?:double[- ]check|verify twice|triple[- ]check|check your work|re-?verify|verify again)\b/gi,
+  [/(?<!["'`])\b(?:double[- ]check|verify twice|triple[- ]check|check your work|re-?verify|verify again)\b/gi,
     'verification ritual — taken literally, it duplicates work'],
-  [/\b(?:think step[- ]by[- ]step|chain[- ]of[- ]thought|ultrathink|think (?:carefully|hard|harder|deeply)|(?:show|write out|explain) your reasoning)\b|<thinking>/gi,
+  [/(?<!["'`])\b(?:think step[- ]by[- ]step|chain[- ]of[- ]thought|ultrathink|think (?:carefully|hard|harder|deeply)|(?:show|write out|explain) your reasoning)\b|<(?:thinking|brainstorm|scratchpad)>/gi,
     'reasoning scaffold — stacks on top of native reasoning'],
 ]
+
+const FENCE = /^[ \t]*(`{3,}|~{3,})[\s\S]*?^[ \t]*\1/gm
+const stripCode = (text) => text.replace(FENCE, '').replace(/`[^`\n]+`/g, '')
 
 const WORD_NUM = {
   two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7,
@@ -137,6 +140,33 @@ function skillFiles() {
   }
   walk(path.join(ROOT, 'plugins'))
   walk(path.join(ROOT, '.claude', 'skills'))
+  return out.sort()
+}
+
+/** All prompt and shared .md files under plugins/ (skipping upstream-synced openspec). */
+function promptAndSharedFiles() {
+  const out = []
+  const pluginsDir = path.join(ROOT, 'plugins')
+  if (!existsSync(pluginsDir)) return out
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const p = path.join(dir, name)
+      if (statSync(p).isDirectory()) walk(p)
+      else if (name.endsWith('.md')) out.push(p)
+    }
+  }
+  for (const plugin of readdirSync(pluginsDir)) {
+    if (plugin === 'openspec') continue
+    const sharedDir = path.join(pluginsDir, plugin, 'shared')
+    if (existsSync(sharedDir) && statSync(sharedDir).isDirectory()) walk(sharedDir)
+    const workflowsDir = path.join(pluginsDir, plugin, 'workflows')
+    if (existsSync(workflowsDir) && statSync(workflowsDir).isDirectory()) {
+      for (const wf of readdirSync(workflowsDir)) {
+        const promptsDir = path.join(workflowsDir, wf, 'prompts')
+        if (existsSync(promptsDir) && statSync(promptsDir).isDirectory()) walk(promptsDir)
+      }
+    }
+  }
   return out.sort()
 }
 
@@ -230,6 +260,21 @@ for (const file of skillFiles()) {
       for (const m of text.matchAll(re)) {
         hits.push(`${path.relative(dir, target)}: "${m[0]}" — ${why}`)
       }
+    }
+  }
+  if (hits.length) {
+    const shown = hits.slice(0, 3).join('; ')
+    add(rel, 'ANTIPATTERN', `${hits.length} prompting anti-pattern(s): ${shown}${hits.length > 3 ? '; …' : ''}`)
+  }
+}
+
+for (const file of promptAndSharedFiles()) {
+  const rel = path.relative(ROOT, file)
+  const text = stripCode(readFileSync(file, 'utf8'))
+  const hits = []
+  for (const [re, why] of ANTIPATTERNS) {
+    for (const m of text.matchAll(re)) {
+      hits.push(`"${m[0]}" — ${why}`)
     }
   }
   if (hits.length) {
