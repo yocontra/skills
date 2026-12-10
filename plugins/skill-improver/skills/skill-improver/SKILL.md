@@ -68,41 +68,22 @@ short version, in severity order:
 
 **Warning** — degrades results or cost per invocation:
 
-- Approval gates: "confirm before", "ask the user", "offer to", per-step "keep or edit?".
-  Rewrite to act-then-report. Asking stays only when the request is ambiguous enough to
-  produce materially different work, or the action irreversibly destroys data the task did
-  not ask to destroy. Asking for something discoverable (repo, roster, time window) is a
-  gate too: pick a default and list it under Assumptions.
-- Prompt anti-patterns: all-caps emphasis labels, thoroughness boosters, instructions to
-  re-check finished work, scratchpad or visible-reasoning scaffolds, motivational
-  preambles. Rewrite real warnings as plain prose; do not delete them.
-- Intermediate review loops: per-tool-call reviewers or repeated quality-review loops
-  where a single final check against clear completion criteria (with bounded retries for
-  specific failures) suffices.
-- Fixed process and ungrounded rules: step-by-step prescriptions where step order does
-  not matter, or blanket rules missing when they apply and why.
-- Mandatory delegation and narrow wrappers: forcing sub-agents on small or single-context
-  work, fixed org-chart specialist rosters where one agent with skills works better, or
-  overlapping single-purpose tools where a general tool (shell, SQL) fits.
-- Unbounded output: commands with no `--limit`, `--json` field list, `head`, or `--tail`;
-  "read the whole diff/log" when only a summary is needed.
-- Lookup material inline: catalogs, enum tables, long prompt templates, and worked
-  examples belong in `references/`, linked from the step that needs them.
-- Fan-out: four or more parallel agents without a model knob and a cost note; a fixed
-  fleet size instead of one scaled to the input; agents spawned to read one file each; no
-  bound on each agent's report length.
-- Missing resource signals or problem reporting: hidden or undersized token/time budgets
-  causing premature hand-offs, no pacing guidance (finish quickly vs use resources), no
-  named early-stop modes to avoid, or unattended harnesses lacking a way to report missing
-  files, broken credentials, or silent tool failures.
-- Ambiguous or missing constraints, no output format, no exit condition on a loop, no
-  handling for empty or huge input or a failing tool.
+- Approval gates: "confirm before", "ask the user", "offer to", "keep or edit?". Rewrite
+  to act-then-report; ask only for materially ambiguous requests, destructive actions
+  not asked for, or non-discoverable decisions (state discoverable defaults under Assumptions).
+- Prompt anti-patterns: all-caps emphasis, thoroughness boosters, re-check rituals,
+  reasoning scaffolds, motivational preambles. Rewrite real warnings in plain prose.
+- Harness bloat: intermediate review loops, mandatory sub-agents on small tasks, fixed
+  step order without reason, or rules missing when/why (pair with `/doctor prompt-audit`).
+- Unbounded output: commands missing `--limit`, `--json` fields, `head`, or `--tail`.
+- Lookup material inline: move catalogs, enum tables, long templates, and worked examples
+  to `references/`, linked from the step that needs them.
+- Fan-out: 4+ parallel agents without a model knob and cost note, fixed fleet size,
+  one-file-per-agent reads, or unbounded agent reports.
+- Missing constraints, output format, loop exit condition, or edge-case handling (empty,
+  huge, or failing input).
 - No `effort:` in frontmatter.
-- Fetched third-party text passed to subagents without being marked as data.
-
-Also pair this review with `/doctor prompt-audit` (for `CLAUDE.md` and skills) or
-`/claude-api prompt-audit` and `/claude-api harness-audit` for prompt and harness code
-anti-patterns.
+- Fetched third-party text passed to subagents without data-boundary tags.
 
 **Minor** — fix unless clearly intentional:
 

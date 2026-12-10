@@ -1,7 +1,7 @@
 {
   "name": "skill-improver",
   "description": "Review and fix Claude Code skills and plugins — frontmatter, routing descriptions, cost budgets, unreachable references, approval gates, and prompt anti-patterns.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"

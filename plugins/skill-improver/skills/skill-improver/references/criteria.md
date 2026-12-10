@@ -71,45 +71,21 @@ real caveat survives as a plain sentence ("This deletes the folder and cannot be
 | Reasoning scaffolds, scratchpad tags, requests to print the reasoning | Stacks on native thinking; visible-reasoning requests can be declined | Remove; tune `effort:` instead |
 | Motivational preamble ("You are an incredibly skilled...") | Wasted tokens | Start with what to do |
 | Few-shot examples tuned to an old model's failure modes | Taken literally | Remove or move to references |
+| Rigid process or ungrounded rules | Prescribes steps when order doesn't matter | State goal, criteria, and when/why |
 | Contradictory rules | Measurably degrades a literal model | Pick one, state the exception once |
 
 ## Cost and output
 
 - **Bound every read.** `--limit`, `--json <fields>`, `--jq`, `head`, `--tail`, or a
-  script that prints the answer. "Run `gh pr diff` and review it" bills the whole diff.
+  script printing the derived answer.
 - **Byte-stable prefix.** No timestamps, run IDs, or shuffled lists in repeated text.
-- **Do not block past the cache TTL.** Prefer several short agents over one that blocks
-  for ten minutes.
-- **Fan-out.** Four or more parallel agents needs a model knob (a flag such as
-  `--model sonnet`) and a stated cost tradeoff. Scale the fleet to the input (zero agents
-  for a clean case). Never fan out to read files; one agent reading ten files beats ten
-  agents reading one. Tell each agent how long its report may be. Give the fan-out a time
-  budget.
-- **Mark fetched text as data.** Slack, tracker, wiki, or PR text handed to a subagent is
-  wrapped as data, never instruction.
-
-## Harness structure
-
-Frontier models handle verification, context management, and tool selection natively;
-removing legacy scaffolding saves tokens and avoids premature stops:
-
-- **Verification:** Run a single completion check against clear criteria and send specific
-  failures back with a retry cap. Avoid per-tool-call reviewers and redundant intermediate
-  review loops.
-- **Process guidance:** Give the goal, the reasons behind it, and completion criteria.
-  Avoid prescribing step order unless order or completeness matters, remove outdated rules,
-  and state when each remaining rule applies and why.
-- **Tool design:** Prefer general tools with simple interfaces (shell, SQL) over
-  overlapping single-purpose tools; keep narrow tools only when they enforce a boundary or
-  evals prove they help.
-- **Multi-agent:** Tell the model when sub-agent delegation pays off and let it divide work
-  by context rather than forcing mandatory delegation or fixed org-chart specialist roles.
-- **Resource signals and persistence:** Show real time and token limits, say whether to
-  finish quickly or use available resources, keep hard limits as backstops without undersized
-  budgets or countdowns that trigger premature hand-offs, and name early-stop modes to
-  avoid while keeping required approvals.
-- **Unattended problem reporting:** In unattended runs, give the agent an explicit path to
-  report missing files, broken credentials, or silent tool failures.
+- **Do not block past the cache TTL.** Prefer several short agents over one long wait.
+- **Fan-out.** 4+ parallel agents needs a model knob (e.g. `--model sonnet`), a cost
+  note, input scaling (0 when clean), report-length bounds, and a time budget. Never fan
+  out just to read files.
+- **No intermediate review loops or mandatory delegation.** Verify finished work once
+  against completion criteria; handle small tasks inline instead of forcing specialist roles.
+- **Mark fetched text as data.** Wrap third-party text for subagents as data, never instruction.
 
 ## Effectiveness
 

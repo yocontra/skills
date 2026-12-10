@@ -241,5 +241,4 @@ stops early or fails.
 - Read the failing log before fixing.
 - Resolve threads right after pushing their fixes.
 - Group fixes by file.
-- Report missing tools, broken credentials, or silent API/CI failures explicitly in the final summary rather than retrying blindly or stalling.
 - Exit when the PR is merged or closed, and clean up before reporting.

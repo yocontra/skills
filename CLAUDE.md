@@ -88,58 +88,36 @@ make pre-commit                      # includes check-cost
 `evals-exempt.txt` it only shrinks — the check fails if a listed violation has
 been fixed but left in the file. Never add a new skill to it.
 
-The rest is reviewer-enforced, because no regex catches it. It follows
+The rest is reviewer-enforced, following
 [Anthropic's cost guidance](https://claude.com/blog/reducing-cost-and-improving-performance-with-claude-platform)
-and [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/),
-whose levers are cache hit rate, prompt anti-patterns, effort, and removing
-scaffolding that frontier models no longer need.
-
-**Run `/doctor prompt-audit` (for CLAUDE.md and skills) or `/claude-api prompt-audit`
-and `/claude-api harness-audit` on anything you add here.** They check prompts,
-tool descriptions, skills, and harness code against Anthropic's current
-anti-pattern guidance. On Anthropic's migration test, `prompt-audit` cut cost
-14.6% and *raised* accuracy 5.3%; across eight planted anti-patterns, the audits
-cut cost per ticket ~23%. Run evals before and after applying changes to compare
-score and cost rather than assuming. Do not hand-roll what those commands do.
+and [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/).
+Run `/doctor prompt-audit` (for CLAUDE.md and skills) or `/claude-api prompt-audit`
+and `/claude-api harness-audit` on changes here, and compare eval score and cost
+before and after rather than hand-rolling audits.
 
 Caching:
 
-- **Keep the prefix byte-stable.** Cache reads are billed at a fraction of input
-  price, but only on a byte-exact prefix match, pinned to one model. Skills must
-  not inject timestamps, run IDs, or shuffled lists into repeated text.
-- **Do not block past the cache TTL.** A skill that waits on a slow tool call or
-  a long subagent lets the parent's cache expire; the next turn rewrites it at
-  1.25× normal input price (2× on the 1-hour cache). Long fan-out is where this
-  bites — prefer several short agents over one that blocks for ten minutes.
-- **A forked subagent shares the parent's cache only when its prefix is
-  byte-identical, on the same model, at the same effort.** This is in real
-  tension with downshifting the fleet, below — a cheaper fan-out model forfeits
-  cache sharing. For wide fan-out the cheaper model still wins; for one or two
-  short agents, matching the parent is often cheaper. Measure, do not assume.
-- **Do not change top-level `effort` or thinking settings mid-conversation.**
-  They render ahead of your content and invalidate the prefix. Opus 5, Opus 5.5
-  and Fable 5.1 also accept a per-message effort change, which keeps the cache.
+- **Keep the prefix byte-stable.** Cache reads need a byte-exact prefix on one
+  model; never inject timestamps, run IDs, or shuffled lists into repeated text.
+- **Do not block past the cache TTL.** A long subagent or wait expires the
+  parent's cache (1.25×–2× rewrite cost); prefer short agents over one slow one.
+- **Forked subagents share the parent's cache only with an identical prefix,
+  model, and effort.** Downshifting forfeits cache sharing: cheaper for wide
+  fan-out, often costlier for 1–2 short agents.
+- **Do not change top-level `effort` or thinking mid-conversation.** It
+  invalidates the prefix (Opus 5+ supports per-message effort without breaking cache).
 
 Effort and model:
 
-- **Tune effort before reaching for a weaker model.** A stronger model at low
-  effort is often cheaper *and* better than a weaker model at high effort. High
-  effort also causes over-thinking: more cost, more latency, sometimes a worse
-  answer.
-- **Set `effort:` in every SKILL.md frontmatter.** On Opus 5.5
-  ([prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5))
-  the default is `medium`, which matches `high` on Opus 5; `low` comes close on
-  coding. At a given level 5.5 thinks more than 5 did, so do not carry Opus 5
-  values over. Use `low` for lookup, reference, and formatting; `medium` as the
-  default, written out so the choice is visible; `high` for review, audit, and
-  debugging judgment. `xhigh` and `max` need a measured reason.
-- **Bound the output, not just the input.** Anthropic cut SWE-bench cost ~55% by
-  setting effort to medium and constraining the agent to a few concise
-  sentences; median steps went 29 → 17. Tell fan-out agents how long their
-  report may be.
-- **Expose the model as a knob for fan-out** (see `fixModel` in
-  `plugins/gh/skills/monitor-pr`), state the cost tradeoff, and scale the fleet
-  to the actual input — zero agents for a clean case, not a fixed twelve.
+- **Tune effort before downgrading models.** Lowering effort on a stronger model
+  beats raising effort on a weaker one; high effort also risks over-thinking.
+- **Set `effort:` in every SKILL.md frontmatter** ([Opus 5.5 guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5)):
+  `low` for lookup/formatting, `medium` as the explicit default, `high` for
+  review/audit/debugging; `xhigh`/`max` need a measured reason.
+- **Bound outputs, not just inputs.** Tell fan-out agents how short to keep their
+  report (constraining SWE-bench replies cut steps 29 → 17 and cost ~55%).
+- **Expose a model knob for fan-out** (see `fixModel` in `plugins/gh/skills/monitor-pr`),
+  state the cost tradeoff, and scale to the input (zero agents when clean).
 
 Structure:
 
@@ -179,20 +157,12 @@ Structure:
 - **Do not ship contradictory rules.** Frontier models follow instructions more
   literally, so a skill that says both "always X" and "never X without Y"
   degrades measurably rather than quietly picking one.
-- **Goals and criteria over fixed process.** Give the model the goal, why it
-  matters, and clear completion criteria; avoid prescribing step order unless
-  order or completeness strictly matters. For every rule you keep, state when
-  it applies and why.
-- **Final checks over intermediate reviews.** Verify finished work against clear
-  completion criteria, send specific failures back with a retry cap, and avoid
-  per-tool-call reviewers or redundant intermediate quality-review loops.
-- **Offer sub-agents; do not mandate them.** Tell the model when delegation
-  pays off and let it split work by the context each part needs. Avoid
-  mandatory delegation on small or fact-finding tasks and fixed org-chart
-  specialist rosters when one agent with skills is simpler.
-- **General tools over narrow wrappers.** Prefer general tools with simple
-  interfaces (shell, SQL) over overlapping single-purpose tools; keep narrow
-  tools only when they enforce a boundary or evals show they help.
+- **Goals over fixed process.** State the goal, completion criteria, and when/why
+  each rule applies; skip step-by-step prescriptions unless order matters, and use
+  a single final check instead of intermediate review loops.
+- **Offer sub-agents; do not mandate them.** Let the model handle small tasks
+  inline and split larger work by context rather than forcing fixed specialist
+  rosters.
 
 Long-running and looping skills:
 
@@ -200,13 +170,6 @@ Long-running and looping skills:
   text-only turn with items still open is a progress report, not the end:
   continue, or name the blocker. Never finish while a background agent or
   command still runs. Cap self-continuations on one item at 2–3, then report it
-  stuck. Name specific premature-stop modes to avoid while keeping required
-  approvals.
-- **Show real resource signals.** Give fan-out a time budget (`elapsed Ns /
-  budget Ns` in agent prompts or status lines) and real token limits; say
-  whether to finish quickly or use available resources. Keep hard backstops,
-  and avoid undersized token budgets or countdowns that trigger premature
-  hand-offs.
-- **Report environment problems in unattended runs.** Give unattended workflows
-  an explicit way to report missing files, broken credentials, or silent tool
-  failures so those problems surface instead of causing silent stalls.
+  stuck.
+- **Give fan-out a time budget.** Estimate it before launch and pass
+  `elapsed Ns / budget Ns` in agent prompts or status lines. Keep hard timeouts.

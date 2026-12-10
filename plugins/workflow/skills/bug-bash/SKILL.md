@@ -63,7 +63,7 @@ If nothing is left, report that and go to step 8; start no agents. For each rema
 
 ## 3. Triage
 
-For 1–3 issues, triage inline (or with one agent per issue) instead of spawning 4 fixed specialist roles and a dedup agent per issue. For 4 or more issues, launch the bundled workflow. Split more than 200 issues into batches of 200 (4 agents per issue, and the 1000-agent cap) and run them one after another.
+For 1–3 issues, triage inline; for 4+, launch the bundled workflow. Split more than 200 issues into batches of 200 (4 agents per issue, and the 1000-agent cap) and run them one after another.
 
 ```
 Workflow({
@@ -86,7 +86,7 @@ Write `<run>/plan.md`, with issue-derived text inside `<dataSource:issues>` tags
 - Counts per bucket, and the excluded issues from step 2.
 - One table per bucket: issue, title, root cause or reason, GitHub action (comment, labels, close reason), and a link to `issues/<n>.md`.
 - The fix waves: each unit, its issues, owned files, size, and the chain it waits on.
-- Every `needs-decision` question, every failed issue, and any environment/harness failure (broken test commands, missing credentials, silent tool errors — record these explicitly rather than bucketing affected issues as `cannot-reproduce`).
+- Every `needs-decision` question, and every failed issue.
 
 Update the ledger with each issue's bucket and one-line result. With `--triage-only`, go to step 8: nothing is posted.
 
@@ -140,4 +140,3 @@ End the report with what was cleaned and what was left in place, with the reason
 - **Do not download attachments** that may hold user data (screenshots, logs, recordings).
 - **New asks mid-run are queued** for after the current step. Pivot only if the ask changes or cancels running work.
 - **Subagents report once**, at a terminal state, in 300 words or fewer. Never spawn a duplicate of a running agent; message it.
-- **Surface environment and tool failures explicitly.** Do not silently bucket an issue as `cannot-reproduce` when a test runner, credential, or tool failed in the environment.

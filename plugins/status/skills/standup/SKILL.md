@@ -73,7 +73,7 @@ When the `Workflow` tool is available:
 
 ### Prose path
 
-Without the `Workflow` tool, run the same protocols by hand. For a small, single-repo day with no connected calendar or external issue tracker, run the gather, compile, and one final check inline in this context to avoid subagent overhead. When activity spans multiple repos or includes both a connected calendar and issue tracker, record `START=$(date +%s)`, put `elapsed Ns / budget 180s` (advisory) in each prompt, and spawn two gather agents in one message (identity and repo detection stay with you from Step 1, not a third agent):
+Without the `Workflow` tool, run a small single-repo day inline. Otherwise spawn two gather agents in one message (record `START=$(date +%s)`, pass advisory `elapsed Ns / budget 180s`); keep identity/repo detection here:
 
 | Agent | Protocol | Writes |
 |-------|----------|--------|

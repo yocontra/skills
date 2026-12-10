@@ -131,7 +131,6 @@ PYTEST_ADDOPTS="-k <pattern>" make test
 ## Style guidance
 
 - Sections use `##` headers in the order above. Skip optional sections (Deploy topology, Feature Flags, Bash Scripting Notes) when they don't apply -- do not leave a placeholder section. Deploy topology is included only when the project has kube-deployment evidence (see the Cluster correctness probe gate).
-- Write rules in plain prose stating when they apply and why; omit all-caps boosters, verification rituals, and fixed step-by-step checklists where step order does not matter. Run `/doctor prompt-audit` to audit `CLAUDE.md` and project skills.
 - Tables use markdown table syntax with the columns shown. Keep one row per real item; do not invent placeholder rows.
 - Every command in Quick Commands and Testing has a one-line `# comment` explaining what it does.
 - Universal Rules and Test Failure Investigation Rules are numbered. Each rule has a bold name + a one-line explanation.
