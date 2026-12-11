@@ -108,6 +108,7 @@ it created. Plugin hooks stay Claude Code-only.
 | [audit](plugins/audit/) | `/audit:audit` (bugs, performance, docs, exhaustive) | Adversarial code and doc auditing (bugs, performance, stale docs/comments) via hunter/skeptic/referee trios, plus exhaustive 100%-coverage fixed-set sweeps |
 | [api-design](plugins/api-design/) | `/api-design:api-design`, designing or auditing module boundaries | Design or audit an API, module boundary, or codebase structure using six design lenses and real call-site ergonomics |
 | [refine](plugins/refine/) | `/refine:simplify` | Improve changed code — simplify the current diff for reuse, redundancy, and structure with an adversarial behavior-preservation pass |
+| [lemmascript](plugins/lemmascript/) | `/lemmascript:convert-project` | Convert a whole TypeScript project to LemmaScript — Dafny-proved `//@` contracts on every function that fits, as small stacked PRs with a minimal repo footprint |
 
 ### Planning and execution
 

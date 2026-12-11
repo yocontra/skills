@@ -1,0 +1,91 @@
+---
+name: convert-project
+description: Convert a whole TypeScript project to LemmaScript - Dafny-proved //@ contracts across every module that fits, with a tiny repo footprint. Triggers on convert to LemmaScript, adopt LemmaScript, formally verify this codebase. One proof or one contract → upstream lemmascript skill.
+effort: high
+---
+
+$ARGUMENTS
+
+# Convert a project to LemmaScript
+
+Add [LemmaScript](https://lemmascript.org) to an existing TypeScript project and prove contracts on every function that fits its subset, so the result reads like a pull request a maintainer accepts on sight: mostly `//@` comment lines, a few lines of config, no machinery.
+
+Proof technique (how to write an invariant, read a counterexample, review a proof) belongs to the upstream skills from `midspiral/lemmascript-skills`. Install them first if they are missing (`git clone https://github.com/midspiral/lemmascript-skills` into the harness's skills directory) and load `lemmascript` before writing contracts. This skill owns the project-wide process around them.
+
+## The footprint rule
+
+Every decision below follows from one test: would a maintainer reviewing "convert to LemmaScript" say "that slotted in easily"? So the converted repo gains only:
+
+| Change | Size |
+|---|---|
+| `//@` contracts in existing source files | the bulk of the diff |
+| `lemmascript` `devDependency` pinned to an exact version, plus one `verify` script (`lsc check --backend=dafny`) | 2 lines |
+| `lemmascript.json`: `{ "proof-dir": ".lemmascript", "unread-annotations": "error" }` | 1 file |
+| `LemmaScript-files.txt`, one path per line, sorted | 1 file |
+| One CI job: package-manager setup, `actions/setup-dotnet` 8.0.x, `dafny-lang/setup-dafny-action@v1` with a pinned Dafny, `<pm> run verify` | about 20 lines |
+| One line in the agent instructions file (`AGENTS.md`/`CLAUDE.md`), if the repo has one | 1 line |
+
+Not added: custom runner scripts, coverage manifests, ratchet files, vendored tools, a docs page, new `core/` directories, committed generated files, committed claimcheck output. `.lemmascript/` writes its own `.gitignore` (`*`), so generated Dafny, run logs and blobs never reach git.
+
+Code changes are allowed only where a proof needs them: braces around a one-statement loop body so invariants fit, a pure helper extracted in the same file from an async or I/O function, or an integer form of float math that gives identical output. Runtime behavior never changes.
+
+## Process
+
+Work in git worktrees, one branch per module group, each opened as its own small PR stacked on the foundation PR. Keep the default branch green after each merge.
+
+### 1. Detect the stack
+
+Read, do not ask: package manager and lockfile, runtime rules in the agent instructions file (some repos forbid Node or npm), CI provider and how existing jobs set up dependencies, test runner and where tests live, lint and prose gates, and how checks are wired into hooks. Note anything that conflicts with the upstream defaults (the reusable `verify.yml` runs `setup-node` and `npm ci`). See [references/toolchain.md](references/toolchain.md).
+
+### 2. Spike, with pass/fail gates
+
+Stop and report if a gate fails; do not build on a broken toolchain.
+
+1. Dafny at the pinned version runs from its release zip (so the local Z3 matches CI), and `lsc` runs under the repo's runtime (`bun --bun`, `npx`, `pnpm exec`).
+2. One small integer-only file proves end to end, with `proof-dir` honored.
+3. A mutation check fails: flip one comparison, `lsc regen`, `lsc check` must exit nonzero.
+4. The repo's lint, format, docs and prose gates are unchanged by the new files.
+
+### 3. Foundation PR
+
+The footprint table, plus the spiked file as the first proved file. Prove the CI job both ways: it passes on the PR, and it fails on a throwaway branch with a deliberately broken contract (trigger it with `workflow_dispatch` so no draft PR is needed). Delete the throwaway remote branch afterwards. If `lemmascript` brings model SDKs through claimcheck and the repo has a vendor or spend gate, run that gate and say in the PR that nothing imports them.
+
+### 4. Survey candidates
+
+Fan out read-only exploration to list every exported function and classify it:
+
+- **Tier A, integer-only:** prove as is.
+- **Tier B, float math:** prove only after an identical integer rewrite ([references/rescale.md](references/rescale.md)), otherwise out of model.
+- **Tier C, out of model:** `await`, `Date`, `Math.random`, regex, JSON, bitwise, rendering, physics. Extract a pure decision from it where one exists ([references/in-place-extraction.md](references/in-place-extraction.md)); leave the rest.
+
+Order groups by stakes: money, rewards, caps and rate limits, progression, then everything else.
+
+### 5. Module PRs, in parallel
+
+One agent per module group, each in its own worktree branched from the foundation branch. Give every agent the same brief: the footprint rule, the placement facts and pitfalls ([references/pitfalls.md](references/pitfalls.md)), the per-function check below, safety rules for the repo (no installs, no database tests against a developer's database, backups only inside the agent's own worktree, a commit after each proved file), and a report format that includes new pitfalls. Cap parallel agents by disk and usage, not by agent slots: on a nearly full disk, use sparse worktrees (`git worktree add --no-checkout`, then `git sparse-checkout set` with the CI's code-only pattern) and a symlinked `node_modules`.
+
+Per function:
+
+1. The contract proves, with no `lsc does not read this annotation` warnings (treat them as errors).
+2. It proves under 10 Z3 random seeds with the Z3 CI uses, not only the default seed: run [scripts/seed-sweep.sh](scripts/seed-sweep.sh). A flaky proof fails CI later.
+3. A mutation check on each file fails as expected.
+4. A test calls the function with inputs that satisfy its `requires`, so the proof is not vacuous.
+5. The existing tests pass.
+
+Never `//@ assume`. Use `havoc`/`extern` only for real I/O, each with a reason. Proof budget: after two failed attempts on one function, weaken the contract to what proves from TypeScript alone, or leave the function out and report it. If a proof only closes with hand edits to a `.dfy` file, leave it out: those files are not committed.
+
+When the agents finish, review each branch yourself: diff size, contract quality (bounds, monotonicity, minimality, caps, closed forms, not restatements of the body), behavior unchanged. Rebase each onto the latest foundation branch (conflicts are limited to `LemmaScript-files.txt`; keep it sorted), run the repo's full checks, and open the PR with an E2E matrix.
+
+### 6. Close out
+
+Every exported function is either proved or listed as out of model with a reason, in the final report (not in a committed manifest). Optional components and follow-up PRs, each only when it earns its footprint:
+
+- `lemmascript-guard` where a generated `*.guarded.ts` replaces hand-written validation (run it in log-only mode before enforcing, since deployed clients send today's inputs).
+- `lemmascript-seal` once contract drift becomes a real problem, `lemmascript-quint` for multi-actor state machines, and `claimcheck` locally with `--claude-code`.
+- **Follow-up guardrail PR (separate from conversion PRs):** if maintainers want strict ongoing enforcement, add a coverage lint check (`LemmaScript-files.txt` sorted/unique/with contracts, zero `//@ assume`, zero orphaned specs, and requiring newly added pure synchronous rule modules to prove contracts or declare `// lemmascript-exempt: <reason>`), document must-prove vs exempt scope in `AGENTS.md`/`CLAUDE.md`, and raise CI `timeout-minutes` (for example `25` once suites exceed ~100 files; batch `lsc check` outperforms per-file `xargs`).
+
+Say which optional items were left out and why.
+
+## Report
+
+End with: PRs opened with their CI state, functions proved per module with the key property, functions left out with reasons, footprint (non-comment lines added outside source files), new pitfalls added to the log, and an Assumptions list for every default chosen without asking (backend, pins, claimcheck mode, optional components skipped).
