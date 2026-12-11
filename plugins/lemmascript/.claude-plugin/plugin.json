@@ -1,0 +1,14 @@
+{
+  "name": "lemmascript",
+  "description": "Convert a whole TypeScript project to LemmaScript: Dafny-proved //@ contracts on every function that fits, with a small repo footprint.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Eric Schoffstall",
+    "url": "https://contra.io"
+  },
+  "keywords": ["lemmascript", "formal-verification", "dafny", "contracts", "typescript"],
+  "skills": ["./skills/convert-project"],
+  "homepage": "https://github.com/yocontra/skills/tree/main/plugins/lemmascript",
+  "repository": "https://github.com/yocontra/skills",
+  "license": "MIT"
+}

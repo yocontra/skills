@@ -1,3 +1,4 @@
+[Cc]omplecting
 [Hh]ookfile
 _dump_response
 _multipart_upload
@@ -49,6 +50,7 @@ applyFixes
 approvers
 arg
 argless
+argmax
 argparse
 args
 Asana
@@ -121,6 +123,7 @@ bySeverity
 bytes_written
 byType
 CA's
+callee's
 callees
 callout
 callouts
@@ -147,6 +150,7 @@ chmod
 chmodSync
 ci
 CIDRs
+claimcheck
 claude
 CLI's
 clickhouse
@@ -208,6 +212,7 @@ CVEs
 cwd
 cwd's
 daemonless
+Dafny
 Dalvik
 dark_yellow
 darwin
@@ -342,6 +347,7 @@ evalsDir
 excludePrs
 EXEs
 exfiltration
+existentials
 existingComments
 existingCommentsPath
 existsSync
@@ -557,6 +563,7 @@ lastWed
 ldapjs
 LDAPs
 ldapsearch
+lemmascript
 len
 libctx
 libs
@@ -580,6 +587,7 @@ lockfiles
 lodash
 log_path
 logImpl
+logit
 logits
 logrus
 logStub
@@ -588,6 +596,7 @@ lookups
 loopable
 lossy
 lowercased
+lsc
 lstatSync
 Lucene
 macos
@@ -711,6 +720,7 @@ overclaim
 overengineering
 overfits
 overridable
+oxfmt
 pagerduty
 Palantir
 Palettization
@@ -837,6 +847,7 @@ rebase
 rebased
 rebases
 rebasing
+rebuildable
 reconCalls
 redirections
 redis
@@ -980,6 +991,7 @@ snapshotDir
 snapshotTo
 socat
 Solaris
+sortedness
 source_bytes
 sourcetype
 sourcetypes
@@ -1093,6 +1105,8 @@ truststore
 truthy
 Tumblr
 typecheck
+typechecking
+typechecks
 Typosquatted
 Typosquatting
 typosquatting
@@ -1226,8 +1240,3 @@ zlib
 zoneCount
 zsh
 Zuul
-[Cc]omplecting
-argmax
-logit
-palettizing
-rebuildable

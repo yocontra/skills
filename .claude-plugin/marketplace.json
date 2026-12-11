@@ -166,6 +166,23 @@
       ]
     },
     {
+      "name": "lemmascript",
+      "description": "Convert a whole TypeScript project to LemmaScript: Dafny-proved //@ contracts on every function that fits, with a small repo footprint.",
+      "source": "./plugins/lemmascript",
+      "version": "0.1.0",
+      "author": {
+        "name": "Eric Schoffstall",
+        "url": "https://contra.io"
+      },
+      "keywords": [
+        "lemmascript",
+        "formal-verification",
+        "dafny",
+        "contracts",
+        "typescript"
+      ]
+    },
+    {
       "name": "manager",
       "description": "Tools for engineering managers \u2014 `prep-1on1` (downward, upward, skip-level, peer 1:1 prep), `team-health` (live project health snapshots and blameless retro packets), and `annual-review` (your own self-review and whole-team yearly rollups).",
       "source": "./plugins/manager",
