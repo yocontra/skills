@@ -29,6 +29,10 @@ Every run writes `evals/results/<timestamp>/report.html`. That directory is giti
     `description` alone routes. It grades the breadth of the audit and, separately, whether
     it reaches the agent-specific dimensions (MCP servers, `CLAUDE.md`,
     `.claude/settings.json`, private sibling repos, CI) that a generic setup review misses.
+  - `uplift-sdlc` is an oblique "agents keep repeating mistakes" ask. Four one-behavior
+    graders check that the default run mines repo evidence, prefers lints and API changes to
+    prose, plans a self-verification path, and applies the ranked tasks without asking which
+    to start on. One combined rubric failed correct answers every time; keep them split.
 - **Knowledge** — `knowledge-uplift-report-only`: an audit reports the install or login
   command rather than running it, and checks credentials by presence only. It has no
   Skill grader, because descriptions sit in every session's system prompt, so the fact can

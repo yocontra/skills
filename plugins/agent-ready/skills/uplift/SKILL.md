@@ -206,6 +206,8 @@ For each plan item, in plan order:
 
 - Create the file, or merge into the existing one. For JSON, parse and merge keys; never
   drop existing keys or rules. For Markdown, add missing sections; keep what is there.
+  Agent SDLC items are the exception: they remove the suppressions, dead prose, and bad
+  examples the report cites.
 - Before adding a permission rule or hook, run the command once (capped, read-only where
   possible) and check that it exists and works. A command that fails today gets no rule or
   hook; report the item as skipped, with the error.
