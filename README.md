@@ -134,7 +134,7 @@ it created. Plugin hooks stay Claude Code-only.
 
 | Plugin | Trigger | Description |
 |--------|---------|-------------|
-| [agent-ready](plugins/agent-ready/) | New project, "make this repo agent-ready", first-time setup | `/agent-ready:uplift` audits a repo (CLIs, auth, MCP servers, env vars, permissions, CI, test/lint/build commands), reports gaps, and applies the CLAUDE.md, settings, hooks, and docs changes (`--report`: read-only) |
+| [agent-ready](plugins/agent-ready/) | New project, "make this repo agent-ready", first-time setup | `/agent-ready:uplift` audits a repo (CLIs, auth, MCP servers, env vars, permissions, CI, test/lint/build commands), reports gaps, and applies the CLAUDE.md, settings, hooks, and docs changes plus an agent SDLC audit with quick wins (`--report`: read-only) |
 | [agent-cost-report](plugins/agent-cost-report/) | Agent cost, token spend, cache rewrites | Claude Code spend report from local transcripts: subagent share, idle-gap cache rewrites by cause, tool errors, hook denials |
 | [skill-improver](plugins/skill-improver/) | "Review my skill", SKILL.md or plugin audits | Reviews and fixes skills and plugins against this repo's budgets and anti-patterns; ships `lint-skill.mjs` |
 

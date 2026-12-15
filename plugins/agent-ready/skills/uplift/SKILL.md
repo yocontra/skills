@@ -2,7 +2,7 @@
 name: uplift
 effort: medium
 argument-hint: "[path] [--report|--quick|--json|--prune-prose] [--service <name>] [--no-prompt] [--verbose] [--weighted]"
-description: 'Make any repo agent-ready: audit CLIs, auth, MCP, env, permissions, CI, docs; apply scoped permissions, hooks, MCP, dev-loop commands (--report: read-only; --prune-prose: replace agent text with lints/tests + ablation). Never installs, logs in, or prints secrets. Triggers: "agent-ready", "uplift", "preflight".'
+description: 'Make any repo agent-ready: audit CLIs, auth, MCP, env, permissions, CI, docs; apply scoped permissions, hooks, MCP, dev-loop commands (--report: read-only; --prune-prose: agent text to lints/tests + ablation), and an agent SDLC audit with quick wins. Never installs, logs in, or prints secrets. Triggers: "agent-ready", "uplift", "preflight".'
 ---
 
 $ARGUMENTS
@@ -29,6 +29,9 @@ Flow: **Audit** (read-only) → **Report** → **Plan** → **Apply** → **Re-c
   directory or global settings. Edit existing files by merging (keep every line the
   project wrote); never delete or overwrite a line the project wrote. Do not commit:
   leave the changes in the working tree, and show the diffs in the final summary.
+  Exception: the Agent SDLC items and `--prune-prose` exist to delete dead prose,
+  suppressions, and bad examples, and to fix lint violations. They may remove or rewrite
+  project lines, but only lines that the report cites.
 - **Machine-state fixes stay with the user.** Installs, logins, `use-context`, and
   starting services are listed as exact commands for the user to run, never run here.
 - **Secrets by presence only.** Never print, echo, or write a secret value. Read
@@ -41,6 +44,7 @@ Keep this current. A turn that ends with an item open is a progress report, not 
 
 - [ ] Audit: scan ran (or every dimension is `UNKNOWN` with its probe command)
 - [ ] Verify: every requirement has exactly one row, or is listed under `GAPS`
+- [ ] Agent SDLC: areas 1 to 5 audited from repo evidence, shortlist ranked (skip under `--quick`)
 - [ ] Report emitted, with the numbered uplift plan
 - [ ] Plan applied (skip under report-only modes), with any assumptions stated
 - [ ] Re-check: each applied item and each user-reported fix re-probed with evidence
@@ -119,6 +123,14 @@ Then apply the [plugin recommendation map](references/plugin-evidence-map.md): e
 
 Record each requirement as `{category, name, evidence (scan field or file:line), blocker}`.
 
+### Agent SDLC
+
+Every run except `--quick` and `--service` also audits what the next agent inherits:
+anti-patterns and suppressions it would copy, whether it can run and observe its own
+change, formal-verification targets, agent rules that should be lints, and one feedback
+loop. Follow [sdlc-audit.md](references/sdlc-audit.md). It ends in a shortlist of 3 to 5
+tasks, each with the evidence that will prove it, and the shortlist goes in the report.
+
 ### Verify
 
 Run the matching bounded probes from [probes.md](references/probes.md) inline for every
@@ -182,6 +194,8 @@ summary. Typical items, each only when the audit shows the gap:
    build, or run when the repo has the steps but no single command.
 6. Setup docs: the steps to get from clone to a passing test run.
 7. `.gitignore` entries for agent artifacts.
+8. Agent SDLC quick wins from the shortlist, applied under the execution rules in
+   [sdlc-audit.md](references/sdlc-audit.md).
 
 List machine-state fixes (installs, logins, context switches) separately, as commands for
 the user. In report-only modes, stop here. Otherwise go straight to Apply; do not ask.
