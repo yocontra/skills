@@ -5,6 +5,7 @@ on:
     paths:
       - "shared/workflows/**"
       - "plugins/**/skills/**/*.js"
+      - "plugins/*/workflows/**"
       - "plugins/**/.claude-plugin/plugin.json"
       - ".claude-plugin/marketplace.json"
       - "scripts/check-workflows.mjs"

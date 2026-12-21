@@ -7,6 +7,8 @@ on:
       - "shared/**"
       - "scripts/**"
       - ".claude-plugin/**"
+      - ".claude/skills/**"
+      - "package.json"
       - ".github/workflows/skill-checks.yml"
   push:
     branches: [main]
@@ -29,3 +31,15 @@ jobs:
         run: node plugins/skill-improver/skills/skill-improver/scripts/lint-skill.mjs plugins
       - name: Flatten for non-Claude harnesses
         run: python3 scripts/flatten-skills.py --out "$RUNNER_TEMP/agent-skills"
+      - name: Workflow prompt copies match prompts/*.md
+        run: node scripts/sync-workflow-prompts.mjs --check
+      - name: Workflow script tests
+        run: node --test plugins/*/workflows/*/__tests__/*.test.mjs
+      - name: Plugin hook tests
+        run: node --test plugins/*/hooks/__tests__/*.test.mjs
+      - name: Setup CLI tests
+        run: node --test scripts/test_setup.mjs
+      - name: Shared workflow tests
+        run: node --test shared/workflows/__tests__/adversarial-audit.test.mjs
+      - name: Flatten skills tests
+        run: python3 scripts/test_flatten_skills.py

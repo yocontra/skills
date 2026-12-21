@@ -1,4 +1,4 @@
-.PHONY: sync sync-openspec sync-local lint hooks install check-workflows check-evals evals vale pre-commit
+.PHONY: sync sync-openspec sync-local lint hooks install check-workflows check-evals check-cost evals vale pre-commit
 
 # Install dependencies
 install:
@@ -68,8 +68,8 @@ EVAL_ARGS ?= --runs 1 --ablation none
 evals:
 	scripts/run-evals.sh $(PLUGIN) $(EVAL_ARGS)
 
-# Full pre-commit gate: prek hooks (incl. Vale) + workflow/version/eval checks
-pre-commit: hooks check-workflows check-evals
+# Full pre-commit gate: every commit hook (incl. Vale, evals, cost) + workflow/version checks
+pre-commit: hooks check-workflows
 
 # Lint markdown files (trailing whitespace, EOF)
-lint: hooks check-workflows check-evals
+lint: hooks check-workflows
