@@ -1,0 +1,122 @@
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+import "hk:/Config.pkl"
+
+// Git hooks run by hk (https://hk.jdx.dev). Tools come from mise.toml.
+//
+// Install the commit hook once:
+//   hk install --mise
+// Run every check on every file (what `make hooks` runs):
+//   hk check --all
+// Apply every fix:
+//   hk fix --all
+//
+// Steps with a regex glob match it against repo-relative paths, as the
+// prek `files` filters did. Repo-level steps take no file list and run once.
+
+// Report every failing step instead of stopping at the first.
+fail_fast = false
+
+// A pre-commit-hooks 6.0.0 entry point that hk's builtins do not have.
+local function preCommitHooks(entry: String): Step = new {
+  check = "uvx --from pre-commit-hooks==6.0.0 \(entry) {{files}}"
+}
+
+// A repo-level check: runs once when any staged path matches `files`.
+local function repoCheck(files: Regex, command: String): Step = new {
+  glob = files
+  check = command
+}
+
+// A test suite. The suites create scratch git repos, so they start without
+// the hook's GIT_DIR / GIT_INDEX_FILE.
+local function testSuite(files: Regex, command: String): Step = (repoCheck(files, command)) {
+  clean_git_env = true
+}
+
+local linters = new Mapping<String, Step> {
+  // pre-commit-hooks set (prek builtin)
+  ["trailing-whitespace"] = Builtins.trailing_whitespace
+  ["end-of-file-fixer"] = Builtins.newlines
+  ["check-yaml"] = (preCommitHooks("check-yaml")) {
+    glob = List("**/*.yaml", "**/*.yml")
+  }
+  ["check-added-large-files"] = (Builtins.check_added_large_files) {
+    check = "hk util check-added-large-files --maxkb 1000 {{files}}"
+  }
+  ["check-merge-conflict"] = Builtins.check_merge_conflict
+  // The builtin selects types = text, and hk does not type a PEM key file as
+  // text, so the builtin skips the very files it should catch. Match every
+  // non-binary file instead.
+  ["detect-private-key"] = (Builtins.detect_private_key) {
+    types = null
+    glob = "**/*"
+  }
+
+  // Vale prose lint over docs + source comments. The script picks the files.
+  ["vale"] = repoCheck(Regex(#"\.(md|py|js|mjs)$"#), "scripts/vale-lint.sh")
+
+  // Every plugin ships an eval suite, every case is well-formed, and every
+  // skill has a case asserting it fires. Static only, no model calls.
+  ["check-evals"] = repoCheck(
+    Regex(#"^(plugins/|scripts/check-evals\.mjs|scripts/evals-exempt\.txt)"#),
+    "node scripts/check-evals.mjs"
+  )
+
+  // Token budgets for skills. Static only, no model calls.
+  ["check-cost"] = repoCheck(
+    Regex(#"^(plugins/|\.claude/skills/|scripts/check-cost\.mjs|scripts/cost-baseline\.txt)"#),
+    "node scripts/check-cost.mjs"
+  )
+
+  // Workflow scripts embed copies of their prompts/*.md; the copies must match.
+  ["workflow-prompts"] = repoCheck(
+    Regex(#"^(plugins/[^/]+/workflows/|scripts/sync-workflow-prompts\.mjs)"#),
+    "node scripts/sync-workflow-prompts.mjs --check"
+  )
+
+  // Behavior tests for workflow scripts (plugins/*/workflows/*/__tests__).
+  ["workflow-tests"] = testSuite(
+    Regex(#"^plugins/[^/]+/workflows/"#),
+    "node --test plugins/*/workflows/*/__tests__/*.test.mjs"
+  )
+
+  // Behavior tests for plugin hook scripts (plugins/*/hooks/__tests__).
+  ["hook-tests"] = testSuite(
+    Regex(#"^plugins/[^/]+/(hooks/|openspec-version$)"#),
+    "node --test plugins/*/hooks/__tests__/*.test.mjs"
+  )
+
+  // Behavior tests for plugin- and skill-level helper scripts (test_*.py).
+  ["plugin-script-tests"] = testSuite(
+    Regex(#"^plugins/[^/]+/(skills/[^/]+/)?scripts/"#),
+    #"for t in plugins/*/scripts/test_*.py plugins/*/skills/*/scripts/test_*.py; do python3 "$t" || exit 1; done"#
+  )
+
+  // Cross-harness skill flattener tests.
+  ["flatten-skills-tests"] = testSuite(
+    Regex(#"^(scripts/flatten-skills\.py|scripts/test_flatten_skills\.py|plugins/)"#),
+    "python3 scripts/test_flatten_skills.py"
+  )
+
+  // Cross-harness setup CLI tests.
+  ["setup-tests"] = testSuite(
+    Regex(#"^(scripts/setup\.mjs|scripts/test_setup\.mjs|scripts/flatten-skills\.py|package\.json|\.claude-plugin/marketplace\.json)"#),
+    "node --test scripts/test_setup.mjs"
+  )
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps = linters
+  }
+  ["check"] {
+    steps = linters
+  }
+  ["fix"] {
+    fix = true
+    steps = linters
+  }
+}

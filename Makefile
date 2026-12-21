@@ -40,9 +40,9 @@ sync-local:
 	cp .claude-plugin/marketplace.json "$$MARKETPLACE_DIR/.claude-plugin/marketplace.json"; \
 	echo "Synced ./plugins/ + marketplace.json -> $$MARKETPLACE_DIR/"
 
-# Run prek hooks
+# Run every commit hook on all files (hk, from hk.pkl)
 hooks:
-	prek run --all-files
+	hk run pre-commit --all
 
 # Vale prose linting over docs + source comments
 vale:
