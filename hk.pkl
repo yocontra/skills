@@ -53,6 +53,13 @@ local linters = new Mapping<String, Step> {
     glob = "**/*"
   }
 
+  // ruff lint (rules in pyproject.toml). Check only: no fixer runs over the
+  // shipped plugin scripts. `ruff format` and ty are report-only in CI.
+  ["ruff"] {
+    glob = List("**/*.py", "**/*.pyi")
+    check = "ruff check --force-exclude {{files}}"
+  }
+
   // Vale prose lint over docs + source comments. The script picks the files.
   ["vale"] = repoCheck(Regex(#"\.(md|py|js|mjs)$"#), "scripts/vale-lint.sh")
 

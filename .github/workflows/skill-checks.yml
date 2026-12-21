@@ -9,6 +9,7 @@ on:
       - ".claude-plugin/**"
       - ".claude/skills/**"
       - "package.json"
+      - "pyproject.toml"
       - "mise.toml"
       - ".github/workflows/skill-checks.yml"
   push:
@@ -51,3 +52,12 @@ jobs:
         run: node --test shared/workflows/__tests__/adversarial-audit.test.mjs
       - name: Flatten skills tests
         run: python3 scripts/test_flatten_skills.py
+      - name: Python lint (ruff)
+        run: ruff check .
+      # Report-only until the plugin scripts get one deliberate formatting commit.
+      - name: Python format (ruff, report-only)
+        continue-on-error: true
+        run: ruff format --check .
+      - name: Python types (ty, report-only)
+        continue-on-error: true
+        run: ty check

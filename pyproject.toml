@@ -4,3 +4,13 @@ version = "1.0.0"
 description = "Claude Code plugin marketplace"
 requires-python = ">=3.12"
 dependencies = []
+
+# ruff (version pinned in mise.toml). Python files only: ruff would also format
+# code blocks in the skill Markdown, which is shipped content.
+[tool.ruff]
+include = ["*.py", "*.pyi"]
+
+[tool.ruff.lint]
+# ruff's documented default set, written out so the gate does not move when
+# ruff or a user config changes the defaults.
+select = ["E4", "E7", "E9", "F"]
