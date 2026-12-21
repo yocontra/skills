@@ -4,16 +4,26 @@ on:
   pull_request:
     paths:
       - "plugins/**/*.py"
+      - "mise.toml"
       - ".github/workflows/python-tests.yml"
   push:
     branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      # Installs node, uv, hk, ruff and ty from mise.toml.
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install: true
+          cache: true
       - name: Run every test_*.py suite under plugins/
         run: |
           status=0

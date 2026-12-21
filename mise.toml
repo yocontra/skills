@@ -1,0 +1,9 @@
+# Dev tools for this repo. Install with `mise install`.
+# Python stays in .python-version (3.14+gil), which uv reads.
+# Vale stays in .vale-version (vale.yml downloads that release).
+[tools]
+node = "22"
+uv = "0.14.0"
+hk = "2.18.0"
+ruff = "0.17.8"
+ty = "1.5.0"

@@ -9,18 +9,26 @@ on:
       - ".claude-plugin/**"
       - ".claude/skills/**"
       - "package.json"
+      - "mise.toml"
       - ".github/workflows/skill-checks.yml"
   push:
     branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          node-version: "22"
+          persist-credentials: false
+      # Installs node, uv, hk, ruff and ty from mise.toml.
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install: true
+          cache: true
       - name: Cost budgets (descriptions, bodies, references, fan-out)
         run: node scripts/check-cost.mjs
       - name: Eval suites (structure, scorability, skill coverage)
