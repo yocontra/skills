@@ -6,10 +6,10 @@ import "hk:/Config.pkl"
 //
 // Install the commit hook once:
 //   hk install --mise
-// Run every check on every file (what `make hooks` runs):
+// Run the commit hook on every file, with fixes (what `make hooks` runs):
+//   hk run pre-commit --all
+// Check only, no fixes:
 //   hk check --all
-// Apply every fix:
-//   hk fix --all
 //
 // Steps with a regex glob match it against repo-relative paths, as the
 // prek `files` filters did. Repo-level steps take no file list and run once.
@@ -26,12 +26,6 @@ local function preCommitHooks(entry: String): Step = new {
 local function repoCheck(files: Regex, command: String): Step = new {
   glob = files
   check = command
-}
-
-// A test suite. The suites create scratch git repos, so they start without
-// the hook's GIT_DIR / GIT_INDEX_FILE.
-local function testSuite(files: Regex, command: String): Step = (repoCheck(files, command)) {
-  clean_git_env = true
 }
 
 local linters = new Mapping<String, Step> {
@@ -83,31 +77,31 @@ local linters = new Mapping<String, Step> {
   )
 
   // Behavior tests for workflow scripts (plugins/*/workflows/*/__tests__).
-  ["workflow-tests"] = testSuite(
+  ["workflow-tests"] = repoCheck(
     Regex(#"^plugins/[^/]+/workflows/"#),
     "node --test plugins/*/workflows/*/__tests__/*.test.mjs"
   )
 
   // Behavior tests for plugin hook scripts (plugins/*/hooks/__tests__).
-  ["hook-tests"] = testSuite(
+  ["hook-tests"] = repoCheck(
     Regex(#"^plugins/[^/]+/(hooks/|openspec-version$)"#),
     "node --test plugins/*/hooks/__tests__/*.test.mjs"
   )
 
   // Behavior tests for plugin- and skill-level helper scripts (test_*.py).
-  ["plugin-script-tests"] = testSuite(
+  ["plugin-script-tests"] = repoCheck(
     Regex(#"^plugins/[^/]+/(skills/[^/]+/)?scripts/"#),
     #"for t in plugins/*/scripts/test_*.py plugins/*/skills/*/scripts/test_*.py; do python3 "$t" || exit 1; done"#
   )
 
   // Cross-harness skill flattener tests.
-  ["flatten-skills-tests"] = testSuite(
+  ["flatten-skills-tests"] = repoCheck(
     Regex(#"^(scripts/flatten-skills\.py|scripts/test_flatten_skills\.py|plugins/)"#),
     "python3 scripts/test_flatten_skills.py"
   )
 
   // Cross-harness setup CLI tests.
-  ["setup-tests"] = testSuite(
+  ["setup-tests"] = repoCheck(
     Regex(#"^(scripts/setup\.mjs|scripts/test_setup\.mjs|scripts/flatten-skills\.py|package\.json|\.claude-plugin/marketplace\.json)"#),
     "node --test scripts/test_setup.mjs"
   )
