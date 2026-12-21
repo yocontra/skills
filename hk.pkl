@@ -47,11 +47,16 @@ local linters = new Mapping<String, Step> {
     glob = "**/*"
   }
 
-  // ruff lint (rules in pyproject.toml). Check only: no fixer runs over the
-  // shipped plugin scripts. `ruff format` and ty are report-only in CI.
+  // ruff lint and format check (config in pyproject.toml). Check only: no
+  // fixer rewrites the shipped plugin scripts at commit time. ty is
+  // report-only in CI.
   ["ruff"] {
     glob = List("**/*.py", "**/*.pyi")
     check = "ruff check --force-exclude {{files}}"
+  }
+  ["ruff-format"] {
+    glob = List("**/*.py", "**/*.pyi")
+    check = "ruff format --force-exclude --check {{files}}"
   }
 
   // Vale prose lint over docs + source comments. The script picks the files.
