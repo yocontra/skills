@@ -4,6 +4,13 @@
 
 Any update to a skill or plugin must bump the version in its `plugin.json` before committing. Clients use this version to detect available updates.
 
+## Tooling
+
+Tools are pinned in `mise.toml` (`mise install`). Git hooks run through hk
+(`hk.pkl`, installed with `hk install --mise`); `make pre-commit` runs every hook
+on all files plus `check-workflows`. There is no JS linter or formatter: the old
+`biome.json` was never installed or run, so it was removed.
+
 ## Evals
 
 Every plugin carries a behavioral test suite under `plugins/<plugin>/evals/`, run
