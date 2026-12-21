@@ -19,6 +19,7 @@ Usage:
 
 Prints one JSON line: {"changedLines": N, "files": N, "filesDir": OUT_DIR}.
 """
+
 from __future__ import annotations
 
 import json
@@ -30,15 +31,15 @@ def file_path(header: str, lines: list[str]) -> str:
     """The repo-relative path one ``diff --git`` section changes."""
     for line in lines:
         if line.startswith("+++ b/"):
-            return line[len("+++ b/"):]
+            return line[len("+++ b/") :]
     for line in lines:
         if line.startswith("--- a/"):
-            return line[len("--- a/"):]
+            return line[len("--- a/") :]
     for line in lines:
         if line.startswith("rename to "):
-            return line[len("rename to "):]
+            return line[len("rename to ") :]
     # Binary or mode-only change: no ---/+++ lines, only the header.
-    return header[len("diff --git a/"):].rsplit(" b/", 1)[-1]
+    return header[len("diff --git a/") :].rsplit(" b/", 1)[-1]
 
 
 def changed_lines(lines: list[str]) -> int:
@@ -64,7 +65,9 @@ def split(diff: str) -> list[tuple[str, int, str]]:
         if not section[0].startswith("diff --git "):
             continue
         body = [line.rstrip("\n") for line in section]
-        out.append((file_path(body[0], body[1:]), changed_lines(body[1:]), "".join(section)))
+        out.append(
+            (file_path(body[0], body[1:]), changed_lines(body[1:]), "".join(section))
+        )
     return out
 
 
@@ -86,7 +89,11 @@ def main(argv: list[str]) -> int:
         manifest.append(f"{count}\t{path}\t{target}")
     (out_dir / "manifest.txt").write_text("".join(f"{m}\n" for m in manifest))
     total = sum(count for _, count, _ in files)
-    print(json.dumps({"changedLines": total, "files": len(files), "filesDir": str(out_dir)}))
+    print(
+        json.dumps(
+            {"changedLines": total, "files": len(files), "filesDir": str(out_dir)}
+        )
+    )
     return 0
 
 

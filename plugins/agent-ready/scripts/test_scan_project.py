@@ -15,8 +15,12 @@ SCRIPT = pathlib.Path(__file__).with_name("scan-project.py")
 
 
 def scan(root):
-    out = subprocess.run([sys.executable, "-I", str(SCRIPT), str(root)],
-                         check=True, capture_output=True, text=True).stdout
+    out = subprocess.run(
+        [sys.executable, "-I", str(SCRIPT), str(root)],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
     return json.loads(out)
 
 
@@ -30,8 +34,18 @@ class ScanProjectTest(unittest.TestCase):
     def test_empty_dir_has_every_key(self):
         with tempfile.TemporaryDirectory() as d:
             r = scan(d)
-        for key in ("host", "git", "claude", "claude_md", "manifests", "ci",
-                    "containers", "env_files", "evidence", "dev_loop"):
+        for key in (
+            "host",
+            "git",
+            "claude",
+            "claude_md",
+            "manifests",
+            "ci",
+            "containers",
+            "env_files",
+            "evidence",
+            "dev_loop",
+        ):
             self.assertIn(key, r)
         self.assertEqual(r["ci"]["providers"], [])
         self.assertFalse(r["git"]["in_repo"])
@@ -39,14 +53,28 @@ class ScanProjectTest(unittest.TestCase):
 
     def test_settings_permissions_and_mcp_names(self):
         with tempfile.TemporaryDirectory() as d:
-            write(d, ".claude/settings.json", json.dumps({
-                "enabledPlugins": {"gh@skills": True},
-                "permissions": {"allow": ["Bash(gh pr view:*)", "Bash(*)"],
-                                "deny": ["Read(.env)"], "defaultMode": "acceptEdits"},
-                "hooks": {"PostToolUse": [{"matcher": "Edit", "hooks": []}]},
-            }))
-            write(d, ".mcp.json", json.dumps({"mcpServers": {
-                "sentry": {"env": {"TOKEN": "secret-value"}}}}))
+            write(
+                d,
+                ".claude/settings.json",
+                json.dumps(
+                    {
+                        "enabledPlugins": {"gh@skills": True},
+                        "permissions": {
+                            "allow": ["Bash(gh pr view:*)", "Bash(*)"],
+                            "deny": ["Read(.env)"],
+                            "defaultMode": "acceptEdits",
+                        },
+                        "hooks": {"PostToolUse": [{"matcher": "Edit", "hooks": []}]},
+                    }
+                ),
+            )
+            write(
+                d,
+                ".mcp.json",
+                json.dumps(
+                    {"mcpServers": {"sentry": {"env": {"TOKEN": "secret-value"}}}}
+                ),
+            )
             r = scan(d)
         c = r["claude"]
         self.assertEqual(c["enabled_plugins"], ["gh@skills"])
@@ -65,8 +93,9 @@ class ScanProjectTest(unittest.TestCase):
             write(d, "bitbucket-pipelines.yml", "pipelines: {}\n")
             write(d, ".env.example", "DATABASE_URL=postgres://user:hunter2@db/app\n")
             r = scan(d)
-        self.assertEqual(r["ci"]["providers"],
-                         ["github-actions", "gitlab-ci", "bitbucket-pipelines"])
+        self.assertEqual(
+            r["ci"]["providers"], ["github-actions", "gitlab-ci", "bitbucket-pipelines"]
+        )
         self.assertIn("DATABASE_URL", r["env_files"]["env_var_names"])
         self.assertNotIn("hunter2", json.dumps(r))
 
@@ -91,8 +120,17 @@ class ScanProjectTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             write(d, "GEMINI.md", "# Project\n\n## Quick commands\n")
             write(d, ".agents/skills/deploy/SKILL.md", "---\nname: deploy\n---\n")
-            write(d, ".agents/mcp_config.json", json.dumps({"mcpServers": {
-                "linear": {"env": {"API_KEY": "secret-agent-token"}}}}))
+            write(
+                d,
+                ".agents/mcp_config.json",
+                json.dumps(
+                    {
+                        "mcpServers": {
+                            "linear": {"env": {"API_KEY": "secret-agent-token"}}
+                        }
+                    }
+                ),
+            )
             r = scan(d)
         self.assertTrue(r["claude_md"]["present"])
         self.assertTrue(r["claude_md"]["path"].endswith("GEMINI.md"))

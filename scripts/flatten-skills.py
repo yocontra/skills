@@ -33,6 +33,7 @@ Usage:
   python3 scripts/flatten-skills.py --plugins gh,audit --link antigravity
   python3 scripts/flatten-skills.py --uninstall
 """
+
 from __future__ import annotations
 
 import argparse
@@ -44,20 +45,37 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 HOME = Path.home()
-DEFAULT_OUT = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local" / "share") / "agent-skills"
+DEFAULT_OUT = (
+    Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local" / "share") / "agent-skills"
+)
 LINK_DIRS = {
     "codex": Path(os.environ.get("CODEX_HOME") or HOME / ".codex") / "skills",
     "agents": HOME / ".agents" / "skills",
     "omp": HOME / ".agents" / "skills",
     "antigravity": HOME / ".gemini" / "config" / "skills",
     "agy": HOME / ".gemini" / "config" / "skills",
-    "opencode": Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config") / "opencode" / "skills",
-    "pi": Path(os.environ.get("PI_CODING_AGENT_DIR") or HOME / ".pi" / "agent") / "skills",
+    "opencode": Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
+    / "opencode"
+    / "skills",
+    "pi": Path(os.environ.get("PI_CODING_AGENT_DIR") or HOME / ".pi" / "agent")
+    / "skills",
     "cursor": HOME / ".cursor" / "skills",
     "gemini": HOME / ".gemini" / "skills",
     "claude": Path(os.environ.get("CLAUDE_CONFIG_DIR") or HOME / ".claude") / "skills",
 }
-TEXT_EXT = {".md", ".json", ".py", ".sh", ".js", ".mjs", ".ts", ".txt", ".yaml", ".yml", ".toml"}
+TEXT_EXT = {
+    ".md",
+    ".json",
+    ".py",
+    ".sh",
+    ".js",
+    ".mjs",
+    ".ts",
+    ".txt",
+    ".yaml",
+    ".yml",
+    ".toml",
+}
 COPY_IGNORE = shutil.ignore_patterns(
     "evals", "__tests__", "__pycache__", "node_modules", ".DS_Store", "results", "*.pyc"
 )
@@ -125,7 +143,9 @@ def copy_plugins(plugins_out: Path, selected_plugins: list[str] | None = None) -
     else:
         plugins_out.mkdir(parents=True, exist_ok=True)
         for plugin in selected_plugins:
-            shutil.copytree(REPO / "plugins" / plugin, plugins_out / plugin, ignore=COPY_IGNORE)
+            shutil.copytree(
+                REPO / "plugins" / plugin, plugins_out / plugin, ignore=COPY_IGNORE
+            )
     for plugin_dir in plugins_out.iterdir():
         for f in text_files(plugin_dir):
             text = f.read_text()
@@ -151,7 +171,7 @@ def rewrite(text: str, src_file: Path, plugins_out: Path, refs: dict[str, str]) 
         path_part = token.split("#", 1)[0].rstrip(".,;:")
         target = Path(os.path.normpath(src_file.parent / path_part))
         if path_part and target.exists() and plugins_out in target.parents:
-            return str(target) + token[len(path_part):]
+            return str(target) + token[len(path_part) :]
         return token
 
     return rewrite_plugin_refs(REL_RE.sub(rel, text), refs)
@@ -177,7 +197,11 @@ def clean_frontmatter_and_body(
             if line == "" or line[0] in (" ", "\t", "-"):
                 continue
             skip_block = False
-        key = line.split(":", 1)[0].strip() if ":" in line and not line[0].isspace() else None
+        key = (
+            line.split(":", 1)[0].strip()
+            if ":" in line and not line[0].isspace()
+            else None
+        )
         if key == "name":
             out_lines.append(f"name: {name}")
         elif key in drop_set:
@@ -185,11 +209,16 @@ def clean_frontmatter_and_body(
         else:
             out_lines.append(line)
 
-    body = re.sub(r"(?m)^\$ARGUMENTS[ \t]*\n?", "", text[end + 4:])
+    body = re.sub(r"(?m)^\$ARGUMENTS[ \t]*\n?", "", text[end + 4 :])
     notes = [note for pat, note in COMPAT_RULES if pat.search(body)]
     stripped_body = body.lstrip("\n")
     if notes and "## Harness compatibility" not in stripped_body:
-        stripped_body = stripped_body.rstrip() + "\n\n## Harness compatibility\n\n" + "\n".join(notes) + "\n"
+        stripped_body = (
+            stripped_body.rstrip()
+            + "\n\n## Harness compatibility\n\n"
+            + "\n".join(notes)
+            + "\n"
+        )
     sep = "\n\n" if stripped_body else "\n"
     return "\n".join(out_lines) + "\n---" + sep + stripped_body
 
@@ -204,7 +233,9 @@ def remove(path: Path) -> None:
 def project_plugins_from_settings(project_dir: Path) -> list[str]:
     settings_path = project_dir / ".claude" / "settings.json"
     if not settings_path.is_file():
-        raise SystemExit(f"flatten-skills: missing {settings_path} (pass --plugins to select plugins explicitly)")
+        raise SystemExit(
+            f"flatten-skills: missing {settings_path} (pass --plugins to select plugins explicitly)"
+        )
     data = json.loads(settings_path.read_text())
     enabled = data.get("enabledPlugins") or {}
     return sorted(
@@ -234,9 +265,15 @@ def uninstall_project(project_dir: Path) -> None:
             except OSError:
                 pass
     remove(out)
-    if skills_dir.exists() and not skills_dir.is_symlink() and not any(skills_dir.iterdir()):
+    if (
+        skills_dir.exists()
+        and not skills_dir.is_symlink()
+        and not any(skills_dir.iterdir())
+    ):
         skills_dir.rmdir()
-    print(f"flatten-skills: removed {len(old.get('skills', []))} skills and {removed_links} links from {project_dir}")
+    print(
+        f"flatten-skills: removed {len(old.get('skills', []))} skills and {removed_links} links from {project_dir}"
+    )
 
 
 def uninstall(out: Path) -> None:
@@ -261,7 +298,9 @@ def uninstall(out: Path) -> None:
     manifest_path.unlink(missing_ok=True)
     if out.exists() and not any(out.iterdir()):
         out.rmdir()
-    print(f"flatten-skills: removed {len(old.get('skills', []))} skills and {removed_links} links from {out}")
+    print(
+        f"flatten-skills: removed {len(old.get('skills', []))} skills and {removed_links} links from {out}"
+    )
 
 
 def all_plugin_refs() -> dict[str, str]:
@@ -279,16 +318,35 @@ def all_plugin_refs() -> dict[str, str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--out", type=Path, default=None, help=f"output root (default {DEFAULT_OUT})")
-    ap.add_argument("--link", default="", help=f"comma-separated: {','.join(LINK_DIRS)}")
-    ap.add_argument("--project", type=Path, default=None, help="project root: flatten .claude/settings.json @skills plugins into .agents/skills/")
-    ap.add_argument("--plugins", default="", help="comma-separated plugin names (default: all, or enabled @skills in --project)")
-    ap.add_argument("--uninstall", action="store_true", help="remove symlinks and files created at --out or --project")
+    ap.add_argument(
+        "--out", type=Path, default=None, help=f"output root (default {DEFAULT_OUT})"
+    )
+    ap.add_argument(
+        "--link", default="", help=f"comma-separated: {','.join(LINK_DIRS)}"
+    )
+    ap.add_argument(
+        "--project",
+        type=Path,
+        default=None,
+        help="project root: flatten .claude/settings.json @skills plugins into .agents/skills/",
+    )
+    ap.add_argument(
+        "--plugins",
+        default="",
+        help="comma-separated plugin names (default: all, or enabled @skills in --project)",
+    )
+    ap.add_argument(
+        "--uninstall",
+        action="store_true",
+        help="remove symlinks and files created at --out or --project",
+    )
     args = ap.parse_args()
     if args.project is not None and (args.out is not None or args.link):
         ap.error("--project cannot be combined with --out or --link")
 
-    project_dir = args.project.expanduser().resolve() if args.project is not None else None
+    project_dir = (
+        args.project.expanduser().resolve() if args.project is not None else None
+    )
     if args.uninstall:
         if project_dir is not None:
             uninstall_project(project_dir)
@@ -296,14 +354,20 @@ def main() -> None:
             uninstall((args.out or DEFAULT_OUT).expanduser().resolve())
         return
 
-    out = (project_dir / ".agents" / ".skills-cache") if project_dir is not None else (args.out or DEFAULT_OUT).expanduser().resolve()
+    out = (
+        (project_dir / ".agents" / ".skills-cache")
+        if project_dir is not None
+        else (args.out or DEFAULT_OUT).expanduser().resolve()
+    )
 
     links = [x for x in args.link.split(",") if x]
     unknown = set(links) - set(LINK_DIRS)
     if unknown:
         ap.error(f"unknown --link target(s): {', '.join(sorted(unknown))}")
 
-    available_plugins = sorted(p.name for p in (REPO / "plugins").iterdir() if p.is_dir())
+    available_plugins = sorted(
+        p.name for p in (REPO / "plugins").iterdir() if p.is_dir()
+    )
     if args.plugins:
         selected_plugins = [x.strip() for x in args.plugins.split(",") if x.strip()]
     elif project_dir is not None:
@@ -371,7 +435,9 @@ def main() -> None:
         dest = skills_out / name
         dest.mkdir(parents=True, exist_ok=True)
         new = rewrite(cmd_file.read_text(), cmd_file, plugins_out, refs)
-        new = clean_frontmatter_and_body(new, name, ("allowed-tools", "category", "tags"))
+        new = clean_frontmatter_and_body(
+            new, name, ("allowed-tools", "category", "tags")
+        )
         (dest / "SKILL.md").write_text(new)
 
     linked: dict[str, list[str]] = {}
@@ -380,7 +446,11 @@ def main() -> None:
         base = LINK_DIRS.get(target)
         for name in names_there:
             link = base / name if base else None
-            if link and link.is_symlink() and Path(os.readlink(link)).parent == skills_out:
+            if (
+                link
+                and link.is_symlink()
+                and Path(os.readlink(link)).parent == skills_out
+            ):
                 if Path(os.path.abspath(base)) not in active_dirs or name not in names:
                     link.unlink()
     seen_targets: set[Path] = set()
@@ -440,7 +510,9 @@ def main() -> None:
         manifest["projectLinks"] = project_links
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
     if project_dir is not None:
-        print(f"flatten-skills: {len(project_links)} skills -> {project_dir / '.agents' / 'skills'}")
+        print(
+            f"flatten-skills: {len(project_links)} skills -> {project_dir / '.agents' / 'skills'}"
+        )
     else:
         where = f", linked into {', '.join(links)}" if links else ""
         print(f"flatten-skills: {len(names)} skills -> {skills_out}{where}")

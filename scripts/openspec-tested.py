@@ -94,15 +94,19 @@ Legend: ✅ automated test in this repo, passing · 🟡 tested manually, passin
 EDITS = [
     (
         "      This is the foundation - specs, design, and tasks all build on this.\n    requires: []\n",
-        "      This is the foundation - specs, design, and tasks all build on this.\n\n" + CITE + "    requires: []\n",
+        "      This is the foundation - specs, design, and tasks all build on this.\n\n"
+        + CITE
+        + "    requires: []\n",
     ),
     (
         "      Specs should be testable - each scenario is a potential test case.\n",
-        "      Specs should be testable - each scenario is a potential test case.\n\n" + CITE,
+        "      Specs should be testable - each scenario is a potential test case.\n\n"
+        + CITE,
     ),
     (
         '      Good design docs explain the "why" behind technical decisions.\n',
-        '      Good design docs explain the "why" behind technical decisions.\n\n' + CITE,
+        '      Good design docs explain the "why" behind technical decisions.\n\n'
+        + CITE,
     ),
     (
         "description: Default OpenSpec workflow - proposal → specs → design → tasks\n",
@@ -119,9 +123,7 @@ EDITS = [
         "      - specs\n"
         "      - design\n",
         "      Reference specs for what needs to be built, design for how to build it,\n"
-        "      and test-plan.md for how to verify it.\n\n"
-        + CITE
-        + "    requires:\n"
+        "      and test-plan.md for how to verify it.\n\n" + CITE + "    requires:\n"
         "      - specs\n"
         "      - design\n"
         "      - test-plan\n",
@@ -143,11 +145,15 @@ def main() -> None:
     if "name: spec-driven-tested\n" not in text:
         sys.exit(f"openspec-tested: {schema_path} is not a spec-driven-tested fork")
     if template_path.exists():
-        sys.exit(f"openspec-tested: {template_path} already exists; upstream now ships it")
+        sys.exit(
+            f"openspec-tested: {template_path} already exists; upstream now ships it"
+        )
     for anchor, replacement in EDITS:
         count = text.count(anchor)
         if count != 1:
-            sys.exit(f"openspec-tested: anchor found {count} times, expected once: {anchor.splitlines()[0].strip()!r}")
+            sys.exit(
+                f"openspec-tested: anchor found {count} times, expected once: {anchor.splitlines()[0].strip()!r}"
+            )
         text = text.replace(anchor, replacement)
     schema_path.write_text(text)
     template_path.write_text(TEST_PLAN_TEMPLATE)

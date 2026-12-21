@@ -47,6 +47,7 @@ line — GitHub only renders the code-snippet preview for an unadorned blob URL
 with a full SHA and an ``#Lstart-Lend`` range, and a wrong one degrades silently
 to a plain link, so the format is pinned by tests.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -60,7 +61,9 @@ from typing import Any
 CONTEXT_LINES = 1
 
 
-def permalink(repo: str, commit_id: str, f: dict[str, Any], host: str = "github.com") -> str | None:
+def permalink(
+    repo: str, commit_id: str, f: dict[str, Any], host: str = "github.com"
+) -> str | None:
     """Build a snippet-rendering GitHub blob URL for a finding, or None."""
     if not repo:
         return None
@@ -131,9 +134,7 @@ def derive_event(findings: list[dict[str, Any]]) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--findings", required=True, help="path to findings.json")
-    ap.add_argument(
-        "--anchors", required=True, help="path to diff_anchors.py output"
-    )
+    ap.add_argument("--anchors", required=True, help="path to diff_anchors.py output")
     ap.add_argument(
         "--repo",
         default="",
@@ -161,7 +162,12 @@ def main() -> int:
 
     # A malformed --repo yields links that look fine and 404 — reject it here
     # rather than shipping dead URLs into a review.
-    if args.repo and (args.repo.count("/") != 1 or " " in args.repo or args.repo.startswith("/") or args.repo.endswith("/")):
+    if args.repo and (
+        args.repo.count("/") != 1
+        or " " in args.repo
+        or args.repo.startswith("/")
+        or args.repo.endswith("/")
+    ):
         print(
             f"--repo must be OWNER/REPO, got {args.repo!r}",
             file=sys.stderr,
@@ -213,9 +219,7 @@ def main() -> int:
         counts[f["severity"]] = counts.get(f["severity"], 0) + 1
     body_parts.append(
         f"\n**{len(findings)} findings** ("
-        + ", ".join(
-            f"{n} {s.lower()}" for s, n in counts.items() if n
-        )
+        + ", ".join(f"{n} {s.lower()}" for s, n in counts.items() if n)
         + ")"
     )
     if body_only:

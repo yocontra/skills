@@ -20,6 +20,7 @@ Usage:
 The output is consumed by build_payload.py and by the launcher's anchor
 validation step in Phase 5.5 of the review skill.
 """
+
 from __future__ import annotations
 
 import json

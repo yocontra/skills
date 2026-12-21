@@ -50,7 +50,13 @@ MIN_CLONE_BYTES = 64 << 10
 # Lockfiles a node_modules/ can belong to. Only npm and pnpm leave a record in
 # node_modules/ of the lockfile they installed (see install_matches), so a
 # yarn or bun tree is never cloned.
-LOCKFILES = ("package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb")
+LOCKFILES = (
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "bun.lock",
+    "bun.lockb",
+)
 # In the worktree's git dir: the marker once it is seeded (seed-hook.sh checks
 # it), the lock while it is being seeded.
 SEEDED_MARKER = "gh-worktree-seeded"
@@ -62,9 +68,17 @@ def log(msg: str) -> None:
 
 
 def git(*args: str, cwd: Path | str, check: bool = True) -> str:
-    proc = subprocess.run(["git", *args], cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    proc = subprocess.run(
+        ["git", *args],
+        cwd=cwd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
     if check and proc.returncode != 0:
-        raise SystemExit(f"worktree: git {' '.join(args)} failed in {cwd}:\n{proc.stderr.strip()}")
+        raise SystemExit(
+            f"worktree: git {' '.join(args)} failed in {cwd}:\n{proc.stderr.strip()}"
+        )
     return proc.stdout
 
 
@@ -184,7 +198,9 @@ def seed_tracked(cloner: Cloner, main: Path, wt: Path) -> tuple[int, int]:
         # (another agent, a git checkout): its identity must still be the one
         # read before the compare.
         try:
-            if filecmp.cmp(staging, dst, shallow=False) and file_id(dst.lstat()) == file_id(st):
+            if filecmp.cmp(staging, dst, shallow=False) and file_id(
+                dst.lstat()
+            ) == file_id(st):
                 os.replace(staging, dst)
                 count += 1
                 size += st.st_size
@@ -200,7 +216,15 @@ def seed_tracked(cloner: Cloner, main: Path, wt: Path) -> tuple[int, int]:
 def ignored_node_modules(main: Path) -> list[Path]:
     """Every gitignored node_modules/ in the main checkout. Git collapses ignored
     directories, so this never walks into one, nor into nested worktrees."""
-    out = git("ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--directory", cwd=main)
+    out = git(
+        "ls-files",
+        "-z",
+        "--others",
+        "--ignored",
+        "--exclude-standard",
+        "--directory",
+        cwd=main,
+    )
     rels = (Path(p.rstrip("/")) for p in out.split("\0") if p)
     return [r for r in rels if r.name == "node_modules"]
 
@@ -243,7 +267,10 @@ def install_matches(repo: Path, lock: Path) -> bool:
         return False
     if any(key and pinned.get(key) != entry for key, entry in hidden.items()):
         return False
-    return all(not key or key in hidden or entry.get("optional") for key, entry in pinned.items())
+    return all(
+        not key or key in hidden or entry.get("optional")
+        for key, entry in pinned.items()
+    )
 
 
 def seed_node_modules(cloner: Cloner, main: Path, wt: Path) -> list[str]:
@@ -258,7 +285,9 @@ def seed_node_modules(cloner: Cloner, main: Path, wt: Path) -> list[str]:
         lock = lockfile_for(wt, rel.parent)
         if lock is None or not (main / lock).is_file() or not inside(wt / lock, wt):
             continue
-        if not filecmp.cmp(main / lock, wt / lock, shallow=False) or not install_matches(main, lock):
+        if not filecmp.cmp(
+            main / lock, wt / lock, shallow=False
+        ) or not install_matches(main, lock):
             continue
         # clonefile(2) copies a directory one entry at a time, so the clone is
         # not a snapshot: an install that starts in the main checkout meanwhile
@@ -285,7 +314,15 @@ def seed_node_modules(cloner: Cloner, main: Path, wt: Path) -> list[str]:
 def install_watch(main: Path, lock: Path, rel: Path) -> list[Path]:
     """The paths an install in the main checkout changes: the node_modules/ being
     cloned, the install root's node_modules/, and the record install_matches reads."""
-    return list(dict.fromkeys([main / rel, main / lock.parent / "node_modules", install_record(main, lock)]))
+    return list(
+        dict.fromkeys(
+            [
+                main / rel,
+                main / lock.parent / "node_modules",
+                install_record(main, lock),
+            ]
+        )
+    )
 
 
 def seed(wt: Path) -> None:
@@ -300,7 +337,9 @@ def seed(wt: Path) -> None:
     if main is None or main == wt:
         log(f"{wt} is not a linked worktree with a main checkout; nothing to seed")
         return
-    gitdir = Path(git("rev-parse", "--path-format=absolute", "--git-dir", cwd=wt).strip())
+    gitdir = Path(
+        git("rev-parse", "--path-format=absolute", "--git-dir", cwd=wt).strip()
+    )
     if (gitdir / SEEDED_MARKER).exists():
         return
     lock = gitdir / SEEDING_LOCK
@@ -328,9 +367,13 @@ def seed_unlocked(main: Path, wt: Path) -> None:
         log(f"tracked files: seeding stopped: {e}")
     try:
         modules = seed_node_modules(cloner, main, wt)
-        parts += modules or ["no node_modules (none installed from a matching lockfile)"]
+        parts += modules or [
+            "no node_modules (none installed from a matching lockfile)"
+        ]
         if modules:
-            log("cloned node_modules already match the lockfile: skip `npm ci`, which deletes them")
+            log(
+                "cloned node_modules already match the lockfile: skip `npm ci`, which deletes them"
+            )
     except OSError as e:
         log(f"node_modules: seeding stopped: {e}")
     if cloner.reason:
@@ -338,21 +381,31 @@ def seed_unlocked(main: Path, wt: Path) -> None:
     log(f"cloned from {main} in {time.monotonic() - started:.1f}s: {', '.join(parts)}")
     uv_cache = os.environ.get("UV_CACHE_DIR", "")
     if uv_cache and inside(Path(uv_cache), wt):
-        log(f"UV_CACHE_DIR={uv_cache} is inside the worktree, so its venv shares nothing; unset it")
+        log(
+            f"UV_CACHE_DIR={uv_cache} is inside the worktree, so its venv shares nothing; unset it"
+        )
 
 
 def report_unregistered(directory: Path, registered: set[Path]) -> int:
     """Print directories under `directory` that are not registered worktrees."""
     orphans = [
-        child for child in sorted(directory.iterdir()) if child.is_dir() and child.resolve() not in registered
+        child
+        for child in sorted(directory.iterdir())
+        if child.is_dir() and child.resolve() not in registered
     ]
     if not orphans:
         return 0
     print(f"unregistered under {directory}:")
     for p in orphans:
-        known = subprocess.run(
-            ["git", "rev-parse", "--git-dir"], cwd=p, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-        ).returncode == 0
+        known = (
+            subprocess.run(
+                ["git", "rev-parse", "--git-dir"],
+                cwd=p,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            ).returncode
+            == 0
+        )
         print(f"  {p}" + ("" if known else "  (not a git worktree)"))
     return len(orphans)
 
@@ -371,13 +424,23 @@ def audit() -> int:
     registered = {Path(e["worktree"]).resolve() for e in entries if "worktree" in e}
     found = False
 
-    if canonical.is_dir() and subprocess.run(
-        ["git", "check-ignore", "-q", ".claude/worktrees"], cwd=root
-    ).returncode != 0:
+    if (
+        canonical.is_dir()
+        and subprocess.run(
+            ["git", "check-ignore", "-q", ".claude/worktrees"], cwd=root
+        ).returncode
+        != 0
+    ):
         found = True
-        print("not ignored: add `.claude/worktrees/` to .git/info/exclude or .gitignore")
+        print(
+            "not ignored: add `.claude/worktrees/` to .git/info/exclude or .gitignore"
+        )
 
-    outside = [e for e in entries if not Path(e["worktree"]).resolve().is_relative_to(canonical)]
+    outside = [
+        e
+        for e in entries
+        if not Path(e["worktree"]).resolve().is_relative_to(canonical)
+    ]
     if outside:
         found = True
         print(f"outside {canonical}:")
@@ -390,7 +453,10 @@ def audit() -> int:
             if not p.is_dir():
                 flags.append("missing")
             elif subprocess.run(
-                ["git", "--no-optional-locks", "status", "--porcelain"], cwd=p, stdout=subprocess.PIPE, text=True
+                ["git", "--no-optional-locks", "status", "--porcelain"],
+                cwd=p,
+                stdout=subprocess.PIPE,
+                text=True,
             ).stdout.strip():
                 flags.append("dirty")
             print(f"  {p}  {branch}" + (f"  [{', '.join(flags)}]" if flags else ""))
@@ -402,7 +468,9 @@ def audit() -> int:
     if legacy.is_dir() and report_unregistered(legacy, registered):
         found = True
 
-    missing = [e for e in entries if "worktree" in e and not Path(e["worktree"]).is_dir()]
+    missing = [
+        e for e in entries if "worktree" in e and not Path(e["worktree"]).is_dir()
+    ]
     if missing:
         found = True
         print("missing registrations (prune after unlocking any locked one):")

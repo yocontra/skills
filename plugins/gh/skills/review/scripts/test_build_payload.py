@@ -65,17 +65,13 @@ class PermalinkTest(unittest.TestCase):
 
     def test_missing_line_falls_back_to_bare_blob_url(self):
         url = build_payload.permalink(REPO, SHA, finding(line=None))
-        self.assertEqual(
-            url, f"https://github.com/{REPO}/blob/{SHA}/src/example.py"
-        )
+        self.assertEqual(url, f"https://github.com/{REPO}/blob/{SHA}/src/example.py")
         self.assertNotIn("#", url)
 
     def test_enterprise_host_is_honored(self):
         # A hardcoded github.com silently produces 404 links on Enterprise —
         # the link still renders, so nothing at runtime catches it.
-        url = build_payload.permalink(
-            REPO, SHA, finding(), host="ghe.example.com"
-        )
+        url = build_payload.permalink(REPO, SHA, finding(), host="ghe.example.com")
         self.assertTrue(url.startswith("https://ghe.example.com/"), url)
         self.assertNotIn("github.com/", url)
 
@@ -130,7 +126,9 @@ class TierLabelTest(unittest.TestCase):
         self.assertTrue(body.startswith("**[High]** Short title"))
 
     def test_body_section_carries_the_tier(self):
-        section = build_payload.render_body_section(finding(tier="Quality", severity="Medium"))
+        section = build_payload.render_body_section(
+            finding(tier="Quality", severity="Medium")
+        )
         self.assertTrue(section.startswith("### [Quality · Medium] Short title"))
 
 
@@ -138,8 +136,20 @@ class RenderPolishTest(unittest.TestCase):
     def test_one_checklist_line_per_nit(self):
         out = build_payload.render_polish(
             [
-                finding(tier="Nit", severity="Low", title="Tighter name", detail="Rename `x` to `count`."),
-                finding(tier="Nit", severity="Low", path="docs/a.md", line=None, title="Drop", detail="Delete it."),
+                finding(
+                    tier="Nit",
+                    severity="Low",
+                    title="Tighter name",
+                    detail="Rename `x` to `count`.",
+                ),
+                finding(
+                    tier="Nit",
+                    severity="Low",
+                    path="docs/a.md",
+                    line=None,
+                    title="Drop",
+                    detail="Delete it.",
+                ),
             ]
         )
         self.assertEqual(
@@ -160,9 +170,7 @@ class IsAnchoredTest(unittest.TestCase):
         self.assertTrue(build_payload.is_anchored(finding(), self.anchors))
 
     def test_line_outside_anchors(self):
-        self.assertFalse(
-            build_payload.is_anchored(finding(line=99), self.anchors)
-        )
+        self.assertFalse(build_payload.is_anchored(finding(line=99), self.anchors))
 
     def test_unknown_path(self):
         self.assertFalse(
@@ -173,15 +181,11 @@ class IsAnchoredTest(unittest.TestCase):
         # A range whose start is outside the diff is rejected whole — GitHub
         # 422s on the `start_line`, not just the end.
         self.assertFalse(
-            build_payload.is_anchored(
-                finding(startLine=10, line=45), self.anchors
-            )
+            build_payload.is_anchored(finding(startLine=10, line=45), self.anchors)
         )
 
     def test_missing_line_is_not_anchored(self):
-        self.assertFalse(
-            build_payload.is_anchored(finding(line=None), self.anchors)
-        )
+        self.assertFalse(build_payload.is_anchored(finding(line=None), self.anchors))
 
 
 class DeriveEventTest(unittest.TestCase):

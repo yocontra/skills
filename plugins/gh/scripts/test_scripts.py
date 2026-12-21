@@ -25,6 +25,7 @@ case "$1 $2" in
 esac
 """
 
+
 def pr_payload(state="OPEN", comments=(), reviews=(), threads=()):
     return {
         "data": {
@@ -72,8 +73,17 @@ class PrWatchTest(unittest.TestCase):
             PATH=f"{self.dir}:{os.environ['PATH']}",
             FAKE=str(self.dir),
         )
-        args = [str(PR_WATCH), *target, "--since", "2026-10-01T00:00:00Z", "--interval", "1"]
-        return subprocess.run(args + list(extra), env=env, capture_output=True, text=True, timeout=60)
+        args = [
+            str(PR_WATCH),
+            *target,
+            "--since",
+            "2026-10-01T00:00:00Z",
+            "--interval",
+            "1",
+        ]
+        return subprocess.run(
+            args + list(extra), env=env, capture_output=True, text=True, timeout=60
+        )
 
     def test_green_when_all_checks_pass(self):
         r = self.run_watch(pr_payload(), [check("lint", "pass")])
@@ -98,7 +108,9 @@ class PrWatchTest(unittest.TestCase):
     def test_bot_and_old_comments_are_ignored(self):
         payload = pr_payload(
             comments=[
-                comment("status-bot", "2026-10-02T00:00:00Z", ":white_check_mark: build"),
+                comment(
+                    "status-bot", "2026-10-02T00:00:00Z", ":white_check_mark: build"
+                ),
                 comment("ci", "2026-10-02T00:00:00Z", typename="Bot"),
                 comment("bob", "2026-09-01T00:00:00Z"),
             ],
@@ -120,7 +132,11 @@ class PrWatchTest(unittest.TestCase):
         thread = {
             "isResolved": False,
             "path": "a.py",
-            "comments": {"nodes": [comment("ai-reviewer", "2026-10-02T00:00:00Z", "Bug: off by one")]},
+            "comments": {
+                "nodes": [
+                    comment("ai-reviewer", "2026-10-02T00:00:00Z", "Bug: off by one")
+                ]
+            },
         }
         r = self.run_watch(pr_payload(threads=[thread]), [check("lint", "pass")])
         self.assertEqual(r.returncode, 2, r.stdout)
@@ -130,7 +146,9 @@ class PrWatchTest(unittest.TestCase):
         self.assertEqual(r.returncode, 3, r.stdout)
 
     def test_cancelled_check_exits_1(self):
-        r = self.run_watch(pr_payload(), [check("lint", "pass"), check("tests", "cancel")])
+        r = self.run_watch(
+            pr_payload(), [check("lint", "pass"), check("tests", "cancel")]
+        )
         self.assertEqual(r.returncode, 1, r.stdout)
         self.assertIn("check-cancel tests", r.stdout)
 
@@ -141,7 +159,9 @@ class PrWatchTest(unittest.TestCase):
         self.assertNotIn("green", r.stdout)
 
     def test_pr_with_no_checks_is_green(self):
-        (self.dir / "checks.err").write_text("no checks reported on the 'feat' branch\n")
+        (self.dir / "checks.err").write_text(
+            "no checks reported on the 'feat' branch\n"
+        )
         r = self.run_watch(pr_payload(), [])
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertIn("no checks reported", r.stdout)
@@ -169,9 +189,15 @@ class PrWatchTest(unittest.TestCase):
         self.assertIn("comment ghost https://example/x/", r.stdout)
 
     def test_pr_url_supplies_the_repo(self):
-        r = self.run_watch(pr_payload(), [check("lint", "pass")], target=("https://ghe.example/acme/widgets/pull/7",))
+        r = self.run_watch(
+            pr_payload(),
+            [check("lint", "pass")],
+            target=("https://ghe.example/acme/widgets/pull/7",),
+        )
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("pr checks 7 --repo acme/widgets", (self.dir / "gh-calls").read_text())
+        self.assertIn(
+            "pr checks 7 --repo acme/widgets", (self.dir / "gh-calls").read_text()
+        )
 
     def test_bad_arguments_exit_64(self):
         for extra in (["--interval"], ["--since", "yesterday"]):

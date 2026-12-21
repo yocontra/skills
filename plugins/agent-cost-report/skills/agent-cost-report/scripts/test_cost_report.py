@@ -19,26 +19,46 @@ PROJ = "-Users-x-Projects-foo"
 def asst(mid, ts, cw=0, cr=0, inp=0, out=0, tool=None):
     content = [{"type": "text", "text": "ok"}]
     if tool:
-        content.append({"type": "tool_use", "id": "t-" + mid, "name": tool[0], "input": tool[1]})
+        content.append(
+            {"type": "tool_use", "id": "t-" + mid, "name": tool[0], "input": tool[1]}
+        )
     usage = {
         "input_tokens": inp,
         "cache_creation_input_tokens": cw,
         "cache_read_input_tokens": cr,
         "output_tokens": out,
     }
-    return {"type": "assistant", "timestamp": ts, "message": {"id": mid, "content": content, "usage": usage}}
+    return {
+        "type": "assistant",
+        "timestamp": ts,
+        "message": {"id": mid, "content": content, "usage": usage},
+    }
 
 
 def tool_result(ts, text, is_error=False):
     return {
         "type": "user",
         "timestamp": ts,
-        "message": {"content": [{"type": "tool_result", "tool_use_id": "t", "content": text, "is_error": is_error}]},
+        "message": {
+            "content": [
+                {
+                    "type": "tool_result",
+                    "tool_use_id": "t",
+                    "content": text,
+                    "is_error": is_error,
+                }
+            ]
+        },
     }
 
 
 def human(ts, text):
-    return {"type": "user", "timestamp": ts, "origin": {"kind": "human"}, "message": {"content": text}}
+    return {
+        "type": "user",
+        "timestamp": ts,
+        "origin": {"kind": "human"},
+        "message": {"content": text},
+    }
 
 
 class CostReportTest(unittest.TestCase):
@@ -86,7 +106,10 @@ class CostReportTest(unittest.TestCase):
 
     def test_main_vs_subagent_split_and_session_rollup(self):
         self.write("s1.jsonl", [asst("m1", "2026-10-01T12:00:00Z", inp=1_000_000)])
-        self.write("s1/subagents/agent-a.jsonl", [asst("m2", "2026-10-01T12:01:00Z", cr=2_000_000)])
+        self.write(
+            "s1/subagents/agent-a.jsonl",
+            [asst("m2", "2026-10-01T12:01:00Z", cr=2_000_000)],
+        )
         d = self.run_report()
         self.assertAlmostEqual(d["main_usd"], 5.0)
         self.assertAlmostEqual(d["subagent_usd"], 1.0)
@@ -97,20 +120,33 @@ class CostReportTest(unittest.TestCase):
         self.write(
             "s1.jsonl",
             [
-                asst("m1", "2026-10-01T12:00:00Z", tool=("Bash", {"command": "sleep 600 && gh pr checks"})),
+                asst(
+                    "m1",
+                    "2026-10-01T12:00:00Z",
+                    tool=("Bash", {"command": "sleep 600 && gh pr checks"}),
+                ),
                 tool_result("2026-10-01T12:10:00Z", "done"),
                 asst("m2", "2026-10-01T12:10:01Z", cw=1_000_000),
             ],
         )
         d = self.run_report()
-        self.assertEqual(d["idle_gap_rewrites"], {"sleep poll": {"usd": 6.25, "count": 1}})
+        self.assertEqual(
+            d["idle_gap_rewrites"], {"sleep poll": {"usd": 6.25, "count": 1}}
+        )
 
     def test_short_sleep_and_short_gap_are_not_charged(self):
         self.write(
             "s1.jsonl",
             [
-                asst("m1", "2026-10-01T12:00:00Z", tool=("Bash", {"command": "sleep 30"})),
-                asst("m2", "2026-10-01T12:04:00Z", cw=1_000_000, tool=("Bash", {"command": "sleep 30"})),
+                asst(
+                    "m1", "2026-10-01T12:00:00Z", tool=("Bash", {"command": "sleep 30"})
+                ),
+                asst(
+                    "m2",
+                    "2026-10-01T12:04:00Z",
+                    cw=1_000_000,
+                    tool=("Bash", {"command": "sleep 30"}),
+                ),
                 asst("m3", "2026-10-01T12:20:00Z", cw=1_000_000),
             ],
         )
@@ -121,14 +157,20 @@ class CostReportTest(unittest.TestCase):
         self.write(
             "s1.jsonl",
             [
-                asst("m1", "2026-10-01T12:00:00Z", tool=("Bash", {"command": "pytest -q"})),
+                asst(
+                    "m1",
+                    "2026-10-01T12:00:00Z",
+                    tool=("Bash", {"command": "pytest -q"}),
+                ),
                 tool_result("2026-10-01T12:00:30Z", "1 passed"),
                 human("2026-10-01T13:00:00Z", "now fix the other thing"),
                 asst("m2", "2026-10-01T13:00:05Z", cw=2_000_000),
             ],
         )
         d = self.run_report()
-        self.assertEqual(d["idle_gap_rewrites"], {"user message": {"usd": 12.5, "count": 1}})
+        self.assertEqual(
+            d["idle_gap_rewrites"], {"user message": {"usd": 12.5, "count": 1}}
+        )
 
     def test_meta_task_notification_after_gap_is_agent_wait(self):
         # Background-task notifications arrive as isMeta user lines; they still mark an agent wait.
@@ -137,25 +179,35 @@ class CostReportTest(unittest.TestCase):
             "timestamp": "2026-10-01T12:30:00Z",
             "isMeta": True,
             "origin": {"kind": "task-notification", "producer": "session-task"},
-            "message": {"content": "[SYSTEM NOTIFICATION - NOT USER INPUT]\nTask finished"},
+            "message": {
+                "content": "[SYSTEM NOTIFICATION - NOT USER INPUT]\nTask finished"
+            },
         }
         self.write(
             "s1.jsonl",
             [
-                asst("m1", "2026-10-01T12:00:00Z", tool=("Bash", {"command": "sleep 600"})),
+                asst(
+                    "m1",
+                    "2026-10-01T12:00:00Z",
+                    tool=("Bash", {"command": "sleep 600"}),
+                ),
                 note,
                 asst("m2", "2026-10-01T12:30:05Z", cw=1_000_000),
             ],
         )
         d = self.run_report()
-        self.assertEqual(d["idle_gap_rewrites"], {"agent wait": {"usd": 6.25, "count": 1}})
+        self.assertEqual(
+            d["idle_gap_rewrites"], {"agent wait": {"usd": 6.25, "count": 1}}
+        )
 
     def test_gap_after_test_run_commit_and_agent_wait(self):
-        for i, (tool, cause) in enumerate([
-            (("Bash", {"command": "scripts/test.sh tests/unit"}), "test run"),
-            (("Bash", {"command": "git commit -m fix"}), "git commit"),
-            (("Agent", {"prompt": "do it"}), "agent wait"),
-        ]):
+        for i, (tool, cause) in enumerate(
+            [
+                (("Bash", {"command": "scripts/test.sh tests/unit"}), "test run"),
+                (("Bash", {"command": "git commit -m fix"}), "git commit"),
+                (("Agent", {"prompt": "do it"}), "agent wait"),
+            ]
+        ):
             self.write(
                 f"s{i}.jsonl",
                 [
@@ -166,7 +218,10 @@ class CostReportTest(unittest.TestCase):
         d = self.run_report()
         self.assertEqual(
             d["idle_gap_rewrites"],
-            {c: {"usd": 6.25, "count": 1} for c in ("test run", "git commit", "agent wait")},
+            {
+                c: {"usd": 6.25, "count": 1}
+                for c in ("test run", "git commit", "agent wait")
+            },
         )
 
     def test_hook_text_in_a_successful_result_is_not_counted(self):
@@ -174,7 +229,9 @@ class CostReportTest(unittest.TestCase):
             "s1.jsonl",
             [
                 asst("m1", "2026-10-01T12:00:00Z"),
-                tool_result("2026-10-01T12:00:01Z", "grep hit: PreToolUse:Bash hook error"),
+                tool_result(
+                    "2026-10-01T12:00:01Z", "grep hit: PreToolUse:Bash hook error"
+                ),
             ],
         )
         d = self.run_report()
@@ -182,7 +239,9 @@ class CostReportTest(unittest.TestCase):
 
     def test_one_hour_cache_writes_use_their_own_rate(self):
         line = asst("m1", "2026-10-01T12:00:00Z", cw=1_000_000)
-        line["message"]["usage"]["cache_creation"] = {"ephemeral_1h_input_tokens": 1_000_000}
+        line["message"]["usage"]["cache_creation"] = {
+            "ephemeral_1h_input_tokens": 1_000_000
+        }
         self.write("s1.jsonl", [line])
         self.assertAlmostEqual(self.run_report()["total_usd"], 10.0)
 
@@ -191,17 +250,34 @@ class CostReportTest(unittest.TestCase):
             "s1.jsonl",
             [
                 asst("m1", "2026-10-01T12:00:00Z"),
-                tool_result("2026-10-01T12:00:01Z", "Exit code 2\nfile abc123def456 line 42 failed", True),
-                tool_result("2026-10-01T12:00:02Z", "Exit code 2\nfile 0a0b0c0d0e line 7 failed", True),
-                tool_result("2026-10-01T12:00:03Z", "PreToolUse:Bash hook error: No git stash (rule 12).", True),
+                tool_result(
+                    "2026-10-01T12:00:01Z",
+                    "Exit code 2\nfile abc123def456 line 42 failed",
+                    True,
+                ),
+                tool_result(
+                    "2026-10-01T12:00:02Z",
+                    "Exit code 2\nfile 0a0b0c0d0e line 7 failed",
+                    True,
+                ),
+                tool_result(
+                    "2026-10-01T12:00:03Z",
+                    "PreToolUse:Bash hook error: No git stash (rule 12).",
+                    True,
+                ),
                 tool_result("2026-10-01T12:00:04Z", "fine"),
                 tool_result("2026-10-01T12:00:05Z", "network unreachable", True),
             ],
         )
         d = self.run_report()
-        self.assertEqual(d["top_tool_errors"][0], ["Exit code N: file H line N failed", 2])
+        self.assertEqual(
+            d["top_tool_errors"][0], ["Exit code N: file H line N failed", 2]
+        )
         self.assertEqual(d["tool_errors_total"], 4)
-        self.assertEqual(d["top_hook_denials"], [["PreToolUse:Bash hook error: No git stash (rule N).", 1]])
+        self.assertEqual(
+            d["top_hook_denials"],
+            [["PreToolUse:Bash hook error: No git stash (rule N).", 1]],
+        )
 
     def test_date_filter_is_inclusive(self):
         self.write(
@@ -220,8 +296,13 @@ class CostReportTest(unittest.TestCase):
         self.assertEqual(d["tool_errors_total"], 0)
 
     def test_project_resolution_from_repo_path(self):
-        self.assertEqual(cost_report.encode_project("/Users/x/Projects/foo.bar"), "-Users-x-Projects-foo-bar")
-        self.assertEqual(cost_report.resolve_project(str(self.proj), self.root), self.proj)
+        self.assertEqual(
+            cost_report.encode_project("/Users/x/Projects/foo.bar"),
+            "-Users-x-Projects-foo-bar",
+        )
+        self.assertEqual(
+            cost_report.resolve_project(str(self.proj), self.root), self.proj
+        )
         self.assertEqual(cost_report.resolve_project(PROJ, self.root), self.proj)
 
     def test_default_root_honors_claude_config_dir(self):
@@ -230,7 +311,9 @@ class CostReportTest(unittest.TestCase):
             os.environ["CLAUDE_CONFIG_DIR"] = "/opt/cc"
             self.assertEqual(cost_report.default_root(), str(Path("/opt/cc/projects")))
             os.environ.pop("CLAUDE_CONFIG_DIR")
-            self.assertEqual(cost_report.default_root(), str(Path("~/.claude/projects")))
+            self.assertEqual(
+                cost_report.default_root(), str(Path("~/.claude/projects"))
+            )
         finally:
             if old is not None:
                 os.environ["CLAUDE_CONFIG_DIR"] = old

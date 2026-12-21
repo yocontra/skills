@@ -37,7 +37,9 @@ def missing_lines(plan: str, change_docs: Iterable[str]) -> list[tuple[int, str]
     """Return (line number, line) for each plan line absent from `change_docs`."""
     # Newline-joined: normalize() never emits a newline, so a plan line cannot
     # match across the boundary between two change lines or two files.
-    corpus = "\n".join(normalize(line) for doc in change_docs for line in doc.splitlines())
+    corpus = "\n".join(
+        normalize(line) for doc in change_docs for line in doc.splitlines()
+    )
     missing = []
     for number, line in enumerate(plan.splitlines(), 1):
         text = normalize(line)

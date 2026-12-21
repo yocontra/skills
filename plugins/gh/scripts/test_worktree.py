@@ -30,24 +30,33 @@ needs_clones = unittest.skipUnless(DARWIN, "needs APFS clonefile(2)")
 # Drop inherited GIT_* variables: a git hook exports GIT_INDEX_FILE, GIT_DIR and friends,
 # which would point every git call in the scratch repos at the caller's repository.
 GIT_ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-GIT_ENV.update({
-    "GIT_CONFIG_GLOBAL": "/dev/null",
-    "GIT_CONFIG_NOSYSTEM": "1",
-    # CI runners have no git identity, and the global config is disabled above.
-    "GIT_AUTHOR_NAME": "test", "GIT_AUTHOR_EMAIL": "test@example.com",
-    "GIT_COMMITTER_NAME": "test", "GIT_COMMITTER_EMAIL": "test@example.com",
-})
+GIT_ENV.update(
+    {
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        # CI runners have no git identity, and the global config is disabled above.
+        "GIT_AUTHOR_NAME": "test",
+        "GIT_AUTHOR_EMAIL": "test@example.com",
+        "GIT_COMMITTER_NAME": "test",
+        "GIT_COMMITTER_EMAIL": "test@example.com",
+    }
+)
 for var in ("UV_CACHE_DIR", "WORKTREE_PRUNE_MIN_AGE"):
     GIT_ENV.pop(var, None)
 NPM_LOCK = json.dumps(
-    {"lockfileVersion": 3, "packages": {"": {"name": "app"}, "node_modules/pkg": {"version": "1.0.0"}}}
+    {
+        "lockfileVersion": 3,
+        "packages": {"": {"name": "app"}, "node_modules/pkg": {"version": "1.0.0"}},
+    }
 )
 PNPM_LOCK = "lockfileVersion: '9.0'\npackages:\n  pkg@1.0.0: {}\n"
 
 
 def npm_record(version):
     """node_modules/.package-lock.json as npm writes it after installing pkg@version."""
-    return json.dumps({"lockfileVersion": 3, "packages": {"node_modules/pkg": {"version": version}}})
+    return json.dumps(
+        {"lockfileVersion": 3, "packages": {"node_modules/pkg": {"version": version}}}
+    )
 
 
 def physoff(p: Path) -> int:
@@ -58,10 +67,18 @@ def physoff(p: Path) -> int:
 
 def run(*args, cwd, env=None, stdin=None, check=True):
     proc = subprocess.run(
-        list(args), cwd=cwd, env=env or GIT_ENV, input=stdin, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+        list(args),
+        cwd=cwd,
+        env=env or GIT_ENV,
+        input=stdin,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
     )
     if check and proc.returncode != 0:
-        raise AssertionError(f"{args} failed ({proc.returncode}):\n{proc.stdout}\n{proc.stderr}")
+        raise AssertionError(
+            f"{args} failed ({proc.returncode}):\n{proc.stdout}\n{proc.stderr}"
+        )
     return proc
 
 
@@ -101,9 +118,13 @@ class WorktreeTest(unittest.TestCase):
         git("clone", "-q", "--bare", str(seed), str(self.origin), cwd=self.tmp)
         self.main = self.clone("main")
         # Each tree carries the record its package manager writes when an install finishes.
-        self.install(self.main / "web/node_modules", {".package-lock.json": npm_record("1.0.0")})
+        self.install(
+            self.main / "web/node_modules", {".package-lock.json": npm_record("1.0.0")}
+        )
         self.install(self.main / "pn/node_modules", {".pnpm/lock.yaml": PNPM_LOCK})
-        self.install(self.main / "ws/node_modules", {".package-lock.json": npm_record("1.0.0")})
+        self.install(
+            self.main / "ws/node_modules", {".package-lock.json": npm_record("1.0.0")}
+        )
         self.install(self.main / "ws/packages/a/node_modules", {})
         self.install(self.main / "yarn/node_modules", {".yarn-integrity": "{}\n"})
 
@@ -124,7 +145,14 @@ class WorktreeTest(unittest.TestCase):
             (nm / rel).write_text(text)
 
     def script(self, *args, cwd=None, check=True):
-        return run(sys.executable, str(SCRIPT), *args, cwd=cwd or self.main, env=self.env, check=check)
+        return run(
+            sys.executable,
+            str(SCRIPT),
+            *args,
+            cwd=cwd or self.main,
+            env=self.env,
+            check=check,
+        )
 
     def worktree(self, name):
         wt = self.main / ".claude/worktrees" / name
@@ -148,8 +176,13 @@ class WorktreeTest(unittest.TestCase):
         wt = self.worktree("a")
         self.assertClone(wt / "model.bin", self.main / "model.bin")
         for d in ("web", "pn", "ws", "ws/packages/a"):
-            self.assertClone(wt / d / "node_modules/pkg/index.js", self.main / d / "node_modules/pkg/index.js")
-            self.assertEqual(os.readlink(wt / d / "node_modules/.bin/tool"), "../pkg/index.js")
+            self.assertClone(
+                wt / d / "node_modules/pkg/index.js",
+                self.main / d / "node_modules/pkg/index.js",
+            )
+            self.assertEqual(
+                os.readlink(wt / d / "node_modules/.bin/tool"), "../pkg/index.js"
+            )
         self.assertEqual(git("status", "--porcelain", cwd=wt), "")
 
     @needs_clones
@@ -158,7 +191,9 @@ class WorktreeTest(unittest.TestCase):
         (wt / "model.bin").write_bytes(b"changed")
         (wt / "web/node_modules/pkg/index.js").write_bytes(b"changed")
         self.assertEqual((self.main / "model.bin").read_bytes(), BIG)
-        self.assertEqual((self.main / "web/node_modules/pkg/index.js").read_bytes(), BIG)
+        self.assertEqual(
+            (self.main / "web/node_modules/pkg/index.js").read_bytes(), BIG
+        )
 
     def test_edited_main_copy_is_not_shared(self):
         (self.main / "model.bin").write_bytes(b"x" * len(BIG))
@@ -181,7 +216,9 @@ class WorktreeTest(unittest.TestCase):
 
     @needs_clones
     def test_lockfile_mismatch_leaves_node_modules_out(self):
-        (self.main / "web/package-lock.json").write_text('{"lockfileVersion": 3, "x": 1}\n')
+        (self.main / "web/package-lock.json").write_text(
+            '{"lockfileVersion": 3, "x": 1}\n'
+        )
         wt = self.worktree("a")
         self.assertFalse((wt / "web/node_modules").exists())
         self.assertTrue((wt / "pn/node_modules").exists())
@@ -197,8 +234,12 @@ class WorktreeTest(unittest.TestCase):
 
     def test_install_of_an_older_lockfile_is_not_cloned(self):
         # The lockfile moved (a pull) and nobody reinstalled: the record pins an older version.
-        (self.main / "web/node_modules/.package-lock.json").write_text(npm_record("0.9.0"))
-        (self.main / "pn/node_modules/.pnpm/lock.yaml").write_text("lockfileVersion: '8.0'\n")
+        (self.main / "web/node_modules/.package-lock.json").write_text(
+            npm_record("0.9.0")
+        )
+        (self.main / "pn/node_modules/.pnpm/lock.yaml").write_text(
+            "lockfileVersion: '8.0'\n"
+        )
         wt = self.worktree("a")
         self.assertFalse((wt / "web/node_modules").exists())
         self.assertFalse((wt / "pn/node_modules").exists())
@@ -218,7 +259,9 @@ class WorktreeTest(unittest.TestCase):
     def test_committed_symlink_does_not_carry_a_clone_outside_the_worktree(self):
         outside = self.tmp / "outside"
         outside.mkdir()
-        (outside / "package-lock.json").write_bytes((self.main / "web/package-lock.json").read_bytes())
+        (outside / "package-lock.json").write_bytes(
+            (self.main / "web/package-lock.json").read_bytes()
+        )
         other = self.clone("other")
         git("rm", "-q", "-r", "web", cwd=other)
         (other / "web").symlink_to(outside)
@@ -237,9 +280,17 @@ class WorktreeTest(unittest.TestCase):
         self.assertFalse((wt / "web/node_modules").exists())
         self.env["UV_CACHE_DIR"] = str(wt / ".uv-cache")
         err = self.script("seed", str(wt)).stderr
-        self.assertClone(wt / "web/node_modules/pkg/index.js", self.main / "web/node_modules/pkg/index.js")
+        self.assertClone(
+            wt / "web/node_modules/pkg/index.js",
+            self.main / "web/node_modules/pkg/index.js",
+        )
         self.assertIn("UV_CACHE_DIR", err)
-        self.assertTrue(Path(git("rev-parse", "--path-format=absolute", "--git-dir", cwd=wt), "gh-worktree-seeded").exists())
+        self.assertTrue(
+            Path(
+                git("rev-parse", "--path-format=absolute", "--git-dir", cwd=wt),
+                "gh-worktree-seeded",
+            ).exists()
+        )
 
     def test_seed_on_the_main_checkout_changes_nothing(self):
         err = self.script("seed", str(self.main)).stderr
@@ -251,7 +302,10 @@ class WorktreeTest(unittest.TestCase):
     def test_audit_is_ok_with_only_canonical_worktrees(self):
         self.worktree("a")
         out = self.script("audit").stdout
-        self.assertEqual(out.strip(), f"ok: every linked worktree is under {self.main / '.claude/worktrees'}")
+        self.assertEqual(
+            out.strip(),
+            f"ok: every linked worktree is under {self.main / '.claude/worktrees'}",
+        )
 
     def test_audit_flags_outside_unregistered_and_missing(self):
         inside = self.worktree("inside")
@@ -284,12 +338,28 @@ class WorktreeTest(unittest.TestCase):
     # --- hook ------------------------------------------------------------------
 
     def hook(self, cwd):
-        return run("/bin/bash", str(HOOK), cwd=self.main, env=self.env, stdin=json.dumps({"cwd": str(cwd), "tool_name": "Bash"}))
+        return run(
+            "/bin/bash",
+            str(HOOK),
+            cwd=self.main,
+            env=self.env,
+            stdin=json.dumps({"cwd": str(cwd), "tool_name": "Bash"}),
+        )
 
     def claude_worktree(self, name):
         """A worktree made the way Claude Code makes one: plain git, no seeding."""
         wt = self.main / ".claude/worktrees" / name
-        git("worktree", "add", "-q", "--no-track", "-B", f"worktree-{name}", str(wt), "origin/main", cwd=self.main)
+        git(
+            "worktree",
+            "add",
+            "-q",
+            "--no-track",
+            "-B",
+            f"worktree-{name}",
+            str(wt),
+            "origin/main",
+            cwd=self.main,
+        )
         return wt
 
     @needs_clones
@@ -297,7 +367,10 @@ class WorktreeTest(unittest.TestCase):
         wt = self.claude_worktree("bold-oak")
         (wt / "sub").mkdir()
         self.assertEqual(self.hook(wt / "sub").returncode, 0)
-        self.assertClone(wt / "web/node_modules/pkg/index.js", self.main / "web/node_modules/pkg/index.js")
+        self.assertClone(
+            wt / "web/node_modules/pkg/index.js",
+            self.main / "web/node_modules/pkg/index.js",
+        )
         # A later call does not seed again: a node_modules removed by the agent stays removed.
         subprocess.run(["rm", "-rf", str(wt / "web/node_modules")], check=True)
         self.hook(wt)
@@ -324,9 +397,19 @@ class WorktreeTest(unittest.TestCase):
         # worktree, but each of these can be the first call that does.
         hooks = json.loads((HERE.parent / "hooks/hooks.json").read_text())
         matcher = hooks["hooks"]["PreToolUse"][0]["matcher"]
-        shell_and_file = ("Bash", "Read", "Edit", "Write", "MultiEdit", "NotebookEdit", "Glob", "Grep", "LSP",
-                          "mcp__plugin_context-mode_context-mode__ctx_execute",
-                          "mcp__plugin_context-mode_context-mode__ctx_batch_execute")
+        shell_and_file = (
+            "Bash",
+            "Read",
+            "Edit",
+            "Write",
+            "MultiEdit",
+            "NotebookEdit",
+            "Glob",
+            "Grep",
+            "LSP",
+            "mcp__plugin_context-mode_context-mode__ctx_execute",
+            "mcp__plugin_context-mode_context-mode__ctx_batch_execute",
+        )
         for tool in shell_and_file:
             self.assertRegex(tool, f"^(?:{matcher})$")
         for tool in ("SendMessage", "TaskUpdate", "Agent", "mcp__slack__search"):
@@ -335,11 +418,23 @@ class WorktreeTest(unittest.TestCase):
     @needs_clones
     def test_hook_reads_a_large_tool_input_quickly_and_whole(self):
         wt = self.claude_worktree("big-input")
-        payload = json.dumps({"session_id": "s", "cwd": str(wt), "tool_input": {"content": "x" * (2 << 20)}})
-        writer = subprocess.Popen(
-            ["/bin/bash", str(HOOK)], stdin=subprocess.PIPE, stderr=subprocess.DEVNULL, env=self.env, cwd=self.main
+        payload = json.dumps(
+            {
+                "session_id": "s",
+                "cwd": str(wt),
+                "tool_input": {"content": "x" * (2 << 20)},
+            }
         )
-        writer.communicate(payload.encode(), timeout=60)  # raises BrokenPipeError if the hook stopped reading
+        writer = subprocess.Popen(
+            ["/bin/bash", str(HOOK)],
+            stdin=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            env=self.env,
+            cwd=self.main,
+        )
+        writer.communicate(
+            payload.encode(), timeout=60
+        )  # raises BrokenPipeError if the hook stopped reading
         self.assertEqual(writer.returncode, 0)
         self.assertTrue((wt / "web/node_modules").exists())
 

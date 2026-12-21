@@ -20,7 +20,13 @@ from collections import Counter, defaultdict
 from datetime import date, datetime
 from pathlib import Path
 
-DEFAULT_RATES = {"in": 5.0, "cache_write": 6.25, "cache_write_1h": 10.0, "cache_read": 0.5, "out": 25.0}
+DEFAULT_RATES = {
+    "in": 5.0,
+    "cache_write": 6.25,
+    "cache_write_1h": 10.0,
+    "cache_read": 0.5,
+    "out": 25.0,
+}
 GAP_SECONDS = 300
 SLEEP_MIN_SECONDS = 100
 CAUSES = ("sleep poll", "test run", "git commit", "agent wait", "user message", "other")
@@ -33,7 +39,11 @@ TEST_RE = re.compile(
 COMMIT_RE = re.compile(r"\bgit\s+(?:-\S+\s+)*commit\b")
 AGENT_TOOLS = {"Agent", "Task", "TaskOutput", "SendMessage"}
 AGENT_ORIGINS = {"task-notification", "peer"}
-AGENT_TEXT_PREFIXES = ("<task-notification>", "Another Claude session", "[SYSTEM NOTIFICATION")
+AGENT_TEXT_PREFIXES = (
+    "<task-notification>",
+    "Another Claude session",
+    "[SYSTEM NOTIFICATION",
+)
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 HEX_RE = re.compile(r"\b(?:0x)?[0-9a-fA-F]{6,}\b")
 DIGITS_RE = re.compile(r"\d+")
@@ -58,7 +68,9 @@ def resolve_project(arg: str | None, root: Path) -> Path:
     for c in candidates:
         if c.is_dir() and c.resolve().parent == root.resolve():
             return c
-    sys.exit(f"cost_report: no transcript dir for {arg!r} under {root}; run with --list to see projects")
+    sys.exit(
+        f"cost_report: no transcript dir for {arg!r} under {root}; run with --list to see projects"
+    )
 
 
 def parse_rates(spec: str) -> dict[str, float]:
@@ -174,31 +186,47 @@ class Report:
         self.errors: Counter[str] = Counter()
         self.error_total = 0
         self.hooks: Counter[str] = Counter()
-        self.sessions: dict[str, dict] = defaultdict(lambda: {"first": None, "main": 0.0, "subagent": 0.0})
+        self.sessions: dict[str, dict] = defaultdict(
+            lambda: {"first": None, "main": 0.0, "subagent": 0.0}
+        )
 
     def in_range(self, ts: datetime | None) -> bool:
         if ts is None:
             return False
         day = ts.astimezone().date()
-        return (self.since is None or day >= self.since) and (self.until is None or day <= self.until)
+        return (self.since is None or day >= self.since) and (
+            self.until is None or day <= self.until
+        )
 
     def usage_cost(self, u: dict) -> tuple[float, float]:
         r = self.rates
         cw = u.get("cache_creation_input_tokens") or 0
         split = u.get("cache_creation") or {}
-        cw_1h = (split.get("ephemeral_1h_input_tokens") or 0) if isinstance(split, dict) else 0
+        cw_1h = (
+            (split.get("ephemeral_1h_input_tokens") or 0)
+            if isinstance(split, dict)
+            else 0
+        )
         write = ((cw - cw_1h) * r["cache_write"] + cw_1h * r["cache_write_1h"]) / 1e6
         total = (
             (u.get("input_tokens") or 0) * r["in"]
             + (u.get("cache_read_input_tokens") or 0) * r["cache_read"]
             + (u.get("output_tokens") or 0) * r["out"]
         ) / 1e6 + write
-        for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens"):
+        for k in (
+            "input_tokens",
+            "cache_creation_input_tokens",
+            "cache_read_input_tokens",
+            "output_tokens",
+        ):
             self.tokens[k] += u.get(k) or 0
         return total, write
 
     def scan_file(self, path: Path, session: str, kind: str) -> None:
-        if self.since is not None and date.fromtimestamp(path.stat().st_mtime) < self.since:
+        if (
+            self.since is not None
+            and date.fromtimestamp(path.stat().st_mtime) < self.since
+        ):
             return
         prev_call: datetime | None = None
         last_tool: dict | None = None
@@ -222,7 +250,12 @@ class Report:
                     blocks = content if isinstance(content, list) else []
                     mid = msg.get("id")
                     usage = msg.get("usage")
-                    if mid and mid not in self.seen_ids and isinstance(usage, dict) and ts is not None:
+                    if (
+                        mid
+                        and mid not in self.seen_ids
+                        and isinstance(usage, dict)
+                        and ts is not None
+                    ):
                         self.seen_ids.add(mid)
                         if self.in_range(ts):
                             cost, write = self.usage_cost(usage)
@@ -231,7 +264,10 @@ class Report:
                             sess[kind] += cost
                             if sess["first"] is None or ts < sess["first"]:
                                 sess["first"] = ts
-                            if prev_call is not None and (ts - prev_call).total_seconds() > GAP_SECONDS:
+                            if (
+                                prev_call is not None
+                                and (ts - prev_call).total_seconds() > GAP_SECONDS
+                            ):
                                 cause = between or classify_tool(last_tool)
                                 self.gap_cost[cause] += write
                                 self.gap_count[cause] += 1
@@ -264,7 +300,9 @@ class Report:
 
     def to_dict(self, top: int) -> dict:
         total = self.cost["main"] + self.cost["subagent"]
-        sessions = sorted(self.sessions.items(), key=lambda kv: -(kv[1]["main"] + kv[1]["subagent"]))
+        sessions = sorted(
+            self.sessions.items(), key=lambda kv: -(kv[1]["main"] + kv[1]["subagent"])
+        )
         return {
             "total_usd": round(total, 2),
             "main_usd": round(self.cost["main"], 2),
@@ -273,7 +311,9 @@ class Report:
             "tokens": dict(self.tokens),
             "rates_usd_per_mtok": self.rates,
             "idle_gap_rewrites": {
-                c: {"usd": round(self.gap_cost[c], 2), "count": self.gap_count[c]} for c in CAUSES if self.gap_count[c]
+                c: {"usd": round(self.gap_cost[c], 2), "count": self.gap_count[c]}
+                for c in CAUSES
+                if self.gap_count[c]
             },
             "tool_errors_total": self.error_total,
             "top_tool_errors": self.errors.most_common(top),
@@ -282,7 +322,9 @@ class Report:
             "top_sessions": [
                 {
                     "session": sid,
-                    "first": s["first"].astimezone().isoformat(timespec="minutes") if s["first"] else None,
+                    "first": s["first"].astimezone().isoformat(timespec="minutes")
+                    if s["first"]
+                    else None,
                     "main_usd": round(s["main"], 2),
                     "subagent_usd": round(s["subagent"], 2),
                 }
@@ -314,13 +356,17 @@ def render(d: dict, proj: Path, since: date | None, until: date | None) -> str:
         f"cw {t.get('cache_creation_input_tokens', 0):,} cr {t.get('cache_read_input_tokens', 0):,} "
         f"out {t.get('output_tokens', 0):,}"
     )
-    out.append(f"  main      ${d['main_usd']:>10,.2f} {pct(d['main_usd'], total)}  calls {d['calls']['main']:,}")
+    out.append(
+        f"  main      ${d['main_usd']:>10,.2f} {pct(d['main_usd'], total)}  calls {d['calls']['main']:,}"
+    )
     out.append(
         f"  subagent  ${d['subagent_usd']:>10,.2f} {pct(d['subagent_usd'], total)}  calls {d['calls']['subagent']:,}"
     )
     gaps = d["idle_gap_rewrites"]
     gap_total = sum(g["usd"] for g in gaps.values())
-    out.append(f"\nCache rewrites after >{GAP_SECONDS}s idle gap: ${gap_total:,.2f} ({pct(gap_total, total).strip()})")
+    out.append(
+        f"\nCache rewrites after >{GAP_SECONDS}s idle gap: ${gap_total:,.2f} ({pct(gap_total, total).strip()})"
+    )
     for cause, g in sorted(gaps.items(), key=lambda kv: -kv[1]["usd"]):
         out.append(f"  {cause:<13} ${g['usd']:>9,.2f}  x{g['count']}")
     out.append(f"\nTool errors: {d['tool_errors_total']:,}")
@@ -329,10 +375,14 @@ def render(d: dict, proj: Path, since: date | None, until: date | None) -> str:
     out.append(f"\nHook denials: {d['hook_denials_total']:,}")
     for msg, n in d["top_hook_denials"]:
         out.append(f"  {n:>5}  {msg}")
-    out.append("\nTop sessions                          first             main $   sub $")
+    out.append(
+        "\nTop sessions                          first             main $   sub $"
+    )
     for s in d["top_sessions"]:
         first = (s["first"] or "")[:16].replace("T", " ")
-        out.append(f"  {s['session']:<36} {first:<16} {s['main_usd']:>8,.2f} {s['subagent_usd']:>7,.2f}")
+        out.append(
+            f"  {s['session']:<36} {first:<16} {s['main_usd']:>8,.2f} {s['subagent_usd']:>7,.2f}"
+        )
     return "\n".join(out)
 
 
@@ -345,30 +395,54 @@ def list_projects(root: Path, top: int) -> str:
         files = list(d.glob("*.jsonl")) + list(d.glob("*/subagents/*.jsonl"))
         if files:
             latest = max(f.stat().st_mtime for f in files)
-            rows.append((sum(f.stat().st_size for f in files), latest, len(files), d.name))
+            rows.append(
+                (sum(f.stat().st_size for f in files), latest, len(files), d.name)
+            )
     rows.sort(reverse=True)
-    out = [f"Projects under {root} (by transcript size)", "      MB  last used    files  project"]
+    out = [
+        f"Projects under {root} (by transcript size)",
+        "      MB  last used    files  project",
+    ]
     for size, latest, n, name in rows[:top]:
-        out.append(f"  {size / 1e6:>6.1f}  {date.fromtimestamp(latest)}  {n:>5}  {name}")
+        out.append(
+            f"  {size / 1e6:>6.1f}  {date.fromtimestamp(latest)}  {n:>5}  {name}"
+        )
     if len(rows) > top:
         out.append(f"  ... {len(rows) - top} more (raise --top)")
     return "\n".join(out)
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Claude Code token spend report for one project's transcripts.")
-    ap.add_argument("--project", help="dir name under the projects root, its absolute path, or a repo path (default: cwd)")
-    ap.add_argument("--since", type=date.fromisoformat, help="YYYY-MM-DD, inclusive (local time)")
-    ap.add_argument("--until", type=date.fromisoformat, help="YYYY-MM-DD, inclusive (local time)")
+    ap = argparse.ArgumentParser(
+        description="Claude Code token spend report for one project's transcripts."
+    )
+    ap.add_argument(
+        "--project",
+        help="dir name under the projects root, its absolute path, or a repo path (default: cwd)",
+    )
+    ap.add_argument(
+        "--since", type=date.fromisoformat, help="YYYY-MM-DD, inclusive (local time)"
+    )
+    ap.add_argument(
+        "--until", type=date.fromisoformat, help="YYYY-MM-DD, inclusive (local time)"
+    )
     ap.add_argument(
         "--rates",
         default="",
         help="USD per Mtok, e.g. in=5,cache_write=6.25,cache_write_1h=10,cache_read=0.5,out=25 (Opus list defaults)",
     )
-    ap.add_argument("--top", type=int, default=10, help="rows per top-N table (default 10)")
+    ap.add_argument(
+        "--top", type=int, default=10, help="rows per top-N table (default 10)"
+    )
     ap.add_argument("--json", action="store_true", help="machine-readable output")
-    ap.add_argument("--list", action="store_true", help="list projects by transcript size and exit")
-    ap.add_argument("--root", default=default_root(), help="transcript root (default: $CLAUDE_CONFIG_DIR/projects or ~/.claude/projects)")
+    ap.add_argument(
+        "--list", action="store_true", help="list projects by transcript size and exit"
+    )
+    ap.add_argument(
+        "--root",
+        default=default_root(),
+        help="transcript root (default: $CLAUDE_CONFIG_DIR/projects or ~/.claude/projects)",
+    )
     args = ap.parse_args(argv)
 
     root = Path(args.root).expanduser()

@@ -73,7 +73,13 @@ class SplitTest(unittest.TestCase):
         files = split_diff.split(MODIFIED + DELETED + RENAMED + BINARY + UNTRACKED)
         self.assertEqual(
             [(path, count) for path, count, _ in files],
-            [("pkg/app.py", 2), ("old.txt", 2), ("a/after.md", 0), ("img/logo.png", 0), ("new.py", 1)],
+            [
+                ("pkg/app.py", 2),
+                ("old.txt", 2),
+                ("a/after.md", 0),
+                ("img/logo.png", 0),
+                ("new.py", 1),
+            ],
         )
 
     def test_section_text_is_verbatim(self):
@@ -91,9 +97,14 @@ class SplitTest(unittest.TestCase):
             out = Path(tmp) / "files"
             result = subprocess.run(
                 [sys.executable, str(HERE / "split_diff.py"), str(diff), str(out)],
-                capture_output=True, text=True, check=True,
+                capture_output=True,
+                text=True,
+                check=True,
             )
-            self.assertEqual(json.loads(result.stdout), {"changedLines": 3, "files": 2, "filesDir": str(out)})
+            self.assertEqual(
+                json.loads(result.stdout),
+                {"changedLines": 3, "files": 2, "filesDir": str(out)},
+            )
             self.assertEqual((out / "pkg__app.py.diff").read_text(), MODIFIED)
             self.assertEqual(
                 (out / "manifest.txt").read_text(),

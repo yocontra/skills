@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tests for scripts/flatten-skills.py. Run: python3 scripts/test_flatten_skills.py"""
+
 from __future__ import annotations
 
 import json
@@ -13,7 +14,15 @@ import unittest
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 FLATTEN = REPO / "scripts" / "flatten-skills.py"
-LINT_SKILL = REPO / "plugins" / "skill-improver" / "skills" / "skill-improver" / "scripts" / "lint-skill.mjs"
+LINT_SKILL = (
+    REPO
+    / "plugins"
+    / "skill-improver"
+    / "skills"
+    / "skill-improver"
+    / "scripts"
+    / "lint-skill.mjs"
+)
 
 KNOWN_CLAUDE_REFS = {
     "/go-time",
@@ -31,7 +40,14 @@ def clean_env(home: pathlib.Path) -> dict[str, str]:
     env = {
         k: v
         for k, v in os.environ.items()
-        if k not in ("CODEX_HOME", "CLAUDE_CONFIG_DIR", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "PI_CODING_AGENT_DIR")
+        if k
+        not in (
+            "CODEX_HOME",
+            "CLAUDE_CONFIG_DIR",
+            "XDG_CONFIG_HOME",
+            "XDG_DATA_HOME",
+            "PI_CODING_AGENT_DIR",
+        )
     }
     env["HOME"] = str(home)
     return env
@@ -81,11 +97,13 @@ class FlattenSkillsTest(unittest.TestCase):
                 sk = sdir / "SKILL.md"
                 self.assertTrue(sk.is_file(), f"missing SKILL.md in {sdir}")
                 text = sk.read_text()
-                self.assertTrue(text.startswith("---\n"), f"missing frontmatter in {sk}")
+                self.assertTrue(
+                    text.startswith("---\n"), f"missing frontmatter in {sk}"
+                )
                 end = text.find("\n---", 3)
                 self.assertGreater(end, 0, f"unclosed frontmatter in {sk}")
                 fm = text[:end]
-                body = text[end + 4:]
+                body = text[end + 4 :]
                 self.assertIn(f"name: {sdir.name}", fm)
                 self.assertNotIn("\nallowed-tools:", fm)
                 self.assertNotRegex(body, r"(?m)^\$ARGUMENTS\s*$")
@@ -97,7 +115,11 @@ class FlattenSkillsTest(unittest.TestCase):
                         f"unrewritten {ref} in {sk}",
                     )
 
-            setup_fm = (skills_out / "openspec-setup" / "SKILL.md").read_text().split("\n---", 1)[0]
+            setup_fm = (
+                (skills_out / "openspec-setup" / "SKILL.md")
+                .read_text()
+                .split("\n---", 1)[0]
+            )
             self.assertNotIn("\ncategory:", setup_fm)
             self.assertNotIn("\ntags:", setup_fm)
 
@@ -136,10 +158,16 @@ class FlattenSkillsTest(unittest.TestCase):
                 home / ".gemini" / "skills",
                 home / ".claude" / "skills",
             ):
-                self.assertEqual(len(list(target_dir.iterdir())), expected_count, f"bad count in {target_dir}")
+                self.assertEqual(
+                    len(list(target_dir.iterdir())),
+                    expected_count,
+                    f"bad count in {target_dir}",
+                )
                 sample = target_dir / "openspec-setup"
                 self.assertTrue(sample.is_symlink())
-                self.assertEqual(sample.resolve(), (skills_out / "openspec-setup").resolve())
+                self.assertEqual(
+                    sample.resolve(), (skills_out / "openspec-setup").resolve()
+                )
 
             # Run lint-skill.mjs across all flattened skills (verifies frontmatter, length, links).
             lint = subprocess.run(
@@ -147,7 +175,11 @@ class FlattenSkillsTest(unittest.TestCase):
                 capture_output=True,
                 text=True,
             )
-            self.assertEqual(lint.returncode, 0, f"lint-skill.mjs failed:\n{lint.stdout}\n{lint.stderr}")
+            self.assertEqual(
+                lint.returncode,
+                0,
+                f"lint-skill.mjs failed:\n{lint.stdout}\n{lint.stderr}",
+            )
 
     def test_plugins_subset_and_uninstall(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -175,7 +207,9 @@ class FlattenSkillsTest(unittest.TestCase):
             )
 
             expected = sorted(
-                f"gh-{p.parent.name}" if not p.parent.name.startswith("gh") else p.parent.name
+                f"gh-{p.parent.name}"
+                if not p.parent.name.startswith("gh")
+                else p.parent.name
                 for p in (REPO / "plugins" / "gh" / "skills").glob("*/SKILL.md")
             ) + ["humanizer"]
             installed = sorted(p.name for p in (out / "skills").iterdir() if p.is_dir())
@@ -183,13 +217,19 @@ class FlattenSkillsTest(unittest.TestCase):
 
             codex_dir = home / ".codex" / "skills"
             agy_dir = home / ".gemini" / "config" / "skills"
-            self.assertEqual(sorted(p.name for p in codex_dir.iterdir()), sorted(expected))
-            self.assertEqual(sorted(p.name for p in agy_dir.iterdir()), sorted(expected))
+            self.assertEqual(
+                sorted(p.name for p in codex_dir.iterdir()), sorted(expected)
+            )
+            self.assertEqual(
+                sorted(p.name for p in agy_dir.iterdir()), sorted(expected)
+            )
 
             # Unrelated user skills must survive uninstall.
             custom = codex_dir / "custom-skill"
             custom.mkdir()
-            (custom / "SKILL.md").write_text("---\nname: custom-skill\ndescription: mine\n---\n")
+            (custom / "SKILL.md").write_text(
+                "---\nname: custom-skill\ndescription: mine\n---\n"
+            )
 
             subprocess.run(
                 [sys.executable, str(FLATTEN), "--out", str(out), "--uninstall"],
@@ -213,7 +253,9 @@ class FlattenSkillsTest(unittest.TestCase):
             home.mkdir()
             (proj / ".claude").mkdir(parents=True)
             (proj / ".claude" / "settings.json").write_text(
-                json.dumps({"enabledPlugins": {"security@skills": True, "other@third": True}})
+                json.dumps(
+                    {"enabledPlugins": {"security@skills": True, "other@third": True}}
+                )
             )
             env = clean_env(home)
 
@@ -261,7 +303,10 @@ class FlattenSkillsTest(unittest.TestCase):
                 capture_output=True,
                 text=True,
             )
-            self.assertFalse((skills_dir / "api-design").exists() or (skills_dir / "api-design").is_symlink())
+            self.assertFalse(
+                (skills_dir / "api-design").exists()
+                or (skills_dir / "api-design").is_symlink()
+            )
             self.assertFalse((proj / ".agents" / ".skills-cache").exists())
             self.assertTrue(sibling.is_dir())
 

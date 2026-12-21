@@ -29,7 +29,10 @@ class NormalizeTest(unittest.TestCase):
         self.assertEqual(normalize("- [ ] open task"), "open task")
 
     def test_drops_line_anchors_but_keeps_times(self) -> None:
-        self.assertEqual(normalize("see src/api.py:42 and web/app.ts:12-30"), "see src/api.py and web/app.ts")
+        self.assertEqual(
+            normalize("see src/api.py:42 and web/app.ts:12-30"),
+            "see src/api.py and web/app.ts",
+        )
         self.assertEqual(normalize("run at 10:30 UTC"), "run at 10:30 UTC")
 
     def test_collapses_whitespace(self) -> None:
@@ -62,7 +65,9 @@ class MissingLinesTest(unittest.TestCase):
     def test_line_split_across_two_change_lines_is_missing(self) -> None:
         plan = "Keep the cache TTL at five minutes\n"
         change = "Keep the cache\nTTL at five minutes\n"
-        self.assertEqual(missing_lines(plan, [change]), [(1, "Keep the cache TTL at five minutes")])
+        self.assertEqual(
+            missing_lines(plan, [change]), [(1, "Keep the cache TTL at five minutes")]
+        )
 
     def test_line_split_across_two_change_files_is_missing(self) -> None:
         plan = "Keep the cache TTL at five minutes\n"
@@ -77,13 +82,20 @@ class CliTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "change" / "specs").mkdir(parents=True)
-            (root / "change" / "design.md").write_text("Keep the cache TTL at five minutes\n")
+            (root / "change" / "design.md").write_text(
+                "Keep the cache TTL at five minutes\n"
+            )
             (root / "change" / "specs" / "spec.md").write_text("Nothing else\n")
             plan = root / "plan.md"
             plan.write_text("Keep the cache TTL at five minutes\nRejected: Redis\n")
 
             run = subprocess.run(
-                [sys.executable, str(HERE / "plan_coverage.py"), str(plan), str(root / "change")],
+                [
+                    sys.executable,
+                    str(HERE / "plan_coverage.py"),
+                    str(plan),
+                    str(root / "change"),
+                ],
                 capture_output=True,
                 text=True,
                 check=False,
@@ -93,7 +105,12 @@ class CliTest(unittest.TestCase):
 
             plan.write_text("Keep the cache TTL at five minutes\n")
             run = subprocess.run(
-                [sys.executable, str(HERE / "plan_coverage.py"), str(plan), str(root / "change")],
+                [
+                    sys.executable,
+                    str(HERE / "plan_coverage.py"),
+                    str(plan),
+                    str(root / "change"),
+                ],
                 capture_output=True,
                 text=True,
                 check=False,

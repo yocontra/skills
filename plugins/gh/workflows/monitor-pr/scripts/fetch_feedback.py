@@ -45,6 +45,7 @@ Top-level output is `{"prs": [<above>, ...]}`. PRs that errored out get a
 `"error": "..."` field instead of the three lists; the orchestrator decides
 whether to retry.
 """
+
 from __future__ import annotations
 
 import json

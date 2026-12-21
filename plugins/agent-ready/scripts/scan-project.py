@@ -100,21 +100,54 @@ import shutil
 import subprocess
 import sys
 
-EXCLUDE_DIRS = {".git", "node_modules", ".venv", "venv", "dist", "build",
-                "__pycache__", ".next", ".cache", ".pytest_cache", ".ruff_cache",
-                "target", ".mypy_cache", ".tox"}
+EXCLUDE_DIRS = {
+    ".git",
+    "node_modules",
+    ".venv",
+    "venv",
+    "dist",
+    "build",
+    "__pycache__",
+    ".next",
+    ".cache",
+    ".pytest_cache",
+    ".ruff_cache",
+    "target",
+    ".mypy_cache",
+    ".tox",
+}
 
 SERVICE_HOSTS = [
-    "amazonaws.com", "googleapis.com", "azure.com", "cloudflare.com",
-    "vercel.app", "herokuapp.com", "splunk", "sentry", "honeycomb",
-    "datadog", "pagerduty", "grafana", "confluence", "atlassian.net",
-    "jfrog.io", "ghcr.io", "gcr.io", "pkg.dev", "ecr.", "quay.io",
+    "amazonaws.com",
+    "googleapis.com",
+    "azure.com",
+    "cloudflare.com",
+    "vercel.app",
+    "herokuapp.com",
+    "splunk",
+    "sentry",
+    "honeycomb",
+    "datadog",
+    "pagerduty",
+    "grafana",
+    "confluence",
+    "atlassian.net",
+    "jfrog.io",
+    "ghcr.io",
+    "gcr.io",
+    "pkg.dev",
+    "ecr.",
+    "quay.io",
 ]
 
 # Package indexes that need no project-specific setup. Any other index a repo
 # declares is private: installs fail until the machine can reach and auth to it.
-PUBLIC_INDEX_HOSTS = {"pypi.org", "files.pythonhosted.org", "registry.npmjs.org",
-                      "registry.yarnpkg.com"}
+PUBLIC_INDEX_HOSTS = {
+    "pypi.org",
+    "files.pythonhosted.org",
+    "registry.npmjs.org",
+    "registry.yarnpkg.com",
+}
 _URL_HOST_RE = re.compile(r"https?://(?:[^@/\s]+@)?([A-Za-z0-9.-]+)")
 
 
@@ -171,11 +204,30 @@ def git_info(root):
             # Harden against untrusted-repo config: uplift may be pointed at
             # a freshly-cloned tree. Disabling fsmonitor/hooks keeps these
             # read-only commands from triggering repo-controlled code paths.
-            return subprocess.check_output(
-                ["git", "-C", str(r), "-c", "core.fsmonitor=", "-c", "core.hooksPath=/dev/null", *args],
-                env=clean_env, stderr=subprocess.DEVNULL, timeout=3
-            ).decode().strip()
-        except (subprocess.CalledProcessError, subprocess.TimeoutExpired, FileNotFoundError):
+            return (
+                subprocess.check_output(
+                    [
+                        "git",
+                        "-C",
+                        str(r),
+                        "-c",
+                        "core.fsmonitor=",
+                        "-c",
+                        "core.hooksPath=/dev/null",
+                        *args,
+                    ],
+                    env=clean_env,
+                    stderr=subprocess.DEVNULL,
+                    timeout=3,
+                )
+                .decode()
+                .strip()
+            )
+        except (
+            subprocess.CalledProcessError,
+            subprocess.TimeoutExpired,
+            FileNotFoundError,
+        ):
             return None
 
     # rev-parse walks up to the work-tree root, so a scoped subdirectory of a
@@ -212,10 +264,17 @@ def scan_ci(root):
         "travis": (r / ".travis.yml").exists(),
         "drone": (r / ".drone.yml").exists(),
     }
-    names = {"github_actions_count": "github-actions", "gitlab_ci": "gitlab-ci",
-             "circleci": "circleci", "jenkinsfile": "jenkins", "buildkite": "buildkite",
-             "azure_pipelines": "azure-pipelines", "bitbucket_pipelines": "bitbucket-pipelines",
-             "travis": "travis", "drone": "drone"}
+    names = {
+        "github_actions_count": "github-actions",
+        "gitlab_ci": "gitlab-ci",
+        "circleci": "circleci",
+        "jenkinsfile": "jenkins",
+        "buildkite": "buildkite",
+        "azure_pipelines": "azure-pipelines",
+        "bitbucket_pipelines": "bitbucket-pipelines",
+        "travis": "travis",
+        "drone": "drone",
+    }
     ci["providers"] = [names[k] for k in names if ci[k]]
     return ci
 
@@ -250,13 +309,19 @@ def scan_claude(root):
         perms["default_mode"] = p.get("defaultMode") or perms["default_mode"]
     perms["broad_allow"] = sorted(set(perms["broad_allow"]))
 
-    mcp_path = next((str(c) for c in (mcp_top, mcp_dot, mcp_agents) if c.exists()), None)
+    mcp_path = next(
+        (str(c) for c in (mcp_top, mcp_dot, mcp_agents) if c.exists()), None
+    )
     mcp_servers = []
     if mcp_path:
         try:
             # Names only: server entries can carry tokens in env or headers.
-            mcp_servers = sorted((json.loads(pathlib.Path(mcp_path).read_text())
-                                  .get("mcpServers") or {}).keys())
+            mcp_servers = sorted(
+                (
+                    json.loads(pathlib.Path(mcp_path).read_text()).get("mcpServers")
+                    or {}
+                ).keys()
+            )
         except (json.JSONDecodeError, OSError, UnicodeDecodeError, AttributeError):
             pass
 
@@ -279,8 +344,9 @@ def scan_claude(root):
     config_files = []
     config_dir = r / ".claude/config"
     if config_dir.is_dir():
-        config_files = sorted(p.name for p in config_dir.iterdir()
-                              if p.suffix in (".yaml", ".yml"))
+        config_files = sorted(
+            p.name for p in config_dir.iterdir() if p.suffix in (".yaml", ".yml")
+        )
 
     return {
         "settings_present": settings.exists(),
@@ -325,15 +391,30 @@ def scan_claude_md(root):
                 # is not mistaken for a model id. A retired/renamed id here
                 # means the doc won't work with the current model; the verify
                 # probe checks these against the claude-api skill's lists.
-                model_refs = sorted(set(re.findall(
-                    r"claude-(?:opus|sonnet|haiku|fable|mythos|instant|\d)[a-z0-9]*(?:[.\-][a-z0-9]+)*",
-                    text)))
-                return {"present": True, "path": str(p),
-                        "line_count": len(lines), "headings": headings,
-                        "model_refs": model_refs[:30]}
+                model_refs = sorted(
+                    set(
+                        re.findall(
+                            r"claude-(?:opus|sonnet|haiku|fable|mythos|instant|\d)[a-z0-9]*(?:[.\-][a-z0-9]+)*",
+                            text,
+                        )
+                    )
+                )
+                return {
+                    "present": True,
+                    "path": str(p),
+                    "line_count": len(lines),
+                    "headings": headings,
+                    "model_refs": model_refs[:30],
+                }
             except (OSError, UnicodeDecodeError):
                 pass
-    return {"present": False, "path": None, "line_count": 0, "headings": [], "model_refs": []}
+    return {
+        "present": False,
+        "path": None,
+        "line_count": 0,
+        "headings": [],
+        "model_refs": [],
+    }
 
 
 def _private_hosts(lines):
@@ -357,10 +438,15 @@ def scan_python_index(root):
     r = pathlib.Path(root)
     lines = []
     for req in sorted(r.glob("requirements*.txt")):
-        lines += [ln for ln in safe_read(req).splitlines() if ln.strip().startswith("-")]
+        lines += [
+            ln for ln in safe_read(req).splitlines() if ln.strip().startswith("-")
+        ]
     for name in ("pyproject.toml", "uv.toml", "pip.conf"):
-        lines += [ln for ln in safe_read(r / name).splitlines()
-                  if re.search(r"(?i)index|url\s*=|source", ln)]
+        lines += [
+            ln
+            for ln in safe_read(r / name).splitlines()
+            if re.search(r"(?i)index|url\s*=|source", ln)
+        ]
     return {"private_index": _private_hosts(lines)}
 
 
@@ -369,7 +455,9 @@ def scan_node_registry(root):
     r = pathlib.Path(root)
     lines = []
     for name in (".npmrc", ".yarnrc.yml", ".yarnrc"):
-        lines += [ln for ln in safe_read(r / name).splitlines() if "registry" in ln.lower()]
+        lines += [
+            ln for ln in safe_read(r / name).splitlines() if "registry" in ln.lower()
+        ]
     return {"private_registry": _private_hosts(lines)}
 
 
@@ -385,12 +473,22 @@ def scan_registries(root):
     """
     r = pathlib.Path(root)
     hosts = set()
-    files = sorted(r.glob("Dockerfile*")) + [r / n for n in
-             ("docker-compose.yml", "docker-compose.yaml", "compose.yml", "compose.yaml")]
+    files = sorted(r.glob("Dockerfile*")) + [
+        r / n
+        for n in (
+            "docker-compose.yml",
+            "docker-compose.yaml",
+            "compose.yml",
+            "compose.yaml",
+        )
+    ]
     for f in files:
         text = safe_read(f)
         for h in _FROM_RE.findall(text) + _IMAGE_RE.findall(text):
-            if ("." in h or ":" in h) and h.lower() not in ("docker.io", "index.docker.io"):
+            if ("." in h or ":" in h) and h.lower() not in (
+                "docker.io",
+                "index.docker.io",
+            ):
                 hosts.add(h.lower())
     return sorted(hosts)
 
@@ -516,14 +614,21 @@ def _grep_siblings(root, have_rg):
     cmd = _evidence_cmd(have_rg, with_filename=True)
     # Capture the full `../` chain (`../../foo`), not just the last segment,
     # so a nested file's multi-level ref resolves to the correct level.
-    for p in [r"(?:\.\./)+[a-zA-Z][a-zA-Z0-9_-]+", r"~/Projects/[a-zA-Z][a-zA-Z0-9_-]+"]:
+    for p in [
+        r"(?:\.\./)+[a-zA-Z][a-zA-Z0-9_-]+",
+        r"~/Projects/[a-zA-Z][a-zA-Z0-9_-]+",
+    ]:
         cmd.extend(["-e", p])
     cmd.append(str(rootp))
     try:
-        lines = subprocess.run(cmd, capture_output=True, text=True, timeout=60).stdout.splitlines()
+        lines = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=60
+        ).stdout.splitlines()
     except subprocess.TimeoutExpired:
-        print("scan-project: sibling grep timed out at 60s; evidence is incomplete",
-              file=sys.stderr)
+        print(
+            "scan-project: sibling grep timed out at 60s; evidence is incomplete",
+            file=sys.stderr,
+        )
         return []
 
     out = set()
@@ -559,18 +664,24 @@ def grep_evidence(root):
     if not have_rg:
         # grep -r is markedly slower than ripgrep and risks the 60s timeout on a
         # large tree; warn so a truncated evidence set is not read as "clean".
-        print("scan-project: ripgrep (rg) not found; falling back to slower grep -r",
-              file=sys.stderr)
+        print(
+            "scan-project: ripgrep (rg) not found; falling back to slower grep -r",
+            file=sys.stderr,
+        )
     cmd = _evidence_cmd(have_rg, with_filename=False)
     for p in patterns:
         cmd.extend(["-e", p])
     cmd.append(str(r))
 
     try:
-        lines = subprocess.run(cmd, capture_output=True, text=True, timeout=60).stdout.splitlines()
+        lines = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=60
+        ).stdout.splitlines()
     except subprocess.TimeoutExpired:
-        print("scan-project: evidence grep timed out at 60s; evidence counts are incomplete",
-              file=sys.stderr)
+        print(
+            "scan-project: evidence grep timed out at 60s; evidence counts are incomplete",
+            file=sys.stderr,
+        )
         lines = []
 
     host_counts = {h: 0 for h in SERVICE_HOSTS}
@@ -597,8 +708,12 @@ def _match_target(targets, candidates):
     """
     for rank in (
         lambda t, c: t == c,
-        lambda t, c: (t.startswith(c + "-") or t.startswith(c + "_")
-                      or t.endswith("-" + c) or t.endswith("_" + c)),
+        lambda t, c: (
+            t.startswith(c + "-")
+            or t.startswith(c + "_")
+            or t.endswith("-" + c)
+            or t.endswith("_" + c)
+        ),
     ):
         hits = sorted((t for t in targets for c in candidates if rank(t, c)), key=len)
         if hits:
@@ -614,11 +729,13 @@ def derive_dev_loop(root, manifests, makefile_targets):
     # Makefile targets win when present. Slots are filled in this order and a
     # matched target is consumed, so `setup-dev` lands in `setup` and never
     # leaks into `run` (which would otherwise match its `-dev` suffix).
-    target_map = {"setup": ["setup", "install", "bootstrap", "deps"],
-                  "lint": ["lint", "format", "fmt"],
-                  "test": ["test", "tests", "check"],
-                  "build": ["build", "compile", "image"],
-                  "run": ["run", "dev", "serve", "start"]}
+    target_map = {
+        "setup": ["setup", "install", "bootstrap", "deps"],
+        "lint": ["lint", "format", "fmt"],
+        "test": ["test", "tests", "check"],
+        "build": ["build", "compile", "image"],
+        "run": ["run", "dev", "serve", "start"],
+    }
     claimed = set()
     for slot, candidates in target_map.items():
         t = _match_target([x for x in makefile_targets if x not in claimed], candidates)
@@ -653,9 +770,13 @@ def derive_dev_loop(root, manifests, makefile_targets):
         loop["test"] = loop["test"] or "cargo test"
 
     if manifests["python"]["pyproject"]:
-        loop["setup"] = loop["setup"] or ("uv sync" if manifests["python"]["uv_lock"] else "pip install -e .")
+        loop["setup"] = loop["setup"] or (
+            "uv sync" if manifests["python"]["uv_lock"] else "pip install -e ."
+        )
         loop["test"] = loop["test"] or "pytest"
-        if (r / "ruff.toml").exists() or "[tool.ruff]" in safe_read(r / "pyproject.toml"):
+        if (r / "ruff.toml").exists() or "[tool.ruff]" in safe_read(
+            r / "pyproject.toml"
+        ):
             loop["lint"] = loop["lint"] or "ruff check ."
     elif manifests["python"]["requirements"]:
         loop["setup"] = loop["setup"] or "pip install -r requirements.txt"
@@ -663,27 +784,67 @@ def derive_dev_loop(root, manifests, makefile_targets):
     return loop
 
 
-ENV_TOKENS = {"dev", "develop", "development", "test", "testing", "qa", "uat",
-              "stg", "stage", "staging", "preprod", "prod", "production", "sandbox",
-              "canary", "nonprod", "perf", "int", "integration"}
+ENV_TOKENS = {
+    "dev",
+    "develop",
+    "development",
+    "test",
+    "testing",
+    "qa",
+    "uat",
+    "stg",
+    "stage",
+    "staging",
+    "preprod",
+    "prod",
+    "production",
+    "sandbox",
+    "canary",
+    "nonprod",
+    "perf",
+    "int",
+    "integration",
+}
 
 # Deploy-config files declare where a service lands per environment. Matched by
 # filename (helm values, kustomize, skaffold) or by living under a deploy-ish
 # directory. The walk prunes EXCLUDE_DIRS and caps the file set so a large repo
 # cannot blow the token/time budget.
-DEPLOY_NAME_PATS = ["values*.yaml", "values*.yml", "Chart.yaml", "kustomization.yaml",
-                    "kustomization.yml", "skaffold.yaml"]
-DEPLOY_DIRS = {"helm", "overlays", "environments", "envs", "deploy", "deployments",
-               "manifests", "k8s", "kube", "kubernetes"}
+DEPLOY_NAME_PATS = [
+    "values*.yaml",
+    "values*.yml",
+    "Chart.yaml",
+    "kustomization.yaml",
+    "kustomization.yml",
+    "skaffold.yaml",
+]
+DEPLOY_DIRS = {
+    "helm",
+    "overlays",
+    "environments",
+    "envs",
+    "deploy",
+    "deployments",
+    "manifests",
+    "k8s",
+    "kube",
+    "kubernetes",
+}
 # Leading (?<![\w-]) anchors the key so `mynamespace:` / `securityContext:` are not
 # partial-matched. `context` is intentionally excluded -- it is ubiquitous in k8s
 # manifests (securityContext, tooling context) and produces garbage clusters.
-_NS_RE = re.compile(r"(?<![\w-])(?:namespace|targetNamespace|kubeNamespace)\s*[:=]\s*[\"']?([A-Za-z0-9][\w.-]*)")
-_CLUSTER_RE = re.compile(r"(?<![\w-])(?:clusterName|kubeContext|targetCluster|clusterId|cluster)\s*[:=]\s*[\"']?([A-Za-z0-9][\w.-]*)")
+_NS_RE = re.compile(
+    r"(?<![\w-])(?:namespace|targetNamespace|kubeNamespace)\s*[:=]\s*[\"']?([A-Za-z0-9][\w.-]*)"
+)
+_CLUSTER_RE = re.compile(
+    r"(?<![\w-])(?:clusterName|kubeContext|targetCluster|clusterId|cluster)\s*[:=]\s*[\"']?([A-Za-z0-9][\w.-]*)"
+)
 # Some pipelines express the deploy target in build-command flags, not structured
 # keys: `--base-env stg`, `--publish-envs myservice-prod`. Those flag values ARE the
 # environments, so capture them directly regardless of the ENV_TOKENS vocabulary.
-_DEPLOY_ENV_FLAG_RE = re.compile(r"--(?:base|publish|run|target|deploy)[-_]?envs?[ =]+([\w.-]+)")
+_DEPLOY_ENV_FLAG_RE = re.compile(
+    r"--(?:base|publish|run|target|deploy)[-_]?envs?[ =]+([\w.-]+)"
+)
 _ENV_WORD_RE = re.compile(r"[A-Za-z]+")
 
 
@@ -704,7 +865,7 @@ def scan_deploy_topology(root):
         # An overlay directory named for an environment is topology evidence -- but
         # only under a deploy dir, so `tests/integration` is not mistaken for one.
         if in_deploy_dir:
-            environments |= (rel_parts & ENV_TOKENS)
+            environments |= rel_parts & ENV_TOKENS
         for name in filenames:
             named = any(fnmatch.fnmatch(name, p) for p in DEPLOY_NAME_PATS)
             yamlish = name.endswith((".yaml", ".yml"))
@@ -721,7 +882,9 @@ def scan_deploy_topology(root):
             if line.lstrip().startswith("#"):  # skip commented-out values
                 continue
             namespaces.update(_NS_RE.findall(line))
-            clusters.update(c for c in _CLUSTER_RE.findall(line) if c.lower() not in ENV_TOKENS)
+            clusters.update(
+                c for c in _CLUSTER_RE.findall(line) if c.lower() not in ENV_TOKENS
+            )
             environments.update(_DEPLOY_ENV_FLAG_RE.findall(line))
     for fp in candidates[60:]:  # past the read cap, still cheap filename signal
         environments |= _env_tokens_in(fp.name)
@@ -751,8 +914,10 @@ def main():
 
     result = {
         "project_root": root,
-        "host": {"os": platform.system().lower(),
-                 "shell": os.path.basename(os.environ.get("SHELL", "")) or None},
+        "host": {
+            "os": platform.system().lower(),
+            "shell": os.path.basename(os.environ.get("SHELL", "")) or None,
+        },
         "git": git_info(root),
         "claude": scan_claude(root),
         "claude_md": scan_claude_md(root),
@@ -778,7 +943,8 @@ def main():
             "editorconfig": (r / ".editorconfig").exists(),
         },
         "dev_env": {
-            "devcontainer": (r / "devcontainer.json").exists() or (r / ".devcontainer/devcontainer.json").exists(),
+            "devcontainer": (r / "devcontainer.json").exists()
+            or (r / ".devcontainer/devcontainer.json").exists(),
             "flake_nix": (r / "flake.nix").exists(),
             "shell_nix": (r / "shell.nix").exists(),
             "vscode_tasks": (r / ".vscode/tasks.json").exists(),
@@ -794,8 +960,15 @@ def main():
         "deploy_topology": scan_deploy_topology(root),
         "containers": {
             "dockerfile_count": glob_count(r, "Dockerfile*"),
-            "docker_compose": any(glob_count(r, p) > 0 for p in
-                                  ("docker-compose*.yaml", "docker-compose*.yml", "compose.yaml", "compose.yml")),
+            "docker_compose": any(
+                glob_count(r, p) > 0
+                for p in (
+                    "docker-compose*.yaml",
+                    "docker-compose*.yml",
+                    "compose.yaml",
+                    "compose.yml",
+                )
+            ),
             "procfile": (r / "Procfile").exists(),
             "registries": scan_registries(root),
         },
