@@ -183,13 +183,14 @@ make sync-openspec
 ### Linting
 
 ```bash
-make hooks        # Run all prek hooks (trailing whitespace, EOF, YAML, large files, merge conflict, private key, Vale prose lint)
+make hooks        # Run every hk commit hook on all files (whitespace, EOF, YAML, large files, merge conflict, private key, ruff, Vale, evals, cost, tests)
 ```
 
 ### Prerequisites
 
+- [mise](https://mise.jdx.dev) -- installs the pinned tools in `mise.toml` (Node, uv, `hk`, ruff, `ty`): run `mise install`
+- [`hk`](https://hk.jdx.dev) -- Git hook manager: run `hk install --mise` once per clone
 - [uv](https://docs.astral.sh/uv/) -- Python package manager (runs the Python test suites)
-- [prek](https://prek.j178.dev) -- Git hook framework (`cargo install prek`)
 
 ## Plugin structure
 

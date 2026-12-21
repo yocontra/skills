@@ -8,7 +8,8 @@ Any update to a skill or plugin must bump the version in its `plugin.json` befor
 
 Tools are pinned in `mise.toml` (`mise install`). Git hooks run through hk
 (`hk.pkl`, installed with `hk install --mise`); `make pre-commit` runs every hook
-on all files plus `check-workflows`. There is no JS linter or formatter: the old
+on all files plus `check-workflows`. Python is linted by ruff (rules in
+`pyproject.toml`); `ruff format` and `ty` only report in CI. There is no JS linter or formatter: the old
 `biome.json` was never installed or run, so it was removed.
 
 ## Evals
