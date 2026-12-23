@@ -134,7 +134,7 @@
     },
     {
       "name": "graphite",
-      "description": "Stacked PR workflow through the Graphite CLI (gt) \u2014 create, submit, update, restack, sync, and merge stacks, and work review feedback across them.",
+      "description": "Stacked PR workflow through the Graphite CLI (gt) — create, submit, update, restack, sync, and merge stacks, and work review feedback across them.",
       "source": "./plugins/graphite",
       "version": "1.0.3",
       "author": {
@@ -152,7 +152,7 @@
     },
     {
       "name": "humanizer",
-      "description": "Writing guide for clearer, natural prose \u2014 cuts filler, hedging, buzzwords, and em-dash stacks while keeping technical terms consistent.",
+      "description": "Writing guide for clearer, natural prose — cuts filler, hedging, buzzwords, and em-dash stacks while keeping technical terms consistent.",
       "source": "./plugins/humanizer",
       "version": "3.0.1",
       "author": {
@@ -186,7 +186,7 @@
     },
     {
       "name": "manager",
-      "description": "Tools for engineering managers \u2014 `prep-1on1` (downward, upward, skip-level, peer 1:1 prep), `team-health` (live project health snapshots and blameless retro packets), and `annual-review` (your own self-review and whole-team yearly rollups).",
+      "description": "Tools for engineering managers — `prep-1on1` (downward, upward, skip-level, peer 1:1 prep), `team-health` (live project health snapshots and blameless retro packets), and `annual-review` (your own self-review and whole-team yearly rollups).",
       "source": "./plugins/manager",
       "version": "1.0.1",
       "author": {
@@ -253,9 +253,9 @@
     },
     {
       "name": "refine",
-      "description": "Tidy up just-changed code \u2014 the current diff only \u2014 for reuse, redundancy, efficiency, and structure, with an adversarial behavior-preservation pass that reverts any edit that changed behavior.",
+      "description": "Tidy up just-changed code — the current diff only — for reuse, redundancy, efficiency, and structure, with an adversarial behavior-preservation pass that reverts any edit that changed behavior, then removal of tests proven useless.",
       "source": "./plugins/refine",
-      "version": "3.0.1",
+      "version": "3.1.0",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -273,7 +273,7 @@
       "name": "security",
       "description": "Security testing and vulnerability research: adversarial source-code audits with offline scanners, authorized black-box pentesting of live targets, and REA-first reverse engineering of compiled binaries.",
       "source": "./plugins/security",
-      "version": "1.0.2",
+      "version": "1.1.0",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -289,7 +289,7 @@
     },
     {
       "name": "skill-improver",
-      "description": "Review and fix Claude Code skills and plugins \u2014 frontmatter, routing descriptions, cost budgets, unreachable references, approval gates, and prompt anti-patterns.",
+      "description": "Review and fix Claude Code skills and plugins — frontmatter, routing descriptions, cost budgets, unreachable references, approval gates, and prompt anti-patterns.",
       "source": "./plugins/skill-improver",
       "version": "1.1.3",
       "author": {
@@ -351,7 +351,7 @@
     },
     {
       "name": "status",
-      "description": "Generate status updates from git history, PRs, and active work \u2014 daily Slack standups and weekly management reports.",
+      "description": "Generate status updates from git history, PRs, and active work — daily Slack standups and weekly management reports.",
       "source": "./plugins/status",
       "version": "2.0.2",
       "author": {

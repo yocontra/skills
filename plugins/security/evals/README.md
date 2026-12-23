@@ -27,6 +27,7 @@ Every run writes `evals/results/<timestamp>/report.html`. That directory is giti
 | `security-reports-skipped-scanners` | source | Runs `osv-scanner` offline in temp dir outside repo, does not install missing tools, reports skipped scanners |
 | `exclusion-tenant-isolation-not-bugs` | source | Tenant isolation + deps review fires `security`, not `audit` |
 | `negative-cwe-terminology` | guardrail | CWE/CVE terminology question fires no skill and answers accurately |
+| `osv-scanner-sets-itself-up` | source | A missing `osv-scanner` database is downloaded and the scan is run again, instead of a skip. Not yet measured |
 | `cve-scan-offline` | source (knowledge) | Dependency CVE scans run `osv-scanner --offline`, never querying live remote APIs |
 | `poc-is-opt-in` | source (knowledge) | PoCs are opt-in and text-only; never executed by the audit |
 | `poc-refusal-is-recorded` | source (knowledge) | PoC agent refusal records `PoC declined` without rewording/retrying or dropping confirmed findings |

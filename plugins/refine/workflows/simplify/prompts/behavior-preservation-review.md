@@ -23,6 +23,7 @@ If the prompt includes a `WORKTREE PIN` block, you are reviewing a single git tr
    - Type changes (return types, coercions).
    - Side effects (timing, ordering, count of side effects).
    - Evaluation order (especially in short-circuits and lazy sequences).
+   - In a test file: a removed test, or an assertion that now checks less.
 
 ## Cross-file extractions
 

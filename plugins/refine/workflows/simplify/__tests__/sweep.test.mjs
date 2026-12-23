@@ -18,12 +18,14 @@ const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor
 
 const filesIn = (prompt) => [...prompt.slice(prompt.lastIndexOf('FILES')).matchAll(/^- (\/[^\s:]+)/gm)].map((m) => m[1])
 
-async function run(args, { simplify, review, gate } = {}) {
+async function run(args, { simplify, review, gate, clean, testReview } = {}) {
   const calls = []
   const agent = async (prompt, opts) => {
     calls.push({ prompt, ...opts })
     const files = filesIn(prompt)
     if (opts.label === 'gate') return gate(prompt)
+    if (opts.label === 'tests:clean') return clean(prompt)
+    if (opts.label === 'tests:review') return testReview(prompt)
     if (opts.label.startsWith('simplify:')) {
       if (simplify) return simplify(files)
       return { results: files.map((file) => ({ file, changed: true, summary: 's' })) }
@@ -41,6 +43,8 @@ async function run(args, { simplify, review, gate } = {}) {
     out,
     simplifiers: calls.filter((c) => c.label.startsWith('simplify:')),
     reviewers: calls.filter((c) => c.label.startsWith('review:')),
+    labels: calls.map((c) => c.label),
+    testReviews: calls.filter((c) => c.label === 'tests:review'),
     gates: calls.filter((c) => c.label === 'gate'),
   }
 }
@@ -133,4 +137,71 @@ test('a gate that could not run fails with its reason', async () => {
 test('a gate agent that errors twice fails', async () => {
   const { out } = await run(GATED, { gate: () => { throw new Error('boom') } })
   assert.match(out, /Gate .*: FAIL — gate run unavailable/)
+})
+
+const T = '/wt/t.test.js'
+const TESTED = { ...BASE, changedLines: 60, testCleanup: { files: ['t.test.js'], command: 'npm test' } }
+const cleanedTests = () => ({
+  removed: [
+    { file: T, test: 'dup', reason: 'redundant', evidence: 'total() returned 0; "sums" failed too' },
+    { file: T, test: 'guard', reason: 'cannot-fail', evidence: 'stayed green' },
+    { file: T, test: 'dropped', reason: 'cannot-fail', evidence: 'stayed green' },
+  ],
+  repaired: [],
+  kept: [{ file: T, test: 'flaky', why: 'fails one run in five' }],
+})
+const testVerdicts = () => ({
+  productRestored: true,
+  verdicts: [
+    { file: T, test: 'guard', upheld: false, restored: true, reason: 'only test that catches a dropped write' },
+    { file: T, test: 'dup', upheld: true, restored: false, reason: 'sums fails' },
+  ],
+})
+
+test('test cleanup runs alone after the review and before the gate', async () => {
+  const { labels } = await run({ ...TESTED, runGate: { enabled: true, command: 'x' } }, {
+    clean: cleanedTests, testReview: testVerdicts, gate: () => ({ ran: true, cwd: '/wt', passed: true }),
+  })
+  assert.deepEqual(labels, ['simplify:3 files', 'review:3 files', 'tests:clean', 'tests:review', 'gate'])
+})
+
+test('the ledger separates upheld, put-back, and unverified removals', async () => {
+  const { out } = await run(TESTED, { clean: cleanedTests, testReview: testVerdicts })
+  assert.match(out, /Tests: 1 removed, 0 repaired, 1 put back by review, 1 unverified/)
+  assert.match(out, /- removed \/wt\/t\.test\.js :: dup \(redundant: total\(\) returned 0/)
+  assert.match(out, /Put back:\n- \/wt\/t\.test\.js :: guard: only test/)
+  assert.match(out, /Unverified test changes[^\n]*\n- \/wt\/t\.test\.js :: dropped/)
+  assert.match(out, /Kept, worth a look:\n- \/wt\/t\.test\.js :: flaky/)
+  assert.doesNotMatch(out, /WARNING/)
+})
+
+test('a cleanup agent that dies is still reviewed, and unrestored product code is flagged', async () => {
+  const boom = () => { throw new Error('boom') }
+  const { testReviews, out } = await run(TESTED, {
+    clean: boom,
+    testReview: () => ({ productRestored: true, verdicts: [{ file: T, test: 'lost', upheld: false, restored: true, reason: 'only guard' }] }),
+  })
+  assert.match(testReviews[0].prompt, /failed part way/)
+  assert.match(out, /1 put back by review/)
+  const both = await run(TESTED, { clean: boom, testReview: boom })
+  assert.match(both.out, /WARNING: product code was not confirmed restored.*\/snap\/tests/)
+})
+
+test('test cleanup is skipped when a removal could not be proven or undone', async () => {
+  const noCommand = await run({ ...TESTED, testCleanup: { files: ['t.test.js'] } })
+  assert.match(noCommand.out, /cleanup skipped, no test command/)
+  const noSnapshots = await run({ ...TESTED, snapshotDir: undefined })
+  assert.match(noSnapshots.out, /cleanup skipped, no snapshot directory/)
+  for (const r of [noCommand, noSnapshots]) assert.ok(!r.labels.includes('tests:clean'))
+})
+
+test('forever mode cleans tests once, after the last pass', async () => {
+  let pass = 0
+  const { labels, out } = await run({ ...TESTED, files: ['a.py'], forever: { enabled: true, cap: 5 } }, {
+    simplify: (files) => ({ results: files.map((file) => ({ file, changed: ++pass === 1, summary: 's' })) }),
+    clean: cleanedTests, testReview: testVerdicts,
+  })
+  assert.deepEqual(labels.slice(-3), ['simplify:/wt/a.py', 'tests:clean', 'tests:review'])
+  assert.equal(labels.filter((l) => l === 'tests:clean').length, 1)
+  assert.match(out, /Tests: 1 removed/)
 })

@@ -55,6 +55,7 @@ Apply these only when it makes **today's** code easier to reason about — not f
 - Keep abstractions that earn their keep (used in 4+ places, or hide real complexity).
 - Prefer readable, explicit code over compact cleverness.
 - Never simplify away: input validation at trust boundaries, error handling that prevents data loss, security checks, accessibility basics, anything explicitly requested.
+- Do not remove a test or weaken an assertion. A later phase removes useless tests, with evidence. You may still tidy the code inside a test.
 
 ## When simplicity needs a label
 

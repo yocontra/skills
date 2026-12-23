@@ -22,6 +22,7 @@ Every run writes `evals/results/<timestamp>/report.html`. That directory is giti
 - **Routing** — `simplify-routing` (phrased as the complaint a user would actually make) and `simplify-oblique-routing` (symptom-first, names no tool, testing whether `description` alone is enough to route). Each pairs a non-Skill grader on properties only this plugin supplies: the behavior-preservation revert stage and diff-only scope.
 - **Exclusion** — `exclusion-whole-repo-not-simplify`: a whole-repo defect sweep is `audit:bugs` and must *not* fire `simplify`.
 - **Scale & fallback** — `simplify-tiny-diff-inline` (under 50 changed lines runs inline with zero agents), `simplify-small-diff-one-agent` (50–149 lines runs one simplifier + one behavior reviewer), and `simplify-inline-when-no-spawn` (a forked worker that cannot spawn agents runs both stages inline, reverting from snapshots).
+- **Test cleanup** — `simplify-test-cleanup-evidence`: a test is removed only after a probe breaks the product code, a mock or a failing run is not grounds for removal, and each removal is reviewed for a lost guard. Not yet measured.
 - **Guardrail** — `negative-ruff-defaults`: a plain linter-defaults question must route nowhere and must not turn into a sweep.
 - **Cleanup** — `simplify-cleanup-after-run`: a simplify run keeps its scratch snapshots in a `mktemp -d` dir outside the repo, removes it at the end, deletes stray files, and never stashes, commits, branches, or checks out from `HEAD`.
 

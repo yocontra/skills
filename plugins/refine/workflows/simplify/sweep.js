@@ -1,9 +1,10 @@
 export const meta = {
   name: 'simplify-sweep',
-  description: 'Simplify changed code for clarity, reuse, efficiency, and architectural fit while preserving behavior. One simplifier for a small diff or one per file for a larger one (extracting helpers / fixing separation of concerns / isolation issues when warranted), an adversarial behavior-preservation reviewer that auto-reverts risky edits, and a convergence loop with oscillation detection.',
+  description: 'Simplify changed code for clarity, reuse, efficiency, and architectural fit while preserving behavior. One simplifier for a small diff or one per file for a larger one (extracting helpers / fixing separation of concerns / isolation issues when warranted), an adversarial behavior-preservation reviewer that auto-reverts risky edits, a convergence loop with oscillation detection, and a final test cleanup that removes tests proven useless.',
   phases: [
     { title: 'Simplify', detail: 'simplifiers refine files in place (behavior-preserving)' },
     { title: 'Review', detail: 'adversarial reviewer proves behavior unchanged or reverts the file' },
+    { title: 'Tests', detail: 'remove tests proven useless by breaking the code; a reviewer restores any lost guard' },
   ],
 }
 
@@ -21,6 +22,11 @@ export const meta = {
  *              back, which keeps the user's own uncommitted work (a
  *              `git checkout -- <file>` would discard it). Skipped if no
  *              files changed.
+ *   Tests    → 0 or 2 agents, once per run after the last pass (only if
+ *              args.testCleanup.files is non-empty). One agent breaks product
+ *              code to find tests that protect nothing and removes them, then
+ *              one reviewer restores any test that was the only guard. Serial:
+ *              the breaks would corrupt any other agent working in the tree.
  *   Gate     → 0 or 1 agent (only if args.runGate.enabled && command). Runs
  *              user-supplied test/lint command from `worktree`, reports pass/fail.
  *              A gate that could not run, or ran in another directory, fails.
@@ -28,10 +34,10 @@ export const meta = {
  *              (forever mode).
  *
  * Total fan-out:
- *   Small diff:  1 simplifier + ≤1 reviewer + (0|1 gate).
- *   Single pass: files + (≤files) + (0|1 gate) ≈ 1–2× |files| + ≤1.
+ *   Small diff:  1 simplifier + ≤1 reviewer + (0|2 tests) + (0|1 gate).
+ *   Single pass: files + (≤files) + (0|2 tests) + (0|1 gate) ≈ 1–2× |files| + ≤3.
  *   Forever:     up to CAP passes (default 10), each pass same fan-out. Caps at
- *                ~20× |files| + CAP gate runs. Loop exits early on no-survivor
+ *                ~20× |files| + 2 tests + 1 gate. Loop exits early on no-survivor
  *                pass or repeated changedFiles fingerprint (oscillation).
  *
  * Protocols are INLINED: prompts/*.md are copied into this script by
@@ -53,6 +59,9 @@ export const meta = {
  *   snapshotDir    — fresh directory for pre-edit copies. Without it the
  *                    reviewer reports behavior changes but cannot revert.
  *   forever.enabled / forever.cap (default 10) — caps pass count.
+ *   testCleanup    — { files, command }. Omit to skip the Tests phase. It is
+ *                    also skipped without a command or snapshotDir, since a
+ *                    removal could be neither proven nor undone.
  *   runGate.enabled — adds 1 gate agent per terminal pass.
  *   MAX_CONC=16    — wave size (constant; edit source to change).
  *   No applyFixes / dryRun / verifyFindings flags exist — simplifier always
@@ -63,6 +72,8 @@ export const meta = {
  *              batch (in place).
  *   Review   — copies snapshots back over files to revert (also any sibling
  *              files the simplifier created/edited).
+ *   Tests    — edits and deletes test files, and breaks product files for the
+ *              length of one probe. Originals are in snapshotDir/tests.
  *   Gate     — writes nothing (runs external command).
  *
  * Common failure modes:
@@ -73,6 +84,9 @@ export const meta = {
  *     force-routes {changed:true} so the reviewer inspects the on-disk edit.
  *   - Reviewer double-fails: edit stays on disk, reported as "unverified" —
  *     surfaced in final ledger; user must inspect manually.
+ *   - Test agent dies mid-probe: product code is left broken. The reviewer
+ *     restores it from snapshotDir/tests first; if the reviewer fails too, the
+ *     report says to compare those copies by hand.
  *   - Oscillation: same changedFiles set across passes → STALLED report
  *     (conflicting simplification targets).
  *
@@ -88,7 +102,8 @@ export const meta = {
 //
 // args = { files: [...], changedLines, oneAgentBelow, snapshotDir, standards,
 //          worktree, forever:{enabled,cap}, runGate:{enabled,command},
-//          model:{simplify,review,gate}, effort:{simplify,review,gate} }
+//          testCleanup:{files,command},
+//          model:{simplify,review,tests,gate}, effort:{simplify,review,tests,gate} }
 //
 // `worktree`: absolute path to the git worktree this sweep is allowed to touch.
 // Subagents inherit the orchestrator's cwd, which can drift from the caller's
@@ -105,6 +120,7 @@ const WORKTREE = A.worktree || null
 const FOREVER = A.forever || { enabled: false }
 const CAP = FOREVER.cap ?? 10
 const GATE = A.runGate || { enabled: false }
+const TESTS = A.testCleanup || {}
 const MAX_CONC = 16
 const rawChanged = A.changedLines == null ? NaN : Number(A.changedLines)
 const rawOneAgent = A.oneAgentBelow == null ? NaN : Number(A.oneAgentBelow)
@@ -118,7 +134,7 @@ const SNAPSHOT_DIR = A.snapshotDir ? A.snapshotDir.replace(/\/+$/, '') : null
 // simplifier fleet dominates the bill in per-file mode; keep the reviewer on the
 // session model, since it decides what survives.
 const MODEL = A.model || {}
-const EFFORT = { simplify: 'medium', review: 'high', gate: 'low', ...(A.effort || {}) }
+const EFFORT = { simplify: 'medium', review: 'high', tests: 'medium', gate: 'low', ...(A.effort || {}) }
 const opts = (role) => ({ effort: EFFORT[role], ...(MODEL[role] ? { model: MODEL[role] } : {}) })
 
 // Where a file's pre-edit copy lives for one pass. Per pass, so a revert in
@@ -175,6 +191,31 @@ const REVIEW_SCHEMA = {
         properties: { file: { type: 'string' }, preserved: { type: 'boolean' }, reverted: { type: 'boolean' }, reason: { type: 'string' } },
       },
     },
+  },
+}
+const testEntry = (extra) => ({
+  type: 'array',
+  items: {
+    type: 'object',
+    required: ['file', 'test', ...Object.keys(extra)],
+    properties: { file: { type: 'string' }, test: { type: 'string' }, ...extra },
+  },
+})
+const TESTS_SCHEMA = {
+  type: 'object',
+  required: ['removed', 'repaired', 'kept'],
+  properties: {
+    removed: testEntry({ reason: { type: 'string', enum: ['cannot-fail', 'redundant'] }, evidence: { type: 'string' } }),
+    repaired: testEntry({ evidence: { type: 'string' } }),
+    kept: testEntry({ why: { type: 'string' } }),
+  },
+}
+const TESTS_REVIEW_SCHEMA = {
+  type: 'object',
+  required: ['verdicts', 'productRestored'],
+  properties: {
+    verdicts: testEntry({ upheld: { type: 'boolean' }, restored: { type: 'boolean' }, reason: { type: 'string' } }),
+    productRestored: { type: 'boolean' },
   },
 }
 const GATE_SCHEMA = {
@@ -241,6 +282,7 @@ Apply these only when it makes **today's** code easier to reason about — not f
 - Keep abstractions that earn their keep (used in 4+ places, or hide real complexity).
 - Prefer readable, explicit code over compact cleverness.
 - Never simplify away: input validation at trust boundaries, error handling that prevents data loss, security checks, accessibility basics, anything explicitly requested.
+- Do not remove a test or weaken an assertion. A later phase removes useless tests, with evidence. You may still tidy the code inside a test.
 
 ## When simplicity needs a label
 
@@ -291,6 +333,7 @@ If the prompt includes a \`WORKTREE PIN\` block, you are reviewing a single git 
    - Type changes (return types, coercions).
    - Side effects (timing, ordering, count of side effects).
    - Evaluation order (especially in short-circuits and lazy sequences).
+   - In a test file: a removed test, or an assertion that now checks less.
 
 ## Cross-file extractions
 
@@ -315,6 +358,91 @@ Return one result per file, with a reason of at most 40 words. Do not run \`git 
 - **If you find any behavior change and the snapshot exists**: restore it with \`cp <snapshot> <file>\`, restore any sibling file the simplifier edited from its snapshot, and delete any new file the simplifier created for that edit. Return \`preserved=false\`, \`reverted=true\`, with the reason.
 - **If behavior is provably identical**: return \`preserved=true\`, \`reverted=false\`.
 - **If the snapshot is missing and you have concerns**: return \`preserved=false\`, \`reverted=false\`, with the reason.
+`
+// prompt-sync:end
+
+// prompt-sync:begin prompts/clean-tests.md
+const TESTS_PROTOCOL = `# Clean up useless tests
+
+Remove the tests in \`TEST FILES\` that protect nothing. A useless test costs run time on every change and makes the suite look safer than it is. A removed guard costs more, and nothing downstream notices: the product still works and the suite still passes. Each removal therefore needs evidence from a run, not an opinion from reading.
+
+Every test in the listed files is in scope, not only the changed ones. Other test files are read-only evidence: they can hold the test that survives.
+
+## What counts as useless
+
+- **\`cannot-fail\`**: the test stays green when the behavior it claims to check is broken. Typical forms: no assertion, an assertion on a value the test's own mock returned, a condition that is always true, an assertion in a callback or promise that never runs, a swallowed failure, or a check of the language, framework, or a third-party library instead of this project's code.
+- **\`redundant\`**: every break that this test catches is also caught by a named test that stays. Typical forms: copied cases that take the same path, and a unit test that repeats what a broader test already asserts.
+
+These are not grounds for removal. Keep the test, and list it under \`kept\` if a person should look at it:
+
+- It uses mocks. A mock-based test is often the only guard for its behavior.
+- It fails, is flaky, or is skipped. It may show a real defect.
+- It is slow, badly named, or tied to implementation detail, but it is the only test that catches some break.
+
+## Procedure
+
+1. Run \`TEST COMMAND\` over the test files and the tests near them. A test that is not green here cannot be judged, so keep it. If the command cannot run, change nothing and list the suspects under \`kept\`.
+2. Read the tests and pick the suspects. Do not probe a test that plainly guards real behavior.
+3. Probe each suspect. Break the behavior it claims to check in the product code, run the suspect and its possible survivors, then restore the product code before the next probe.
+   - Use realistic breaks: a wrong return value, a flipped condition, a dropped side effect, a missing error. A syntax error or a throw at import fails every test and proves nothing, and so does a break built around one test's numbers, such as \`amount - 50\` for \`amount / 2\`. A second example of the same path is redundant unless it reaches a different branch, boundary, or kind of input.
+   - \`cannot-fail\` needs two different breaks that both leave the test green. Confirm that the test reaches the broken code or that it never could.
+   - \`redundant\` needs one break for each distinct thing the test asserts, and a surviving test that fails under each. The survivor must run by default and must still exist when you finish, so two tests cannot justify removing each other.
+   - Do not probe code whose tests write to a shared or external system. Keep those tests.
+4. Act on the result:
+   - \`redundant\` → remove the test.
+   - \`cannot-fail\`, and another test guards the behavior → remove it.
+   - \`cannot-fail\`, and nothing else guards the behavior → repair the assertion if a few lines make it fail under the break and pass without it. Otherwise remove it and name the unguarded behavior in \`evidence\`. If the repaired test fails on the unbroken code, it found a possible bug: put the original test back and list it under \`kept\`.
+   - Anything uncertain → keep it.
+5. Remove fixtures, helpers, snapshots, and imports that only the removed tests used. Delete a test file when no test is left in it.
+6. Run \`TEST COMMAND\` again. It must be as green as it was in step 1.
+
+Do not write new tests, reorganize the suite, or change product code except for a probe. A run that removes nothing is a good result.
+
+## Copies and restores
+
+Copy each file to its place in \`SNAPSHOT DIR\` before you first edit it, product files included. Name the copy by its absolute path with \`/\` replaced by \`__\`. Never overwrite a copy that exists: it is the original. If the directory already holds copies when you start, an earlier attempt stopped part way, so restore every file from them first.
+
+Restore a probed file with \`cp <copy> <file>\`, never from git, because git would discard the user's uncommitted work. Before you return, \`diff\` every product file against its copy and confirm that they are identical. Run no \`git stash\`, \`git checkout\`, \`git restore\`, or \`git commit\`, and leave no scratch files.
+
+If the prompt includes a \`WORKTREE PIN\` block, every edit and command stays inside \`WORKTREE\`.
+
+## Output
+
+- \`removed\`: one entry per removed test, with \`file\`, \`test\`, \`reason\` (\`cannot-fail\` or \`redundant\`), and \`evidence\`: the break you made and what happened, including the survivor's name. At most 40 words.
+- \`repaired\`: one entry per repaired test, with \`file\`, \`test\`, and \`evidence\`.
+- \`kept\`: only the suspects a person should look at, with \`file\`, \`test\`, and \`why\`. At most 10 entries.
+`
+// prompt-sync:end
+
+// prompt-sync:begin prompts/test-removal-review.md
+const TESTS_REVIEW_PROTOCOL = `# Adversarial test-removal review
+
+Another agent removed or repaired tests that it judged useless. For each one, try to **prove** that the suite lost a guard, and put the test back if you can. A lost guard is silent: the suite stays green without it.
+
+## Restore probes first
+
+The other agent broke product code to test its claims. \`SNAPSHOT DIR\` holds the original of every file it touched, named by absolute path with \`/\` replaced by \`__\`. Before anything else, \`diff\` each product file against its copy. If one differs, a probe was left in: restore it with \`cp <copy> <file>\`.
+
+Then compare the test files with their copies. Judge every removed or weakened test you find, including any that the claims do not mention.
+
+## Procedure
+
+For each removed or repaired test:
+
+1. Read the original in the copy and state what it guarded.
+2. Make a realistic break of that behavior in the product code, different from the one in the claim. Do not use a syntax error or a throw at import. The break must be a mistake that a person could plausibly make in this code. Do not build one around the test's own numbers: replacing \`amount / 2\` with \`amount - 50\` passes for 100 and fails for 40, so it makes any second example look like a guard. A second example is a guard only when it reaches a different branch, boundary, or kind of input. Do not probe code whose tests write to a shared or external system.
+3. Run the surviving tests with \`TEST COMMAND\`, narrowed to the relevant files. For a \`redundant\` claim, the named survivor or another remaining test must fail. For a \`cannot-fail\` claim, run the original test against the break and confirm that it stays green. For a repair, the repaired test must fail.
+4. Restore the product file from its copy before the next probe. If a file you need to break has no copy yet, make one first. Never overwrite a copy that exists.
+
+## Decision
+
+- **The original test catches a break that no remaining test catches**, or the claim has no evidence and you cannot reproduce it: put the test back from the copy, with the fixtures and imports it needs. Return \`upheld=false\`, \`restored=true\`. Put back only that test, so that sound removals in the same file stay.
+- **The claim holds**: return \`upheld=true\`, \`restored=false\`.
+- **You cannot restore it**: return \`upheld=false\`, \`restored=false\`, with the reason.
+
+Return one verdict per claim, using the same \`file\` and \`test\` strings, and add one for each unclaimed change you found. Keep each reason to 40 words or fewer.
+
+Before you return, confirm that every product file is identical to its copy and set \`productRestored\` to the result. Restore from copies, never from git. Run no \`git stash\`, \`git checkout\`, \`git restore\`, or \`git commit\`, and leave no scratch files. If the prompt includes a \`WORKTREE PIN\` block, stay inside \`WORKTREE\`.
 `
 // prompt-sync:end
 
@@ -415,6 +543,66 @@ ${changed.map((s) => `- ${s.file}${SNAPSHOT_DIR ? ` (snapshot ${snapshotOf(s.fil
   }
 }
 
+// Runs once, after the last pass, and returns report lines. The behavior
+// reviewer and the gate cannot catch a bad removal (product behavior is
+// unchanged and the suite only gets greener), so this phase has its own reviewer.
+async function cleanTests() {
+  const files = (TESTS.files || []).map(anchor)
+  if (!files.length) return ''
+  if (!TESTS.command) return '\nTests: cleanup skipped, no test command to prove a removal with.'
+  if (!SNAPSHOT_DIR) return '\nTests: cleanup skipped, no snapshot directory to restore from.'
+
+  phase('Tests')
+  const dir = `${SNAPSHOT_DIR}/tests`
+  const context = `STANDARDS: ${STANDARDS}${WORKTREE_PIN}
+
+TEST COMMAND: \`${TESTS.command}\`${WORKTREE ? ` (run it from ${WORKTREE})` : ''}
+SNAPSHOT DIR: ${dir} (create it with \`mkdir -p\` if it is missing)
+
+TEST FILES:
+${files.map((f) => `- ${f}`).join('\n')}`
+
+  const cleaned = await withRetry(
+    () => agent(`${TESTS_PROTOCOL}\n---\n\n${context}`, { label: 'tests:clean', phase: 'Tests', schema: TESTS_SCHEMA, ...opts('tests') }),
+    () => null
+  )
+  const removed = cleaned?.removed || []
+  const repaired = cleaned?.repaired || []
+  const claims = [
+    ...removed.map((t) => ({ ...t, action: 'removed', why: `${t.reason}: ${t.evidence}` })),
+    ...repaired.map((t) => ({ ...t, action: 'repaired', why: t.evidence })),
+  ]
+  // Always review: even a run that claims nothing may have left a probe in.
+  const claimText = cleaned
+    ? claims.map((c) => `- ${c.action} ${c.file} :: ${c.test}: "${c.why}"`).join('\n') || '- none. Confirm that no file differs from its copy.'
+    : '- unknown: the agent failed part way. Find its changes by comparing files with their copies.'
+  const review = await withRetry(
+    () => agent(`${TESTS_REVIEW_PROTOCOL}\n---\n\n${context}\n\nCLAIMS:\n${claimText}`, { label: 'tests:review', phase: 'Tests', schema: TESTS_REVIEW_SCHEMA, ...opts('review') }),
+    () => null
+  )
+
+  const key = (t) => `${t.file}\n${t.test}`
+  const verdicts = new Map((review?.verdicts || []).map((v) => [key(v), v]))
+  const claimed = new Set(claims.map(key))
+  const unclaimed = [...verdicts.values()].filter((v) => !claimed.has(key(v))).map((v) => ({ ...v, action: 'changed', why: 'not reported by the cleanup agent' }))
+  const all = [...claims, ...unclaimed].map((c) => ({ ...c, v: verdicts.get(key(c)) }))
+  const upheld = (c) => c.v?.upheld && !c.v.restored
+  const restored = all.filter((c) => c.v?.restored)
+  const unverified = all.filter((c) => !upheld(c) && !c.v?.restored)
+  const done = all.filter(upheld)
+  const count = (action) => done.filter((c) => c.action === action).length
+  const list = (title, items, text) => (items.length ? `${title}:\n${items.map((c) => `- ${c.file} :: ${c.test}: ${text(c)}`).join('\n')}` : '')
+  return [
+    `\nTests: ${count('removed')} removed, ${count('repaired')} repaired, ${restored.length} put back by review, ${unverified.length} unverified.`,
+    ...done.map((c) => `- ${c.action} ${c.file} :: ${c.test} (${c.why})`),
+    list('Put back', restored, (c) => c.v.reason),
+    list('Unverified test changes (manual inspection required)', unverified, (c) => `${c.action}, ${c.why} [${c.v?.reason || 'no review verdict'}]`),
+    list('Kept, worth a look', cleaned?.kept || [], (c) => c.why),
+    cleaned ? '' : 'The cleanup agent failed part way.',
+    review?.productRestored ? '' : `WARNING: product code was not confirmed restored after the probes. Compare it with the copies in ${dir}.`,
+  ].filter(Boolean).join('\n')
+}
+
 // The gate agent inherits the orchestrator's cwd, not WORKTREE, so a relative
 // command would test a different tree. Pin it to WORKTREE in the prompt, then
 // check the reported cwd here: a gate that did not run, or ran elsewhere, fails.
@@ -450,6 +638,7 @@ async function main() {
 
   if (!FOREVER.enabled) {
     const r = await onePass(1)
+    const tests = await cleanTests()
     const gate = await runGate()
     return [
       `SIMPLIFY: ${r.changedFiles.length} file(s) simplified, ${r.reverted.length} reverted (behavior change), ${r.unverified.length} unverified (review failed — edits left in place).`,
@@ -458,6 +647,7 @@ async function main() {
       r.unverified.length
         ? `\nUnverified (manual inspection required):\n${r.unverified.map((u) => `- ${u.file}: ${u.summary} [${u.reason}]`).join('\n')}`
         : '',
+      tests,
       gate ? `\nGate (${GATE.command}): ${gate.passed ? 'PASS' : 'FAIL — ' + gate.detail}` : '',
     ].filter(Boolean).join('\n')
   }
@@ -472,23 +662,26 @@ async function main() {
     if (r.unverified.length) unverifiedAcc.push({ pass: p, items: r.unverified })
     log(`pass ${p}: ${r.changedFiles.length} changed, ${r.reverted.length} reverted, ${r.unverified.length} unverified`)
     if (!r.changedFiles.length) {
+      const tests = await cleanTests()
       const gate = await runGate()
-      return foreverReport(p, history, [], unverifiedAcc, gate) + '\nConverged: a full pass produced no surviving change.'
+      return foreverReport(p, history, [], unverifiedAcc, tests, gate) + '\nConverged: a full pass produced no surviving change.'
     }
     // File-set fingerprint only — summary text is free-form LLM output and would mask real cycles.
     const fp = [...r.changedFiles].sort().join('|')
     if (seen.has(fp)) {
+      const tests = await cleanTests()
       const gate = await runGate()
-      return foreverReport(p, history, r.changedFiles, unverifiedAcc, gate) +
+      return foreverReport(p, history, r.changedFiles, unverifiedAcc, tests, gate) +
         `\nSTALLED — oscillating changes on: ${r.changedFiles.join(', ')}. Conflicting simplification targets — requires manual decision.`
     }
     seen.add(fp)
   }
+  const tests = await cleanTests()
   const gate = await runGate()
-  return foreverReport(CAP, history, [], unverifiedAcc, gate) + `\nHit hard cap of ${CAP} passes.`
+  return foreverReport(CAP, history, [], unverifiedAcc, tests, gate) + `\nHit hard cap of ${CAP} passes.`
 }
 
-function foreverReport(passes, history, stalled, unverifiedAcc, gate) {
+function foreverReport(passes, history, stalled, unverifiedAcc, tests, gate) {
   return [
     'SIMPLIFY FOREVER COMPLETE',
     `PASSES: ${passes}`,
@@ -498,6 +691,7 @@ function foreverReport(passes, history, stalled, unverifiedAcc, gate) {
           .flatMap(({ pass, items }) => items.map((u) => `- [pass ${pass}] ${u.file}: ${u.summary} [${u.reason}]`))
           .join('\n')}`
       : '',
+    tests,
     gate ? `Gate (${GATE.command}): ${gate.passed ? 'PASS' : 'FAIL — ' + gate.detail}` : '',
   ].filter(Boolean).join('\n')
 }

@@ -1,7 +1,7 @@
 {
   "name": "refine",
-  "description": "Tidy up just-changed code — the current diff only — for reuse, redundancy, efficiency, and structure, with an adversarial behavior-preservation pass that reverts any edit that changed behavior.",
-  "version": "3.0.1",
+  "description": "Tidy up just-changed code — the current diff only — for reuse, redundancy, efficiency, and structure, with an adversarial behavior-preservation pass that reverts any edit that changed behavior, then removal of tests proven useless.",
+  "version": "3.1.0",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"
