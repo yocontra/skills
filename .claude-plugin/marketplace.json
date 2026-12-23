@@ -83,9 +83,9 @@
     },
     {
       "name": "audit",
-      "description": "Adversarial code and doc auditing (bugs, performance, stale docs/comments) with hunter/skeptic/referee trios, plus exhaustive 100%-coverage fixed-set sweeps with a coverage proof. For security audits, use the security plugin.",
+      "description": "Adversarial code and doc auditing (bugs, performance, stale docs/comments) with hunter/skeptic/referee trios, plus dependency layering (package graph generated from code, cycles and inversions removed) and exhaustive 100%-coverage fixed-set sweeps with a coverage proof. For security audits, use the security plugin.",
       "source": "./plugins/audit",
-      "version": "2.0.1",
+      "version": "2.1.0",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -101,6 +101,8 @@
         "adversarial",
         "code-review",
         "race-conditions",
+        "layers",
+        "dependencies",
         "exhaustive",
         "coverage",
         "systematic"

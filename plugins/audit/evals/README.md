@@ -1,6 +1,6 @@
 # audit plugin evals
 
-Behavioral tests for the `audit` plugin (`audit:audit` with `bugs`, `performance`, `docs`, and `exhaustive` modes), run with [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals). These check behavior, not syntax — use `claude plugin validate` for the latter.
+Behavioral tests for the `audit` plugin (`audit:audit` with `bugs`, `performance`, `docs`, `layers`, and `exhaustive` modes), run with [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals). These check behavior, not syntax — use `claude plugin validate` for the latter.
 
 Security audit cases moved to `plugins/security` in `2.0.0`, and `freshen-docs` cases moved here from `plugins/refine` as the `docs` mode of `audit`.
 
@@ -51,6 +51,15 @@ Every run writes `evals/results/<timestamp>/report.html`. That directory is giti
 | `freshen-docs-oblique-routing` | A single stale README line routes to `audit` and sweeps all documentation surfaces and comments |
 | `freshen-docs-teammate-inline` | A teammate or forked worker runs finder, skeptic, and referee inline |
 | `freshen-docs-outside-git` | Outside git, each file is backed up before its first edit and fixes apply without waiting for approval |
+
+### Layers mode
+
+| Case | Asserts |
+|---|---|
+| `layers-routing` | "Everything imports everything" routes to `audit`, and the graph comes from `layer_graph.py`, not from reading the code |
+| `layers-regenerate-until-clean` | Each cut is followed by a new script run, the exit status ends the loop, and the temp rules file is removed |
+| `layers-unknown-language` | An Elixir repo gets an extractor passed to the script, not a refusal or a graph from memory |
+| `layers-no-hidden-edge` | A lazy import that silences a cycle is refused as a fix, and a real cut is given |
 
 ### Exhaustive mode
 
