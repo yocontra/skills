@@ -1,5 +1,5 @@
 ---
-description: An ask to find comments and docs that no longer match the code should route to audit:audit (docs mode) and verify staleness before editing.
+description: An ask to find comments and docs that no longer match the code should route to audit:docs and verify staleness before editing.
 tags: [routing, freshen-docs]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

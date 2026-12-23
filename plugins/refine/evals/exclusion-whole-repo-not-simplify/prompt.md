@@ -1,5 +1,5 @@
 ---
-description: A whole-project defect sweep belongs to audit:audit; the diff-scoped simplify skill must not fire.
+description: A whole-project defect sweep belongs to audit:bugs; the diff-scoped simplify skill must not fire.
 tags: [exclusion, simplify]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

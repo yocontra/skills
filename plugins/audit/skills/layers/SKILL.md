@@ -1,6 +1,14 @@
+---
+name: layers
+description: "Untangle spaghetti dependencies by generating a package graph from the code, placing packages into layers, and cutting import cycles and upward imports until the graph is clean."
+effort: high
+---
+
+$ARGUMENTS
+
 # Layers audit
 
-This mode untangles dependencies. It generates the package graph from the code, puts every package in a layer, and removes cycles and upward imports until the script finds none. Fewer paths through the code mean fewer places where a change can surprise you, so every edit here must remove a dependency, not hide it.
+This skill untangles dependencies. It generates the package graph from the code, puts every package in a layer, and removes cycles and upward imports until the script finds none. Fewer paths through the code mean fewer places where a change can surprise you, so every edit here must remove a dependency, not hide it.
 
 The work is split so that the graph cannot be invented or go stale:
 
@@ -18,7 +26,7 @@ Never add, drop, or correct an edge by hand, in the report or in a diagram. If t
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/layer_graph.py" <repo> --limit 40
 ```
 
-If `${CLAUDE_PLUGIN_ROOT}` does not expand, use the path relative to this file: `../../../scripts/layer_graph.py`.
+If `${CLAUDE_PLUGIN_ROOT}` does not expand, use the path relative to this file: `../../scripts/layer_graph.py`.
 
 It needs Python 3.11 or later and nothing else. It reads C/C++/Objective-C, C#, Dart, Go, Java/Kotlin, JavaScript/TypeScript (also in `.vue`, `.svelte`, and `.astro` files), PHP, Python, Rust, and Swift. It leaves out tests, vendored code, and hidden directories. Exit status: 0 clean, 1 violations, 2 nothing to analyze or bad input.
 
@@ -74,7 +82,7 @@ A package may import its own layer or a lower one. Patterns are globs, `*` also 
 
 The default is to fix. When the user asks only for a report, a graph, or a plan, stop after the first graph and list the violations with the cut you recommend for each.
 
-Before the first edit, do the [fix-mode safeguards](../../../shared/agent-protocol.md#fix-mode-safeguards): find and run the project's checks, record the git baseline, and make a backup outside git. Then repeat:
+Before the first edit, do the [fix-mode safeguards](../../shared/agent-protocol.md#fix-mode-safeguards): find and run the project's checks, record the git baseline, and make a backup outside git. Then repeat:
 
 1. Take one violation. Do cycles first, because layers mean nothing inside a cycle, and start with the lightest edge.
 2. Run `--edge` and read the code at those lines. Find out why the lower package needs the higher one.

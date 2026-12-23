@@ -1,6 +1,6 @@
 # Shared audit conventions
 
-These conventions apply to the adversarial modes of `/audit:audit` (`bugs`, `performance`, and `docs`). Each mode's reference links here and controls when it differs. `exhaustive` mode is a different pipeline (partition, sweep, reconcile, verify); it uses only the spawning rules in [Agent contracts](#agent-contracts). `layers` mode is a script-driven inline loop; it uses only the [fix-mode safeguards](#fix-mode-safeguards). Security vulnerability and CVE audits are in `/security:security`.
+These conventions apply to the adversarial skills in the `audit` plugin (`/audit:bugs`, `/audit:performance`, and `/audit:docs`). Each skill links here and controls when it differs. `/audit:exhaustive` is a different pipeline (partition, sweep, reconcile, verify); it uses only the spawning rules in [Agent contracts](#agent-contracts). `/audit:layers` is a script-driven inline loop; it uses only the [fix-mode safeguards](#fix-mode-safeguards). Security vulnerability and CVE audits are in `/security:security`.
 
 ## Choose the path
 

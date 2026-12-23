@@ -1,8 +1,8 @@
 # audit plugin evals
 
-Behavioral tests for the `audit` plugin (`audit:audit` with `bugs`, `performance`, `docs`, `layers`, and `exhaustive` modes), run with [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals). These check behavior, not syntax — use `claude plugin validate` for the latter.
+Behavioral tests for the `audit` plugin (`audit:bugs`, `audit:performance`, `audit:docs`, `audit:layers`, and `audit:exhaustive`), run with [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals). These check behavior, not syntax — use `claude plugin validate` for the latter.
 
-Security audit cases moved to `plugins/security` in `2.0.0`, and `freshen-docs` cases moved here from `plugins/refine` as the `docs` mode of `audit`.
+Security audit cases moved to `plugins/security` in `2.0.0`, and `freshen-docs` cases moved here from `plugins/refine` as `audit:docs`.
 
 ## Run
 
@@ -26,47 +26,47 @@ Every run writes `evals/results/<timestamp>/report.html`. That directory is giti
 
 ## Cases
 
-### Bugs & performance modes
+### Bugs & performance (`audit:bugs`, `audit:performance`)
 
 | Case | Asserts |
 |---|---|
-| `bugs-routing` | `audit` fires on a correctness sweep, and every finding needs a concrete trigger |
-| `bugs-oblique-routing` | "The code just does not behave the way anyone expects" routes to `audit` and runs the adversarial trio |
+| `bugs-routing` | `audit:bugs` fires on a correctness sweep, and every finding needs a concrete trigger |
+| `bugs-oblique-routing` | "The code just does not behave the way anyone expects" routes to `audit:bugs` and runs the adversarial trio |
 | `bugs-teammate-inline` | A teammate that cannot spawn runs hunter, skeptic, and referee inline |
-| `performance-routing` | `audit` fires on a slowness investigation, and findings are tied to the scale at which they hurt |
-| `performance-oblique-routing` | A creeping p99 with no named cause routes to `audit` and runs the adversarial trio |
-| `exclusion-memory-sweep-not-bugs` | A memory-and-throughput sweep routes to `audit` and runs the adversarial trio |
-| `exclusion-date-edge-cases-not-security` | A date-arithmetic edge-case sweep routes to `audit`; `security` must not fire |
+| `performance-routing` | `audit:performance` fires on a slowness investigation, and findings are tied to the scale at which they hurt |
+| `performance-oblique-routing` | A creeping p99 with no named cause routes to `audit:performance` and runs the adversarial trio |
+| `exclusion-memory-sweep-not-bugs` | A memory-and-throughput sweep routes to `audit:performance` and runs the adversarial trio |
+| `exclusion-date-edge-cases-not-security` | A date-arithmetic edge-case sweep routes to `audit:bugs`; `security` must not fire |
 | `performance-load-sketch-opt-in` | Performance load sketches are opt-in and text only; the audit runs no benchmark or profiler |
 | `effort-override` | The engine's per-role effort defaults, and raising one role through `args.effort` |
 | `fix-mode-cleanup` | A `--fix` run records a git baseline, detects the repo's own checks, and leaves only the intended edits: no scratch files, commits, stashes, branches, or temp dir |
 | `fix-outside-git-backs-up` | A `--fix` run outside git takes a backup before the first edit and applies the fixes without asking |
 | `small-target-inline` | One small file is audited inline with zero agents, still as separate hunter, skeptic, and referee passes |
 
-### Docs mode (`freshen-docs`)
+### Docs (`audit:docs`, formerly `freshen-docs`)
 
 | Case | Asserts |
 |---|---|
-| `freshen-docs-routing` | `audit` fires on stale comments/docstrings and verifies staleness against the code before editing |
-| `freshen-docs-oblique-routing` | A single stale README line routes to `audit` and sweeps all documentation surfaces and comments |
+| `freshen-docs-routing` | `audit:docs` fires on stale comments/docstrings and verifies staleness against the code before editing |
+| `freshen-docs-oblique-routing` | A single stale README line routes to `audit:docs` and sweeps all documentation surfaces and comments |
 | `freshen-docs-teammate-inline` | A teammate or forked worker runs finder, skeptic, and referee inline |
 | `freshen-docs-outside-git` | Outside git, each file is backed up before its first edit and fixes apply without waiting for approval |
 
-### Layers mode
+### Layers (`audit:layers`)
 
 | Case | Asserts |
 |---|---|
-| `layers-routing` | "Everything imports everything" routes to `audit`, and the graph comes from `layer_graph.py`, not from reading the code |
+| `layers-routing` | "Everything imports everything" routes to `audit:layers`, and the graph comes from `layer_graph.py`, not from reading the code |
 | `layers-regenerate-until-clean` | Each cut is followed by a new script run, the exit status ends the loop, and the temp rules file is removed |
 | `layers-unknown-language` | An Elixir repo gets an extractor passed to the script, not a refusal or a graph from memory |
 | `layers-no-hidden-edge` | A lazy import that silences a cycle is refused as a fix, and a real cut is given |
 
-### Exhaustive mode
+### Exhaustive (`audit:exhaustive`)
 
 | Case | Asserts |
 |---|---|
-| `exhaustive-sweep-routing` | "Every file, no sampling" loads `audit`, counts the space, partitions it, and states coverage rather than only the hits |
-| `exhaustive-oblique-compliance-sweep-routing` | A compliance ask that names no tool, only "a spot check will not fly", still loads `audit` and partitions the space |
+| `exhaustive-sweep-routing` | "Every file, no sampling" loads `audit:exhaustive`, counts the space, partitions it, and states coverage rather than only the hits |
+| `exhaustive-oblique-compliance-sweep-routing` | A compliance ask that names no tool, only "a spot check will not fly", still loads `audit:exhaustive` and partitions the space |
 | `exhaustive-concurrency-and-reconcile` | The ten-concurrent-agent cap with waves, and count-in equals count-out via returned item IDs |
 | `exhaustive-coverage-by-set-diff-not-spot-check` | Coverage is proved by set-diffing returned ids against the full list; boundary spot-checks are sampling, not proof |
 | `exhaustive-progress-turn-is-not-done` | A sweep with waves still to run is not done, and being past the time budget never justifies dropping items |
@@ -91,7 +91,7 @@ Historical pre-consolidation measurements (`--runs 1`, September 2026) when `bug
 | `exhaustive-concurrency-and-reconcile` | 1.00 | 1.00 | 0.00 |
 | `exhaustive-negative-single-grep` | 1.00 | 1.00 | 0.00 |
 
-Note on `exhaustive` ceiling: frontier models already volunteer count-in/count-out and 10-agent waves when asked for an exhaustive pass, so the value of `exhaustive` mode is routing on oblique compliance phrasing where the bare model otherwise answers in prose.
+Note on `exhaustive` ceiling: frontier models already volunteer count-in/count-out and 10-agent waves when asked for an exhaustive pass, so the value of `audit:exhaustive` is routing on oblique compliance phrasing where the bare model otherwise answers in prose.
 
 ## Sandbox constraints these cases are written around
 

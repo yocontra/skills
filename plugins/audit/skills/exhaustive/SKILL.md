@@ -1,12 +1,20 @@
+---
+name: exhaustive
+description: "Sweep every item in a fixed enumerable set (files, endpoints, rows, configs) with 100% coverage and a count-in/count-out proof. No sampling. For bug, perf, docs, or security hunts use /audit:bugs, /audit:performance, /audit:docs, or /security:security."
+effort: high
+---
+
+$ARGUMENTS
+
 # Exhaustive search
 
-This mode sweeps an entire search space. Every item is checked individually, and the report proves it with count in = count out. No sampling, no shortcuts.
+This skill sweeps an entire search space. Every item is checked individually, and the report proves it with count in = count out. No sampling, no shortcuts.
 
 Start with one line: "Using exhaustive search to sweep <the search space>."
 
 **Use it when** every item in an enumerable set must be inspected (every file, endpoint, log entry, or query row) and a spot check is not acceptable.
 
-**Do not use it when** one grep or glob answers the question, a sample is enough, or the set cannot be enumerated. Do not use it to hunt for bugs, performance problems, or stale docs — use the `bugs`, `performance`, or `docs` modes of `/audit:audit` (or `/security:security` for vulnerabilities) with their adversarial pipelines.
+**Do not use it when** one grep or glob answers the question, a sample is enough, or the set cannot be enumerated. Do not use it to hunt for bugs, performance problems, or stale docs — use `/audit:bugs`, `/audit:performance`, `/audit:docs`, or `/security:security` with their adversarial pipelines.
 
 ## Phase 0: Scope and enumerate
 
@@ -56,16 +64,16 @@ If `${CLAUDE_PLUGIN_ROOT}` does not expand inside `scriptPath`, resolve it with 
 
 **Prose path** (no `Workflow` tool):
 
-1. **Partition** the list into non-overlapping groups of about 25 that cover 100% of it. Write out each partition with its item count, and confirm that the counts sum to N. [partitioning.md](partitioning.md) lists strategies (directory, alphabetical, numeric range, category, time).
-2. **Sweep.** Start one agent per partition, at most 10 at a time, in waves. Each agent gets the body of [sweep-partition.md](../../../workflows/exhaustive/prompts/sweep-partition.md), its item list inside `<dataSource:partition>` tags, the criteria, and an `elapsed Ns / budget Ns` line. It returns `processedItemIds` and `findings`. A free-form summary is not acceptable.
+1. **Partition** the list into non-overlapping groups of about 25 that cover 100% of it. Write out each partition with its item count, and confirm that the counts sum to N. [partitioning.md](references/partitioning.md) lists strategies (directory, alphabetical, numeric range, category, time).
+2. **Sweep.** Start one agent per partition, at most 10 at a time, in waves. Each agent gets the body of [sweep-partition.md](../../workflows/exhaustive/prompts/sweep-partition.md), its item list inside `<dataSource:partition>` tags, the criteria, and an `elapsed Ns / budget Ns` line. It returns `processedItemIds` and `findings`. A free-form summary is not acceptable.
 3. **Reconcile.** Take the union of the `processedItemIds` and diff it against the Phase 0 list. Re-sweep any missing ids with a targeted agent. Stop after 3 rounds, and list whatever is still missing.
-4. **Verify.** Start one verifier with [verify-findings.md](../../../workflows/exhaustive/prompts/verify-findings.md), with the merged findings inside `<dataSource:sweep-findings>` tags. Report only the `confirmed` list.
+4. **Verify.** Start one verifier with [verify-findings.md](../../workflows/exhaustive/prompts/verify-findings.md), with the merged findings inside `<dataSource:sweep-findings>` tags. Report only the `confirmed` list.
 
-A teammate or a forked worker cannot spawn agents. It runs the prose path inline, partition by partition, with the same reconcile step. The spawning rules (no `name` on `Agent`, the 20-agent session limit) are in [agent-protocol.md](../../../shared/agent-protocol.md#agent-contracts).
+A teammate or a forked worker cannot spawn agents. It runs the prose path inline, partition by partition, with the same reconcile step. The spawning rules (no `name` on `Agent`, the 20-agent session limit) are in [agent-protocol.md](../../shared/agent-protocol.md#agent-contracts).
 
 ## Report
 
-Print the report in the conversation, using the template in [partitioning.md](partitioning.md#report-template): search space, total, items checked (must equal the total), findings with their item, coverage checks, and a Completeness Declaration. Report negatives too. "Checked 200 files, 3 had issues, 197 clean" is a report. "Found 3 issues" with no coverage figure is not. Write the report to a file only if the user names a path.
+Print the report in the conversation, using the template in [partitioning.md](references/partitioning.md#report-template): search space, total, items checked (must equal the total), findings with their item, coverage checks, and a Completeness Declaration. Report negatives too. "Checked 200 files, 3 had issues, 197 clean" is a report. "Found 3 issues" with no coverage figure is not. Write the report to a file only if the user names a path.
 
 ## Exit checklist
 

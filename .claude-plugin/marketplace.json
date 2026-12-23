@@ -48,7 +48,7 @@
       "name": "api-design",
       "description": "Design or audit an API, module boundary, or codebase structure using six design lenses and real call-site ergonomics.",
       "source": "./plugins/api-design",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -85,7 +85,7 @@
       "name": "audit",
       "description": "Adversarial code and doc auditing (bugs, performance, stale docs/comments) with hunter/skeptic/referee trios, plus dependency layering (package graph generated from code, cycles and inversions removed) and exhaustive 100%-coverage fixed-set sweeps with a coverage proof. For security audits, use the security plugin.",
       "source": "./plugins/audit",
-      "version": "2.1.0",
+      "version": "3.0.0",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -255,7 +255,7 @@
       "name": "refine",
       "description": "Tidy up just-changed code \u2014 the current diff only \u2014 for reuse, redundancy, efficiency, and structure, with an adversarial behavior-preservation pass that reverts any edit that changed behavior.",
       "source": "./plugins/refine",
-      "version": "3.0.0",
+      "version": "3.0.1",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -273,7 +273,7 @@
       "name": "security",
       "description": "Security testing and vulnerability research: adversarial source-code audits with offline scanners, authorized black-box pentesting of live targets, and REA-first reverse engineering of compiled binaries.",
       "source": "./plugins/security",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -291,7 +291,7 @@
       "name": "skill-improver",
       "description": "Review and fix Claude Code skills and plugins \u2014 frontmatter, routing descriptions, cost budgets, unreachable references, approval gates, and prompt anti-patterns.",
       "source": "./plugins/skill-improver",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -373,7 +373,7 @@
       "name": "workflow",
       "description": "Ship work end to end. go-time: an approved plan or task list through parallel implementers, review, E2E matrix, PR, CI, auto-merge, and cleanup. bug-bash: mass-triage a GitHub Issues backlog, post replies, labels and closes, and fan out go-time fixers, one PR per bug. /broadcast: send a non-disruptive FYI to the other agents on this machine (every harness through pulsar, Claude sessions otherwise), grouped by repo.",
       "source": "./plugins/workflow",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"

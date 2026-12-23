@@ -223,7 +223,7 @@ Review **only** the files changed in the working tree. Enumerate the changeset w
 // prompt-sync:begin prompts/review-bug-audit.md
 const REVIEW_BUG_AUDIT_PROTOCOL = `# Bug Audit (Single-Pass)
 
-Audit the changed code for correctness bugs in a single pass. This is a lightweight check inside the workflow — for full adversarial depth (hunter / skeptic / referee), \`/audit:audit\` (\`bugs\` mode) is run separately.
+Audit the changed code for correctness bugs in a single pass. This is a lightweight check inside the workflow — for full adversarial depth (hunter / skeptic / referee), \`/audit:bugs\` is run separately.
 
 ## Scope
 
@@ -281,7 +281,7 @@ Every finding must include a **traced input → impact path**: what untrusted so
 // prompt-sync:begin prompts/review-perf-audit.md
 const REVIEW_PERF_AUDIT_PROTOCOL = `# Performance Audit (Single-Pass)
 
-Audit the changed code for real performance bottlenecks at realistic production scale, in a single pass. This is a lightweight check inside the workflow — for full adversarial depth (hunter / skeptic / referee), \`/audit:audit\` (\`performance\` mode) is run separately.
+Audit the changed code for real performance bottlenecks at realistic production scale, in a single pass. This is a lightweight check inside the workflow — for full adversarial depth (hunter / skeptic / referee), \`/audit:performance\` is run separately.
 
 ## Scope
 

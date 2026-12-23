@@ -1,5 +1,5 @@
 ---
-description: A single stale README line should route to audit:audit (docs mode) and fan out over zones with documentation surfaces covered as their own zone.
+description: A single stale README line should route to audit:docs and fan out over zones with documentation surfaces covered as their own zone.
 tags: [routing, freshen-docs]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]

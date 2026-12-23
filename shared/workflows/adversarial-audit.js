@@ -1,6 +1,6 @@
 export const meta = {
   name: 'adversarial-audit',
-  description: 'Parameterized hunter/skeptic/referee adversarial-verify pipeline shared by /audit:audit (bugs, performance, docs modes) and /security:security. Domain config + scope arrive via args.',
+  description: 'Parameterized hunter/skeptic/referee adversarial-verify pipeline shared by /audit:bugs, /audit:performance, /audit:docs, and /security:security. Domain config + scope arrive via args.',
   phases: [
     { title: 'Recon', detail: 'map the target, list files, set priorities' },
     { title: 'Hunt', detail: 'parallel hunters/finders scan each zone' },
@@ -78,8 +78,8 @@ export const meta = {
 // ---------------------------------------------------------------------------
 // adversarial-audit engine
 //
-// This is the ONE real engine. Each host workflow (/audit:audit in bugs,
-// performance, or docs mode, and /security:security) reaches it via a symlink under
+// This is the ONE real engine. Each host workflow (/audit:bugs, /audit:performance,
+// /audit:docs, and /security:security) reaches it via a symlink under
 // plugins/<name>/workflows/<workflow>/audit.js so updates stay in sync in
 // this repo. The marketplace installer dereferences each symlink into a
 // real per-plugin copy at install time, so end users get an independent
