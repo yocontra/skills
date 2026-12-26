@@ -1,8 +1,8 @@
 # skills
 
 Claude Code plugins for adversarial code audits, GitHub PR workflows, spec-driven
-planning, SRE, engineering management, on-device ML, security research, and asset
-generation. Every skill acts and then reports instead of stopping for approval,
+planning, SRE, engineering management, on-device ML, security research, game
+creation, and asset generation. Every skill acts and then reports instead of stopping for approval,
 stays inside a description and body budget, and ships with a behavioral eval suite.
 
 They work in Claude Code as plugins, and in Google Antigravity, Codex, OpenCode, pi,
@@ -24,7 +24,7 @@ harness's global skills folder. Common options:
 
 - `--yes` (`-y`): apply without prompting
 - `--client <names>`: target specific harnesses (for example `--client codex,antigravity`)
-- `--plugins <names>`: install a subset of plugins (run `npx github:yocontra/skills list` to list all 18)
+- `--plugins <names>`: install a subset of plugins (run `npx github:yocontra/skills list` to list all 20)
 - `--dry-run`: preview changes without writing files
 - `--uninstall`: remove symlinks, flattened files, and plugins installed by setup
 
@@ -163,6 +163,12 @@ it created. Plugin hooks stay Claude Code-only.
 | Plugin | Trigger | Description |
 |--------|---------|-------------|
 | [mobile-ml](plugins/mobile-ml/) | Core ML/ANE, Android NPU/GPU/CPU, GGUF/AWQ/GPTQ/ONNX | On-device mobile ML router covering Core ML/ANE, ExecuTorch/LiteRT/ORT/Gemini Nano on Android, and cross-platform quantization |
+
+### Games
+
+| Plugin | Trigger | Description |
+|--------|---------|-------------|
+| [game](plugins/game/) | `/game:create`, `/game:visuals`, `/game:gameplay`, `/game:test`, `/game:publish`, `/game:monetize` | Make a cross-platform game from idea to launch (web, Unreal, Unity, Godot): AAA visual quality, fun and feel, testing at smooth frame rates and native resolution, publishing to app stores, TV, Steam, and Xbox, and monetization with analytics. Bundles the [OpenGame](https://opengame.io/gui) game UI reference MCP server |
 
 ### Assets
 
