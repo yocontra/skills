@@ -16,6 +16,7 @@ periods, and reviews. Start every clock you can on day one, then build during th
 
 - [Phones and TV](references/phones-and-tv.md): App Store, Apple TV, Mac, Google Play, Google TV.
 - [Steam and Xbox](references/steam-and-xbox.md): PC, handhelds, and consoles.
+- [Global distribution and regional rules](references/territories.md): worldwide availability, automatic store licensing gates, and regulated markets (China, Korea, Vietnam, EU, Germany, Japan).
 - [Launch](references/launch.md): the store page, the audience, launch week, and updates.
 - [Marketing, Reels, and UA](references/marketing.md): Instagram Reels creative, ASO, `PPO`/`CPP` tests, Apple Ads, and Google App Campaigns.
 

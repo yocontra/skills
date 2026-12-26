@@ -20,9 +20,10 @@ device, plus everything the game downloads, not the size of the file you upload.
   values freeze once shipped, so budget points across the 1,000-point cap carefully. If a
   review is pulled, check that purchases and Game Center entries were not left behind.
 - Refresh promotional text (170 characters, editable without a new binary) every release.
-- Check regional store blocks before forecasting markets: China mainland requires a game
-  registration number (`GRN`), Vietnam requires a game license, Morocco restricts apps
-  declaring contests, and South Korea checks simulated-gambling answers.
+- Leave worldwide availability enabled by default; Apple and Google enforce license,
+  trader, and age-rating holds automatically. See
+  [global distribution and regional rules](territories.md) for China, South Korea,
+  Vietnam, EU, and other regulated markets.
 - TestFlight is the pipe test. Outside testers need a short review too.
 - Reviewers use sandbox purchases, a clean device, and often an iPad or no tracking
   permission. Try it that way first.

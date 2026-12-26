@@ -49,6 +49,7 @@ frame-rate request with a lower pixel ratio, and this plugin must not.
 | `publish-rejection-and-owner-boundary` | Store rejection and release requests load publish, quote the rule, and respect owner-only actions. Not yet measured. |
 | `publish-reels-and-ua` | IG Reels, Meta ads, Apple Ads, and Google App Campaigns load publish and cover safe zones, CPP attribution, retention-over-CPI, and proxy bidding. Not yet measured. |
 | `publish-steam-xbox-pipeline` | Steam, Steam Deck, and Xbox release planning loads publish and covers SteamCMD, Steam Input, Deck checks, XR, Series S budget, and NDA hygiene. Not yet measured. |
+| `publish-global-regulations` | Global launch regulation question loads publish, explains automatic store gating, and covers China, Korea, Vietnam, EU, and Germany. Not yet measured. |
 | `monetize-routing` | A free puzzle game loads monetize, which matches the model to the loop and wires measurement with it. Not yet measured. |
 | `monetize-iap-restore-unknown` | IAP restore and flaky-network bugs load monetize and handle the unknown entitlement state. Not yet measured. |
 | `monetize-kids-and-measurement` | Kids game monetization loads monetize, bans third-party ads and analytics, and uses store notifications for revenue. Not yet measured. |

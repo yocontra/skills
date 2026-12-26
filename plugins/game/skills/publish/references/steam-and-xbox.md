@@ -49,6 +49,8 @@
 
 PlayStation and Nintendo work the same way: apply, sign an NDA, get kits, certify. Allow
 months, and consider a publisher or porting studio if the team has not done it before.
+For regional ratings (such as Germany on Steam) and territorial licensing holds, see
+[global distribution and regional rules](territories.md).
 
 ## Web
 
