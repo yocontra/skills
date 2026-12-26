@@ -21,12 +21,13 @@ lists the settings that quietly lower it.
 - Put the rules under fast tests with no renderer, with a fixed seed and a stepped clock.
 - Drive the real build with real inputs. Start, play, win, lose, retry, quit, and resume,
   and assert on game state as well as on pictures. A menu drawn off screen passes a unit
-  test.
+  test. In Unreal, [the low-spec fork](../create/references/unreal.md) lets an agent play and
+  capture with a light editor.
 - Let bots play thousands of runs: a random one finds crashes and dead ends, a greedy one
   finds the dominant strategy, a careful one shows whether the game can be finished. Use
   the spread to see balance; do not tune to the bot.
 - Break the session as life does: a call, sleep, lost network, a pulled controller, a full
-  disk, a changed clock, an update over an old save. Saves survive all of it.
+  disk, a changed clock, an update over an old save. Saves survive all of it, and pause stops every timer.
 - Play the whole game through by script at least once per release, from first launch to the
   end, on the release build. Listen to it as well: sounds go missing when a build is packed.
 - On mobile, fail a build over 800 MB, counting its downloads. Measure touch targets on a

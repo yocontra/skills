@@ -111,6 +111,12 @@ foldables are in [phones and foldables](../visuals/references/mobile.md).
 - Respect the mute switch and other apps' audio. Give shake, flash, haptics, music, and
   effects their own controls, and never make any of them the only signal.
 
+## Systems
+
+For movement, fights, rewards, retry and saves, co-op, and hints, see
+[systems that hold up](references/systems.md). Read it when you build one of these, or when
+play breaks at an edge.
+
 Tune with live values and change one at a time. Keep motion independent of frame rate, or
 the feel will change on every machine.
 

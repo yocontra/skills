@@ -28,6 +28,7 @@ visuals
 ├── what is on the glass
 │   ├── HUD and menus         references/ui.md
 │   └── phones and foldables  references/mobile.md
+├── made in Blender           references/blender.md, with its own tree
 └── what can help             ../../shared/tools.md
 ```
 
@@ -39,6 +40,7 @@ visuals
 - [Set pieces](references/set-pieces.md): boss moments, trailers, shot direction, a world that reacts.
 - [Game UI](references/ui.md): HUD and menus, with the OpenGame reference database.
 - [Phones, tablets, and foldables](references/mobile.md): bigger targets, the 800 MB limit, iPhone Duo hinge states.
+- [Blender for agents](references/blender.md): scripting, modeling, export to the engine, specialist files.
 - [Tools](../../shared/tools.md): editors, generators, and asset libraries.
 
 One known fault needs one branch and one fix. A whole scene, or "make it AAA", gets the

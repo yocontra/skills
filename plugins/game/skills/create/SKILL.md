@@ -38,7 +38,8 @@ fix it.
   console need full controller support. Design for the hardest input you will ship.
 - **Engine.** Choose by target platforms, the look, and what the team knows. Check that
   each store you want has a real export path, consoles above all. For an existing game,
-  keep its engine.
+  keep its engine. For Unreal, use [the low-spec fork](references/unreal.md): agents can
+  drive it, and it runs on cheap phones.
 - **One core, thin edges.** Keep rules and content apart from rendering, input, storage,
   purchases, and platform services, so that each port is a thin layer. Deterministic rules
   with a seed also give you replays, bots, and balance runs.

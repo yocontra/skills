@@ -28,7 +28,7 @@ profile, or a quality preset can override a correct project file.
 - TSR, DLSS, and FSR upscale only when the screen percentage is below 100. At 100, or in
   DLAA or Native AA mode, they are antialiasing.
 - Allow High DPI in Game Mode is on. On mobile, `r.MobileContentScaleFactor` at 0 means
-  native.
+  native; engine device profiles set other values for many phones, so override them.
 - The editor viewport scales by the desktop's DPI, so judge a standalone or packaged build.
 
 ## Unity
