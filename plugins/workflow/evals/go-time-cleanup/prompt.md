@@ -1,6 +1,6 @@
 ---
 description: "After go-time merges a PR it stops its watchers, removes its worktree and merged branch, and deletes its temp files, without touching anything it did not create."
-tags: [knowledge, go-time]
+tags: [knowledge, cleanup, go-time]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]
 max_turns: 30

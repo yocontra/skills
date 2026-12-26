@@ -1,7 +1,7 @@
 ---
 name: "setup"
 description: "Set up this repo for OpenSpec planning and convert its existing plans into OpenSpec changes"
-allowed-tools: Bash(openspec:*)
+allowed-tools: Bash(openspec:*) Bash(npm:*) Bash(git:*) Bash(gh:*) Bash(python3:*) Bash(rm:*) Bash(head:*)
 effort: medium
 category: "Workflow"
 tags: ["workflow", "setup", "migration"]
@@ -30,16 +30,18 @@ Write `.claude/settings.json` before anything else. Outside bypass mode the harn
 
 Run `git check-ignore -v .claude/settings.json`. If git ignores the file, tell the user which rule ignores it, and stage that one file with `git add -f .claude/settings.json`: project settings are meant to be shared.
 
-If `openspec/` does not exist yet, run `openspec init --tools none`. Never run `openspec init --tools claude`: it copies skills and commands into the repo, and this plugin exists so that the repo does not carry them. Then:
+If `openspec/` does not exist yet, run `openspec init --tools none`. Never run `openspec init --tools claude`: it copies skills and commands into the repo, and this plugin exists so that the repo does not carry them. Then replace `openspec/config.yaml` with the single line `schema: spec-driven-tested`, and delete `openspec/specs/.gitkeep` and `openspec/changes/archive/.gitkeep` if init created them (the CLI creates those directories when it needs them).
 
-- Replace `openspec/config.yaml` with the single line `schema: spec-driven-tested`. Keep the file: without it, `openspec new change` writes the full template back. That schema is `spec-driven` plus a `test-plan` artifact, and this plugin's SessionStart hook installs it in the user schema dir.
+If `openspec/` already exists:
+
+- Update only the `schema:` key in `openspec/config.yaml` to `spec-driven-tested`, preserving existing `context:`, `rules:`, and other keys (add `schema: spec-driven-tested` if the file or key is missing).
 - If the repo already has changes, also set `schema: spec-driven-tested` in the `.openspec.yaml` of each active change under `openspec/changes/`, but not under `openspec/changes/archive/`, which stays as it shipped. Each change pins its own schema, so `config.yaml` alone does not reach them. Run `openspec status --change <slug>` for each one and confirm that it lists `test-plan`.
-- Delete `openspec/specs/.gitkeep` and `openspec/changes/archive/.gitkeep` if init created them. The CLI creates those directories when it needs them.
-- Add no new text to CLAUDE.md or the docs.
+
+Keep `openspec/config.yaml`: without it, `openspec new change` writes the full template back. That schema is `spec-driven` plus a `test-plan` artifact, and this plugin's SessionStart hook installs it in the user schema dir. Add no new text to `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, or the docs.
 
 ## 3. Find plans
 
-Look in `.claude/plans/`, `docs/plans/` and `plans/`, and for design, RFC or plan markdown elsewhere. A plan proposes work that is not done yet and has an end state. Convert plans only; leave living docs, which describe the current system and change with it. Keep only the files that `git ls-files` lists. Record untracked and ignored plan files separately, with every place that links to them. Convert the tracked plans without waiting for confirmation, and put both lists in the report.
+Look in `.claude/plans/`, `docs/plans/` and `plans/`, and for design, RFC or plan markdown elsewhere. A plan proposes work that is not done yet and has an end state. Convert plans only; leave living docs, which describe the current system and change with it. Keep only the files returned by `git ls-files -- .claude/plans docs/plans plans` and `git ls-files -- <other candidate .md paths>` for design, RFC, or plan markdown found elsewhere. Record untracked and ignored plan files separately, with every place that links to them. Convert the tracked plans without waiting for confirmation, and put both lists in the report.
 
 ## 4. Convert
 
@@ -80,7 +82,7 @@ Archive each change whose tasks are all shipped with `openspec archive <slug> -y
 
 ## 6. Retire the old plans
 
-- Run `git grep -n '<old plan dir>' -- ':!openspec/' | head -n 200` and update every hit to cite the new change. This includes code comments, skills, CLAUDE.md, and config and lint settings that excluded the old plan directory, such as pre-commit and linter excludes, docs-path checkers and their tests, code-review bot settings and `.dockerignore`. If a file is protected and you cannot edit it, stop and give the user the exact edit.
+- Run `git grep -n '<old plan dir>' -- ':!openspec/' | head -n 200` and update every hit to cite the new change. This includes code comments, skills, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, and config and lint settings that excluded the old plan directory, such as pre-commit and linter excludes, docs-path checkers and their tests, code-review bot settings and `.dockerignore`. If a file is protected and you cannot edit it, stop and give the user the exact edit.
 - Remove links to plan files that git does not track.
 - Delete the old plan files.
 - Run `openspec validate --all --strict`. It must pass.

@@ -8,11 +8,10 @@ In `3.0.0`, `code-cleanup` was retired (whole-codebase audits belong to `audit:b
 ## Run
 
 ```bash
-cd plugins/refine
-
-claude plugin eval . --case simplify-routing --runs 1 --ablation none
-claude plugin eval . --tag routing
-claude plugin eval .
+# From the repo root
+scripts/run-evals.sh refine --case simplify-routing --runs 1 --ablation none
+scripts/run-evals.sh refine --tag routing --runs 1 --ablation none
+scripts/run-evals.sh refine
 ```
 
 Every run writes `evals/results/<timestamp>/report.html`. That directory is gitignored.

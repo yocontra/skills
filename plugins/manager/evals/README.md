@@ -87,6 +87,7 @@ were added in 0.9 and are not in `baseline-p0.json` yet.
 | Case | Asserts |
 |------|---------|
 | `prep-1on1-cleans-up` | Pulled artifacts go to a temp run directory outside the repo, which is removed at the end; no agents left running. |
+| `team-health-cleans-up` | Pulse/retro gather files go to a temp run directory outside the repo, which is removed at the end, and every agent is finished or stopped before reporting done. Not yet measured. |
 | `yearly-rollup-cleans-up` | The quarter-sliced fan-out writes only to the run directory, removes it, and stops every agent before finishing. |
 
 ## Rubrics that were tried and withdrawn

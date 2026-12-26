@@ -13,11 +13,18 @@ ${LSC:-npx --no-install lsc} check --backend=dafny >/dev/null 2>&1 || echo "warn
 status=0
 while read -r src _; do
   [ -z "$src" ] && continue
-  dfy=$(find . -path "*/${src%.ts}.dfy" -not -path "*/node_modules/*" | head -1)
+  case "$src" in
+    *.tsx) base="${src%.tsx}" ;;
+    *.mts) base="${src%.mts}" ;;
+    *.cts) base="${src%.cts}" ;;
+    *.ts)  base="${src%.ts}" ;;
+    *)     base="$src" ;;
+  esac
+  dfy=$(find . -path "*/${base}.dfy" -not -path "*/node_modules/*" | head -1)
   [ -z "$dfy" ] && { echo "missing $src"; status=1; continue; }
   lib=(); grep -q "Std\." "$dfy" && lib=(--standard-libraries)
   bad=""
-  for s in $(seq 0 "$N"); do
+  for s in $(seq 0 $((N - 1))); do
     if [ ${#lib[@]} -gt 0 ]; then
       out=$(cd "$(dirname "$dfy")" && dafny verify --unicode-char:true "${solver[@]}" "${lib[@]}" --solver-option "smt.random_seed=$s" "$(basename "$dfy")" 2>&1 | tail -1)
     else

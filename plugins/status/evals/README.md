@@ -49,8 +49,10 @@ The cases added since have not been run yet.
 ### Cleanup
 
 - `standup-cleans-up` — intermediate files go to a `mktemp -d` run directory outside the repo, which
-  is removed at the end, and every agent the run started is finished or stopped. A `file_exists`
-  grader checks no `standup.md` lands in the working directory.
+  is removed at the end, and every agent the run started is finished or stopped.
+- `weekly-cleans-up` — intermediate gather files go to a `mktemp -d` run directory outside the repo,
+  which is removed at the end, every gather/analyze/critic/compile agent or workflow completes or is
+  stopped, and no scratch files stay in the repo. Not yet measured.
 
 ## Rubrics that were tried and withdrawn
 
@@ -73,7 +75,7 @@ The cases added since have not been run yet.
 
 A run gets a throwaway HOME and an empty working directory with only this plugin loaded. `Bash`,
 `Write`, `Edit` and `Agent` are deliberately not granted — `Agent` especially, since a skill that
-fans out would really spawn the agents and turn one case into a dozen runs. Each case sets the
+fans out would spawn the agents and turn one case into a dozen runs. Each case sets the
 standard `append_system_prompt`, so what is under test is the process the response describes, not
 the commands it manages to run.
 

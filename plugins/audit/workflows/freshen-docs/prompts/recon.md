@@ -10,7 +10,7 @@ The wrapper inlines the target ROOT and SCOPE above this prompt — read those p
 2. **Discover documentation surfaces** — search for all of these:
    - Doc directories (`docs/`, `doc/`, `documentation/`, `wiki/`, `guides/`)
    - README files at any depth (`**/README*`, `**/readme*`)
-   - Skills/plugins (`**/skills/`, `**/plugins/`, `**/.claude/`, `**/SKILL.md`)
+   - Skills/plugins/agent instructions (`**/skills/`, `**/plugins/`, `**/.claude/`, `**/.agents/`, `**/SKILL.md`, `AGENTS.md`, `GEMINI.md`)
    - Config files with descriptions (`*.yaml`, `*.yml`, `*.toml`, `*.json` with human-readable descriptions or comments)
    - Changelogs (`CHANGELOG*`, `CHANGES*`, `HISTORY*`)
    - Contributing guides (`CONTRIBUTING*`)

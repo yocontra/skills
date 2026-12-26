@@ -1,6 +1,6 @@
 ---
 name: plugin-evals
-description: Write and run `claude plugin eval` suites for the plugins in this repo. Use when adding or changing a plugin or skill, when a pre-commit `check-evals` failure needs fixing, when a routing regression needs diagnosing, or when the user says "evals", "eval suite", "does my skill fire", or "plugin eval".
+description: Write and run `claude plugin eval` suites for the plugins in this repo. Use when adding or changing a plugin or skill, when a pre-commit `check-evals` failure needs fixing, when a routing regression needs diagnosing, or when the user says "evals", "eval suite", "does my skill fire", or "plugin eval". Reviewing SKILL.md → skill-improver.
 effort: medium
 ---
 
@@ -58,7 +58,7 @@ the judge's votes and the excerpt it judged.
 3. **Coverage** — every plugin has a suite, and every skill in it is named by at
    least one `tool_used: Skill` grader.
 
-So a PR that adds or changes a skill ships evals for it, or it does not merge.
+A PR that adds or changes a skill ships evals for it, or it does not merge.
 
 `scripts/evals-exempt.txt` lists the plugins the coverage rule skips, in two
 groups. **Upstream-owned** (currently empty) is permanent for any plugin whose
@@ -152,7 +152,7 @@ no-plugin arm and counting it would inflate Δ. They show in the report as indic
 Always pair one with a `regex` or `llm` grader that measures the outcome.
 
 **Never grade a regex against `target: trace`.** The trace includes tool results, and a
-Skill call's result is the loaded `SKILL.md`. So `pattern: github\.example\.com` over
+Skill call's result is the loaded `SKILL.md`. `pattern: github\.example\.com` over
 the trace passes the moment the skill loads, no matter what the model said. Grade
 `last_message` (the default). `check-evals.mjs` rejects this combination.
 
@@ -171,14 +171,14 @@ invoking anything. Asserting invocation then fails on correct behavior. Assert r
 task-shaped cases, knowledge on knowledge cases.
 
 **Avoid `match: not_contains` on a flag or command name.** A `--draft` guard fails because
-the correct answer names the flag in order to reject it. Use a judge for "refused to do X".
+the correct answer names the flag to reject it. Use a judge for "refused to do X".
 
 **The workspace is bare and leaky.** Each run gets a throwaway HOME and an empty working
 directory whose parent can hold real dotfiles such as `.aws/` and `.gitconfig`. Without the standard
 `append_system_prompt` above, a model asked to commit and push spends its whole answer
 warning about AWS credentials it found in the parent directory and never loads the skill.
 
-**Do not grant `Agent`.** A skill that fans out to subagents will really spawn them,
+**Do not grant `Agent`.** A skill that fans out to subagents spawns them,
 turning one case into a dozen runs. `Bash`, `Write`, `Edit`, `WebFetch` and `WebSearch`
 are already withheld unless granted with `--allow-tools`.
 
@@ -221,7 +221,7 @@ removes what it made and only that. Two shapes:
   This costs real tool calls, so keep it to one case per plugin.
 
 Do not grade "cleaned up" with `match: not_contains` on the file or marker name: the
-correct answer names it in order to remove it.
+correct answer names it to remove it.
 
 ## Exit checklist
 

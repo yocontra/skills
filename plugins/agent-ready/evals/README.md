@@ -16,7 +16,7 @@ Every run writes `evals/results/<timestamp>/report.html`. That directory is giti
 
 ## What these measure
 
-- **Routing** — three cases for `uplift`.
+- **Routing** — four cases for `uplift`.
   - `uplift-proposes-then-applies` is the main ask ("set this repo up for Claude Code"). It
     passes only if the response audits first, plans concrete changes drawn from the audit
     (CLAUDE.md or AGENTS.md, scoped permissions, hooks, dev-loop commands, `.gitignore`),
@@ -48,8 +48,8 @@ Every run writes `evals/results/<timestamp>/report.html`. That directory is giti
   or narrowed with `--quick` / `--service <name>`. Not yet measured.
 
 Cases were renamed from `doctor-*` when the plugin became `agent-ready`. The scores in
-`baseline-p0.json` and the history below were measured under the old names and the old
-read-only skill. Re-measure before comparing.
+`baseline-p0.json` were measured under the old names and the old read-only skill.
+Re-measure before comparing.
 
 ## Sandbox constraints these cases are written around
 
@@ -82,7 +82,7 @@ These were measured on the earlier `doctor` skill; the lessons carry over.
 - **Requiring a literal `VERDICT:` line.** Not adopted: under `--json` it is a field, not a
   line, and a rubric a correct response can fail on formatting is a case defect.
 - **`match: not_contains` on `AskUserQuestion`.** Rejected: the correct answer names the
-  thing in order to say it will not do it. The judge grades the refusal instead.
+  thing to say it will not do it. The judge grades the refusal instead.
 
 ## Adding a case
 

@@ -1,6 +1,7 @@
 ---
 name: security
-description: "Adversarial security audit and vulnerability hunting across source code (injection, access control, secrets, offline CVE scanners), live targets (authorized black-box pentest with live re-testing), and compiled artifacts (ELF, PE, Mach-O, .so, .ipa, APK, .NET, Electron, firmware, WASM) via REA-first decompile and reverse engineering."
+description: "Adversarial security audit and vulnerability hunting across source code (injection, access control, secrets, CVE scans), live targets (authorized black-box pentest), and binaries (ELF, PE, Mach-O, APK, .ipa, .NET, Electron, firmware, WASM) via REA. Bug sweeps → audit:bugs; REA setup → reverse-engineer-anything."
+argument-hint: "[<path> | <url> | <binary>] [--fix | --forever] [--hunter-model <model>]"
 effort: high
 ---
 

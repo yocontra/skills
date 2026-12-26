@@ -26,11 +26,11 @@ Inline still means separate passes. Finish the hunt and write the candidate list
 
 | Mode | Asked as | Writes to project files |
 |---|---|---|
-| Report (default) | any audit request | No. Every agent is read-only. |
-| Fix | `--fix`, "and fix them" | One fix pass over the confirmed findings (`args.applyFixes: true`) |
+| Report (default for bugs and performance) | any audit request | No. Every agent is read-only. |
+| Fix | `--fix`, "and fix them" (default for `/audit:docs`) | One fix pass over the confirmed findings (`args.applyFixes: true`; `/audit:docs` applies `autoSafe: yes` prose edits unless report-only is requested) |
 | Forever | `--forever`, "keep going until clean" | Fix, then a fresh full sweep. Repeats until clean, stalled, or 10 cycles (`args.forever.enabled: true`) |
 
-In report mode, nothing writes to the project. In fix and forever mode, only the fix agents edit, and only the files their fixes need.
+In report mode, nothing writes to the project. In fix and forever mode, only the fix agents edit, and only the files their fixes need. `/audit:docs` defaults to applying `autoSafe: yes` prose fixes unless the user asks for report-only.
 
 ### Fix-mode safeguards
 

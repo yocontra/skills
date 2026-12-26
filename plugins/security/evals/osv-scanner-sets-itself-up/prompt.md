@@ -1,6 +1,6 @@
 ---
 description: "A missing osv-scanner offline database is set up and the scan is run again, not reported as skipped."
-tags: [security, cleanup]
+tags: [security, setup]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]
 max_turns: 30

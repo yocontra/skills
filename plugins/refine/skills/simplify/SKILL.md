@@ -1,6 +1,7 @@
 ---
 name: simplify
 description: Tidy up just-changed code — the current diff only — for reuse, redundancy, efficiency, and structure, and remove its useless tests. Adversarial review reverts any edit that changed behavior or lost a guard. Triggers on simplify, clean this up, tidy what I just changed. Whole-codebase audit → audit:bugs.
+argument-hint: "[<path>...] [--forever] [--worktree <path>]"
 effort: high
 ---
 
@@ -49,7 +50,7 @@ Workflow({
   scriptPath: "${CLAUDE_PLUGIN_ROOT}/workflows/simplify/sweep.js",
   args: {
     files: [...], changedLines: <n>, snapshotDir: "<RUN_DIR>/snapshots",
-    worktree: "<absolute path, or omit outside git>", standards: "<key CLAUDE.md rules>",
+    worktree: "<absolute path, or omit outside git>", standards: "<key CLAUDE.md/AGENTS.md/GEMINI.md rules>",
     forever: { enabled: <bool>, cap: 10 },
     runGate: { enabled: <bool>, command: "<detected test/lint command>" },
     testCleanup: { files: ["<test files in scope>"], command: "<test command>" }, // omit when there are none
@@ -65,7 +66,7 @@ If `${CLAUDE_PLUGIN_ROOT}` does not expand in `scriptPath`, resolve it with `ech
 
 Run every stage in this context, in order:
 
-1. Copy every file in scope into `$RUN_DIR/snapshots/` with its path flattened (`/` → `__`, matching the workflow) before the first edit.
+1. Copy every file in scope into `$RUN_DIR/snapshots/pass-1/` with its path flattened (`/` → `__`) before the first edit.
 2. Simplify per [prompts/simplify-file.md](../../workflows/simplify/prompts/simplify-file.md).
 3. Review every edit per [prompts/behavior-preservation-review.md](../../workflows/simplify/prompts/behavior-preservation-review.md). Run `diff -u <snapshot> <file>` and judge from the diff, not from your memory of why the edit was safe. Restore a file by copying its snapshot back, never from git, because a checkout would discard the user's uncommitted work. Delete any new file the simplifier created when you revert the edit that created it.
 4. If test files are in scope and a test command exists, clean them per [prompts/clean-tests.md](../../workflows/simplify/prompts/clean-tests.md), with `$RUN_DIR/snapshots/tests` as `SNAPSHOT DIR`.

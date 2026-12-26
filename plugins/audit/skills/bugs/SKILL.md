@@ -1,6 +1,7 @@
 ---
 name: bugs
 description: "Audit code for unknown bugs — logic errors, race conditions, edge cases — in one file, a module, or a whole codebase via adversarial hunter, skeptic, and referee passes. For correctness sweeps, not one known bug; security audits use /security:security."
+argument-hint: "[<paths>] [--fix | --forever]"
 effort: high
 ---
 

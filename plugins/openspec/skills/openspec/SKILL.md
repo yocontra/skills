@@ -3,7 +3,7 @@ name: openspec
 effort: medium
 description: "OpenSpec spec-driven change workflow — propose a change, explore ideas before or during an OpenSpec change, apply tasks, update artifacts, sync delta specs, or archive completed changes. Use only for OpenSpec changes, specs, or /openspec: commands (not generic coding or non-OpenSpec brainstorming)."
 argument-hint: "[propose | explore | apply | update | sync | archive] [change-name]"
-allowed-tools: Bash(openspec:*)
+allowed-tools: Bash(openspec:*) Bash(mkdir:*) Bash(mv:*)
 license: MIT
 compatibility: Requires openspec CLI.
 ---

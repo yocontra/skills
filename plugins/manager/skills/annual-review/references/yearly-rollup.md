@@ -2,6 +2,16 @@
 
 Synthesize a year of team artifacts into themes rather than writing a sales pitch, project dump, or per-person evaluation.
 
+## Gather commands (Step 2)
+
+Run bounded `--limit`/`--json` queries per quarter (`$Q_START..$Q_END`), write `<dataSource:{name}>`-wrapped files to `$RUN_DIR/<agent>.json`, and return only the path. Split any quarter returning 1000 results by month.
+
+| Agent | Bounded commands |
+|-------|------------------|
+| `merged-prs` | `gh search prs --author "$LOGIN" --merged --merged-at "$Q_START..$Q_END" --json number,title,url,repository,closedAt,labels --limit 1000` (run across member×quarter with `xargs -P 8`; pre-summarize by repo/month) |
+| `closed-issues` | `gh search issues --repo "$REPO" --state closed --closed "$Q_START..$Q_END" --json number,title,labels,assignees,closedAt,url --limit 500`; fetch milestones 6 at a time with `xargs -P 6 -I{} gh issue view {} --json url,milestone` |
+| `incidents` | `gh search issues --repo "$REPO" --label "$INCIDENT_LABEL" --created "$Q_START..$Q_END" --json number,title,state,labels,createdAt,closedAt,url --limit 200` (repeat for `outage`/`postmortem` labels, or query the named incident tool) |
+
 ## Synthesis rules
 
 - **Theme threshold:** a theme spans **≥ 4 weeks**, **≥ 5 related artifacts** (PRs, issues, incidents, status entries), and typically **≥ 2 contributors**. Cluster by title keywords, repo/component, cross-referenced artifacts, milestones/projects/labels, inflection points, cross-cutting work, and recurring status highlights.

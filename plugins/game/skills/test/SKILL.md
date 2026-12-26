@@ -1,6 +1,6 @@
 ---
 name: test
-description: Test a web, Unreal, Unity, or Godot game before players do — automated play, balance bots, device and input matrix, playtests, frame rate, stutter, and native DPI. Fixes lag without lowering resolution. Use for "test my game", "my game lags", "low fps", "blurry on retina", "is it ready to ship?".
+description: Test a web, Unreal, Unity, or Godot game before players do — automated play, balance bots, device and input matrix, playtests, frame rate, stutter, and native DPI. Fixes lag without lowering resolution. Use for "test my game", "my game lags", "low fps", "blurry on retina", or ship-readiness tests (for lifecycle stage, use create).
 argument-hint: "[game, build, or symptom]"
 effort: high
 ---
@@ -22,7 +22,10 @@ lists the settings that quietly lower it.
 - Drive the real build with real inputs. Start, play, win, lose, retry, quit, and resume,
   and assert on game state as well as on pictures. A menu drawn off screen passes a unit
   test. In Unreal, [the low-spec fork](../create/references/unreal.md) lets an agent play and
-  capture with a light editor.
+  capture with a light editor. For web games, drive the running build in Playwright and
+  expose a deterministic seek or step hook (such as `?t=<seconds>` with no unseeded
+  randomness or wall-clock timers, plus optional clay or wireframe debug passes) so tests
+  capture repeatable frames.
 - Let bots play thousands of runs: a random one finds crashes and dead ends, a greedy one
   finds the dominant strategy, a careful one shows whether the game can be finished. Use
   the spread to see balance; do not tune to the bot.

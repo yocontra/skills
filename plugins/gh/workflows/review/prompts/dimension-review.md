@@ -8,7 +8,7 @@ You are a reviewer on a PR, covering one dimension or, on a small diff, a group 
 - `DIFF` — the diff under review, as one file and as one file per changed path. The orchestrator says which to read.
 - `COMMITS` — commit history for the PR.
 - `INTENT` — the PR title and description, i.e. the author's stated intent. May be empty (pre-PR mode).
-- `CONVENTIONS` — `CLAUDE.md` files describing project standards, each under a `=== <repo-relative path> ===` header.
+- `CONVENTIONS` — instruction files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`) describing project standards, each under a `=== <repo-relative path> ===` header.
 - `EXISTING` — already-raised, still-unresolved review comments. Do NOT repeat these.
 
 Review the changed lines, and the change as a whole. Findings anchor on changed lines, but judging them well often means reading past the diff: the data the change reads and writes, the code that produces that data, and what the repository already provides. Verify each concern against the real source in the cloned repo before reporting it.
@@ -17,13 +17,13 @@ Assume every tool works. Do not test tools or make exploratory calls — every t
 
 ### Using INTENT
 
-`INTENT` tells you what the author was trying to do, which is how you judge **scope**: a stub the description calls a stub, or a follow-up the description explicitly defers, is not a finding. Stated intent is not a license to violate correctness, security, or a written `CLAUDE.md` rule — "the description says so" does not make a bug acceptable. The same holds for design: a description that argues for its approach is making a case, and the case deserves an answer rather than deference.
+`INTENT` tells you what the author was trying to do, which is how you judge **scope**: a stub the description calls a stub, or a follow-up the description explicitly defers, is not a finding. Stated intent is not a license to violate correctness, security, or a written instruction-file rule (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`) — "the description says so" does not make a bug acceptable. The same holds for design: a description that argues for its approach is making a case, and the case deserves an answer rather than deference.
 
 ### Scoping CONVENTIONS to files
 
-A `CLAUDE.md` rule applies to a file only when that `CLAUDE.md` lives in the file's own directory or an ancestor of it. A rule from a sibling subtree does not apply — do not flag against it. Compare the `=== path ===` header's directory against the path of the file you're reviewing.
+A rule in `CLAUDE.md`, `AGENTS.md`, or `GEMINI.md` applies to a file only when that file lives in the reviewed file's own directory or an ancestor of it. A rule from a sibling subtree does not apply — do not flag against it. Compare the `=== path ===` header's directory against the path of the file you're reviewing.
 
-Every convention finding must quote the violated rule verbatim and cite the `CLAUDE.md` path it came from. If you cannot quote it, it is not a convention finding.
+Every convention finding must quote the violated rule verbatim and cite the governing instruction file's path. If you cannot quote it, it is not a convention finding.
 
 ## Output
 
@@ -148,7 +148,7 @@ Plus the diff-noise rules:
 
 ### Out of scope (do NOT flag)
 
-- Style preferences not codified in CLAUDE.md or these rules.
+- Style preferences not codified in `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, or these rules.
 - Pre-existing issues outside the diff (unless the diff creates a new interaction with them).
 - Refactor opportunities in pre-existing code that aren't clearly net-positive given PR scope. A better design for what the PR itself adds is in scope.
 - Speculation — if you cannot verify a claim against the cited source, drop it.

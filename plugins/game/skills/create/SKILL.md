@@ -36,10 +36,19 @@ fix it.
 - **Platforms and input.** Pick the launch platforms now. TV needs a remote or controller
   and text that reads from a sofa; phones need one thumb and short sessions; PC and
   console need full controller support. Design for the hardest input you will ship.
+- **Output mode.** Decide up front whether the work is real-time (for example, 60 fps on
+  target hardware) or an offline render (a trailer or key art). The two use different
+  pipelines and budgets.
 - **Engine.** Choose by target platforms, the look, and what the team knows. Check that
   each store you want has a real export path, consoles above all. For an existing game,
   keep its engine. For Unreal, use [the low-spec fork](references/unreal.md): agents can
-  drive it, and it runs on cheap phones.
+  drive it, and it runs on cheap phones. Start with a minimal proven stack from
+  [tools](../../shared/tools.md) (for example, a renderer, real physics such as Rapier,
+  an editor MCP bridge, and Playwright for web) rather than hand-rolling physics or
+  installing a sprawling toolchain.
+- **Factual assets.** Keep real logos, copy, brand hex colors, and measured dimensions
+  separate from creative choices. Read facts from reference files and list missing ones
+  rather than inventing stand-in brand assets.
 - **One core, thin edges.** Keep rules and content apart from rendering, input, storage,
   purchases, and platform services, so that each port is a thin layer. Deterministic rules
   with a seed also give you replays, bots, and balance runs.

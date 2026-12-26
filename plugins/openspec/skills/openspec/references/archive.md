@@ -181,7 +181,7 @@ In both branches, never create the root as a side effect: do not run `openspec i
 - On incomplete artifacts or tasks, stop and report what is incomplete unless the request explicitly says to archive anyway
 - Preserve .openspec.yaml when moving to archive (it moves with the directory)
 - Show clear summary of what happened
-- If sync is requested, run the [sync.md](sync.md) (`/openspec:sync`) workflow inline (agent-driven)
+- When delta specs need syncing (unless skipped by the request), run the [sync.md](sync.md) (`/openspec:sync`) workflow inline (agent-driven)
 - Never archive while a spec sync is still in flight — run the sync inline and verify the main specs before moving `changeRoot`
 - If delta specs exist, always run the sync assessment, sync when needed unless skipped by the request, and include the combined summary in the report
 - Apply relevant runtime context and report conflicts; operation guidance remains advisory

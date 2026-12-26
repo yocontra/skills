@@ -138,7 +138,8 @@ Queued ticks are a separate hazard: if the agent was busy, several identical pro
 **Record clean results locally.** A review with zero findings submits nothing, so GitHub holds no record of it and the PR reappears on every subsequent sweep — a full fan-out re-derives "nothing wrong" forever. Keep a durable ledger keyed by PR *and* full head SHA, and skip on a hit:
 
 ```bash
-LEDGER=~/.claude/review-clean-ledger.json   # outside /tmp so it survives reboots
+LEDGER="${XDG_STATE_HOME:-$HOME/.local/state}/gh-review/clean-ledger.json"   # outside /tmp so it survives reboots
+mkdir -p "$(dirname "$LEDGER")"
 ```
 
 Key it on the **full 40-char SHA**, not an abbreviation. Keying the write on `sha[:8]` while the lookup builds the full SHA fails silently — the ledger simply never matches, and the only symptom is the PR coming back.

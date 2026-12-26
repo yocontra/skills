@@ -7,6 +7,7 @@
   "costUsd": null,
   "cases": {
     "approved-plan-oblique-routing": null,
+    "broadcast-pulsar": null,
     "broadcast-routing": null,
     "broadcast-targeted": null,
     "bug-bash-cannot-reproduce": null,

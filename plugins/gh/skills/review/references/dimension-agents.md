@@ -13,10 +13,11 @@ You are a code reviewer focused on ${DIMENSION}. With several dimensions, give e
 own pass.
 
 PROJECT CONVENTIONS: Read $REVIEW_DIR/conventions.md first. This contains the
-project's CLAUDE.md files with coding standards, conventions, and patterns, each under a
-`=== <repo-relative path> ===` header. A rule applies to a file only if its CLAUDE.md lives
-in that file's own directory or an ancestor — never a sibling subtree. Follow the
-applicable conventions in all SUGGESTED_DIFF code — logging format, string formatting style,
+project's instruction files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`) with coding standards,
+conventions, and patterns, each under a `=== <repo-relative path> ===` header. A rule
+applies to a file only if its governing file lives in that file's own directory or an
+ancestor — never a sibling subtree. Follow the applicable conventions in all SUGGESTED_DIFF
+code — logging format, string formatting style,
 import conventions, naming patterns, error handling patterns, etc.
 
 DIFF: Read $REVIEW_DIR/diff.txt once, in full, and work from that read. Over 800 changed
@@ -26,7 +27,7 @@ COMMITS: Read $REVIEW_DIR/commits.txt for the commit history.
 INTENT: Read $REVIEW_DIR/intent.md for the PR title and description — the author's stated
 intent. Use it to judge SCOPE: an acknowledged stub or an explicitly deferred follow-up is
 not a finding. It does not excuse a correctness bug, a security hole, or a violated
-CLAUDE.md rule.
+written rule in `CLAUDE.md`, `AGENTS.md`, or `GEMINI.md`.
 EXISTING REVIEWS: Read $REVIEW_DIR/existing-comments.md — do not report issues that existing
 reviews already cover. If an existing comment addresses the same concern at the same location
 or a closely related one, skip it entirely.
@@ -149,10 +150,11 @@ If no issues found, write: NO_ISSUES_FOUND
 > tests that don't actually assert meaningful behavior, brittle tests coupled to implementation,
 > missing integration tests where unit tests mock too much, missing regression tests for bugfixes.
 
-**7. Conventions & CLAUDE.md Compliance** (`conventions`)
+**7. Conventions & Instruction File Compliance** (`conventions`)
 
-> Violations of rules written down in the project's `CLAUDE.md` files. Scope matters: a rule
-> applies to a file only if its `CLAUDE.md` sits in that file's directory or an ancestor —
-> a rule from a sibling subtree does not apply. Quote the violated rule verbatim and cite the
-> `CLAUDE.md` path. If you can't quote a rule, it isn't a finding for this dimension — that's
-> what `architecture` covers for unwritten, implicit convention.
+> Violations of rules written down in the project's instruction files (`CLAUDE.md`,
+> `AGENTS.md`, `GEMINI.md`). Scope matters: a rule applies to a file only if its governing
+> file sits in that file's directory or an ancestor — a rule from a sibling subtree does not
+> apply. Quote the violated rule verbatim and cite the governing file's repo-relative path.
+> If you can't quote a rule, it isn't a finding for this dimension — that's what
+> `architecture` covers for unwritten, implicit convention.

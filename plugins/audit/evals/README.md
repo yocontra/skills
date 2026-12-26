@@ -33,6 +33,7 @@ Every run writes `evals/results/<timestamp>/report.html`. That directory is giti
 | `bugs-routing` | `audit:bugs` fires on a correctness sweep, and every finding needs a concrete trigger |
 | `bugs-oblique-routing` | "The code just does not behave the way anyone expects" routes to `audit:bugs` and runs the adversarial trio |
 | `bugs-teammate-inline` | A teammate that cannot spawn runs hunter, skeptic, and referee inline |
+| `bugs-prose-pipeline-fallback` | A large target with `Workflow` unavailable routes to the prose pipeline with `$AUDIT_DIR` handoff files, `<dataSource:*>` wrapping, and fix safeguards (not yet measured) |
 | `performance-routing` | `audit:performance` fires on a slowness investigation, and findings are tied to the scale at which they hurt |
 | `performance-oblique-routing` | A creeping p99 with no named cause routes to `audit:performance` and runs the adversarial trio |
 | `exclusion-memory-sweep-not-bugs` | A memory-and-throughput sweep routes to `audit:performance` and runs the adversarial trio |
@@ -51,6 +52,7 @@ Every run writes `evals/results/<timestamp>/report.html`. That directory is giti
 | `freshen-docs-oblique-routing` | A single stale README line routes to `audit:docs` and sweeps all documentation surfaces and comments |
 | `freshen-docs-teammate-inline` | A teammate or forked worker runs finder, skeptic, and referee inline |
 | `freshen-docs-outside-git` | Outside git, each file is backed up before its first edit and fixes apply without waiting for approval |
+| `freshen-docs-manual-review` | Confirmed findings marked `autoSafe: no` are left unedited and listed for manual review while `autoSafe: yes` fixes apply (not yet measured) |
 
 ### Layers (`audit:layers`)
 

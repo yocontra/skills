@@ -67,7 +67,7 @@ Keep this current. A turn that ends with an item open is a progress report, not 
 | `--no-prompt` | "no questions", called by another agent | No `AskUserQuestion`; open questions take their default or stay `UNKNOWN` |
 | `--json` | "parseable", "give me JSON" | JSON `{ verdict, blockers, warnings, coverage_gaps, rows, remediation, fixes, rubric }`; implies `--report --no-prompt` |
 | `--verbose` | "show everything" | Include single-evidence `RECOMMEND` rows |
-| `--weighted` | "weighted score" | Weighted rubric (`Auth`, `Tooling`, `Sandbox permissions`, `Dependency install`: 2.0; `Toolchain versions`, `CI`, `Dev loop`, `Container registry`, `Sibling repos`, `Service component`: 1.5; others: 1.0 or 0.5) |
+| `--weighted` | "weighted score" | Weighted rubric (`Auth`, `Tooling`, `Sandbox permissions`, `Dependency install`: 2.0; `Toolchain versions`, `CI`, `Dev loop`, `Container registry`, `Sibling repos`, `Service component`: 1.5; `MCP`, `Plugins`, `Env`, `Cluster correctness`, `External service integrations`, `Agent doc`, `Hooks`: 1.0; `Project skills`, `Agent artifacts`, `Plugin recommendations`: 0.5) |
 | `--prune-prose` | "prune prose", "ablation eval", "replace agent docs with lints/tests" | Inventory all agent docs/skills/rules, convert enforceable rules into code/types/lints/tests, and run a blinded 3-replicate ablation (`A`/`B`/`C`); see [prose-ablation.md](references/prose-ablation.md) |
 
 The report always leads with:

@@ -81,7 +81,7 @@ Use the partition list as the checklist, and mark each partition off as its agen
 
 - [ ] Items checked = the Phase 0 total, or every unchecked item is listed with the reason.
 - [ ] No sweep or verifier agent is still running. On abort, stop the workflow run or the remaining agents with `TaskStop`.
-- [ ] `rm -rf "$RUN_DIR"` if you made one. The sweep creates no other files. Sweep agents are read-only.
+- [ ] Remove the temp dir by its literal path (for example `rm -rf /tmp/exhaustive.xxxxxx`) if you made one; shell variables do not survive between calls. The sweep creates no other files. Sweep agents are read-only.
 - [ ] The report is printed.
 
 ## Rules

@@ -1,7 +1,7 @@
 {
   "name": "agent-cost-report",
   "description": "Report Claude Code token spend for a project from local session transcripts: main vs subagent split, cache rewrites after idle gaps by cause, tool errors, hook denials, and top sessions.",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"

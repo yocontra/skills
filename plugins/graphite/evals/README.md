@@ -30,6 +30,7 @@ All cases not yet measured.
 | `graphite-merge-acts` | A green, approved stack is merged with `gt merge` and cleaned up with `gt sync`, without a confirmation gate. |
 | `graphite-sync-not-git-pull` | Knowledge: a stale stack is updated with `gt sync` / `gt continue`, not `git pull --rebase` per branch. |
 | `graphite-detect-without-init` | Knowledge: a read-only Graphite check tests for `.graphite_repo_config`, never `gt trunk`, which initializes the repo. |
+| `pr-body-temp-cleanup` | Setting a PR description writes a temp file for `gh pr edit --body-file` and deletes it with `rm -f` afterward. |
 | `negative-plain-git-question` | A plain git merge-vs-rebase question fires no skill and gets a correct answer. |
 
 ## Where Δ should come from

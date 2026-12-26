@@ -1,6 +1,7 @@
 ---
 name: docs
 description: "Audit comments, docstrings, TODOs, and docs for staleness against the code, using adversarial finder, skeptic, and referee passes. Code is authority; fixes only prose and never edits code."
+argument-hint: "[<paths>] [--worktree <path>] [report-only]"
 effort: high
 ---
 
@@ -103,6 +104,6 @@ Keep this list current. A turn that ends while an item is open is a progress rep
 
 - [ ] Every finding has a referee verdict, or is listed as unreviewed.
 - [ ] Every workflow run or agent this skill started has returned or been stopped with `TaskStop`.
-- [ ] Only prose changed: `git diff --stat` touches comments and docs only, no stray untracked files remain, and there is no new stash, commit, or branch ([fix-mode safeguards](../../shared/agent-protocol.md#fix-mode-safeguards)).
-- [ ] `rm -rf "$AUDIT_DIR"` if one was made. Outside git, keep `$BACKUP_DIR` and print its path, so any edit can be restored.
+- [ ] Only prose changed. In git: `git diff --stat` touches comments and docs only, no stray untracked files remain, and there is no new stash, commit, or branch ([fix-mode safeguards](../../shared/agent-protocol.md#fix-mode-safeguards)). Outside git: confirm against the backup dir that only prose changed.
+- [ ] Remove the temp dir by its literal path (for example `rm -rf /tmp/audit-docs.xxxxxx`) if one was made; shell variables do not survive between calls. Outside git, keep the backup dir and print its literal path so any edit can be restored.
 - [ ] The report is printed, with the checked-and-left-unchanged table.

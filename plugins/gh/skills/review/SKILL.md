@@ -220,7 +220,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/split_diff.py \
 # Commit history (wrapped in <dataSource:git> tags before passing to subagents)
 {
   echo "<dataSource:git>"
-  git log origin/$BASE..HEAD --oneline | sed -E 's/<(\/?)dataSource:/\&lt;\1dataSource:/Ig'
+  git log -n 50 origin/$BASE..HEAD --oneline | sed -E 's/<(\/?)dataSource:/\&lt;\1dataSource:/Ig'
   echo "</dataSource:git>"
 } > $REVIEW_DIR/commits.txt
 

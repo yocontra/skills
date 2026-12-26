@@ -25,15 +25,16 @@ is not a deliberate choice, then report.
   dir, or plugin dir to review.
 - Read the nearest `.claude-plugin/plugin.json`, and list the skill's `references/` and
   `scripts/` so you know what ships.
-- Find the house rules. If the repo root has a `CLAUDE.md` or `AGENTS.md` with skill
+- Find the house rules. If the repo root has a `CLAUDE.md`, `AGENTS.md`, or `GEMINI.md` with skill
   rules, or `scripts/check-cost.mjs` / `scripts/check-evals.mjs`, those override the
   defaults here (budgets, required frontmatter, eval layout). Otherwise use the defaults.
 
 ## 2. Mechanical checks
 
 Run the bundled linter first (when reviewing files on disk); it prints derived findings
-only (if `${CLAUDE_PLUGIN_ROOT}` does not expand, resolve it with `echo` first; if `node`
-is unavailable, apply the same checks manually in Step 3):
+only (if `${CLAUDE_PLUGIN_ROOT}` is unset, locate `scripts/lint-skill.mjs` relative to this
+skill directory or via glob; if `node` is unavailable, apply the same checks manually in
+Step 3):
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/skills/skill-improver/scripts/lint-skill.mjs" <path> [--desc-max 350] [--body-max 500]

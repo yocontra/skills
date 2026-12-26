@@ -1,6 +1,7 @@
 ---
 name: agent-cost-report
 description: Agent cost and token spend report for Claude Code sessions from local transcripts. Use for why sessions are expensive, Claude Code session cost, cache rewrites after idle gaps, subagent spend share, top tool errors or hook denials. Not for API pricing or usage-field questions.
+argument-hint: "[--project=<path>] [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--list] [--top N] [--json]"
 effort: low
 ---
 

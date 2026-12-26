@@ -1,11 +1,18 @@
 # Tools worth knowing
 
-Check what the project and this session already have before you install anything. Use a
-tool when it is the shortest route to the result; none of these is required. Read its
-current README for setup.
+Check what the project and this session already have before you install anything. Start
+with only the 2–3 tools the game needs (for example, a renderer, physics, and an editor
+bridge) instead of installing the whole table. Use a tool when it is the shortest route to
+the result; none of these is required. Read its current README for setup.
 
 | Need | Tool | Good to know |
 |---|---|---|
+| Browser 3D worlds and web games | [three.js](https://github.com/mrdoob/three.js) | 60 fps WebGL/WebGPU scenes in JavaScript |
+| 3D scenes and HUDs in React | [React Three Fiber](https://github.com/pmndrs/react-three-fiber) and [Drei](https://github.com/pmndrs/drei) | Cameras, skyboxes, controls, and HUD helpers |
+| WebGL/WebGPU 3D browser engines | [PlayCanvas](https://github.com/playcanvas/engine) and [Babylon.js](https://github.com/BabylonJS/Babylon.js) | Full PBR rendering and audio pipelines |
+| Rust 2D/3D engine | [Bevy](https://github.com/bevyengine/bevy) | Data-driven ECS architecture |
+| Drive the Godot editor | [godot-mcp](https://github.com/Coding-Solo/godot-mcp) | Projects, scenes, and node debugging from an agent |
+| Fast 2D/3D physics | [Rapier](https://github.com/dimforge/rapier) | Rust/WASM vehicles, ragdolls, deterministic collisions |
 | Drive the Unity editor | [unity-mcp](https://github.com/CoplayDev/unity-mcp) | Scenes, assets, scripts, play mode |
 | Unreal itself | [Unreal 5.9 low-spec fork](https://github.com/call-me-sensei-app/unreal-engine) | The default for Unreal games: agent editor, cheap phones, test tools. See [the Unreal page](../skills/create/references/unreal.md) |
 | Drive the Unreal editor | [EngineWire](https://github.com/ChiR24/Unreal_mcp) | Levels, Blueprints, materials, effects |
@@ -20,6 +27,11 @@ current README for setup.
 | Node-based materials | [Material Maker](https://github.com/RodZill4/material-maker) | Also paints on models |
 | Scanned materials, skies, props | [Poly Haven](https://polyhaven.com) | Large library, ready to use |
 | Image to 3D | [TRELLIS.2](https://github.com/microsoft/TRELLIS.2) | Needs a 24 GB NVIDIA GPU |
+| Text or image to 3D | [Hunyuan3D-2](https://github.com/Tencent-Hunyuan/Hunyuan3D-2) | Textured characters and props |
+| Post-processing for `three.js` | [pmndrs/postprocessing](https://github.com/pmndrs/postprocessing) | Selective bloom, ambient occlusion, filmic tone mapping |
+| GPU particles for `three.js` | [three.quarks](https://github.com/Alchemist0823/three.quarks) | Explosions, sparks, and trails |
+| Web Audio synthesis | [Tone.js](https://github.com/Tonejs/Tone.js) | Code-generated soundtracks, engine audio, adaptive music |
+| Browser playtest and capture | [Playwright](https://github.com/microsoft/playwright) | Headless web-game input and deterministic frame capture |
 | Automatic rigging | [UniRig](https://github.com/VAST-AI-Research/UniRig) | Needs CUDA |
 | Text to motion | [HY-Motion](https://github.com/Tencent-Hunyuan/HY-Motion-1.0) | About 24 GB of GPU memory; short clips work best |
 | Rig repair, contact, and joint checks | [conceptual-smooth-rigging](https://github.com/gokayfem/conceptual-smooth-rigging) | Blender scripts that measure slip, twist, volume, and snaps |

@@ -1,6 +1,6 @@
 ---
 name: gameplay
-description: Design, tune, or judge how a game plays, in any engine — core loop, replay pull, touch controls, game feel, satisfying sound and haptics, camera, combat, difficulty, onboarding, pacing. Use for "is this fun?", "why is my game boring?", "it feels floaty", "hits have no impact", "make it addictive", or a new game idea.
+description: Design, tune, or judge how a game plays, in any engine — core loop, replay pull, touch controls, game feel, sound and haptics, camera, combat, difficulty, onboarding, pacing. Use for "is this fun?", "why is my game boring?", "it feels floaty", "hits have no impact", "make it addictive". Full game plan goes to create.
 argument-hint: "[game, mechanic, or question]"
 effort: high
 ---
@@ -97,15 +97,22 @@ foldables are in [phones and foldables](../visuals/references/mobile.md).
   thousandth time: short, soft at the edges, slightly varied in pitch and sample.
 - Let sound carry progress. A rising pitch over a streak, a chord that resolves on the
   win, and layers that join the music as tension grows all make success audible.
+- Layer impacts with a low body (under 80 Hz) plus a short high click peaking on or one
+  frame after visual contact, never before. Trim leading silence (often 80–120 ms) from
+  stock clips.
 - Line up the transient, the visual contact, and the haptic peak. A few tens of
   milliseconds apart reads as mush. Preload short sounds and prepare the haptic engine.
+  When you cannot hear the build directly, export a spectrogram image to check onset
+  alignment against contact frames.
 - Haptics are a language. Give each meaning its own texture (tick, thud, buzz, swell), use
   them sparingly, and stay silent when nothing happened. Design for the hardware: phone
   actuators, controller rumble, and trigger motors feel nothing alike, and a TV remote has
   none.
-- Mix so that threats and feedback cut through, duck the music for the big moments, and
-  let silence work. Limit how many copies of a sound can play at once, muffle what is
-  behind a wall, and match the platform's loudness target.
+- Mix so that threats and feedback cut through, duck the music 8–10 dB on major hits with
+  a short recovery (~0.2 s) through one shared room reverb, and let silence work. For
+  seamless audio loops, render three cycles and slice the middle so reverb tails wrap
+  cleanly. Limit how many copies of a sound can play at once, muffle what is behind a
+  wall, and match the platform's loudness target.
 - Send every cue through one table that maps an event to its sound, haptic, and priority, so
   that a small tick never masks a warning or a win.
 - Respect the mute switch and other apps' audio. Give shake, flash, haptics, music, and

@@ -46,6 +46,10 @@ languages, distinct from major brands, and fitting for the vertical. Drop any na
 user already rejected. The pattern table with examples and the domain-hack rules are in
 [naming-patterns.md](references/naming-patterns.md).
 
+If the user supplies a specific name idea to vet, run Step 3 on that name directly when
+they only want validation, or include it first and generate 19 additional candidates
+around it.
+
 ## 3. Validate
 
 Run the domain checks for all names in parallel Bash calls; they are independent.

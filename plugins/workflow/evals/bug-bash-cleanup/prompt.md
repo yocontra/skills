@@ -1,6 +1,6 @@
 ---
 description: "At the end of a bug bash, cleanup removes only what the run created: its worktrees, merged branches, progress labels, temp dirs and background agents."
-tags: [knowledge, bug-bash]
+tags: [knowledge, cleanup, bug-bash]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]
 max_turns: 30

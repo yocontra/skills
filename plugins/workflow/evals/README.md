@@ -23,9 +23,7 @@ Every run writes `evals/results/<timestamp>/report.html`. That directory is giti
 
 ## What these measure
 
-The plugin has two skills, `go-time` and `bug-bash`, and one command, `/broadcast`. None is measured
-yet: `baseline-p0.json` lists every case with a null score until the first `--ablation with-without`
-run fills it in.
+The plugin has two skills, `go-time` and `bug-bash`, and one command, `/broadcast`. No full 3-run `with-without` baseline exists yet (`evals/results/` holds only single-arm partial run artifacts): `baseline-p0.json` lists every case with a null score until the first `--ablation with-without` run fills it in.
 
 - **broadcast** — `broadcast-routing`: a general message goes to every peer as a `FYI from user:` note
   that does not take over the recipient's turn; `broadcast-pulsar`: with pulsar loaded, agents in

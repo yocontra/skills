@@ -57,8 +57,9 @@ The plugin's PreToolUse hook clone-seeds each fix worktree on first use, so do n
 
 The expensive failure is a run that looks alive and is not. Say the expected wall-clock before
 launching (`~2 min per PR + ~5 min`). The harness notifies you when the workflow ends; do not
-poll it. To catch a wedged agent, set one wake at twice the estimate (a background `sleep`, which
-you stop if the sweep ends first). Any timed wait is at most 270 s or at least 20 min: waits in
+poll it. To catch a wedged agent, set one wake at twice the estimate using the harness's native
+one-shot timer/wake tool, and cancel it if the sweep ends first (if no timer tool exists, rely on
+the workflow completion notification instead; never use shell `sleep`). Any timed wait is at most 270 s or at least 20 min: waits in
 between expire the prompt cache for nothing.
 
 ```bash

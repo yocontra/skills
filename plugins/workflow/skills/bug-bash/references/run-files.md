@@ -43,12 +43,12 @@ One line per issue with a `comment` or `close` action. Tab-separated, with a hea
 
 ```
 number	close	duplicateOf	labels	commentFile
-124	not planned			/home/me/.claude/bug-bash/org-repo/2026-10-10/issues/124.comment.md
+124	not planned			<run>/issues/124.comment.md
 125	duplicate	123
-126			needs-info	/home/me/.claude/bug-bash/org-repo/2026-10-10/issues/126.comment.md
+126			needs-info	<run>/issues/126.comment.md
 ```
 
-Empty columns mean "not set". `labels` is comma-separated and only names labels in `labels.txt`. A `duplicate` row with no `commentFile` gets the one-line comment `Duplicate of #<duplicateOf>.` before the close.
+Empty columns mean "not set". At runtime, `commentFile` uses the expanded absolute path under `~/.claude/bug-bash/...`. `labels` is comma-separated and only names labels in `labels.txt`. A `duplicate` row with no `commentFile` gets the one-line comment `Duplicate of #<duplicateOf>.` before the close.
 
 ## created.tsv
 

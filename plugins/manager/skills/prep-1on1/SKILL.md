@@ -153,6 +153,8 @@ tool they named, else local Markdown, bounded:
 
 ```bash
 grep -rli --include='*.md' -e "1:1 — $TARGET" -e "$TARGET 1:1" -e "1:1 with $TARGET" ~/notes . 2>/dev/null | head -20
+# Upward preps use the rolling doc title from references/upward.md:
+grep -rli --include='*.md' -e "Upward 1:1 prep" ~/notes . 2>/dev/null | head -20
 ```
 
 Take the most recently modified hit; list the others in the summary.

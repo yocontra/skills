@@ -88,18 +88,22 @@ Trim each to its rationale, about 60 words: keep the problem, the user-visible s
 Write one file per author, `$RUN_DIR/author-<II>.md`:
 
 ```
+<dataSource:github>
 MERGED PRS (largest first by scale):
 - <repo>#<num> <merged> | <title> | files=<n> +<ins> -<del>
   why: <trimmed rationale, or "(no rationale in body)">
 
+OPEN PRS:
+- <repo>#<num> <draft|ready> <created> | <title>
+</dataSource:github>
+
+<dataSource:git>
 COMMITS NOT IN ANY MERGED PR (direct pushes):
 - <sha> | <subject> | aI=<date> cI=<date> | files=<n> +<ins> -<del>
 
-OPEN PRS:
-- <repo>#<num> <draft|ready> <created> | <title>
-
 ISSUE REFS:
 - #<n> (PR=<repo>#<num>) or #<n> (sha=<sha>)
+</dataSource:git>
 ```
 
 Sort merged PRs by total changed lines, descending; the analyzer reads top-down and its bullet budget is finite. Omit empty subsections.
@@ -107,9 +111,13 @@ Sort merged PRs by total changed lines, descending; the analyzer reads top-down 
 Write `$RUN_DIR/index.md`, one line per item across all authors, no bodies:
 
 ```
+<dataSource:github>
 [<II>] <repo>#<num> merged <date> | <title> | files=<n> +<ins> -<del> | issues=<#n|->
 [<II>] <repo>#<num> open <date> | <title> | issues=<#n|->
+</dataSource:github>
+<dataSource:git>
 [<II>] direct <sha> <cI> | <subject> | issues=<#n|->
+</dataSource:git>
 ```
 
 ## Completeness

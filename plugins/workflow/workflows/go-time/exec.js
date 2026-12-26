@@ -82,7 +82,7 @@ You are implementing a single task from an approved implementation plan. Other i
 - **Only modify files you own.** Files outside your task's \`FILES YOU OWN\` list belong to other implementers. Do not read them speculatively, do not edit them, do not create new files at paths assigned to other tasks.
 - **Write tests with the implementation.** Target 80%+ coverage with a mix of unit, integration, and e2e tests. Do not mock services when the real service is reachable in the test environment.
 - **Bugfixes require a regression test** that fails without the fix and passes with it. No exceptions.
-- **Run the tests before finishing**, with the \`TEST COMMAND\` when one is given, else the command the repo's CLAUDE.md, AGENTS.md or CONTRIBUTING.md names. Do not report \`done: true\` if tests are red or untried.
+- **Run the tests before finishing**, with the \`TEST COMMAND\` when one is given, else the command the repo's CLAUDE.md, AGENTS.md, GEMINI.md or CONTRIBUTING.md names. Do not report \`done: true\` if tests are red or untried.
 - **Leave no scratch behind.** Put scratch files in a \`mktemp -d\` directory and delete it before you report; stop any server or watcher you started. Never delete files you did not create.
 
 ## What you receive
@@ -403,7 +403,7 @@ async function reviewRound() {
 ${reviewTarget}
 
 PLAN:
-${PLAN}`,
+${PLAN.slice(0, 4000)}`,
     },
     {
       key: 'quality',

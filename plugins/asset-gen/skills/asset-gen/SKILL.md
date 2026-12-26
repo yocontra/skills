@@ -3,7 +3,7 @@ name: asset-gen
 effort: medium
 description: Generate raster images, app icons, and transparent sprites (Gemini), traced themeable SVG icons (potrace/svgo), sound effects and music (ElevenLabs), video clips (ElevenLabs Flows Veo/Seedance), and quad GLB 3D models (Meshy AI).
 argument-hint: "[asset description or output path]"
-allowed-tools: Bash, Read, Write, Edit, Skill
+allowed-tools: Bash, Read, Write, Edit, Skill, mcp__meshy-ai__get_balance, mcp__meshy-ai__create_text_to_3d_task, mcp__meshy-ai__retrieve_text_to_3d_task, mcp__meshy-ai__create_remesh_task, mcp__meshy-ai__retrieve_remesh_task, mcp__meshy-ai__create_image_to_3d_task, mcp__meshy-ai__retrieve_image_to_3d_task
 ---
 
 $ARGUMENTS

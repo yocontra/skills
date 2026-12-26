@@ -2,6 +2,17 @@
 
 Each unified event gets exactly one category. Assign it with the discrimination guide below; the sections define each category.
 
+## Gather commands
+
+Run bounded `--limit`/`--json` queries per discovered repo (`$REPO`), write `<dataSource:{name}>`-wrapped results to `$RUN_DIR/<agent>.json`, and return only the path.
+
+| Agent | Bounded commands |
+|-------|------------------|
+| `incidents` | `gh search issues --repo "$REPO" --label "$INCIDENT_LABEL" --created ">=$WINDOW_START" --json number,title,state,labels,createdAt,closedAt,url --limit 100` (repeat for `outage`, `postmortem`, `sev*` labels; or use the named incident tool) |
+| `pr-reverts` | `gh search prs --repo "$REPO" --merged --merged-at ">=$WINDOW_START" "Revert in:title" --json number,title,author,closedAt,url --limit 100` |
+| `rollbacks` | `gh run list --repo "$REPO" --workflow "$DEPLOY_WF" --created ">=$WINDOW_START" --json databaseId,headSha,displayTitle,conclusion,createdAt,url --limit 100` (and `gh api "repos/$REPO/deployments?per_page=100" --jq '.[] \| {id,ref,sha,environment,created_at}'` when deployments API is used; flag runs/deployments re-shipping an earlier `headSha`/`sha`) |
+| `regressions` | `gh search issues --repo "$REPO" --label regression --created ">=$WINDOW_START" --json number,title,state,labels,createdAt,closedAt,url --limit 100`; fetch milestones and follow-up state via `gh issue view <url> --json milestone,state,closedAt` |
+
 ## Outage
 
 A *production* service was unavailable or significantly degraded for *customers* (internal or external — count both).

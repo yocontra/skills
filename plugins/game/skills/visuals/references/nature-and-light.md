@@ -15,6 +15,9 @@ Judge them in motion and in the background, where nobody has checked.
   light leaks in corners, under doors, and indoors at noon.
 - Set exposure and tone mapping early and leave them alone. Grade last, and lightly. Bloom,
   grain, lens dirt, and depth of field hide weak work and rarely fix it.
+- Fix hero or brand color drift in the **material**, never by tinting the key light (that
+  shifts the whole scene). Before committing to a look, compare three lighting setups side
+  by side on one beat frame.
 - If the game outputs HDR, give players a calibration screen and check the SDR version by
   itself.
 - Choose antialiasing by its faults: smear and ghosts behind moving things for temporal
@@ -35,7 +38,10 @@ shapes can go from embarrassing to cinematic when the pipeline is right:
 Treat it as one system and apply it to every object, because one old material beside the
 new ones looks broken. Add the parts one at a time and keep each one only if it earns its
 frame time. Leave gameplay alone: threats and paths must read as well as before, and
-motion blur needs an off switch.
+motion blur needs an off switch. For `three.js` web scenes, watch current API shifts:
+use `THREE.Timer` instead of deprecated `THREE.Clock`, `PCFShadowMap` instead of
+deprecated `PCFSoftShadowMap`, and call `await renderer.init()` before the first render
+on WebGPU.
 
 Watch for the effect that takes over. Asked for reflections, a model will flood the street.
 Give each effect a cause in the scene and an amount.

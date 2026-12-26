@@ -41,9 +41,12 @@ gh api --paginate "repos/OWNER/REPO/pulls/N/reviews?per_page=100" \
 
 ## 3. Top-level PR comments
 
+Keep bot comments for body-based triage; filter only CI status verdict spam.
+
 ```bash
 gh api --paginate "repos/OWNER/REPO/issues/N/comments?per_page=100" \
-  | jq -s 'add | map(select(.user.type != "Bot")) | sort_by(.created_at) | reverse
+  | jq -s 'add | sort_by(.created_at) | reverse
+           | map(select((.body // "") | test("^(build|pipeline|ci)\\b[^\\n]*\\b(passed|failed|succeeded|cancell?ed)\\b|^:white_check_mark:|^:heavy_multiplication_x:"; "i") | not))
            | map({id, user: .user.login, created_at, body})' > "$dir/comments.json"
 ```
 

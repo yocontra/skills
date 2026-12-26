@@ -46,9 +46,9 @@ Unlike the service-wrapper plugins, this one supplies no hostnames or CLIs — t
 cases aim at its actual rules, which is where Δ over baseline comes from.
 
 
-## Measured Δ (two-arm, `--runs 1`)
+## Measured Δ (prior 6-case subset, two-arm, `--runs 1`)
 
-Suite grew 4 → 6 cases. Mean Δ **0.25**, all cases pass.
+Prior subset grew 4 → 6 cases. Mean Δ **0.25**, all 6 measured cases pass.
 
 | Case | Δ |
 |------|---|

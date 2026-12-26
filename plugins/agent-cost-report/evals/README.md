@@ -6,10 +6,9 @@ Behavioral tests for the `agent-cost-report` plugin, run with
 ## Run
 
 ```bash
-cd plugins/agent-cost-report
-claude plugin eval . --case cost-report-routing --runs 1 --ablation none   # cheap inner loop
-claude plugin eval . --tag routing
-claude plugin eval .                                                        # with baseline
+scripts/run-evals.sh agent-cost-report --case cost-report-routing --runs 1 --ablation none  # cheap inner loop
+scripts/run-evals.sh agent-cost-report --tag routing --runs 1 --ablation none
+scripts/run-evals.sh agent-cost-report                                                      # with baseline
 ```
 
 Every run writes `evals/results/<timestamp>/report.html`. That directory is gitignored.

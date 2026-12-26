@@ -115,7 +115,7 @@ export const meta = {
 
 const A = (typeof args === 'object' && args) ? args : {}
 const FILES = A.files || []
-const STANDARDS = A.standards || "Follow the project's CLAUDE.md coding standards. Prefer readable, explicit code over compact cleverness."
+const STANDARDS = A.standards || "Follow the project's CLAUDE.md, AGENTS.md, or GEMINI.md coding standards. Prefer readable, explicit code over compact cleverness."
 const WORKTREE = A.worktree || null
 const FOREVER = A.forever || { enabled: false }
 const CAP = FOREVER.cap ?? 10

@@ -93,7 +93,7 @@ First sort each item by who wrote it. An **AI reviewer** is any author in `IGNOR
    - pre-existing code the PR does not touch;
    - a hypothetical ("a future caller could…") with no real caller in the repo;
    - a request to "verify / confirm / consider" that you checked and found fine;
-   - a change that contradicts the PR's stated intent, a `CLAUDE.md` rule, or a human reviewer's comment;
+   - a change that contradicts the PR's stated intent, a governing instruction-file rule (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`), or a human reviewer's comment;
    - re-wording text that this monitor already rewrote for an earlier AI comment — reviewers reword their own suggestions forever, so one pass per passage is the limit.
 4. **Stop chasing AI polish.** If the last two rounds on this PR brought only `Quality`/`Nit` AI items, and you are about to push a third commit whose only content is AI polish, skip the remainder as `polish round limit` instead.
 

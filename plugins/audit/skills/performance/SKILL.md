@@ -1,6 +1,7 @@
 ---
 name: performance
 description: "Audit a codebase for performance bottlenecks at realistic scale — slow queries, N+1 loops, memory leaks, blocking I/O, throughput drops — via adversarial hunter, skeptic, and referee passes. Use for perf sweeps or efficiency stress-tests."
+argument-hint: "[<paths>] [--fix | --forever]"
 effort: high
 ---
 

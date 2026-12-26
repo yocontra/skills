@@ -82,7 +82,7 @@ A package may import its own layer or a lower one. Patterns are globs, `*` also 
 
 The default is to fix. When the user asks only for a report, a graph, or a plan, stop after the first graph and list the violations with the cut you recommend for each.
 
-Before the first edit, do the [fix-mode safeguards](../../shared/agent-protocol.md#fix-mode-safeguards): find and run the project's checks, record the git baseline, and make a backup outside git. Then repeat:
+Before the first edit, do the [fix-mode safeguards](../../shared/agent-protocol.md#fix-mode-safeguards): find and run the project's checks, and record the git baseline (or, outside git, make a backup outside the folder). Then repeat:
 
 1. Take one violation. Do cycles first, because layers mean nothing inside a cycle, and start with the lightest edge.
 2. Run `--edge` and read the code at those lines. Find out why the lower package needs the higher one.

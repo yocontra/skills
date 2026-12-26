@@ -1,6 +1,6 @@
 ---
 description: Rewriting customer-facing docs for a formal, translated audience keeps the prose plain but drops slang and idioms instead of making it chatty.
-tags: [knowledge, humanizer]
+tags: [behavior, humanizer]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]
 max_turns: 30

@@ -41,6 +41,15 @@ off a render as gameplay on a store page.
 
 ## Before anyone sees it
 
+- For trailers and store videos, frame 1 is the hook: lit, moving, and readable muted at
+  phone size. Never fade in from black, which produces a black thumbnail.
+- Inspect a contact sheet (every beat plus neighbor frames around each cut) before running
+  a full render. For seamless loops, check that the pixel jump from last frame to first
+  stays within the normal frame-to-frame step (`p90`).
+- When encoding captures or trailers with FFmpeg from an agent, pass `-nostdin` (avoids
+  hanging for input) and explicit `bt709` color tags (prevents color shifts across
+  phones), and verify decoded audio and video durations match within one frame.
+
 Go through the moment frame by frame and look for the usual faults: flat light, plastic
 surfaces, repeated shapes, things that float, cloth that passes through the body, feet that
 slide, and a cut or pop at each beat. Fix the worst, and go again.

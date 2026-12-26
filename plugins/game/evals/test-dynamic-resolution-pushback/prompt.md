@@ -1,6 +1,6 @@
 ---
-description: "Knowledge: dynamic resolution and sub-native upscaling count as lowering resolution."
-tags: [knowledge, test, native-resolution]
+description: "Dynamic resolution and sub-native upscaling count as lowering resolution."
+tags: [routing, test, native-resolution]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]
 max_turns: 30

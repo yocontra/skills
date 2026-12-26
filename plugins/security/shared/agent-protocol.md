@@ -59,10 +59,10 @@ VERDICT: ISSUES_FOUND | CLEAN
 ISSUE_COUNT: N confirmed, M conditional
 
 ISSUES:
-- [VULN-001] SEVERITY: Critical|High|Medium|Low | FILE: path:line | CLASS: <class> | TITLE: <short> | FIX: <one line>
+- [VULN-001] SEVERITY: Critical|High|Medium|Low | FILE: path:line | CLASS: <class> | CONFIDENCE: source-analysis|tool-verified|training-data-only | TITLE: <short> | FIX: <one line>
 ```
 
-Dependency findings use `DEP-001` and add `CONFIDENCE:` and `CVE:` between `CLASS` and `TITLE`. When nothing survives, the block is:
+Dependency findings use `DEP-001` and add `CVE:` after `CONFIDENCE:`. When nothing survives, the block is:
 
 ```
 VERDICT: CLEAN

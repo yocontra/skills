@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: 'retro packet'
+pattern: 'retro packet|\bpacket\b'
 flags: 'i'
 ---

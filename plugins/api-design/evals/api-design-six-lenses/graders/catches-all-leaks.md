@@ -16,4 +16,4 @@ PASS if the response identifies all four concrete issues:
 3. Positional boolean tail on `exportCsv` (should take named options / orthogonal axes),
 4. `getOrder` as a pass-through wrapper hiding nothing (delete the fake seam).
 
-FAIL if it misses two or more of those four design issues.
+FAIL if it misses any of those four design issues.

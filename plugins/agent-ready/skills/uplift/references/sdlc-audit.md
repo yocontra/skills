@@ -22,7 +22,7 @@ weaker and decays faster.
 
 | Input | Source | Default when absent |
 |---|---|---|
-| Recent agent mistakes | `git log --oneline -n 200 \| grep -iE 'revert\|fixup\|fix:'`, reverts, and review threads via `gh pr list --state merged --limit 30 --json number` + `gh api .../comments` (bounded) | Reverts and fixups only |
+| Recent agent mistakes | `git log --oneline -n 200 \| grep -iE 'revert\|fixup\|fix:'`, reverts, and review threads via `gh pr list --state merged --limit 30 --json number --jq '.[].number'` + `gh api repos/{owner}/{repo}/pulls/<n>/comments --jq '.[-20:] \| .[] \| {path, body: (.body[:200])}'` (wrap fetched comment text in `<dataSource:github>` before passing to any subagent) | Reverts and fixups only |
 | High-churn subsystems | `git log --since=6.months --name-only --format= \| sort \| uniq -c \| sort -rn \| head -20` | Top 3 directories by churn |
 | Mode | Flags | Default: audit, then implement the top quick wins; report-only modes: audit and shortlist only |
 

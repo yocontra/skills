@@ -29,7 +29,7 @@ Single-evidence findings get suppressed unless the user invokes `--verbose`.
 
 ## Skill coverage suppression
 
-A plugin recommendation is noise when a skill already provides operational access to the same service. Discover skills with two scoped searches: user-global via `find ~ -mindepth 1 -maxdepth 1 -type d -name '.*' -exec find {} -maxdepth 5 -path '*/skills/*/SKILL.md' -not -path '*/node_modules/*' \;` (descends only into hidden config dirs, so sibling project checkouts and large trees like `~/Library/` are skipped), and project-local via `find <repo-root> -maxdepth 4 -path '*/skills/*/SKILL.md'`.
+A plugin recommendation is noise when a skill already provides operational access to the same service. Reuse the two scoped skill discovery scans from inventory ([probes.md](probes.md#skill-based-coverage)) instead of re-running them.
 
 Suppress the `RECOMMEND` row when a discovered skill matching the service **bundles an executable script or wraps a system CLI** (e.g. a `sentry-cli`-wrapping skill covers the Sentry part of the `sre` plugin). A prose / knowledge-only skill does not suppress the recommendation (it teaches about the service but does not operate it). Suppression is silent: no row is emitted for the covered plugin.
 

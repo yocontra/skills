@@ -120,7 +120,7 @@ gt sync --force                                  # pull trunk, delete merged bra
 ```
 
 `gt merge` always merges from the bottom of the stack up to the current branch. If checks
-are red, fix them on the failing branch (`gt checkout`, fix, `gt modify -a`, `gt ss`)
+are red, fix them on the failing branch (`gt checkout`, fix, `gt modify -a`, `gt ss --no-edit`)
 before merging; /gh:monitor-pr can watch CI.
 
 ### Sync and resolve conflicts

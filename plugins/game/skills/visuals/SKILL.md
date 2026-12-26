@@ -81,20 +81,28 @@ This is most of the job. Each round:
   be obvious side by side on a phone screen; if you have to point at it, keep going.
 - Keep the change only if the same view is better and the frame budget still holds.
 
-If something is still wrong after a few tweaks, throw it out and rebuild it another way.
-Use quick previews while you work and keep time for a clean final capture.
+If something is still wrong after 2–3 tweaks, throw it out and rebuild it another way or
+name what blocks the fix. Use quick previews while you work and keep time for a clean
+final capture.
 
 ## The first "done" is a draft
 
-Get eyes that did not build it. Give one fresh subagent the frames, the references, and the
-brief, without your opinion, and ask the picky expert what looks wrong, worst first. Then
-go round the loop again on the whole scene, since the list is a start and not the limit.
+For small tasks or single-fault fixes, run a quick inline self-check against the reference
+and brief. For whole-scene or "make it AAA" passes, a fresh critic subagent (unbiased by
+the build context; cheaper than carrying extra full-scene rounds in the parent when kept
+tight) is recommended. Give it the brief, the references, and **blind A/B frames** (old
+and new captures unlabeled, so it cannot favor the latest edit). Ask for at most the top 5
+defects in short bullets, worst first, and which frame won. Keep the new version only if
+it wins blind, and cap polish plus critic rounds at 2–3 before reporting remaining
+blockers.
 
 ## Finished when
 
 - [ ] The worst thing left is small enough that you would ship it, or you can name what
       blocks the fix.
-- [ ] A fresh critic has seen it, and the work improved after that.
+- [ ] For whole-scene passes, a fresh critic reviewed blind A/B frames and kept changes
+      improved — or you noted why the critic was skipped (small task/single fault) or
+      blocked.
 - [ ] Native resolution and the frame budget are measured in the running game.
 - [ ] You have looked at the final capture itself, not only at the previews.
 - [ ] Test props, debug views, and temporary captures are out of the project.

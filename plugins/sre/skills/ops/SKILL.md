@@ -1,7 +1,7 @@
 ---
 name: ops
 effort: low
-description: On-call operations across PagerDuty (pd CLI), Sentry (sentry-cli and API), and Splunk (SPL, REST, HEC, forwarders). Always scope SPL by index= with a time bound (earliest=-30m max for live triage); repeat pd -s flags; bound Sentry lists with --max-rows.
+description: On-call operations and live triage across PagerDuty (pd CLI incidents, ack, resolve, on-call), Sentry (sentry-cli and REST issues, stacktraces), and Splunk (SPL, REST API, HEC ingest, forwarders). Postmortems/RCAs/runbooks → sre:rca.
 ---
 
 $ARGUMENTS

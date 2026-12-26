@@ -69,22 +69,28 @@ for R in "${REPOS[@]}"; do
   gh pr list --repo "$R" --state merged --search "merged:>=$LAST_WED" --json author --limit 300 \
     --jq '.[].author | (.name // "") + "\t" + .login'
 done | sort -u > "$RUN_DIR/authors.tsv"
-git -C "$REPO_ROOT" log --since="$LAST_WED" --format='%aN' | sort -u >> "$RUN_DIR/authors.tsv"
+[ "$REPO_ROOT" != none ] && git -C "$REPO_ROOT" log --since="$LAST_WED" --format='%aN' | sort -u >> "$RUN_DIR/authors.tsv"
 ```
 
 With a team list, the authors are the team; skip the loop. When you show the author list, say that `git log` only contributed names, never the window.
 
-**Metrics:** if `metrics_command` is set, run it from the repo root and keep its last line as `METRICS_TEXT`; empty or failing output means no metrics line. Agents do not run it.
+**Metrics:** if `metrics_command` is set in a trusted repo config, assign it to `METRICS_COMMAND`, run it from the repo root, and keep its last line as `METRICS_TEXT`; empty or failing output means no metrics line, and stderr stays visible so failures surface. Agents do not run it.
 
 ```bash
-METRICS_TEXT=$(cd "$REPO_ROOT" && eval "$METRICS_COMMAND" 2>/dev/null | tail -1)
+# Trusted repo config only; set METRICS_COMMAND from YAML metrics_command.
+METRICS_OUT="$RUN_DIR/metrics.out"
+if (cd "$REPO_ROOT" && sh -c "$METRICS_COMMAND") >"$METRICS_OUT"; then
+  METRICS_TEXT=$(tail -1 "$METRICS_OUT")
+else
+  METRICS_TEXT=""
+fi
 ```
 
 ## Step 3: Gather, analyze, review
 
 Read [shared/data-handoff.md](../../shared/data-handoff.md) once: agents write `<dataSource:*>`-wrapped files into `RUN_DIR` and return only paths.
 
-**Fleet and cost.** Run 1–3 authors (≤20 PRs) inline. For larger weeks, launch 1 git/PR agent, 1 issue agent (unless `none`), 1 `sonnet` analysis agent per author (`analyzeModel`, max 16 one-line bullets each), 2 critics, ≤1 revise, and 1 compile agent.
+**Fleet and cost.** Run 1–3 authors (≤20 PRs) inline. For larger weeks, launch 1 git/PR agent, 1 issue agent (unless `none`), 1 analysis agent per author (`analyzeModel`, default `sonnet`, max 16 one-line bullets each), 2 critics, ≤1 revise, and 1 compile agent. `analyzeModel` is the main cost lever: `haiku` is cheapest for straightforward weeks, `sonnet` balances cost and paraphrase quality, and `opus` costs the most for dense synthesis.
 
 ### Fast path: dynamic workflow
 
