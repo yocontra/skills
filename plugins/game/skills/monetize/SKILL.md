@@ -1,6 +1,6 @@
 ---
 name: monetize
-description: Earn from a game and know if it is working — ads (AdMob), in-app purchases and subscriptions (StoreKit, Play Billing, RevenueCat), paywalls, pricing, analytics (PostHog), retention, attribution, experiments, ratings. Use for "monetize my game", "add ads", "why don't players pay?", "track retention".
+description: Earn from a game — ads (AdMob, UMP/ATT, app-ads.txt), IAP, subscriptions, paywalls (StoreKit, Play Billing, RevenueCat), analytics (PostHog), retention, attribution, and ratings. Use for "monetize my game", "add ads", "why don't players pay?", "track retention". Store launch, IG Reels, ASO, paid UA → publish.
 argument-hint: "[game, model, or question]"
 effort: medium
 ---
@@ -12,8 +12,12 @@ $ARGUMENTS
 Players pay for a game they already want to play. If few come back the next day, fix the
 game first (`/game:gameplay`), because no paywall will repair it.
 
-- [Money](references/money.md): purchases, entitlements, ads, consent, and how each one breaks.
-- [Measurement](references/measurement.md): events, retention, experiments, and false readings.
+- [Money](references/money.md): subscriptions, paywalls, trials, IAP packs, refunds, and reversals.
+- [Ads and consent](references/ads.md): AdMob rewarded/interstitial pacing, `app-ads.txt`, ILRD, and `UMP`/`ATT` order.
+- [Measurement](references/measurement.md): event taxonomy, attribution, store-report traps, and experiments.
+
+For Instagram Reels creative, ASO, and paid user acquisition (Meta, Apple Ads, Google App
+Campaigns), see [marketing](../publish/references/marketing.md) in `/game:publish`.
 
 ## Pick a model that fits the loop
 

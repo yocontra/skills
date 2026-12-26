@@ -50,5 +50,17 @@ Re-measure after each change on the same path and revert what did not help. When
 does not fit, bring the user a choice between specific features, with the cost of each in
 milliseconds. Resolution is not on that list.
 
+## Thermal and battery profiling
+
+Heat is sustained CPU, GPU, radio, or NPU load, not memory. Profile on real hardware:
+
+- Cool the device to `nominal` before each 5-minute test scene, fix brightness (for example,
+  50%), and unplug the charger (charging phones warm on their own).
+- Compare active scenes (idle main screen, worst gameplay, menus) against a 5-minute
+  background idle run to catch loops, timers, or GPS that keep running off-screen.
+- On iOS, separate CPU, GPU, WebView/WebContent, and radio in Xcode Instruments (Energy
+  Log, Time Profiler, Metal System Trace, Core Animation FPS), and verify zero frames per
+  second are submitted while the screen is static.
+
 Report before and after percentiles and hitches, hardware, resolution as rendered, what
 each change saved, and any visible difference.

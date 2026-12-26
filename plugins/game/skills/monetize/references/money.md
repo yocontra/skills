@@ -1,47 +1,101 @@
-# Money: what goes wrong
+# Money: subscriptions, paywalls, and purchases
 
-## Purchases
+For ads, server-verified rewarded views, `app-ads.txt`, and `UMP`/`ATT` consent order, see
+[ads and consent](ads.md).
 
-- One place decides what a player owns. With a server, let the server decide from store
-  notifications, and have the app and the webhook share one path that grants each
-  transaction once. Without one, use the store's verified entitlements on the device.
-- "Unknown" is a third state next to "paid" and "free". Showing a paywall to a subscriber
-  because the network was slow is worse than showing nothing.
-- Tie purchases to a stable player id before the first one happens, or they stay on an
-  anonymous account.
-- Notifications come late, twice, and out of order. Read the current store state again
-  before you take anything away.
-- Buy exactly the offer that was shown, trial included. Take prices and periods from the
-  store at run time, never from text in the app.
-- Decide how production treats sandbox purchases. Beta builds buy in the sandbox, and so do
-  Apple's reviewers, against your production server.
-- Reviewers must be able to find every purchase, without a special location, account state,
-  or hours of play.
-- Test buy, cancel, pending approval, restore on a second device, refund, expiry, upgrade,
-  and the app dying in the middle.
+## One paywall, every entry point
 
-## Ads
+Use one shared paywall screen driven by the live store or RevenueCat offering. Pass a
+`trigger` parameter solely for analytics attribution; keep perks, pricing display, and
+layout consistent across entry points.
 
-- Rewarded ads are the ones players choose. Name the reward first, and grant it from the
-  server's verification callback when it has value. Cap by day in a way that a changed clock
-  cannot reset.
-- Interstitials go between rounds, never in the first session, never twice in a row. Cap
-  them per session and per day. Count a new player's ad-free time from the end of
-  onboarding.
-- Ignore taps for a moment after anything covers the screen, so that a game tap does not
-  land on an ad.
-- Put a timeout on load and on show, pause the game and its audio, and carry on whatever
-  happens.
-- Use the network's test ids in every build that is not in the store. Clicking your own
-  live ads can close the account.
+- Every perk row must map to a perk the server actually enforces. Remove copy for free,
+  legacy, or retired perks right away.
+- Never block paywall rendering on a slow game server. Load live store tiers first with a
+  short wait (about 1.5 s) for optional server-gated perk flags, and reserve fixed room for
+  optional rows so layout never shifts when a response arrives late.
 
-## Consent
+## When to interrupt
 
-There are two questions, the regional consent form and the platform's tracking permission.
-Ask them in the order that the ad SDK's current guide gives, let each answer settle, then
-start the SDKs and request ads. Do not let a timeout skip a question; that has cost apps their approval. A "no" means
-non-personal ads or none, not a worse game. Match the ad content rating to the game's age
-rating. The privacy labels in each store must cover what the SDKs do, not only your code.
+Automatic Day-0 paywalls hurt retention and convert poorly. Open the paywall on its own
+only at two earned moments:
 
-Rules on external payment links, loot boxes, and children differ by store and country, and
-they are changing. Check the current text for each market you sell in.
+1. **A real limit the player reached.** For example, hitting a free collection, inventory,
+   or daily allowance cap.
+2. **One quiet Day 3+ prompt.** Once per account from local calendar Day 3 after onboarding,
+   after the session's first minute and once other recaps/modals clear, and only for a
+   player the store still gives a free trial. Claim it on the server so reinstalls and
+   second devices do not show it again. Players without trial eligibility see nothing
+   automatic.
+
+Every other paywall opens only when the player taps a paid offer or locked feature.
+
+## Trial transparency and layout
+
+- **Preselect annual when trial-eligible** (otherwise monthly with trial, then annual).
+  Compute per-month cost, savings percentage, and struck-through price from live store
+  prices at runtime; never hardcode currencies or discounts.
+- **Show a plain trial timeline** to trial-eligible players: today starts access, reminder
+  before billing, then recurring price unless cancelled. On Google Play, explicitly state
+  that Play asks for a payment method and charges nothing during the trial.
+- **No trial left:** show the same screen without the trial timeline and with a plain
+  subscribe button.
+- **Send a trial-ending reminder** about 2 days before billing (daytime window, once per
+  trial, never if already cancelled). Name the plan, end date, and where to cancel — avoid
+  hardcoded prices because storefront currencies vary.
+
+## Subscription retention and billing states
+
+- **Never delete lapsed progress.** When a trial or subscription ends, grant a grace window
+  (for example, 7 days) to choose active items, then lock overflow read-only until space
+  opens or the player resubscribes.
+- **Payment-problem banner.** When a renewal enters billing retry or grace, surface a
+  sticky, dismissible-per-occurrence banner linking straight to the store's subscription
+  management screen.
+- **Cancel reason without bribes.** When a first-period paid subscriber disables renewal,
+  optionally send one quiet in-app inbox note (no push, once per account) with one-tap
+  reasons and no discount or guilt offer. Never send it for trial cancels, billing failures,
+  or refunds.
+- **Weekly stipends beat packs.** Granting recurring soft currency (weekly rather than
+  monthly) gives subscribers a reason to return each week and can beat packs per dollar.
+  Grant the first stipend on trial conversion or paid purchase, never during a free trial.
+
+## IAP packs and starter bundle
+
+- **Four clean tiers.** Show about 4 packs (for example, `$0.99`, `$4.99`, `$19.99`,
+  `$49.99`) with monotonically increasing bonus per dollar. Leave retired SKUs active in
+  store offerings so older installed builds never break.
+- **Shared catalog, never SKU parsing.** Map fulfillment amounts from one shared product
+  catalog, never by reading digits out of legacy product IDs.
+- **One-time starter bundle.** Offer a high-value `$0.99` starter bundle only to never-paid
+  non-subscribers, with a real time window (for example, 72 hours from first impression)
+  enforced once per account on the server. Surface it in top-up prompts when it covers the
+  shortfall.
+- **Store ID differences.** Google Play reports subscriptions as `productId:basePlanId`;
+  the App Store reports the bare `productId`. Normalize on the base ID.
+- **Price changes.** On price updates, explicitly set App Store `preserveCurrentPrice` and
+  Google Play `basePlans:migratePrices` so existing subscribers land in the intended
+  cohort.
+
+## Server-authoritative fulfillment and refunds
+
+- **One source of truth.** With a server, let the server decide what a player owns from
+  store notifications, and have the app and webhook share one idempotent path keyed by
+  transaction ID. Without a server, rely on verified on-device store entitlements.
+- **`unknown` is a third state** next to `paid` and `free`. Showing a paywall to a
+  subscriber because the network was slow is worse than showing nothing.
+- **Stable player ID first.** Tie purchases to a stable account ID before the first buy, or
+  they stay stuck on an anonymous device record.
+- **Out-of-order webhooks.** Notifications arrive late, twice, and out of order. Re-read
+  current store state before revoking access.
+- **Atomic refunds and reversals.** Handle refund webhooks in a single database transaction:
+  mark refunded, claw back granted currency, remove unopened bundle items or purchased
+  capacity slots, and re-lock overflow (never delete history). Record exactly what the
+  refund removed so a `REFUND_REVERSED` webhook restores only what was clawed back without
+  double-minting items that were already opened.
+- **Sandbox and reviewers.** Decide how production treats sandbox purchases: beta builds and
+  App Review both buy in the sandbox against production servers. Ensure reviewers can reach
+  every purchase without special accounts, regions, or hours of play.
+
+Test buy, cancel, pending approval, restore on a second device, refund, refund reversal,
+expiry, upgrade, billing retry, and the app dying mid-purchase.

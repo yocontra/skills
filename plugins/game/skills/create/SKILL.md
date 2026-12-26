@@ -26,7 +26,7 @@ mobile size, touch, and evidence. Read it before you build.
 | Production | Content fills the proven loop; every build runs on every platform | all |
 | Test | Strangers finish the first session with no help; frame rate and native resolution hold | `/game:test` |
 | Release | Every store has approved a build that you installed from that store | `/game:publish` |
-| Growth | You know where players leave and what they pay for, and each update answers it | `/game:monetize` |
+| Growth | You know where players leave and what they pay for, and each update answers it | `/game:monetize`, `/game:publish` |
 
 If the prototype is not fun, change it or drop it. Art, content, and marketing will not
 fix it.
@@ -49,9 +49,15 @@ fix it.
 - **Factual assets.** Keep real logos, copy, brand hex colors, and measured dimensions
   separate from creative choices. Read facts from reference files and list missing ones
   rather than inventing stand-in brand assets.
-- **One core, thin edges.** Keep rules and content apart from rendering, input, storage,
-  purchases, and platform services, so that each port is a thin layer. Deterministic rules
-  with a seed also give you replays, bots, and balance runs.
+- **One core, thin edges.** Keep rules, economy, pricing, caps, and paywall gates apart
+  from rendering, input, storage, purchases, and platform services, so each port is a thin
+  layer. Pure deterministic modules with a seed give you replays, bots, balance runs, and
+  fast unit tests (or formal checks with `/lemmascript:convert-project`).
+- **Explicit phases.** Model any feature or UI lifecycle that would need three or more
+  related boolean flags (paywalls, ad flows, loading, cutscenes) as a phase state machine
+  with pure transition tests, to avoid stuck screens and soft locks.
+- **Safe dev builds.** Guard physical-device dev builds so they never silently fall back
+  to production APIs or live ad units without explicit intent.
 - **Multiplayer.** Server authority, prediction or rollback, cheating, and matchmaking shape
   the whole codebase. Adding them later is close to a rewrite.
 - **Saves.** Give the format a version from the first build, migrate old ones, and decide what

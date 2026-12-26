@@ -40,5 +40,11 @@ the result; none of these is required. Read its current README for setup.
 | Music | [ACE-Step](https://github.com/ACE-Music/ACE-Step-1.5) | Runs locally, on a Mac too |
 | Retro sound effects | [jsfxr](https://github.com/chr15m/jsfxr) | JavaScript, instant |
 | Voice | [Kokoro](https://github.com/hexgrad/kokoro) | Small and fast |
+| Reels, trailer, and changelog cuts | [HyperFrames](https://github.com/heygen-com/hyperframes) | Scripted HTML-to-MP4 portrait video composition |
+| Steam builds and beta branches | [SteamCMD](https://developer.valvesoftware.com/wiki/SteamCMD) | Scripted depot uploads via Steamworks VDF files |
+| IAP, subscriptions, and SSV | [RevenueCat](https://www.revenuecat.com) | Cross-store entitlements, paywalls, and ad-reward webhooks |
+| Mobile ads and consent | [AdMob and UMP](https://admob.google.com) | Rewarded/interstitial ads and regional consent forms |
+| Product analytics and flags | [PostHog](https://posthog.com) | Retention cohorts, funnels, and feature flags |
+| Mobile install attribution | [AppsFlyer](https://www.appsflyer.com) | Optional when running paid user acquisition |
 
 For images, sound, video, or 3D models from a hosted service, use `/asset-gen:asset-gen`.

@@ -19,7 +19,9 @@ gets the click, and the first ten minutes do the rest.
 ## The audience
 
 - Choose the few places where players of this kind of game already are, and show moments
-  that work without explanation. Be a person there, not an advert.
+  that work without explanation. Be a person there, not an advert. For Instagram Reels
+  creative specs, ASO experiments, and Apple/Google/Meta paid UA, see
+  [marketing, Reels, and UA](marketing.md).
 - Wishlists, pre-orders, and testers are the forecast. If the page gets visits and no
   wishlists, change the page or the hook before you spend on traffic.
 - Give creators and press a build, clips, and a one-page kit well before the date.

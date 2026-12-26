@@ -8,24 +8,49 @@ they leave?" and "what do they love?" is worth more than hundreds of button taps
 - First play started, first win or first session finished, tutorial steps.
 - Round started and ended: mode, level, result, duration, how close it was.
 - Each main feature used in a meaningful way: seen, started, finished, failed, left.
-- Offer seen, purchase started, bought, failed, with the place it came from.
-- Ad offered, shown, finished, failed.
-- Frame rate and crash summaries by device, since slow phones look like bored players.
+- Offer seen, purchase started, bought, failed, with the `trigger` it came from.
+- Ad offered, shown, finished, failed, with placement and impression revenue.
+- Frame rate, thermal state, and crash summaries by device, since slow or hot phones look
+  like bored players.
 
-Name events once in one shared file, with fixed property names, so that every platform sends
-the same thing.
+Name events once in one shared registry, with fixed property names, so every platform
+sends the same thing.
+
+## Attribution
+
+- **First-touch per `(user, source)`.** Store one immutable row per player and source so
+  reinstalls never overwrite original acquisition. Combine your MMP's install conversion
+  data (for example, AppsFlyer GCD; note Meta and TikTok campaign fields read `restricted`
+  until user-level terms are accepted) with Android's verbatim Google Play Install Referrer
+  (`utm_content` carries Meta's encrypted campaign payload).
+- **Measurement only.** Ad-network attribution data is licensed to evaluate campaigns; never
+  target, gate, or message players by it.
+- **Deduplicate MMP ID sync to RevenueCat.** MMPs re-deliver cached conversion data on every
+  launch, and RevenueCat treats `$appsflyerId` as immutable. Remember the last ID sent per
+  `(appUserId, mmpId)` so relaunches and reinstalls do not spam immutable-ID errors.
+- **Pick a fast Day-0 UA proxy.** Day-1 retention is often too sparse for ad-network
+  bidding. Choose one Day-0 action after the tutorial that strongly predicts D1 return (for
+  example, a second core-loop completion) as the bidding event, while judging campaigns on
+  real D1/D7 retention and payers.
 
 ## How the numbers lie
 
-- **Servers are not players.** Background and server events make retention look several
-  times better. Count only what a person did in the app.
+- **Servers are not players.** Background jobs, pushes, and server events make retention
+  look several times better. Filter retention queries to client-emitted events only.
 - **Robots and testers.** Store review bots, your own team, and test devices belong in a
   filter from day one.
-- **Broken identity.** Resetting or creating ids while a session restores makes ghosts and
-  splits real people. Join the anonymous id to the account once.
-- **Client success is not revenue.** Take money from the store's notifications. Keep trials,
+- **Broken identity.** Resetting or creating IDs while a session restores makes ghosts and
+  splits real people. Join the anonymous ID to the account once.
+- **Client success is not revenue.** Take money from store notifications. Keep trials,
   renewals, restores, and refunds apart from first payments.
-- **Mixed groups.** Compare players by install date, version, and source. A sale or a
+- **Overlapping store reports.** App Store Connect daily analytics instances overlap the
+  prior 2–3 days; deduplicate by date using the newest instance or totals double-count.
+  Detailed reports suppress small buckets (often half of downloads), so read totals from
+  the Total report.
+- **Ad-network "Installs" vs accounts.** Network install counts mix view-through installs
+  and redownloads. Compare new accounts against tap-through plus view-through *new
+  downloads*, not raw Installs.
+- **Mixed groups.** Compare players by install date, app version, and source. A sale or a
   featured spot changes who arrives, not how good the game is.
 - **Small samples.** A few hundred players cannot settle a small difference. Say so, and
   watch people play instead.

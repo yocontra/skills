@@ -1,6 +1,6 @@
 ---
 name: publish
-description: Ship a finished game to every store — App Store, Apple TV, Mac, Google Play, Google TV, Steam, Steam Deck, Xbox, web — with accounts, signing, store page, screenshots, trailer, ratings, privacy forms, review, launch, updates. Use for "get my game on Steam", "submit to the App Store", "my build was rejected".
+description: Ship and market a game across App Store, Apple TV, Mac, Google Play, Google TV, Steam, Steam Deck, Xbox, and web — store pages, IG Reels, ASO, paid ads (Apple, Google/AdMob, Meta), ratings, review, launch, updates. Use for "get my game on Steam", "submit to the App Store", "market my game", "my build was rejected".
 argument-hint: "[stores, or the rejection]"
 effort: medium
 ---
@@ -17,6 +17,7 @@ periods, and reviews. Start every clock you can on day one, then build during th
 - [Phones and TV](references/phones-and-tv.md): App Store, Apple TV, Mac, Google Play, Google TV.
 - [Steam and Xbox](references/steam-and-xbox.md): PC, handhelds, and consoles.
 - [Launch](references/launch.md): the store page, the audience, launch week, and updates.
+- [Marketing, Reels, and UA](references/marketing.md): Instagram Reels creative, ASO, `PPO`/`CPP` tests, Apple Ads, and Google App Campaigns.
 
 Store rules change several times a year. The facts in these pages were read in December
 2026, so confirm any date, size, or fee on the store's own page before you rely on it.

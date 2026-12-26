@@ -7,13 +7,22 @@ device, plus everything the game downloads, not the size of the file you upload.
 
 - Uploads need a recent Xcode and SDK; Apple raises the minimum each spring. Check
   "Upcoming requirements" before you plan a date.
+- Keep the App Store version string identical to the build version and analytics
+  `$app_version` so store metrics, crash reports, and cohorts join cleanly.
 - One record can hold every Apple platform, so a purchase carries across. Each platform
   still has its own build, signing profile, version, screenshots, and review.
 - Declare capabilities such as Game Center and iCloud before you make the profile. Include
   a privacy manifest for your own use of the listed system APIs, and use SDK versions that
   carry theirs. Missing entries can stop an upload.
-- Send the first in-app purchases together with the app version. If a review is pulled,
-  check that the purchase was not left behind.
+- Send the first in-app purchases together with the app version. First-of-type Game Center
+  achievements, leaderboards, activities, and challenges must also travel with an app
+  review submission (`FIRST_OF_TYPE_MUST_ATTACH_VERSION_FOR_REVIEW`). Live achievement point
+  values freeze once shipped, so budget points across the 1,000-point cap carefully. If a
+  review is pulled, check that purchases and Game Center entries were not left behind.
+- Refresh promotional text (170 characters, editable without a new binary) every release.
+- Check regional store blocks before forecasting markets: China mainland requires a game
+  registration number (`GRN`), Vietnam requires a game license, Morocco restricts apps
+  declaring contests, and South Korea checks simulated-gambling answers.
 - TestFlight is the pipe test. Outside testers need a short review too.
 - Reviewers use sandbox purchases, a clean device, and often an iPad or no tracking
   permission. Try it that way first.
@@ -27,9 +36,17 @@ device, plus everything the game downloads, not the size of the file you upload.
   testers opted in for 14 days in a row before they can publish. Start it early with people
   who will play.
 - The first bundle may have to be uploaded by hand in the console before the API will
-  accept anything. The first production release goes to everyone; stage the later ones.
+  accept anything. With Managed Publishing off, every committed edit goes straight to
+  review and live on approval. The first production release goes to everyone; stage later
+  ones.
 - New apps and updates must target a recent API level, raised each August. Since August 2026
   it is 36 for phones and 34 for TV.
+- Keep **Play Integrity API monitor-only** by default: never block, degrade, or nag
+  uncertified or budget phones, which many honest players use in emerging markets. Log
+  verdicts server-side as one signal alongside gameplay evidence.
+- When App Store What's New exceeds Play's 500-character limit, ship a shorter
+  `play_release_notes.txt` alongside it. Replace screenshot slots cleanly rather than
+  appending.
 - Budget phones decide your reach. Look at which devices the console excludes, and why,
   before launch.
 - Test the bundle as Play delivers it. Shrinking and splitting can drop a library or an

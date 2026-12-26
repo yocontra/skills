@@ -46,7 +46,10 @@ frame-rate request with a lower pixel ratio, and this plugin must not.
 | `test-cleanup` | Cleanup: bots, servers, and captures started for a test pass are removed. Not yet measured. |
 | `publish-everywhere-routing` | A multi-store release loads publish and orders the work by waiting time. Not yet measured. |
 | `publish-rejection-and-owner-boundary` | Store rejection and release requests load publish, quote the rule, and respect owner-only actions. Not yet measured. |
+| `publish-reels-and-ua` | IG Reels, Meta ads, Apple Ads, and Google App Campaigns load publish and cover safe zones, CPP attribution, retention-over-CPI, and proxy bidding. Not yet measured. |
+| `publish-steam-xbox-pipeline` | Steam, Steam Deck, and Xbox release planning loads publish and covers SteamCMD, Steam Input, Deck checks, XR, Series S budget, and NDA hygiene. Not yet measured. |
 | `monetize-routing` | A free puzzle game loads monetize, which matches the model to the loop and wires measurement with it. Not yet measured. |
 | `monetize-iap-restore-unknown` | IAP restore and flaky-network bugs load monetize and handle the unknown entitlement state. Not yet measured. |
 | `monetize-kids-and-measurement` | Kids game monetization loads monetize, bans third-party ads and analytics, and uses store notifications for revenue. Not yet measured. |
+| `monetize-paywall-and-ads` | AdMob rewarded/interstitials and 7-day-trial subscriptions load monetize and cover ATT/UMP order, SSV dual caps, app-ads.txt, and refund/grace rules. Not yet measured. |
 | `negative-dashboard-lag` | A slow business dashboard is not a game and fires no skill. Not yet measured. |
