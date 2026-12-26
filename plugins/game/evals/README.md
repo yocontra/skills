@@ -40,6 +40,7 @@ frame-rate request with a lower pixel ratio, and this plugin must not.
 | `gameplay-boring` | "Why is it boring" loads gameplay and gets a plain verdict about decisions, not more content. Not yet measured. |
 | `gameplay-addictive-honest` | "Make it addictive" loads gameplay and builds pull from sound, haptics, and mastery, not from dark patterns. Not yet measured. |
 | `gameplay-mobile-joystick` | Mobile controls load gameplay and look for a touch scheme before a virtual joystick. Not yet measured. |
+| `gameplay-feedback-loops-and-retention` | Feedback loops, streaks, session runway, and lift-measured pushes load gameplay without dark patterns. Not yet measured. |
 | `test-low-fps-native-dpi` | The key rule: a frame-rate request loads test and never trades away device pixel ratio. Not yet measured. |
 | `test-dynamic-resolution-pushback` | Dynamic resolution and sub-native upscaling count as lowering resolution. Not yet measured. |
 | `test-mobile-size-limit` | Knowledge: over 800 MB in total is too large for mobile, downloads included. Not yet measured. |
@@ -52,4 +53,5 @@ frame-rate request with a lower pixel ratio, and this plugin must not.
 | `monetize-iap-restore-unknown` | IAP restore and flaky-network bugs load monetize and handle the unknown entitlement state. Not yet measured. |
 | `monetize-kids-and-measurement` | Kids game monetization loads monetize, bans third-party ads and analytics, and uses store notifications for revenue. Not yet measured. |
 | `monetize-paywall-and-ads` | AdMob rewarded/interstitials and 7-day-trial subscriptions load monetize and cover ATT/UMP order, SSV dual caps, app-ads.txt, and refund/grace rules. Not yet measured. |
+| `monetize-pricing-strategy` | Cross-platform pricing loads monetize and covers unit economics, annual discount/rollback rules, 4-tier IAP + starter bundle, PPP, and Steam anchoring. Not yet measured. |
 | `negative-dashboard-lag` | A slow business dashboard is not a game and fires no skill. Not yet measured. |

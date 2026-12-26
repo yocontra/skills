@@ -1,7 +1,8 @@
 # Money: subscriptions, paywalls, and purchases
 
-For ads, server-verified rewarded views, `app-ads.txt`, and `UMP`/`ATT` consent order, see
-[ads and consent](ads.md).
+For tier math, trial lengths, regional `PPP` pricing, and price-test rollback rules, see
+[pricing](pricing.md). For ads, server-verified rewarded views, `app-ads.txt`, and
+`UMP`/`ATT` consent order, see [ads and consent](ads.md).
 
 ## One paywall, every entry point
 

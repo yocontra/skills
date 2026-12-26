@@ -1,6 +1,6 @@
 ---
 name: gameplay
-description: Design, tune, or judge how a game plays, in any engine — core loop, replay pull, touch controls, game feel, sound and haptics, camera, combat, difficulty, onboarding, pacing. Use for "is this fun?", "why is my game boring?", "it feels floaty", "hits have no impact", "make it addictive". Full game plan goes to create.
+description: Design, tune, or judge how a game plays — core loop, feedback loops, engagement, retention, touch controls, game feel, sound and haptics, camera, combat, difficulty, onboarding, pacing. Use for "is this fun?", "why is it boring?", "make it addictive", "hits have no impact". Full game plan → create.
 argument-hint: "[game, mechanic, or question]"
 effort: high
 ---
@@ -54,7 +54,9 @@ People come back to a game that respects them and always leaves something almost
 
 Pull comes from mastery, curiosity, and anticipation. Do not get it from guilt, fake
 timers, hidden odds, or punishing a day off. Players leave over those, and stores and
-regulators act on them.
+regulators act on them. For nested loops, positive/negative feedback balance, streaks,
+session runway, and lift-measured push re-engagement, see
+[engagement, feedback loops, and retention](references/engagement-and-loops.md).
 
 ## Feel
 

@@ -12,12 +12,16 @@ $ARGUMENTS
 Players pay for a game they already want to play. If few come back the next day, fix the
 game first (`/game:gameplay`), because no paywall will repair it.
 
+- [Pricing](references/pricing.md): unit economics, premium/sub/IAP tiers, price tests, and regional `PPP` pricing.
 - [Money](references/money.md): subscriptions, paywalls, trials, IAP packs, refunds, and reversals.
 - [Ads and consent](references/ads.md): AdMob rewarded/interstitial pacing, `app-ads.txt`, ILRD, and `UMP`/`ATT` order.
 - [Measurement](references/measurement.md): event taxonomy, attribution, store-report traps, and experiments.
 
-For Instagram Reels creative, ASO, and paid user acquisition (Meta, Apple Ads, Google App
-Campaigns), see [marketing](../publish/references/marketing.md) in `/game:publish`.
+For engagement loops and push re-engagement, see
+[engagement and feedback loops](../gameplay/references/engagement-and-loops.md) in
+`/game:gameplay`. For Instagram Reels creative, ASO, and paid user acquisition (Meta,
+Apple Ads, Google App Campaigns), see [marketing](../publish/references/marketing.md) in
+`/game:publish`.
 
 ## Pick a model that fits the loop
 
