@@ -1,7 +1,7 @@
 {
   "name": "game",
   "description": "Make a cross-platform game from idea to launch in any engine: AAA visual quality, fun gameplay with satisfying sound and haptics, testing with smooth frame rates at native resolution, publishing to app stores, TV, Steam, and Xbox, and monetization with analytics. Bundles the OpenGame game UI reference server.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"

@@ -1,0 +1,46 @@
+# Set pieces, boss moments, and trailers
+
+A boss waking up, a storm rolling in, or the first view of the city is what people remember
+and share. Direct it like a shot and build it like a level.
+
+## Write the shot first
+
+- **Place and history.** What happened here before the player came? Old battle remains, worn
+  steps, and drifted snow make a scene feel older than the game.
+- **Who and how big.** Put something of known size next to the giant thing. Scale comes from
+  that contrast, from slow heavy motion, and from haze between near and far.
+- **Beats.** Write them in order with rough times: calm, a sign, the turn, the impact, and the
+  new threat. Each beat changes one thing that the player can see or hear.
+- **Camera.** Lens, height, where each subject sits in the frame, and one clear move. A low,
+  wide lens makes things loom. Leave the frame still when the subject moves.
+- **Change over time.** Light, weather, and color can turn with the story, such as daylight
+  going into a storm. Decide the first and last frame, then travel between them.
+
+## Make the world answer
+
+Objects that ignore each other look fake however good each one is.
+
+- What falls settles on every surface that faces up, and stays off what is sheltered.
+- Feet leave prints when they land, and not before. Cloth, hair, and loose things feel the
+  same wind, with gusts.
+- Breaking has a cause, a crack that spreads, pieces with thickness, and debris that stays.
+- A big event reaches everything: the ground shakes, dust lifts, light flickers, the hero
+  braces, and the sound arrives with it.
+
+## In play or rendered
+
+Prefer to run it live in the engine with the player in control, or handing control back fast.
+It stays sharp at native resolution, it weighs little, and it matches the game. Let players
+skip what they have seen. The gameplay read comes first: a wall of snow is a fine attack only
+if the player can see it coming.
+
+An offline render, for example Blender's Cycles, suits a trailer or key art. Build the scene
+from a script so that one change does not mean starting again. Work with low samples, then
+finish with high samples and denoising, and look for denoiser smears in motion. Never pass
+off a render as gameplay on a store page.
+
+## Before anyone sees it
+
+Go through the moment frame by frame and look for the usual faults: flat light, plastic
+surfaces, repeated shapes, things that float, cloth that passes through the body, feet that
+slide, and a cut or pop at each beat. Fix the worst, and go again.

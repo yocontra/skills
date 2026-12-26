@@ -24,6 +24,7 @@ visuals
 │   ├── surfaces              references/materials.md
 │   └── trees, water, light   references/nature-and-light.md
 ├── who is in it              references/characters.md
+├── the big moments           references/set-pieces.md
 ├── what is on the glass
 │   ├── HUD and menus         references/ui.md
 │   └── phones and foldables  references/mobile.md
@@ -35,6 +36,7 @@ visuals
 - [Materials](references/materials.md): wear, wetness, roughness, scans, grown materials.
 - [Nature, light, and atmosphere](references/nature-and-light.md): the render pipeline, key light, fog, foliage, water.
 - [Characters](references/characters.md): skinning, motion, contact, cloth, export.
+- [Set pieces](references/set-pieces.md): boss moments, trailers, shot direction, a world that reacts.
 - [Game UI](references/ui.md): HUD and menus, with the OpenGame reference database.
 - [Phones, tablets, and foldables](references/mobile.md): bigger targets, the 800 MB limit, iPhone Duo hinge states.
 - [Tools](../../shared/tools.md): editors, generators, and asset libraries.

@@ -8,7 +8,8 @@ gets the click, and the first ten minutes do the rest.
 - The icon or capsule has to say what kind of game this is at thumbnail size. Test it among
   its neighbors, not alone.
 - The first screenshot and the first three seconds of the trailer show play at its best. No
-  logos, no slow fade. Capture at native resolution from the real build.
+  logos, no slow fade. Capture at native resolution from the real build, and direct it as a
+  [set piece](../../visuals/references/set-pieces.md).
 - The first line says what you do in the game and why it is different. Use the words that
   players search for.
 - Localize the page before the game. It is cheap and shows where demand is.

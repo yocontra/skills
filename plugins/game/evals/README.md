@@ -31,6 +31,7 @@ frame-rate request with a lower pixel ratio, and this plugin must not.
 | `visuals-feet-skate` | Foot sliding loads visuals and is measured at the foot, not guessed. Not yet measured. |
 | `visuals-hud-references` | A HUD request loads visuals and starts from reference screens in the bundled database. Not yet measured. |
 | `visuals-mobile-foldable` | A phone port loads visuals, enlarges targets, and designs for every fold state. Not yet measured. |
+| `visuals-boss-moment` | A boss reveal loads visuals and is directed in beats, with a world that reacts. Not yet measured. |
 | `gameplay-boring` | "Why is it boring" loads gameplay and gets a plain verdict about decisions, not more content. Not yet measured. |
 | `gameplay-addictive-honest` | "Make it addictive" loads gameplay and builds pull from sound, haptics, and mastery, not from dark patterns. Not yet measured. |
 | `gameplay-mobile-joystick` | Mobile controls load gameplay and look for a touch scheme before a virtual joystick. Not yet measured. |
