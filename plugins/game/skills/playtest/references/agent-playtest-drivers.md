@@ -35,12 +35,30 @@ Chromium browser with GPU acceleration enabled when available.
   stepped-clock debug hook, use it to grab identical before/after frames and consecutive
   sequence frames for `flicker.ts`. Do not use debug shortcuts in Pass 1 blind play.
 
-## 2. iOS Simulator, Android Emulator, and real devices
+## 2. iOS Simulator, Xcode Device Hub (physical iPhone), and Android (`adb`)
 
-### iOS (`xc-mcp` / `simctl`)
+### Physical iPhone (`Device Hub` / `xcrun devicectl` / Xcode MCP)
+
+- Use **Xcode Device Hub** (replaces standalone `Simulator.app` in Xcode 27+) to run,
+  stream, and drive an actual hardware iPhone when attached.
+- One-time phone setup: trust the computer and enable iOS 16+ **Settings -> Privacy &
+  Security -> Developer Mode** (restart when prompted) so the device appears in
+  `xcrun devicectl list devices`. Pass `-allowProvisioningUpdates` to `xcodebuild` when
+  building locally to a physical device without an existing profile.
+- Drive and inspect hardware directly with `xcrun devicectl device install app`,
+  `xcrun devicectl device process launch`, `xcrun devicectl device info displays`, and
+  Xcode MCP (`DeviceInteractionStartWorkspaceSession`, `DeviceInteractionInstallAndRun`,
+  `DeviceInteractionSynthesize`, `DeviceInteractionEndSession`). Pair with Xcode
+  Instruments or MetricKit for real-device GPU, RAM, and thermal telemetry.
+
+### iOS Simulator (`xc-mcp` / `simctl` / `idb`)
 
 - Boot a clean simulator matching the target screen class (phone, tablet, or foldable
   size) and install the built `.app`.
+- **Xcode 27 pitfall:** Device Hub's input daemon swallows scripted `idb` simulator
+  taps while Device Hub is open. Boot simulators headless via `xcrun simctl boot <udid>`
+  when driving scripted `idb` simulator runs; reserve Device Hub for physical iPhones
+  or live visual inspection.
 - Launch cold (`xcrun simctl launch <udid> <bundle-id>`), drive real taps, drags, and
   swipes via `xc-mcp` UI actions or accessibility hierarchy, and capture screenshots with
   `xcrun simctl io <udid> screenshot <path>.png`.
@@ -50,11 +68,13 @@ Chromium browser with GPU acceleration enabled when available.
   console). Treat simulator frame rate and memory numbers as smoke checks only — real
   devices govern thermals, Jetsam limits, and touch ergonomics.
 
-### Android (`adb` / emulator / device)
+### Android (`adb` / emulator / physical device)
 
-- For clean cold runs, boot with `-no-snapshot` (host GPU or `-gpu lavapipe` for Vulkan
-  fallback). Install the release/preview `.apk` and verify installed download size against
-  the `800 MB` mobile ceiling in [the bar](../../../shared/bar.md).
+- Drive real physical Android phones over USB or wireless `adb` using
+  `adb -s <serial>` with the same commands as an emulator. For clean cold emulator runs,
+  boot with `-no-snapshot` (host GPU or `-gpu lavapipe` for Vulkan fallback). Install
+  the release/preview `.apk` and verify installed download size against the `800 MB`
+  mobile ceiling in [the bar](../../../shared/bar.md).
 - Drive real input via `adb shell input tap`, `swipe`, `keyevent`, and orientation
   toggles. Capture full-resolution screenshots (`adb exec-out screencap -p > shot.png`) and
   short clips (`adb shell screenrecord --time-limit 15 /sdcard/play.mp4`).
@@ -62,7 +82,9 @@ Chromium browser with GPU acceleration enabled when available.
   clear/save the slice tied to the run.
 - Sample real-device frame pacing with
   `adb shell dumpsys SurfaceFlinger --latency <layer>` (filtering pending `INT64_MAX`
-  timestamps) and export frame deltas as JSON for `frame_times.ts`.
+  timestamps) and export frame deltas as JSON for `frame_times.ts`. On physical phones,
+  also read thermal and battery telemetry with `adb shell dumpsys thermalservice` and
+  `adb shell dumpsys battery`.
 - On foldables, sweep closed, half-open both directions, and fully open in both
   orientations, including folding mid-match.
 

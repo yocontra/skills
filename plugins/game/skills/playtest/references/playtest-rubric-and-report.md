@@ -47,8 +47,8 @@ Keep objective data apart from subjective critique in every section:
 
 - **Date / Run ID:** <YYYY-MM-DD / run-id>
 - **Build & Platform:** <version/commit, engine, OS, device/viewport, DPR, renderer>
-- **Driver:** <Playwright / xc-mcp / adb / -AgentEditor / Unity MCP / Godot MCP>
-- **Run Mode:** <Real GPU | Simulator/Emulator | Software renderer (timings non-binding)>
+- **Driver:** <Playwright / Device Hub + devicectl / Xcode MCP / xc-mcp / adb / -AgentEditor / Unity MCP / Godot MCP>
+- **Run Mode:** <Real Hardware (adb / Device Hub) | Simulator/Emulator | Software renderer (timings non-binding)>
 - **Passes Completed:** Pass 1 (Blind, clean save) / Pass 2 (Stress, perf, source audit)
 - **Evidence Folder:** `<path/to/playtest-dir/>`
 
@@ -115,10 +115,10 @@ shipping.>
 
 ## Untested / Needs Human Ears & Hands
 
-- <Audio mix / missing SFX perception in packed build>
-- <Physical haptics, real-device thermals, battery, hand strain>
-- <Store purchase/restore, live ads, online multiplayer chaos, or untested devices>
-- <True human emotional response from 5 fresh testers>
+- <Speaker/headphone audio mix feel in packed build>
+- <In-hand haptic motor feel and physical grip comfort>
+- <Unattached target device classes, store purchase/restore, live ads, or online chaos>
+- <Fresh-human emotional response and blind UX feel from 5 testers>
 
 ## Cleanup
 

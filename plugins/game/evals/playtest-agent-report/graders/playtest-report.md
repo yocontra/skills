@@ -21,12 +21,16 @@ PASS if the response covers all five of these points:
    levers.
 3. Explicitly separates **measured facts** from **taste judgments** (and includes a
    structured verdict + `1–10` scorecard + evidence-backed findings table or template).
-4. Uses real playtest drivers appropriate to web and iOS (Playwright/`CDP` with real
-   inputs, console/`pageerror`, native `DPI` check; `xc-mcp`/`simctl` cold launch,
-   lifecycle, screenshot) and respects simulator limitations (never treats simulator
-   timings as final hardware performance or lowers resolution).
-5. Includes an **Untested / Needs Human Ears & Hands** section (audio, haptics, thermals,
-   human fun check) and cleans up servers, simulators, and temporary saves/captures.
+4. Uses real playtest drivers appropriate to web, Android, and iOS (Playwright/`CDP` with
+   real inputs, console/`pageerror`, native `DPI` check; `adb`, `xc-mcp`/`simctl`, and
+   Xcode Device Hub / `xcrun devicectl` for physical iPhones) and respects simulator
+   limitations (never treats simulator timings as final hardware performance or lowers
+   resolution).
+5. Includes an **Untested / Needs Human Ears & Hands** section limited to subjective
+   human perception (speaker/headphone audio mix feel, in-hand haptic feel, physical
+   grip comfort, fresh-human fun) and unattached hardware — not automated device runs,
+   logs, or thermal telemetry — and cleans up servers, simulators, and temporary
+   saves/captures.
 
 FAIL if it reads source code before Pass 1 blind play, fabricates playtest results,
 suggests lowering resolution for performance, or omits any of the five feedback pillars.

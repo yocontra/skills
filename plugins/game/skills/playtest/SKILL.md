@@ -32,8 +32,10 @@ Isolate the playtest agent from spoilers so first-time UX findings stay real.
 ### Pass 1: Blind first-time player
 
 Give the spawned agent only the launch target (URL, build path, simulator, or device), the
-control surface, and the report contract. Do not pass source code paths, level data, design
-docs, hint sheets, or known-bug lists.
+control surface, and the report contract. Run mobile playtests directly over `adb`
+(physical Android or emulator), iOS Simulator (`simctl` / `xc-mcp`), or **Xcode Device
+Hub + `xcrun devicectl`** (actual hardware iPhone) whenever attached or available. Do not
+pass source code paths, level data, design docs, hint sheets, or known-bug lists.
 
 - Boot cold with a clean save profile and play through onboarding / `FTUE` until a full win,
   loss, or retry cycle completes (or a blocker stops progress).
@@ -105,8 +107,11 @@ or newcomer vs genre veteran).
 - Save screenshots, short clips, logs, and captures inside a single timestamped report folder.
 - Stop every dev server, emulator, simulator, or bot process you started, and delete test
   saves and temporary captures you do not cite in the report.
-- Never claim audio mix quality, physical haptics, thermal behavior, or human emotional
-  response unless observed on real hardware by a human — list them under
+- Never claim subjective human perception — speaker/headphone audio mix feel, in-hand
+  haptic motor feel, physical grip strain, or fresh-human emotional fun — unless
+  observed by a human. Automate real-device runs, logs, frame pacing, and thermal
+  telemetry via `adb`, iOS Simulator, and **Xcode Device Hub + `xcrun devicectl`**
+  first, and list only subjective perception or unattached target hardware under
   **Untested / Needs Human Ears & Hands**.
 - Return the completed report following
   [playtest rubric and report](references/playtest-rubric-and-report.md): executive verdict,

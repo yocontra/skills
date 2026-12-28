@@ -9,6 +9,11 @@ catalog architecture, see [game and store i18n](../../create/references/i18n.md)
 
 ## 1. Structured human playtesting
 
+Run functional, visual, frame-pacing, and thermal device checks automatically first via
+`adb` (physical Android or emulator), iOS Simulator (`simctl` / `xc-mcp`), and **Xcode
+Device Hub + `xcrun devicectl`** (actual hardware iPhone). Reserve human testers for
+blind UX confusion, physical grip comfort, haptic/audio feel, and emotional fun.
+
 - **Match testers to the question.** Use fresh "blind" testers who match your target
   genre (plus a few non-genre newcomers) for FTUE and readability tests; run repeat
   longitudinal sessions for retention, economy, and endgame balance.

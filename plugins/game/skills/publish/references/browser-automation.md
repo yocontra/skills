@@ -8,12 +8,15 @@ at a true owner-only gate.
 
 | Tier | Method | When to use |
 |---|---|---|
-| **Tier 1** | **API / CLI** | Always first: `fastlane`, App Store Connect API, Google Play Developer API, SteamCMD / Steam Web API, RevenueCat REST API, PostHog API, Meta Marketing API, Apple Ads API, `wrangler`, `gh`, `butler`. |
-| **Tier 2** | **Harness browser control** | When no API supports the action (or a setting is UI-only): drive the signed-in portal via Playwright / browser MCP to inspect docs, fill forms, toggle settings, upload first artifacts, copy read-only keys, and screenshot read-back. |
-| **Tier 3** | **Owner-only gate** | Only when a human genuinely must act: legal entity/DUNS/ID verification, tax (`W-8BEN`/`W-8BEN-E`/`W-9`), bank details, signing contracts/NDAs, login/2FA/passkey/CAPTCHA prompts, explicit real-money spend or public-launch/irreversible approvals, recruiting real closed-test players, or physical-hardware sensory checks (audio mix, haptics, thermals, human playtest feel). |
+| **Tier 1** | **API / CLI** | Always first: `fastlane`, App Store Connect API, Google Play Developer API, SteamCMD / Steam Web API, RevenueCat REST API, PostHog API, Meta Marketing API, Apple Ads API, `wrangler`, `gh`, `butler`, plus device automation CLIs/MCPs (`adb`, `xcrun simctl`, `xcrun devicectl`, `xc-mcp`, Xcode MCP). |
+| **Tier 2** | **Harness browser / Device Hub control** | When no API supports the action (or a setting is UI-only): drive the signed-in portal via Playwright / browser MCP to inspect docs, fill forms, toggle settings, upload first artifacts, copy read-only keys, and screenshot read-back. On attached iOS hardware, **Xcode Device Hub** streams and drives actual physical iPhones alongside `xcrun devicectl` / Xcode MCP; `adb` drives physical Android phones over USB or wireless `adb`. |
+| **Tier 3** | **Owner-only gate** | Only when a human genuinely must act: legal entity/DUNS/ID verification, tax (`W-8BEN`/`W-8BEN-E`/`W-9`), bank details, signing contracts/NDAs, login/2FA/passkey/CAPTCHA prompts, explicit real-money spend or public-launch/irreversible approvals, recruiting real closed-test players, or subjective human perception (speaker/headphone audio mix feel, in-hand haptic feel, physical grip comfort, and fresh-human emotional fun). |
 
-Before reporting "cannot automate," confirm both Tier 1 docs and Tier 2 browser control
-in the current harness. Never bypass login, 2FA, passkeys, email gates, or CAPTCHA prompts —
+Before reporting "cannot automate," confirm Tier 1 APIs/CLIs, Tier 2 browser control,
+and attached device tools (`adb`, `xcrun simctl`, `xcrun devicectl`, **Xcode Device
+Hub**) in the current harness. Never hand off device builds, touch input, screenshots,
+frame pacing, crash logs, or thermal telemetry to the owner when those tools can run
+them. Never bypass login, 2FA, passkeys, email gates, or CAPTCHA prompts —
 pause at the prompt, ask the owner to clear it in the visible browser session, then
 resume.
 
