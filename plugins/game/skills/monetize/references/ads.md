@@ -6,8 +6,11 @@ rewarded view before granting anything valuable.
 ## Before launch: `app-ads.txt`
 
 Host `app-ads.txt` at the root of the developer website linked in both App Store and
-Google Play listings before launch. Copy the exact publisher line from each ad network's
-dashboard. Missing or mismatched lines silently cut fill and `eCPM`.
+Google Play listings before launch. Derive the AdMob line from your `publisherId` via
+API when available, and fetch third-party mediated seller lines from each network's
+dashboard via harness browser
+([browser automation ladder](../../publish/references/browser-automation.md)). Missing
+or mismatched lines silently cut fill and `eCPM`.
 
 ## Rewarded ads
 

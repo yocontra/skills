@@ -34,12 +34,16 @@ device, plus everything the game downloads, not the size of the file you upload.
 ## Google: phones, tablets, Google TV
 
 - Personal accounts opened after 13 November 2023 must run a closed test with at least 12
-  testers opted in for 14 days in a row before they can publish. Start it early with people
-  who will play.
-- The first bundle may have to be uploaded by hand in the console before the API will
-  accept anything. With Managed Publishing off, every committed edit goes straight to
-  review and live on approval. The first production release goes to everyone; stage later
-  ones.
+  testers opted in for 14 days in a row before they can publish. Configure the closed
+  track and copy the opt-in link via API or harness browser
+  ([browser automation ladder](browser-automation.md)); recruiting 12 real testers is an
+  owner-only gate.
+- The first bundle may have to be uploaded in Play Console before the API accepts
+  uploads — do that via harness browser and verify processing, then switch to Play
+  Developer API / Fastlane. Toggle Managed Publishing in Play Console via browser and
+  verify state before committing API edits (with it off, every committed edit goes
+  straight to review and live on approval). The first production release goes to
+  everyone; stage later ones.
 - New apps and updates must target a recent API level, raised each August. Since August 2026
   it is 36 for phones and 34 for TV.
 - Keep **Play Integrity API monitor-only** by default: never block, degrade, or nag
@@ -48,8 +52,8 @@ device, plus everything the game downloads, not the size of the file you upload.
 - When App Store What's New exceeds Play's 500-character limit, ship a shorter
   `play_release_notes.txt` alongside it. Replace screenshot slots cleanly rather than
   appending.
-- Budget phones decide your reach. Look at which devices the console excludes, and why,
-  before launch.
+- Budget phones decide your reach. Inspect Play Console's Device Catalog via harness
+  browser to check which devices are excluded, and why, before launch.
 - On Exact mobile and TV builds, configure `minSdkVersion`, `host.android.television`,
   ARM splits, and the OpenGL ES 3.1 fallback per the
   [Exact Android and TV guide](../../create/references/exact.md).

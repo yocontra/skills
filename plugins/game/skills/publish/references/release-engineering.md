@@ -42,6 +42,14 @@ file (such as `mise.toml`) so local and CI builds match.
 - Keep signing keys, keystores, and API service-account JSON files **out of git** and backed
   up securely. (Legacy Keychain/build tools may require `openssl pkcs12 -legacy` 3DES
   export for `.p12` compatibility.)
+- **App Store Connect API quirks:** Apple caps active team API keys — reuse existing keys
+  before creating new ones. A misleading *"Only Admin/Account Holder can create keys"*
+  error also fires when an Apple agreement is pending
+  (`appstoreconnect.apple.com/agreements`); new keys take a few minutes to activate.
+  Expect **gzip-only** responses from `/financeReports` and `/salesReports`,
+  **`text/csv`-only** from offer-code `/values` (`Accept: application/json` returns
+  `406`), and include matching `included` entries (`type` + `id`) for `${local-id}`
+  inline creates or ASC returns `409 RELATIONSHIP.INVALID`.
 - Keep the version string **identical** across store listing, binary version, and
   analytics `$app_version` so crashes, cohorts, and store stats join cleanly.
 - **Fail at config/compile time** if test billing keys (`test_*`), test ad unit IDs, or

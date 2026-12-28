@@ -780,6 +780,28 @@ describe("store_reviews_watch.ts", () => {
     expect(report.alerts.join(" ")).toContain("below threshold");
     expect(report.alerts.join(" ")).toContain("crash");
   });
+
+  test("distinguishes single-version regressions from chronic complaints", () => {
+    const file = writeTmp(
+      "reviews-versions.json",
+      JSON.stringify([
+        { rating: 1, version: "1.4.0", title: "Freeze", body: "Game freeze on start" },
+        { rating: 1, version: "1.4.0", title: "Crash", body: "Instant crash on level 1" },
+        { rating: 2, version: "1.3.0", title: "Ads", body: "Too many ads between rounds" },
+        { rating: 2, version: "1.4.0", title: "Ads", body: "Still too many ads" },
+        { rating: 5, version: "1.3.0", title: "Great", body: "Fun game" },
+      ]),
+    );
+    const res = runCmd(["bun", "run", path.join(HERE, "store_reviews_watch.ts"), file, "--min-rating", "1.0", "--json"]);
+    expect(res.exitCode).toBe(1);
+    const report = JSON.parse(res.stdout);
+    const crashReg = report.versionRegressions.find((r: { theme: string }) => r.theme === "crash");
+    const adsChronic = report.versionRegressions.find((r: { theme: string }) => r.theme === "ads");
+    expect(crashReg?.kind).toBe("regression");
+    expect(crashReg?.version).toBe("1.4.0");
+    expect(adsChronic?.kind).toBe("chronic");
+    expect(report.alerts.join(" ")).toContain("version regression: crash concentrated in v1.4.0");
+  });
 });
 
 describe("pseudo_loc.ts", () => {

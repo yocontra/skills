@@ -1,6 +1,9 @@
 # Money: subscriptions, paywalls, and purchases
 
-For tier math, trial lengths, regional `PPP` pricing, and price-test rollback rules, see
+For on-screen anatomy, Guideline `3.1.2` trial-toggle/prominence rules, worst-case
+layout checks, and `ITT` A/B experiments, see
+[paywall design and experiments](paywall-design-and-experiments.md). For tier math,
+trial lengths, regional `PPP` pricing, and price-test rollback rules, see
 [pricing](pricing.md). For ads, server-verified rewarded views, `app-ads.txt`, and
 `UMP`/`ATT` consent order, see [ads and consent](ads.md).
 
@@ -36,9 +39,11 @@ Every other paywall opens only when the player taps a paid offer or locked featu
 - **Preselect annual when trial-eligible** (otherwise monthly with trial, then annual).
   Compute per-month cost, savings percentage, and struck-through price from live store
   prices at runtime; never hardcode currencies or discounts.
-- **Show a plain trial timeline** to trial-eligible players: today starts access, reminder
-  before billing, then recurring price unless cancelled. On Google Play, explicitly state
-  that Play asks for a payment method and charges nothing during the trial.
+- **Show a plain trial timeline** and mandatory disclosures (working **Terms of Use /
+  EULA**, **Privacy Policy**, **Restore Purchases**, and `"auto-renews until
+  cancelled"` text) right on the paywall screen. On Google Play, explicitly state that
+  Play asks for a payment method and charges nothing during the trial. Never put a free
+  trial behind a toggle switch (Guideline `3.1.2` rejection — use separate plan cards).
 - **No trial left:** show the same screen without the trial timeline and with a plain
   subscribe button.
 - **Send a trial-ending reminder** about 2 days before billing (daytime window, once per
@@ -74,9 +79,16 @@ Every other paywall opens only when the player taps a paid offer or locked featu
   shortfall.
 - **Store ID differences.** Google Play reports subscriptions as `productId:basePlanId`;
   the App Store reports the bare `productId`. Normalize on the base ID.
-- **Price changes.** On price updates, explicitly set App Store `preserveCurrentPrice` and
-  Google Play `basePlans:migratePrices` so existing subscribers land in the intended
-  cohort.
+- **Price changes and offer codes.** On price updates, explicitly set App Store
+  `preserveCurrentPrice` and Google Play `basePlans:migratePrices` so existing
+  subscribers land in the intended cohort. Apple one-time-use offer codes accept
+  `500–25,000` per batch (`10–10,000` sandbox), `1M` per app per quarter, custom
+  redemption cap `25,000`; `/values` returns **`text/csv` only**
+  (`Accept: application/json` returns `406`).
+- **Google Play billing parity notes.** Play tracks offer eligibility **per offer**
+  (vs. iOS per subscription group), supports pre-paid plans, sees higher involuntary
+  failures on carrier/UPI/Boleto rails, and has no native off-app Win-Back surface
+  (detect lapsed subscribers in-app via `EXISTING_NON_SUBSCRIBER`).
 
 ## Server-authoritative fulfillment and refunds
 
@@ -86,7 +98,19 @@ Every other paywall opens only when the player taps a paid offer or locked featu
 - **`unknown` is a third state** next to `paid` and `free`. Showing a paywall to a
   subscriber because the network was slow is worse than showing nothing.
 - **Stable player ID first.** Tie purchases to a stable account ID before the first buy, or
-  they stay stuck on an anonymous device record.
+  they stay stuck on an anonymous device record. On iOS StoreKit, `appAccountToken`
+  requires a valid **UUID**; non-UUID strings fail to attach and fall back to anonymous
+  aliases in store events.
+- **Apple Server Notifications single-URL rule.** Apple allows only **one** Server
+  Notifications URL per environment (prod/sandbox). If RevenueCat or your own server
+  owns it, forward the verbatim `{ "signedPayload": "..." }` JSON (never decode,
+  re-encode, or edit it) with a short timeout (`~5 s`) and swallowed errors so Apple's
+  HTTP response is unaffected.
+- **Consumption API & refund diagnostics.** Respond to Apple `CONSUMPTION_REQUEST`
+  webhooks via `sendConsumptionInformation` **within `12` hours** *only* if
+  `customerConsented: true` (informs Apple, not a veto). Watch refund rates by channel
+  and region: `1.5–2×` baseline means audit the ad creative; `> 2×` means pause the
+  channel.
 - **Out-of-order webhooks.** Notifications arrive late, twice, and out of order. Re-read
   current store state before revoking access.
 - **Atomic refunds and reversals.** Handle refund webhooks in a single database transaction:
@@ -104,8 +128,11 @@ expiry, upgrade, billing retry, and the app dying mid-purchase.
 ## Direct-to-consumer (D2C) web shops and regional steering
 
 For mid-core and live-service games with repeat payers (`ARPPU`-heavy titles), a web
-shop can drop `30%` store fees to roughly `5–10%` Merchant-of-Record fees (for example,
-Stripe, Paddle, Xsolla, FastSpring, Appcharge, or RevenueCat Web Billing). For `$0.99`
+shop can drop `30%` standard store fees (or `15%` on Apple Small Business / Year-2+
+subscriptions) to roughly `5–10%` Merchant-of-Record fees (for example, Stripe, Paddle,
+Xsolla, FastSpring, Appcharge, or RevenueCat Web Billing). On Google Play (US/UK/EEA
+from June 30, 2026), fees split into **`10%` service + `5%` billing**, so alt-billing
+or web links drop only the `5%` billing fee — verify current store terms. For `$0.99`
 impulse titles on the `15%` Small Business tier, checkout friction rarely pays back.
 
 - **Check regional steering compliance first:** US anti-steering rules, EU DMA external

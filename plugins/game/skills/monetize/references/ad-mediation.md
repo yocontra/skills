@@ -39,8 +39,9 @@ touch gameplay code.
 An invalid-traffic flag freezes ad revenue across the entire account, not just one game.
 
 - **Zero live ads in dev or QA builds.** Gate ad unit IDs by build environment and
-  register physical dev phones as test devices. Assert test/live key separation in
-  `release_preflight.ts`.
+  register physical dev phones as test devices in AdMob UI via harness browser
+  ([browser automation ladder](../../publish/references/browser-automation.md)). Assert
+  test/live key separation in `release_preflight.ts`.
 - **No bots or automated taps on live ads.** Automated test suites, emulators, and CI
   runs must stub the ad adapter or use official test IDs.
 - **Clean placement geometry.** Keep banners and close buttons well away from rapid

@@ -13,8 +13,10 @@ gets the click, and the first ten minutes do the rest.
 - The first line says what you do in the game and why it is different. Use the words that
   players search for.
 - Localize the page before the game. It is cheap and shows where demand is.
-- Finish the age rating and privacy answers from an actual inventory of what the build and
-  its SDKs do.
+- Complete the age rating and privacy answers from an actual inventory of what the build
+  and its SDKs do (use ASC API where supported, and harness browser control for
+  Play Data Safety, IARC, and ASC App Privacy questionnaires — see
+  [browser automation ladder](browser-automation.md)).
 
 ## The audience
 
@@ -38,7 +40,8 @@ over-the-air script update must first check that the installed binary has what i
 
 Each update needs a reason to return and a store note that says it in one line. Sales,
 seasonal events, and store features go to games with recent updates and good ratings. Ask
-for features through the store's own form, weeks ahead.
+for features through the store's own form via harness browser, weeks ahead (confirm with
+the owner before final submit if public commitment).
 
 Success is measured in `/game:monetize`: who came, who stayed, who paid, and what to fix
 next.

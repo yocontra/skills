@@ -58,8 +58,9 @@ Web portals optimize ruthlessly for **first-click bounce**:
 - Build discovery through clean GIF-led dev logs, game jams, and clear browser playability
   right on the page (avoid forcing downloads for a short test).
 - Upload automatically via **Butler CLI** (`butler push ./dist user/game:html5`).
-- Set fair pay-what-you-want or fixed pricing, bundle with peers or charity drives, and
-  connect Steam keys cleanly when fulfilling PC storefront purchases.
+- Configure pay-what-you-want or fixed pricing and Steam-key linking on itch.io via
+  harness browser ([browser automation ladder](browser-automation.md)), and bundle with
+  peers or charity drives.
 
 ## 5. Exclusivity and monetization trade-offs
 

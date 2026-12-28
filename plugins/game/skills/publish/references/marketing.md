@@ -16,7 +16,7 @@ keyword matrices, US cross-localization, CRO, and `aso_lint.ts`, see [aso.md](as
 | Format | MP4 or MOV, H.264, `yuv420p`, `30 fps`, `-14 LUFS`, `+faststart`, audio included |
 | Paid cut length | `10–25 s` continuous single-take gameplay, 2-act contrast, or split-screen with crisp hard/whip cuts (avoid `2 s` fade montages) |
 | Safe zone | Keep text, logos, and key action clear of the **top 14%, bottom 35%, and 6% on each side** |
-| Reels ad copy | ~44 chars primary text, ~55 chars headline (set in Ads Manager) |
+| Reels ad copy | ~44 chars primary text, ~55 chars headline (set on `status=PAUSED` drafts via Meta Marketing API `adcreatives`; use Ads Manager in browser only for UI previews) |
 
 - **Frame 1 is the hook.** Open on motion already happening — never a logo card or fade from
   black, because frame 1 is the feed thumbnail. Make every cut read both muted and with
@@ -91,7 +91,9 @@ terms that install cheaply and churn on Day 0.
   and In-App Events instead of re-uploading identical bytes.
 - **Seasonal events.** Ship Apple In-App Events and Google Play Promotional Content with
   localized, text-free `1920×1080` art. Play promotional content has no API and cannot be
-  edited once live, so proof copy and markets before submitting.
+  edited once live — fill and screenshot the pre-submit preview in Play Console via
+  harness browser ([browser automation ladder](browser-automation.md)), and get owner
+  approval before clicking final Submit if irreversible.
 - **Scripted localized capture.** Automate screenshots and previews for every store locale
   via deep links, `testID`s, clean demo accounts, and public-player mode; replace each
   store slot cleanly rather than appending duplicates.

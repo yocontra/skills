@@ -6,7 +6,9 @@ avoids feeling stale, and when simple rules beat ML.
 
 For bounce detection and single-session saves, see
 [churn and retention saves](churn-and-retention-saves.md). For fairness and ethical DDA,
-see [adaptive difficulty and fair play](adaptive-difficulty-and-reengagement.md).
+see [adaptive difficulty and fair play](adaptive-difficulty-and-reengagement.md). For
+keeping onboarding-to-paywall handoffs honest, see
+[paywall design and experiments](../../monetize/references/paywall-design-and-experiments.md).
 
 ## 1. Multi-week lapsed-user return flow
 

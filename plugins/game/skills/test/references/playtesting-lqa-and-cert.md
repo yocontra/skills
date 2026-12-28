@@ -56,7 +56,9 @@ key screen and inspect for:
 ## 3. Console and cross-platform certification QA (XR / TRC / Lotcheck)
 
 Test these edge cases early — they account for most avoidable Xbox XR, PlayStation TRC,
-and Nintendo Lotcheck failures (verify current platform portals for exact wording):
+and Nintendo Lotcheck failures (inspect current platform portals via signed-in harness
+browser for exact wording — see
+[browser automation ladder](../../publish/references/browser-automation.md)):
 
 - **Mid-session account / profile changes:** sign out or switch active controller/user
   while saving, loading, inside a shop overlay, or mid-match. No data corruption, no

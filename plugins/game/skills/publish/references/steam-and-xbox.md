@@ -15,7 +15,8 @@
   library hero and logo); never crop one image across ratios, because the small capsule is
   what most people see.
 - Wire Steam Input API for native button glyphs (Xbox, DualSense, Switch, Steam Deck) and
-  configure Steam Auto-Cloud with explicit per-OS save paths before launch.
+  configure Steam Auto-Cloud with explicit per-OS save paths in Steamworks via harness
+  browser (read back saved settings; depot uploads stay on SteamCMD).
 - Steam Deck: full controller play with correct glyphs, text of at least 9 pixels at
   `1280×800`, crisp sleep/wake resume, a good default preset, and no external launcher to
   fight. Test Proton even if you do not ask for a badge, and check that any anti-cheat
@@ -32,7 +33,8 @@
   Development Kit. Joining is free. Enrollment is the slow part, so start it as soon as Xbox
   is a serious option.
 - Microsoft announced changes in December 2026 that relax concept approval and allow
-  development on retail consoles. Read the partner portal for what applies to you.
+  development on retail consoles. Inspect the partner portal via a signed-in browser
+  session (pause only at login/2FA) for what applies to you.
 - The base GDK and its samples are public. Console extensions and their documents are under
   NDA, so keep them out of public repositories and issue trackers.
 - Build core Xbox Requirements (`XR`) in from the slice, since most certification failures

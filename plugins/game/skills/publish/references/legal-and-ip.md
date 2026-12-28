@@ -36,8 +36,10 @@ For store privacy manifests, account deletion, and Play Families compliance, see
 - **Disclose accurately where stores ask.** Steam's Content Survey asks developers to
   declare **Pre-Generated** AI content (art, code, audio shipped in the build) and
   **Live-Generated** AI content (created at runtime — which also expects moderation
-  guardrails against infringing or illegal output). Answer honestly and update when
-  builds change. Check current Google Play and Apple rules too.
+  guardrails against infringing or illegal output). Fill and read back Steam's Content
+  Survey via harness browser from `ASSET_LICENSES.md`
+  ([browser automation ladder](browser-automation.md)), and update it when builds change.
+  Check current Google Play and Apple rules too.
 - **IP ownership risk.** In several major jurisdictions (including the US), purely
   AI-generated works without meaningful human authorship may lack copyright protection.
   Avoid relying solely on unedited AI outputs for core brand logos, key art, or

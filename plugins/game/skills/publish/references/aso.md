@@ -12,19 +12,38 @@ headers, feature graphics, and event art, see [ASO assets and icons](aso-assets.
 the game and store translation system, see
 [game and store i18n](../../create/references/i18n.md).
 
-## Keyword research and intent mapping
+## Keyword research, niche discovery, and intent mapping
 
 Build the keyword matrix before writing titles or capturing screenshots:
 
-1. **Seed from three sources:** top 10 genre peers' titles/subtitles, App Store and Google
-   Play autocomplete suggestions, and Apple Ads Search Popularity scores (for iOS).
-2. **Score intent and difficulty.** Prioritize high-intent mid-tail game phrases
+1. **Start from a niche thesis and null-result rule.** Write down 1–2 concrete player
+   needs or genre queries before pulling rankings. If a niche returns too few active
+   titles or flat demand, treat that as a real null result (tiny market or wrong query)
+   rather than forcing a weak listing.
+2. **Seed from three sources:** top 10 genre peers' titles/subtitles, App Store and
+   Google Play autocomplete suggestions, and Apple Ads Search Popularity scores (for
+   iOS). Group ideas into **4 intent buckets**: **Core** (genre/loop), **Problem**
+   (offline, one-handed, quick break), **Feature** (co-op, controller, daily puzzle),
+   and **Adjacent** (neighboring genres players also install).
+3. **Score intent, noise, and difficulty.** Prioritize high-intent mid-tail game phrases
    (`offline tactical roguelike`, `cozy merge puzzle`, `one thumb arcade runner`) over
-   saturated head terms (`puzzle`, `rpg`, `action`). Include one brand-defense bucket.
-3. **Map every cluster to a field.** Assign top-volume intent terms to Title/Name, core
+   saturated head terms (`puzzle`, `rpg`, `action`). Treat day-to-day rank swings of
+   `<= ±5` positions as noise. Assign each term one verdict: **`target now`**,
+   **`build toward`**, or **`skip`**, and include one brand-defense bucket.
+4. **Run a 5-step competitor comparison.** For the top 3–5 peers, inspect: (1) core
+   promise in title/subtitle/first shot, (2) monetization model, (3) rating momentum and
+   complaint themes, (4) keyword gaps, and (5) visual identity at `60×60 pt`. End with
+   **one positioning gap** your game owns. When benchmarking peer revenue, use
+   **power-law tiers** (top, upper-middle, typical, floor) — never arithmetic means,
+   which a few breakout hits skew wildly.
+5. **Map every cluster to a field.** Assign top-volume intent terms to Title/Name, core
    differentiators to Subtitle / Short Description, remaining unique tokens to the hidden
    iOS keyword field or Google Play long description, and matching search clusters to
    Custom Product Pages (`CPP`s).
+6. **Draft 3 metadata variants before locking.** Write a **`keyword-max`**,
+   **`benefit-led`**, and **`balanced`** option with explicit `(N/30)` character counts
+   for Name/Subtitle/Title, and make the **first 2–3 lines** of the long description an
+   above-the-fold player hook before feature lists.
 
 ## Apple App Store metadata
 
@@ -34,15 +53,27 @@ Build the keyword matrix before writing titles or capturing screenshots:
 | Subtitle | `30 chars` | High | Secondary keywords + clear player promise; zero words repeated from Name |
 | Keywords | `100 bytes/chars` | Medium (hidden) | Comma-separated, **no spaces after commas**, singular nouns, zero duplicates from Name, Subtitle, or Primary Category |
 | Promotional Text | `170 chars` | Not indexed | Editable without binary review; refresh for updates, events, or social proof |
-| IAP & In-App Event names | Varies | Indexed | Name packs, passes, and seasonal events with real player search terms |
+| IAP Name / Description | `35` / `55 chars` | Name indexed | Name packs, passes, and promos with real player search terms |
+| In-App Events | Name `30`, Short `50`, Long `120` | Indexed | Max `15` approved / `10` published, up to `31` days; attach `9:16` (`1080×1920`) details image |
 
-Exclude stop words (`the`, `and`, `for`, `of`, `with`), competitor trademarks, and
-pricing/ranking claims (`free`, `sale`, `best`, `#1`) from keywords — those waste bytes
-and risk App Store Guideline 2.3.7 rejection. Treat `"app"` cautiously (usually filler,
-unless live search-ad data shows a phrase like `"ghost app"` converts). For UTF-8
-scripts (`zh-Hans`, `zh-Hant`, `ja`, `ko`, `ar-SA`), track both character count
-and UTF-8 byte length (for example, `~30–33` CJK characters fit safely inside 100 bytes;
-check live App Store Connect validation when pushing).
+Exclude stop words (`the`, `and`, `for`, `of`, `with`), competitor trademarks,
+other-platform marks (Guideline **`2.3.10`** — never mention Android or rival stores),
+and pricing/ranking claims (`free`, `sale`, `best`, `#1`) from keywords — those waste
+bytes and risk App Store Guideline 2.3.7 rejection. Treat `"app"` cautiously (usually
+filler, unless live search-ad data shows a phrase like `"ghost app"` converts). For
+UTF-8 scripts (`zh-Hans`, `zh-Hant`, `ja`, `ko`, `ar-SA`), track both character count
+and UTF-8 byte length (check live App Store Connect validation when pushing, as ASC
+has also been observed enforcing `100` *characters* rather than `100` bytes on some
+non-Latin locales).
+
+Additional Apple store facts (verify live docs before relying on dates or caps):
+- **50 ASC metadata languages** (11 added March 2026) — localize promising markets
+  before rewriting code.
+- **Up to `70` Custom Product Pages (`CPP`s)**, indexed in organic search since July
+  2025 when given unique keyword combinations.
+- **Screenshot captions** are reported indexed in App Store search (since June 2025) —
+  use honest, readable player-intent phrases.
+- **`SKStoreReviewController`** permits at most **`3` prompts per `365` days** per user.
 
 ### US 10-locale cross-localization matrix
 
@@ -106,12 +137,22 @@ The stores reject each other's locale tags. Map one app catalog explicitly:
 | What's New | `500 chars` | Concise update hook (keep a separate `play_release_notes.txt` if App Store notes run longer) |
 | Package ID | Permanent | Set `com.studio.corekeyword` before first upload; it cannot be changed |
 
-Media rules:
-- Upload **`9:16` screenshots (`1080×1920` or larger)** to qualify for Play's large
-  promotional placements; keep caption bands under `20%` of image height.
-- Provide a **`1024×500` feature graphic** with no alpha and no text; keep the focal
-  subject clear of the center play button (when a promo video is attached) and side crops.
+Media and visibility rules:
+- Upload up to **`8` screenshots per device type** (24-bit PNG, no alpha, `<= 8 MB`) at
+  **`9:16` (`1080×1920` or larger)** to qualify for Play's large promotional
+  placements; keep caption bands under `20%` of image height.
+- Provide a **`512×512` PNG icon (`<= 1 MB`)** — Google applies a `30%` corner radius
+  automatically — and a **`1024×500` feature graphic** with no alpha and no text; keep
+  the focal subject clear of the center play button (when a promo video is attached) and
+  side crops.
+- Avoid emojis or `ALL CAPS` in the Play title or developer name.
+- Use up to **`50` Custom Store Listings (`CSL`s)**, including churned-user targeting
+  (`28d+` lapsed). Standard LiveOps/Promotional Content review takes **`4+` days**
+  (`14+` days when seeking featuring).
 - Provide true tablet captures for tablet slots — avoid uploading phone frames there.
+- Keep Android Vitals well below demotion thresholds (`> 1.09%` crash, `> 0.47%` ANR,
+  `> 5%` excessive partial wake locks over 28 days) or Play silently suppresses search
+  visibility — see [live-ops and incidents](live-ops-and-incidents.md).
 
 ## Conversion rate optimization and ad-to-store continuity
 

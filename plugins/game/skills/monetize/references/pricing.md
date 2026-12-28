@@ -33,7 +33,10 @@ Before picking price points, compute net revenue per active player and per subsc
   price dynamically from live store prices.
 - **Trial length.** Use a 7-day trial for multi-day loops so players build a habit and
   feel a weekly rhythm. Reserve 3-day trials for instant-value apps. Grant recurring
-  currency stipends on paid conversion, never during the free trial.
+  currency stipends on paid conversion, never during the free trial. Where supported on
+  live-service apps (Apple monthly subscription with **12-month commitment**, non-US/SG
+  on iOS 26.4+; verify live availability), consider it if upfront annual price friction
+  stalls conversion.
 - **Disciplined price tests.** Write down the rollback rule and minimum sample before
   changing prices (for example, roll back if trial-to-paid falls below `50%` over the
   first 60 trials, or if net LTV per paywall viewer drops). On price changes, set App

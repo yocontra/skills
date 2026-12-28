@@ -25,6 +25,7 @@ adapt pipelines, budgets, and scripts to the game and use stronger methods when 
 - [Global distribution and regional rules](references/territories.md): worldwide availability, automatic store licensing gates, and regulated markets (China, Korea, Vietnam, EU, Germany, Japan).
 - [Launch](references/launch.md): the store page, the audience, launch week, and updates.
 - [Release engineering](references/release-engineering.md): CI/CD, signing, iOS/Android/R8 pitfalls, OTA gates, crash symbols, and `release_preflight.ts`.
+- [Browser automation ladder](references/browser-automation.md): API/CLI first, harness browser control for no-API consoles (Play, ASC, AdMob, Meta, AppsFlyer, Steamworks), and strict owner-only gates.
 - [Store compliance and rejections](references/store-compliance-and-rejections.md): multi-game 4.3(a) differentiation, 4-SDK privacy matrix, account deletion, and rejection playbook.
 - [Live-ops and incidents](references/live-ops-and-incidents.md): Android Vitals, kill switches, live-ops cadence, review watchdog (`store_reviews_watch.ts`), refund defense, and sunsetting.
 - [Mobile game UA Reels ads](references/reels-ads.md): thesis-first UA archetypes, tactile motion compositing (`reels_compose.ts`), safe-zone QA (`reels_check.ts`), Blind UA Critic loop, and Meta Advantage+ diagnostics.
@@ -35,12 +36,14 @@ adapt pipelines, budgets, and scripts to the game and use stronger methods when 
 - [Marketing, Reels, and UA](references/marketing.md): Reels specs, zero-ATT Meta `CPP` attribution, Apple Ads, and Google App Campaigns.
 
 Store rules change several times a year. The facts in these pages were read in December
-2026, so confirm any date, size, or fee on the store's own page before you rely on it.
+2026, so check the live store page via web or browser before you rely on any date, size,
+or fee.
 
 ## The order that works
 
-1. **Accounts.** Enroll each legal entity, sign agreements, and give bank and tax details.
-   Only the owner can do these, so ask for all of them in one list, early.
+1. **Accounts.** Enroll each legal entity, complete bank, tax, and ID checks, and sign
+   agreements. Those are true owner-only gates, so ask for them in one concise list,
+   early.
 2. **Name and identity.** Check that the name is free in every store and as a trademark,
    then reserve it. Fix the bundle and package ids for good.
 3. **Store pages.** Put up a coming-soon page as soon as you have honest footage.
@@ -74,10 +77,13 @@ the cause, and answer in a few plain sentences. Appeal only when you followed th
 
 ## Acting on a store
 
-Prepare everything and use the store's API or CLI where there is one. Keep signing keys out
-of the repository and backed up. Upload private test builds freely. Paying a fee, signing an
-agreement, or making a game public needs the owner's word, unless the request already gave
-it.
+Follow the [3-tier automation ladder](references/browser-automation.md): use the store's
+API or CLI first (**Tier 1**), then use harness browser control for UI-only console
+steps (**Tier 2**, pausing only at login, 2FA, passkeys, or CAPTCHA prompts). Keep signing keys
+out of the repository and backed up. Upload private test builds freely. Paying a fee,
+signing an agreement, turning on live ad spend, or making a game public needs the
+owner's word (**Tier 3**), unless the request already gave it.
 
 Report by store: the state as the store shows it, the build number, what is waiting and
-until when, what only the owner can do, and what was not tested.
+until when, what completed via API vs browser, what remains strictly owner-only, and
+what was not tested.

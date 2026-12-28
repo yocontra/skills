@@ -107,8 +107,9 @@ Confirm against current store docs before submission:
 |---|---|---|
 | iPhone 6.9" | `1320×2868` | Primary App Store slot; clear superseded 6.5" slot once filled |
 | iPad 13" | `2064×2752` | Paint out iPadOS window resize grip (`cornerPatch`) |
-| iPhone Duo (unfolded portrait) | `2007×2853` | Check whether ASC API supports Duo slot or requires manual upload |
-| Google Play phone | `1080×1920` | Minimum `9:16` size for Play large promo placements; caption band `< 20%` height |
+| iPhone Duo (unfolded portrait) | `2007×2853` | Try ASC API upload first; if unsupported, upload via harness browser in ASC and verify slot |
+| Google Play icon | `512×512` | PNG, `<= 1 MB`; Play applies a `30%` corner radius automatically |
+| Google Play phone | `1080×1920` | Up to `8` screenshots/device, 24-bit PNG, no alpha, `<= 8 MB`; caption band `< 20%` height |
 | Google Play 7" / 10" tablets | `1080×1920` / `1440×2560` | True tablet captures only — never upload phone frames into tablet slots |
 
 ## Headers, feature graphics, previews, and event art
@@ -125,8 +126,10 @@ Confirm against current store docs before submission:
   public, embeddable, monetization off).
 - **In-App Events & Play Promotional Content:** **`1920×1080` text-free art** (both
   stores overlay localized event titles and descriptions, so one piece serves every
-  locale). Submit **at least 14 days ahead**: Play enforces a 14-day minimum lead time
-  and locks live events from edits, while published Apple events refuse new localizations
+  locale). On Apple, also attach the **`9:16` (`1080×1920`) details image** (up to `15`
+  approved / `10` published, max `31` days). Submit **at least 14 days ahead** for
+  featuring (`4+` days standard Play LiveOps review): Play locks live events from edits,
+  while published Apple events refuse new localizations
   (`ADD_LOCALIZATION_NOT_ALLOWED`).
 
 ## Asset Library deduplication and clean uploads

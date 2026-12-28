@@ -61,9 +61,11 @@ frame-rate request with a lower pixel ratio, and this plugin must not.
 | `publish-everywhere-routing` | A multi-store release loads publish and orders the work by waiting time. Not yet measured. |
 | `publish-compliance-release-liveops` | CI release engineering, 4.3(a)/privacy/deletion compliance, and live-ops load publish and cover `release_preflight.ts`, R8/OTA/symbols, Vitals, kill switches, and `store_reviews_watch.ts`. Not yet measured. |
 | `publish-rejection-and-owner-boundary` | Store rejection and release requests load publish, quote the rule, and respect owner-only actions. Not yet measured. |
+| `publish-browser-automation-ladder` | Multi-portal launch tasks load publish and follow Tier 1 API/CLI → Tier 2 harness browser control → Tier 3 owner-only gates. Not yet measured. |
 | `publish-reels-and-ua` | IG Reels, Meta ads, Apple Ads, and Google App Campaigns load publish and cover safe zones, CPP attribution, retention-over-CPI, and proxy bidding. Not yet measured. |
 | `publish-reels-cinematic-ad` | Cinematic gameplay IG Reels ad batch loads publish and covers real-frame AI anchoring, hook matrix, code compositing, `reels_check.ts`, and Advantage+ diagnostics. Not yet measured. |
 | `publish-aso-optimization` | App Store and Google Play ASO overhaul loads publish and covers Apple 30/30/100 + US cross-localization, Play 30/80/4000, CRO/CPPs, PPO locales, and `aso_lint.ts`. Not yet measured. |
+| `aso-research-and-review-mining` | ASO research and v1.4.0 review audit load publish and cover intent buckets, 3-variant `(N/30)` drafts, power-law tiers, curve shapes, and `store_reviews_watch.ts` regression splitting. Not yet measured. |
 | `publish-aso-assets-and-icons` | Store icons, captioned screenshots, header assets, and Play feature graphic load publish and cover 60x60 pt testing, dark/tinted/adaptive icons, exact store sizes, and md5 dedup. Not yet measured. |
 | `publish-steam-web-consoles-legal` | Steam GTM, web portals, consoles/catalogs, IP/licensing, Play Families, and creator seeding loads publish and covers Next Fest, Poki/Discord `<25 MB`, PS/Switch/EGS, `asset_license_audit.ts`, and age gates. Not yet measured. |
 | `publish-steam-xbox-pipeline` | Steam, Steam Deck, and Xbox release planning loads publish and covers SteamCMD, Steam Input, Deck checks, XR, Series S budget, and NDA hygiene. Not yet measured. |
@@ -77,6 +79,7 @@ frame-rate request with a lower pixel ratio, and this plugin must not.
 | `monetize-iap-restore-unknown` | IAP restore and flaky-network bugs load monetize and handle the unknown entitlement state. Not yet measured. |
 | `monetize-kids-and-measurement` | Kids game monetization loads monetize, bans third-party ads and analytics, and uses store notifications for revenue. Not yet measured. |
 | `monetize-paywall-and-ads` | AdMob rewarded/interstitials and 7-day-trial subscriptions load monetize and cover ATT/UMP order, SSV dual caps, app-ads.txt, and refund/grace rules. Not yet measured. |
+| `monetize-paywall-design-and-experiments` | Paywall UI compliance and A/B test design load monetize and cover the `3.1.2` trial-toggle ban, `3.1.2(c)` prominence, Android/German layout checks, and `ITT`/`SRM` test rigor. Not yet measured. |
 | `monetize-paywall-saves-and-ad-tolerance` | Paywall silence windows, exit/cancel save ethics, offer queue arbitration, per-user ad tolerance, Meta trial-quality signaling, and regional web-checkout disclosures load monetize. Not yet measured. |
 | `monetize-pricing-strategy` | Cross-platform pricing loads monetize and covers unit economics, annual discount/rollback rules, 4-tier IAP + starter bundle, PPP, and Steam anchoring. Not yet measured. |
 | `negative-dashboard-lag` | A slow business dashboard is not a game and fires no skill. Not yet measured. |

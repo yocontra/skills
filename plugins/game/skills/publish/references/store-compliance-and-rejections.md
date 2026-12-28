@@ -103,12 +103,43 @@ in a few plain sentences. Appeal only when the build genuinely followed the rule
 |---|---|---|
 | `2.1` App Completeness | Missing sandbox path, ATT primer skipped by timer, reviewer blocked by login | Remove watchdog timers on ATT/UMP; provide working reviewer notes/demo access |
 | `2.3.7` Metadata | Banned words (`free`, `#1`, competitor marks) or misleading copy/screenshots | Lint with `aso_lint.ts --dir`; match screenshots strictly to live public build |
+| `2.3.10` Platform refs | Mentions Android, Google Play, or rival store marks in iOS metadata/UI | Strip other-platform names and logos from iOS copy and screenshots |
 | `2.3.13` In-App Events | Event promotes a recurring/always-on feature | Promote only genuinely new content, modes, or seasonal updates |
 | `2.5.4` Background Modes | Unused `audio` or `location` background mode | Remove mode or document clear reviewer-reachable locked-screen flow |
 | `3.1.1` IAP | External payment link where restricted, broken restore, missing subscription terms | Route digital goods through store billing, show restore + clear trial timeline |
+| `3.1.2` Trial & pricing UI | Free-trial toggle/switch/popup, derived per-week price larger than billed total, missing EULA/Privacy/auto-renew text | Replace toggle with separate plan cards; keep billed total `>=` per-week prominence (`3.1.2(c)`) |
 | `4.3(a)` Spam | Game looks like a template clone of an earlier title | Substantially differentiate core mechanic, art, audio, levels, and store identity |
 | `4.8` / `5.1.1(v)` | Missing Sign in with Apple or in-app account deletion | Add equal-prominence Apple login and idempotent deletion + token revoke |
 | `5.6.1` / Play Reviews | Custom pre-screen rating popup or review gating | Switch to native OS review API only; keep feedback links open to all players |
+
+## 7. 2026 policy delta and pre-submission grep scans
+
+Confirm live store docs before relying on dates or deadlines:
+
+- **Apple `Multiseat` (default-on since September 16, 2026):** App Store Connect enables
+  multi-seat sharing by default for eligible subscriptions. Explicitly disable or cap it for
+  single-player game subscriptions so one purchase does not share unexpectedly.
+- **Google Play chargebacks (orders after August 3, 2026):** developers absorb order
+  price minus service fee plus chargeback fee. Handle `PendingRefundReviewNotification`
+  real-time notifications by calling `orders.reviewrefund` **within `24` hours** with
+  `obfuscatedAccountId` and usage evidence (**first call wins** — later calls return
+  OK but are ignored).
+- **Play Billing Library (`PBL`) `8+` / `9`:** `PBL 8+` is required for new apps and
+  updates (`PBL 8` deadline `2027-08-31`, extension `2027-11-01`; `PBL 9` released May
+  2026). Track Play's eligibility-discount disclosure (`2027-01-27`).
+- **External / web billing & EU withdrawal:** gate US Apple external links on
+  `Storefront.current?.countryCode` (`3.1.1(a)` rejects them elsewhere). For EU D2C web
+  distance contracts, **EU Directive 2023/2673** (active June 19, 2026) requires a
+  prominent two-step **withdrawal button** and durable receipt during the 14-day window.
+  Monitor UK DMCCA rules (provisional `2027-01-01`).
+
+Run quick pre-submission scans (`R1–R6`) over your source tree before uploading:
+- **`R1` Restore path:** verify every paywall calls a real Restore Purchases handler.
+- **`R2` Payment SDKs:** flag unauthorized third-party payment SDKs in mobile binaries.
+- **`R3` External links:** verify any web checkout link is storefront-gated.
+- **`R4` PBL version:** confirm Android billing library is `>= 8.0`.
+- **`R5` Refund review:** confirm Play backend handles `orders.reviewrefund`.
+- **`R6` Cancel friction:** grep UI copy for `"call to cancel"` or `"email to cancel"`.
 
 As an optional helper, check store metadata offline before building or submitting:
 

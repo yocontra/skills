@@ -20,9 +20,11 @@ For Steam Deck, SteamCMD uploads, and console publishing, see
 - **Typical week-1 conversion:** indie games often see roughly **`~10–20%`** of launch
   wishlists convert during week one (wider spread depending on hype, reviews, price,
   and launch discount).
-- **Track external traffic with Steamworks UTM Analytics.** Tag links from Reddit,
-  TikTok, YouTube, newsletters, and creator campaigns so you see which channels produce
-  real wishlists and purchases, not just raw clicks.
+- **Track external traffic with Steamworks UTM Analytics.** Create UTM links and read
+  reports in Steamworks via harness browser
+  ([browser automation ladder](browser-automation.md)) for Reddit, TikTok, YouTube,
+  newsletters, and creator campaigns so you see which channels produce real wishlists and
+  purchases, not just raw clicks.
 
 ## 2. Store page CRO and tag hygiene
 

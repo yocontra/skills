@@ -58,6 +58,10 @@ signal ad networks bid on:
 - **Owner spend boundary:** agents generate paused campaign drafts (`status=PAUSED`) and
   anomaly recommendations; flipping live campaigns on or raising live daily budgets
   requires owner confirmation or pre-approved caps.
+- **Apple Ads Platform API v1:** `api.ads.apple.com/v1` replaces Campaign Management
+  API v5 (listed shutdown `2027-01-26` — verify live Apple notice). Pass
+  `X-AP-Context: adAccountId=<id>`, use top-level resources and `POST .../query` lists,
+  and remember reports default to UTC (pass `ORTZ` for account timezone).
 
 ## 4. Optional guard helper (`ua_guard.ts`)
 

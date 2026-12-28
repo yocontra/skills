@@ -44,7 +44,10 @@ string on first launch. Its `utm_content` carries JSON of the form
 first, then `decodeURIComponent`).
 
 1. **Decrypt server-side with AES-256-GCM.** Use the 32-byte hex **Install Referrer
-   Decryption Key** from the Meta App Dashboard (`Settings -> Basic -> Android`). `nonce`
+   Decryption Key** from the Meta App Dashboard (`Settings -> Basic -> Android` — fetch
+   it via harness browser per
+   [browser automation ladder](../../publish/references/browser-automation.md) and write
+   directly to secrets without echoing in chat). `nonce`
    is 12 bytes; `data` is ciphertext followed by its trailing 16-byte auth tag. If
    decryption fails or no key is set, return `null` without throwing and still store the
    raw referrer.
@@ -148,8 +151,9 @@ players. Combine three signals so Meta iOS traffic stays measurable:
   `precision`, and `networkName` so ad revenue stays separated by slot and attributable
   per cohort.
 - **Explicit ad-network postback mapping.** Sending events to AppsFlyer alone does
-  not deliver them to Meta or Google. Map each event inside the AppsFlyer -> Meta and
-  AppsFlyer -> Google integration pages:
+  not deliver them to Meta or Google. Open the AppsFlyer -> Meta and AppsFlyer -> Google
+  integration pages via harness browser (pause only at login/2FA), map each event, save,
+  and screenshot read-back verification:
   - `af_tutorial_completion` (onboarding complete)
   - `af_level_achieved` (first core win / starter catch)
   - One **Day-0 high-signal proxy** event reached within 24 h of install (for example,

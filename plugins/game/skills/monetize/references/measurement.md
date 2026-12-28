@@ -37,7 +37,10 @@ see [PostHog dashboards](posthog-dashboards.md).
 - **Pick a fast Day-0 UA proxy.** Day-1 retention is often too sparse for ad-network
   bidding. Choose one Day-0 action after the tutorial that strongly predicts D1 return (for
   example, a second core-loop completion) as the bidding event, while judging campaigns on
-  real D1/D7 retention and payers.
+  real D1/D7 retention and payers. Keep **predictor and retention windows strictly
+  disjoint**, include all eligible signups in the denominator, isolate immature cohorts
+  instead of marking them churned, and confirm on a later cohort (correlation ≠
+  causation).
 
 ## How the numbers lie
 
@@ -47,8 +50,15 @@ see [PostHog dashboards](posthog-dashboards.md).
   filter from day one.
 - **Broken identity.** Resetting or creating IDs while a session restores makes ghosts and
   splits real people. Join the anonymous ID to the account once.
-- **Client success is not revenue.** Take money from store notifications. Keep trials,
-  renewals, restores, and refunds apart from first payments.
+- **Client success is not revenue & never double-count.** Take money from store
+  notifications. When ingesting both store S2S events and RevenueCat webhooks, designate
+  **one authoritative revenue source** (and exclude RevenueCat's duplicate copies of
+  Stripe/web-shop charges). Filter **`isFamilyShare = 0`** when counting unique paying
+  subscribers, normalize `periodType` and status casing, and keep **trial vs. direct
+  cohorts** separate (never judge annual renewal at D30).
+- **Future timestamps & ClickHouse guards.** Always filter `ts < now()` (skewed device
+  clocks emit future timestamps). In ClickHouse, never use `FINAL` on raw event
+  ingestion tables and never nest `sum(uniqMerge(...))`.
 - **Overlapping store reports.** App Store Connect daily analytics instances overlap the
   prior 2–3 days; deduplicate by date using the newest instance or totals double-count.
   Detailed reports suppress small buckets (often half of downloads), so read totals from
@@ -68,7 +78,9 @@ Control, and mask what players type in session replays.
 
 Test big, visible differences, one at a time, with the measure and the stopping point
 written down first. Check retention even when the test is about money. Remove the loser and
-the flag. A flag also turns off a broken feature without a store release.
+the flag. A flag also turns off a broken feature without a store release. For
+intention-to-treat (`ITT`) denominators, `SRM` checks, and maturity windows on paywall
+tests, see [paywall design and experiments](paywall-design-and-experiments.md).
 
 ## Ratings
 

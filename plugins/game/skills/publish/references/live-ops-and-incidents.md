@@ -10,10 +10,12 @@ For launch week checklist, see [launch](launch.md). For churn-save offers, see
 
 ## 1. Platform vitals and stability gates
 
-- **Google Play Android Vitals bad-behavior thresholds:**
+- **Google Play Android Vitals bad-behavior thresholds (`28`-day rolling window):**
   - User-perceived **crash rate:** stay well below **`1.09%`** overall (`8%` per device
     model).
-  - User-perceived **ANR rate:** stay well below **`0.47%`** overall.
+  - User-perceived **ANR rate:** stay well below **`0.47%`** overall (`8%` per device
+    model).
+  - **Excessive partial wake locks:** stay well below **`5%`**.
   - Crossing these silently demotes store search and explore discovery.
 - **iOS MetricKit & device-specific fallbacks:** watch crash clusters by OS version and
   GPU family. When a specific budget GPU triggers driver crashes in WebGL/Vulkan/3D
@@ -52,15 +54,27 @@ Once a game beats `CAC < Net LTV`, invest steady rhythm without bloating scope:
 
 ## 4. Portfolio support, refund defense, and sunsetting
 
+- **Time-series momentum & curve shapes:** read both `30`-day and `180–365`-day windows
+  with an absolute install/revenue floor before declaring growth. Classify each title's
+  curve shape — **steady compounder**, **step-change**, **spike-and-decay**,
+  **plateau**, or **decline** — so one viral day is never mistaken for sustained fit.
 - **Review monitoring (`< 4.2★` spikes CAC):** run `store_reviews_watch.ts` regularly to
-  cluster 1-star complaints (`crash`, `billing`, `ads`, `gameplay`, `localization`) and
-  reply plainly to new written reviews. Trigger native in-app rating prompts sparingly
-  after delight moments (for example, `30 m` session gap, `60 d` cooldown, max `3`
-  lifetime).
+  cluster 1–2 star complaints (`crash`, `billing`, `ads`, `gameplay`, `localization`)
+  **split by `version`** so new **regressions** stay separate from **chronic gaps**,
+  and reply plainly to new written reviews.
+  - Treat `< ~30` reviews as directional anecdotes and `100+` as a usable signal; write
+    `"among reviewers"` rather than `"among players"`.
+  - Compare across storefronts and rank themes by **frequency × severity** (a few
+    launch-blocking crashes outrank many minor copy gripes). Always record **one
+    `"protect this"` praise theme** so updates never break what fans love.
+  - Trigger native in-app rating prompts sparingly after delight moments (Apple
+    enforces max **`3` prompts per `365` days** per user).
 - **Apple `ConsumptionRequest` refund defense:** when consumables are refunded, respond
-  to App Store Server Notification `CONSUMPTION_REQUEST` webhooks with accurate,
-  privacy-respecting usage data (whether content was consumed, delivery status, tenure)
-  so legitimate consumption is reported faithfully.
+  to App Store Server Notification `CONSUMPTION_REQUEST` webhooks via
+  `sendConsumptionInformation` **within `12` hours** *only* when `customerConsented:
+  true`, with accurate, privacy-respecting usage data (whether content was consumed,
+  delivery status, tenure). On Google Play, answer `PendingRefundReviewNotification`
+  real-time notifications via `orders.reviewrefund` **within `24` hours**.
 - **Compliance hygiene across live titles:** handle GDPR/DSAR data deletions reliably
   across your DB, analytics, and billing provider, and track annual platform SDK/API
   level deadlines (`targetSdkVersion` each August, Xcode minimum each spring).
