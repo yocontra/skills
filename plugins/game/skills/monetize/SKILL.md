@@ -20,6 +20,7 @@ when available.
 - [Pricing](references/pricing.md): unit economics, premium/PC KPIs, sub/IAP tiers, price tests, and regional `PPP` pricing.
 - [Game economy and offers](references/game-economy-and-offers.md): hybrid-casual offer stack, currency balance, and fraud/anti-cheat defense.
 - [Money](references/money.md): subscriptions, paywalls, IAP packs, refunds, D2C web shops/steering, and cross-platform wallet isolation.
+- [Paywall saves and offer queues](references/paywall-saves-and-queues.md): silence windows, checkout-exit/cancel save ethics, single-queue priority arbitration, ad-to-paywall continuity, and price-segmentation fairness.
 - [Ads and consent](references/ads.md): AdMob rewarded calibration, format trade-offs, `app-ads.txt`, ILRD, and `UMP`/`ATT` order.
 - [Ad mediation](references/ad-mediation.md): MAX/LevelPlay switchover, `SKAdNetworkItems` sync, and AdMob account protection.
 - [Measurement](references/measurement.md): event taxonomy, attribution, store-report traps, and experiments.

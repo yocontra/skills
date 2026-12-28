@@ -109,14 +109,22 @@ Stripe, Paddle, Xsolla, FastSpring, Appcharge, or RevenueCat Web Billing). For `
 impulse titles on the `15%` Small Business tier, checkout friction rarely pays back.
 
 - **Check regional steering compliance first:** US anti-steering rules, EU DMA external
-  offer terms/fees, and South Korea/Japan payment rules change frequently — confirm
-  current Apple/Google entitlements and fee disclosures before adding in-app link-outs.
+  offer terms/fees, South Korea/Japan external payment rules, and Google Play User
+  Choice / Alternative Billing rules change frequently — confirm current Apple/Google
+  entitlements and fee disclosures before adding in-app link-outs.
+- **Transparent savings-link pattern:** where permitted, show honest side-by-side price
+  comparisons (for example, mobile browser vs. in-app store pricing such as
+  `"$5.99 vs. $7.99"` and `"save up to 25%"`), open the authenticated web checkout
+  using a short-lived signed handoff token, and confirm fulfillment cleanly on return.
 - **Account identity linking is mandatory for delivery:** anonymous guest-only installs
   cannot claim web purchases reliably across devices. Offer clean player-ID, email, or
   sign-in linking and deliver items server-side via idempotent webhooks.
 - **Defend and reconcile:** apply 3DS/velocity checks for friendly-fraud chargebacks,
   and merge web-shop net proceeds (minus MoR fees and chargebacks) into cohort `Net LTV`
   alongside store IAP and AdMob `ILRD`.
+
+For silence windows, save-flow ethics, offer queue arbitration, and ad-to-paywall
+continuity, see [paywall saves and offer queues](paywall-saves-and-queues.md).
 
 ## PC/console catalogs and cross-platform wallet isolation
 

@@ -95,3 +95,18 @@ market you ship.
   - *Banners / MRECs / App Open / native ads:* typically lower eCPM with high
     accidental-click and AdMob-policy risk in fast action games. Consider them mainly in
     calm portrait puzzle/board games when anchored far outside active tap zones.
+
+## Monetization-gameplay firewall and per-user ad tolerance
+
+- **Hard firewall from gameplay state:** never feed `eCPM`, `ILRD`, ad-fill status,
+  ad-completion streaks, or revive-accept rates into difficulty, enemy stats, piece
+  deals, or RNG (see
+  [adaptive difficulty and fair play](../../gameplay/references/adaptive-difficulty-and-reengagement.md)).
+- **Skip unprofitable interstitials:** when an interstitial returns an `eCPM` below your
+  retention-break-even floor, suppress it — protecting `D1/D7` retention often beats
+  fractions of a cent.
+- **Per-user ad-tolerance pacing:** static global caps (`1/session`, `3/day`) ignore
+  differences between players. Measure quit rate immediately after the `N`-th
+  interstitial (`ad_exit_rate_by_n`), session length drop, and rewarded opt-in
+  elasticity across cohorts. Suppress forced interstitials for players showing sharp
+  post-ad exits while keeping optional rewarded placements available.

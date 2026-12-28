@@ -74,3 +74,6 @@ Treat these as starting checks, not guarantees:
 - **Premium / PC & console:** swap D1/D7 F2P curves for wishlist-to-sale conversion
   (often `~10–20%` week one on Steam), refund rate (watch Steam's `2 h / 14 d` window
   closely for pacing/crash issues), DLC attach rate, and long-tail seasonal sale spikes.
+
+For fairness guardrails around behavioral price and SKU-order segmentation, see
+[paywall saves and offer queues](paywall-saves-and-queues.md).

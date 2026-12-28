@@ -83,6 +83,14 @@ stores before upload:
 - Avoid passing off offline cinematic renders as real gameplay on a store page.
 - Disclose drop odds before any randomized paid purchase; state full subscription trial
   and renewal terms plainly using live store prices.
+- **No review gating or covert fingerprinting.** Use only native rating prompts
+  (`SKStoreReviewController` / `requestReview` on iOS; Play In-App Review API on
+  Android). Apple Guideline **`5.6.1`** and Google Play's Ratings/Reviews policy forbid
+  custom `"Enjoying the app?"` pre-screeners that route unhappy players away from the
+  store, incentives for ratings, or bypassing API quotas. Route optional bug/feedback
+  links separately inside Settings for everyone. Avoid covert device fingerprinting
+  (such as probing keyboard dictionaries or undocumented system APIs) — it risks
+  Apple `5.1.1`/`5.1.2` rejection and violates Privacy Manifest disclosures.
 
 ## 6. Fast rejection playbook
 
@@ -100,6 +108,7 @@ in a few plain sentences. Appeal only when the build genuinely followed the rule
 | `3.1.1` IAP | External payment link where restricted, broken restore, missing subscription terms | Route digital goods through store billing, show restore + clear trial timeline |
 | `4.3(a)` Spam | Game looks like a template clone of an earlier title | Substantially differentiate core mechanic, art, audio, levels, and store identity |
 | `4.8` / `5.1.1(v)` | Missing Sign in with Apple or in-app account deletion | Add equal-prominence Apple login and idempotent deletion + token revoke |
+| `5.6.1` / Play Reviews | Custom pre-screen rating popup or review gating | Switch to native OS review API only; keep feedback links open to all players |
 
 As an optional helper, check store metadata offline before building or submitting:
 

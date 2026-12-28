@@ -67,4 +67,6 @@ bun run ${CLAUDE_PLUGIN_ROOT}/scripts/level_validate.ts levels.json --json
 ```
 
 It validates required fields, checks BFS reachability from `spawn` to `goal`, flags
-unexpected difficulty spikes or drops, and emits per-level SHA-256 fingerprints.
+unexpected difficulty spikes or drops, and emits per-level SHA-256 fingerprints. For
+endless or deal-based generators, also enforce dynamic hand solvability and fair `DDA`
+boundaries in [adaptive difficulty and fair play](adaptive-difficulty-and-reengagement.md).

@@ -48,6 +48,7 @@ frame-rate request with a lower pixel ratio, and this plugin must not.
 | `gameplay-genres-ai-and-input` | PCG/roguelite, narrative, strategy, enemy AI, and cross-platform input/haptics design loads gameplay and covers seeded lock-and-key PCG, fair AI/attack slots, action layers, radial deadzones, glyphs, and haptics. Not yet measured. |
 | `gameplay-level-design-and-audio` | Level pacing and audio engineering load gameplay and cover metrics, teach-test-twist curves, `level_validate.ts`, mixer buses, LUFS/peak targets, OS sessions, and `audio_lint.ts`. Not yet measured. |
 | `gameplay-churn-and-saves` | Mid-session bounce and early churn load gameplay and cover `session_runway_empty`, honest save offers, Day-0 Session 2, lapse-episode pushes, and holdout lift. Not yet measured. |
+| `gameplay-adaptive-difficulty-and-winback` | Adaptive difficulty ethics, disclosed bots, lapsed-user return flows, notification opt-out win-back, anti-repetition, and rules vs. ML load gameplay. Not yet measured. |
 | `gameplay-mobile-joystick` | Mobile controls load gameplay and look for a touch scheme before a virtual joystick. Not yet measured. |
 | `gameplay-feedback-loops-and-retention` | Feedback loops, streaks, session runway, and lift-measured pushes load gameplay without dark patterns. Not yet measured. |
 | `test-low-fps-native-dpi` | The key rule: a frame-rate request loads test and never trades away device pixel ratio. Not yet measured. |
@@ -56,6 +57,7 @@ frame-rate request with a lower pixel ratio, and this plugin must not.
 | `test-cleanup` | Cleanup: bots, servers, and captures started for a test pass are removed. Not yet measured. |
 | `test-memory-size-and-bots` | Memory, package size, headless capture, and bot sims load test and cover Jetsam/LMK RAM, `bundle_budget.ts`, engine capture playbooks, and `sim_stats.ts`. Not yet measured. |
 | `test-playtesting-lqa-and-cert` | Human playtesting, pseudo-localization LQA, thermal soak/tiering, network chaos QA, and console cert QA loads test and covers `pseudo_loc.ts`, XR/TRC/Lotcheck, and 20-30 min thermal runs. Not yet measured. |
+| `playtest-agent-report` | Spawning an agent to playtest a game build loads playtest and covers blind-first two-pass play, all 5 feedback pillars, repro/evidence/severity, measured vs. taste, and cleanup. Not yet measured. |
 | `publish-everywhere-routing` | A multi-store release loads publish and orders the work by waiting time. Not yet measured. |
 | `publish-compliance-release-liveops` | CI release engineering, 4.3(a)/privacy/deletion compliance, and live-ops load publish and cover `release_preflight.ts`, R8/OTA/symbols, Vitals, kill switches, and `store_reviews_watch.ts`. Not yet measured. |
 | `publish-rejection-and-owner-boundary` | Store rejection and release requests load publish, quote the rule, and respect owner-only actions. Not yet measured. |
@@ -75,5 +77,6 @@ frame-rate request with a lower pixel ratio, and this plugin must not.
 | `monetize-iap-restore-unknown` | IAP restore and flaky-network bugs load monetize and handle the unknown entitlement state. Not yet measured. |
 | `monetize-kids-and-measurement` | Kids game monetization loads monetize, bans third-party ads and analytics, and uses store notifications for revenue. Not yet measured. |
 | `monetize-paywall-and-ads` | AdMob rewarded/interstitials and 7-day-trial subscriptions load monetize and cover ATT/UMP order, SSV dual caps, app-ads.txt, and refund/grace rules. Not yet measured. |
+| `monetize-paywall-saves-and-ad-tolerance` | Paywall silence windows, exit/cancel save ethics, offer queue arbitration, per-user ad tolerance, Meta trial-quality signaling, and regional web-checkout disclosures load monetize. Not yet measured. |
 | `monetize-pricing-strategy` | Cross-platform pricing loads monetize and covers unit economics, annual discount/rollback rules, 4-tier IAP + starter bundle, PPP, and Steam anchoring. Not yet measured. |
 | `negative-dashboard-lag` | A slow business dashboard is not a game and fires no skill. Not yet measured. |

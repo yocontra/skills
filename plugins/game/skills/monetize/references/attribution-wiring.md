@@ -159,3 +159,9 @@ players. Combine three signals so Meta iOS traffic stays measurable:
     `retention_d30`, and `engaged_3_days` (3 distinct install-days active in Week 1)
   - `push_permission_granted` (real OS notification grant only, not iOS provisional)
   - RevenueCat server-to-server `af_purchase` and `af_subscribe`
+- **Avoid optimizing Meta on free-trial cancelers.** Bidding solely on `StartTrial`
+  trains ad networks to buy users who start and immediately cancel trials. Split or
+  suppress `StartTrial` as the primary optimization event once you have enough volume;
+  prefer **verified paid conversions** (first renewal / `af_purchase`), delayed CAPI
+  postbacks after trial settlement, or value-weighted `pLTV` signals that discount
+  high-cancel cohorts.

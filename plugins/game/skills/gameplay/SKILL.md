@@ -61,7 +61,12 @@ session runway, and lift-measured push re-engagement, see
 [engagement, feedback loops, and retention](references/engagement-and-loops.md). For
 detecting bounce/churn moments and offering honest saves (empty runway, Day-0 FTUE,
 close-loss lifelines, lapse-episode pushes, daily watchdog), see
-[churn and retention saves](references/churn-and-retention-saves.md).
+[churn and retention saves](references/churn-and-retention-saves.md). For ethical
+adaptive difficulty, solvability guards, and disclosed bots, see
+[adaptive difficulty and fair play](references/adaptive-difficulty-and-reengagement.md).
+For multi-week lapsed return flows, push opt-out win-back, pre-widget priming,
+anti-repetition pacing, invite ranking, and rules vs. ML, see
+[lifecycle surfaces and pacing](references/lifecycle-surfaces-and-pacing.md).
 
 ## Feel
 

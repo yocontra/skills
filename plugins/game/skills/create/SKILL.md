@@ -26,7 +26,7 @@ methods when available. Read [the bar](../../shared/bar.md) before you build.
 | Prototype | Plain shapes, and someone wants another go | `/game:gameplay` |
 | Slice | A few minutes at final quality, running on the weakest target device | `/game:visuals`, `/game:test` |
 | Production | Content fills the proven loop; every build runs on every platform | all |
-| Test | Strangers finish the first session with no help; frame rate and native resolution hold | `/game:test` |
+| Test | Strangers finish the first session with no help; frame rate and native resolution hold | `/game:test`, `/game:playtest` |
 | Release | Every store has approved a build that you installed from that store | `/game:publish` |
 | Growth | You know where players leave and what they pay for, and each update answers it | `/game:monetize`, `/game:publish` |
 

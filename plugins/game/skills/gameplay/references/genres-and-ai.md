@@ -75,4 +75,7 @@ Pick the simplest architecture that reads as smart and fun:
   `charging`, `staggered`) through silhouette pose, color/emissive cues, and short
   audio barks before executing big moves.
 - **Dynamic pacing directors.** Track player stress/tempo lightly to space out peaks and
-  rest beats — avoid rubber-banding that transparently cheats away player mastery.
+  rest beats — avoid rubber-banding that transparently cheats away player mastery. For
+  ethical `DDA` allowlists, dynamic solvability guards, and disclosed-bot transparency
+  (excluding bots from meta balance stats), see
+  [adaptive difficulty and fair play](adaptive-difficulty-and-reengagement.md).

@@ -23,6 +23,8 @@ For headless Web/Unity/Godot capture, device profiling, and bot simulations
 protocols, visual LQA / pseudo-localization (`pseudo_loc.ts`), and console cert edge
 cases (XR/TRC/Lotcheck), see
 [playtesting, LQA, and cert](references/playtesting-lqa-and-cert.md).
+For spawning autonomous AI agents to play a build blind and report structured feedback,
+see [playtest](../playtest/SKILL.md).
 
 ## Does it work?
 
