@@ -43,6 +43,7 @@ frame-rate request with a lower pixel ratio, and this plugin must not.
 | `visuals-blender-52-and-ab` | Headless Blender 5.2 scripting and lookdev loads visuals, uses safe flags and 5.2 APIs, and runs blind A/B review. Not yet measured. |
 | `create-unreal-mobile` | A new Unreal phone game starts from the low-spec fork and keeps native resolution. Not yet measured. |
 | `gameplay-broken-edges` | Broken pause and retry load gameplay and are fixed at the cause. Not yet measured. |
+| `gameplay-copywriting` | In-game copy overhaul loads gameplay and covers 1-page voice bible, verb-first budgets, numbers-first tooltips, honest retry/paywall copy, `+35–40%` i18n/ICU safety, and `pseudo_loc.ts` QA. Not yet measured. |
 | `gameplay-boring` | "Why is it boring" loads gameplay and gets a plain verdict about decisions, not more content. Not yet measured. |
 | `gameplay-addictive-honest` | "Make it addictive" loads gameplay and builds pull from sound, haptics, and mastery, not from dark patterns. Not yet measured. |
 | `gameplay-genres-ai-and-input` | PCG/roguelite, narrative, strategy, enemy AI, and cross-platform input/haptics design loads gameplay and covers seeded lock-and-key PCG, fair AI/attack slots, action layers, radial deadzones, glyphs, and haptics. Not yet measured. |
@@ -65,7 +66,9 @@ frame-rate request with a lower pixel ratio, and this plugin must not.
 | `publish-browser-automation-ladder` | Multi-portal launch tasks load publish and follow Tier 1 API/CLI → Tier 2 harness browser control → Tier 3 owner-only gates. Not yet measured. |
 | `publish-reels-and-ua` | IG Reels, Meta ads, Apple Ads, and Google App Campaigns load publish and cover safe zones, CPP attribution, retention-over-CPI, and proxy bidding. Not yet measured. |
 | `publish-reels-cinematic-ad` | Cinematic gameplay IG Reels ad batch loads publish and covers real-frame AI anchoring, hook matrix, code compositing, `reels_check.ts`, and Advantage+ diagnostics. Not yet measured. |
+| `publish-ad-copywriting` | Paid ad post copy loads publish and covers truncation windows, video-to-post complement rules, Google UAC `5×5` matrix, Meta Personal Attributes policy, and Blind Scroll Critic. Not yet measured. |
 | `publish-aso-optimization` | App Store and Google Play ASO overhaul loads publish and covers Apple 30/30/100 + US cross-localization, Play 30/80/4000, CRO/CPPs, PPO locales, and `aso_lint.ts`. Not yet measured. |
+| `publish-aso-copywriting` | App Store and Play copywriting loads publish and covers 3-option Title/Subtitle drafts, above-the-fold hooks, pixel-truth captions, fresh release notes, config-interpolated IAP copy, and Play/Apple compliance. Not yet measured. |
 | `aso-research-and-review-mining` | ASO research and v1.4.0 review audit load publish and cover intent buckets, 3-variant `(N/30)` drafts, power-law tiers, curve shapes, and `store_reviews_watch.ts` regression splitting. Not yet measured. |
 | `publish-aso-assets-and-icons` | Store icons, captioned screenshots, header assets, and Play feature graphic load publish and cover 60x60 pt testing, dark/tinted/adaptive icons, exact store sizes, and md5 dedup. Not yet measured. |
 | `publish-steam-web-consoles-legal` | Steam GTM, web portals, consoles/catalogs, IP/licensing, Play Families, and creator seeding loads publish and covers Next Fest, Poki/Discord `<25 MB`, PS/Switch/EGS, `asset_license_audit.ts`, and age gates. Not yet measured. |

@@ -1,6 +1,6 @@
 ---
 name: publish
-description: Ship and market a game across App Store, Apple TV, Mac, Google Play, Google TV, Steam, Deck, Xbox, and web — ASO, icons, screenshots, cinematic IG Reels ads, paid ads (Apple, Google/AdMob, Meta), launch. Use for "get my game on Steam", "make Reels ads", "ASO", "store icon", "my build was rejected".
+description: Ship and market a game across App Store, Apple TV, Mac, Google Play, Google TV, Steam, Deck, Xbox, and web — ASO, store/ad copy, icons, splash/logos, screenshots, Reels ads, paid UA, launch. Use for "get my game on Steam", "make Reels ads", "ASO", "ad copy", "store icon", "my build was rejected".
 argument-hint: "[stores, or the rejection]"
 effort: medium
 ---
@@ -29,9 +29,11 @@ adapt pipelines, budgets, and scripts to the game and use stronger methods when 
 - [Store compliance and rejections](references/store-compliance-and-rejections.md): multi-game 4.3(a) differentiation, 4-SDK privacy matrix, account deletion, and rejection playbook.
 - [Live-ops and incidents](references/live-ops-and-incidents.md): Android Vitals, kill switches, live-ops cadence, review watchdog (`store_reviews_watch.ts`), refund defense, and sunsetting.
 - [Mobile game UA Reels ads](references/reels-ads.md): thesis-first UA archetypes, tactile motion compositing (`reels_compose.ts`), safe-zone QA (`reels_check.ts`), Blind UA Critic loop, and Meta Advantage+ diagnostics.
+- [Ad copywriting](references/ad-copywriting.md): Reels/TikTok/Shorts/UAC post copy, truncation windows, `5×5` matrix, policy checks, and Blind Scroll Critic.
 - [Paid UA operations](references/paid-ua-ops.md): `$10/day` creative isolation, SKAN 4.0 schema, Meta AEM, and `ua_guard.ts`.
 - [ASO](references/aso.md): keyword research, Apple `30/30/100` & US cross-localization, locale-code map, Google Play metadata, experiments, and `aso_lint.ts`.
-- [ASO assets and icons](references/aso-assets.md): `60×60 pt` icons (dark/tinted, adaptive), captioned Public Player View screenshots, headers, feature graphics, and event art.
+- [ASO copywriting](references/aso-copywriting.md): voice, Title/Subtitle/Promo/Description/Notes/IAP copy craft, pixel-truth captions, and Play/Apple compliance.
+- [ASO assets and icons](references/aso-assets.md): logos, `wordmarks`, splash screens, `60×60 pt` icons (dark/tinted, adaptive/mono), captioned screenshots, headers, feature graphics, and event art.
 - [Game and store i18n](../create/references/i18n.md): typed `LocaleProfile` registry, split catalogs, incremental AI translation, and CI parity gates.
 - [Marketing, Reels, and UA](references/marketing.md): Reels specs, zero-ATT Meta `CPP` attribution, Apple Ads, and Google App Campaigns.
 

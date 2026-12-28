@@ -4,8 +4,9 @@ A store rewards games that turn views into players who stay. Pair honest creativ
 retention-first bidding so acquisition buys real fans rather than Day-0 churn.
 
 For the full AI-anchored cinematic Reels production pipeline, hook matrix, safe-zone QA
-script, and Meta Advantage+ diagnostics, see [reels-ads.md](reels-ads.md). For deep
-keyword matrices, US cross-localization, CRO, and `aso_lint.ts`, see [aso.md](aso.md).
+script, and Meta Advantage+ diagnostics, see [reels-ads.md](reels-ads.md). For Reels,
+TikTok, Shorts, and UAC post copywriting, see [ad copywriting](ad-copywriting.md). For
+deep keyword matrices, US cross-localization, CRO, and `aso_lint.ts`, see [aso.md](aso.md).
 
 ## Instagram Reels, TikTok, and Meta paid creative
 
@@ -16,7 +17,7 @@ keyword matrices, US cross-localization, CRO, and `aso_lint.ts`, see [aso.md](as
 | Format | MP4 or MOV, H.264, `yuv420p`, `30 fps`, `-14 LUFS`, `+faststart`, audio included |
 | Paid cut length | `8–15 s` (`15 s` max, chosen to fit the story beat) continuous gameplay, 2-act contrast, or split-screen with crisp hard/whip cuts (avoid `2 s` fade montages) |
 | Safe zone | Keep text, logos, and key action clear of the **top 14%, bottom 35%, and 6% on each side** |
-| Reels ad copy | ~44 chars primary text, ~55 chars headline (set on `status=PAUSED` drafts via Meta Marketing API `adcreatives`; use Ads Manager in browser only for UI previews) |
+| Reels ad copy | IG Reels: ~44 chars primary, ~40 chars headline; FB Reels: ~40 chars primary, ~55 chars headline (set on `status=PAUSED` drafts via Meta Marketing API `adcreatives`; see [ad copywriting](ad-copywriting.md)) |
 
 - **Frame 1 is the hook.** Open on motion already happening — never a logo card or fade from
   black, because frame 1 is the feed thumbnail. Make every cut read both muted and with

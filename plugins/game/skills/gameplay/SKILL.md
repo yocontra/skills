@@ -1,6 +1,6 @@
 ---
 name: gameplay
-description: Design, tune, or judge how a game plays — core loop, feedback loops, churn/bounce detection and saves, retention, touch controls, game feel, sound and haptics, camera, combat, difficulty, onboarding. Use for "is this fun?", "why is it boring?", "users bouncing", "hits have no impact". Full plan → create.
+description: Design, tune, or judge how a game plays — core loop, feedback loops, churn/bounce saves, retention, touch controls, game feel, copywriting, sound and haptics, camera, combat, difficulty, onboarding. Use for "is this fun?", "why is it boring?", "users bouncing", "hits have no impact". Full plan → create.
 argument-hint: "[game, mechanic, or question]"
 effort: high
 ---
@@ -145,7 +145,9 @@ curves, and reachability validation (`level_validate.ts`), see
 budgets, OS session recovery, and `audio_lint.ts`, see
 [audio engineering](references/audio.md). For dopamine-aligned SFX synthesis,
 synchronized `< 20 ms` haptics, and anti-fatigue recipes, see
-[audio-haptic feel and reward](references/audio-haptic-feel-and-reward.md).
+[audio-haptic feel and reward](references/audio-haptic-feel-and-reward.md). For clear,
+concise, engaging in-game copy, tooltips, buttons, and FTUE hints, see
+[in-game copywriting](references/game-copywriting.md).
 
 Tune with live values and change one at a time. Keep motion independent of frame rate, or
 the feel will change on every machine.

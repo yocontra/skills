@@ -6,8 +6,9 @@ Every winning performance creative shares three traits: **one clear install thes
 audio polish** inside platform safe zones.
 
 For Apple Ads, Google App Campaigns, and zero-ATT Meta `CPP` attribution, see
-[marketing, Reels, and UA](marketing.md). For store page conversion and keywords, see
-[ASO](aso.md).
+[marketing, Reels, and UA](marketing.md). For the post text, headlines, and scroll hooks
+that ship beside the video, see [ad copywriting](ad-copywriting.md). For store page
+conversion and keywords, see [ASO](aso.md).
 
 ## 1. Install thesis first (competitor spy pass and creative brief)
 
@@ -39,11 +40,14 @@ archetype that exposes your game's core thrill without relying on walls of text:
 
 | Archetype | Length | Structure | Best for |
 |---|---|---|---|
-| **1. Continuous Single-Take + Tactile Cursor** | `12–20 s` | **1 uninterrupted camera**, visible animated touch hand + tap ripples synced to real inputs, rising danger or combo meter, `0–1` persistent hook bar | Arcade, management, cooking, sorting, cozy sims |
-| **2. Honest Fail / Rage-Gap → Redemption** | `12–18 s` | Winnable setup → finger hesitates and makes an obvious blunder → red vignette + elastic `FAIL!` stamp + shake + buzzer → whip-cut into the real winning combo | Puzzle, shooter, match, tower defense |
-| **3. Zero-to-God-Mode Progression Contrast** | `12–16 s` | Live **split-screen** (`WAVE 1` vs `WAVE 20` / `LV. 1` vs `LV. 50`) OR **2-act whip-cut** from weak overwhelmed start to screen-filling build + ability tap | Survivor-like, tower defense, RPG, idle |
-| **4. Native UGC / Solo-Dev Voiceover** | `15–25 s` | One continuous conversational voiceover (`voiceover` + ducked music + lower-safe `subtitles`) over real gameplay or phone-in-hand footage (`Spark Ads`) | Location/AR games, story games, indie launches |
-| **5. High-Craft `3 s` Cinematic Hook → Gameplay Cut** | `12–15 s` | One real-frame-anchored Kling, Seedance, Veo 3.1, or Runway `.mp4` establishing shot (`<= 3.5 s`) that hard-cuts straight into continuous real gameplay with visible control | Mid-core, action, boss-driven games |
+| **1. Continuous Single-Take + Tactile Cursor** | `8–15 s` | **1 uninterrupted camera**, visible animated touch hand + tap ripples synced to real inputs, rising danger or combo meter, `0–1` persistent hook bar | Arcade, management, cooking, sorting, cozy sims |
+| **2. Honest Fail / Rage-Gap → Redemption** | `10–15 s` | Winnable setup → finger hesitates and makes an obvious blunder → red vignette + elastic `FAIL!` stamp + shake + buzzer → whip-cut into the real winning combo | Puzzle, shooter, match, tower defense |
+| **3. Zero-to-God-Mode Progression Contrast** | `10–15 s` | Live **split-screen** (`WAVE 1` vs `WAVE 20` / `LV. 1` vs `LV. 50`) OR **2-act whip-cut** from weak overwhelmed start to screen-filling build + ability tap | Survivor-like, tower defense, RPG, idle |
+| **4. Native UGC / Solo-Dev Voiceover** | `10–15 s` *(up to `20 s` organic Spark)* | One continuous conversational voiceover (`voiceovers` + ducked music + lower-safe `subtitles`) over real gameplay or phone-in-hand footage | Location/AR games, story games, indie launches |
+| **5. High-Craft `3 s` Cinematic Hook → Gameplay Cut** | `10–15 s` | One real-frame-anchored Kling, Seedance, Veo 3.1, or Runway `.mp4` establishing shot (`<= 3.5 s`) that hard-cuts straight into continuous real gameplay with visible control | Mid-core, action, boss-driven games |
+
+*Keep paid Reels, Shorts, and TikTok cuts strictly within **`8–15 s` (`15 s` max)** —
+pick the exact length that fits the story beat without padding dead air.*
 
 *Optional AI cinematic hook models (`.mp4` only, anchored to real engine start/end
 frames — never ask video models to invent HUD, UI, text, or logos):*
@@ -159,7 +163,7 @@ Key v2 compositor primitives:
   independent edge-to-edge panes, crops, divider bar, and safe-zone pills (`WAVE 1` vs
   `FULL BUILD`).
 - **Camera moves and screen shakes (`cameraMoves`, `shakes`):** punch-zooms, smooth
-  pans, and damped impact shakes on `#stage`.
+  pans, and damped impact shakes on `#stage-wrap`.
 - **Tactile touch indicator (`cursorStyle`, `touches`):** defaults to a high-contrast
   double-ring mobile `"touch-dot"` disc (avoiding cheap desktop glove cursors; optional
   sleek translucent `"hand"` SVG) rendered outside `#stage-wrap` at true `z-index: 60`
@@ -180,6 +184,18 @@ Key v2 compositor primitives:
   `meter.label` phrase (`"HOLD TO SEAL"` + `"Hold to seal!"`), or when estimated total
   duration falls outside **`8–15 s` (`15 s` max)**. Show each cue once in clean frame
   space.
+- **HUD-free vertical zoning playbook (`x: 65..940 px`, `y: 270..1248 px`):**
+  - Keep top pills and danger/HP meters in `y: 270–395`, primary gameplay and tap
+    targets in `y: 400–1100`, and place **subtitles** (`subtitleStyle: "pill"` over
+    busy scenes; clamped internally to `y: 282–1138`) in open frame space with zero
+    HUD/bar overlap.
+  - Declare **`hudAvoidY: [[yMin, yMax], ...]`** for every in-game health, patience,
+    or score bar so `validateManifest()` flags collisions automatically.
+  - **Trim leading/trailing silence** on generated TTS clips (`ffmpeg silenceremove` at
+    `-42 dB`) before setting `atSec` in `voiceovers` so narration lands on the exact
+    beat without dead pauses or overlaps.
+  - Pair your exact brand **`font` / `endWordmark`** (matching shipped casing) on the
+    end-card with a crisp, readable **`captionFont`** for subtitles.
 - **Full-bleed `1080×1920` default:** keep real gameplay full-bleed edge-to-edge and
   place only HUD, pills, stamps, subtitles, and end-card elements inside
   **`x: 65..940 px`, `y: 270..1248 px`**. Use `safeFrame: true` (rounded `856×856`
@@ -194,7 +210,8 @@ Key v2 compositor primitives:
     inside `x: 112..892` with optional red or gold vignette flash and automatic camera
     shake.
   - `meter`: animated progress or danger bar (`100% → 15%`, green → red) inside
-    `x: 96..816` (`124 px` clear of TikTok's right rail).
+    `x: 96..816` (`124 px` inside `SAFE.right = 940`, `264 px` clear of the `1080 px`
+    right frame edge for TikTok's right rail).
 - **World-space target beacons (`beacons`):** `{ atSec, dur, x, y, color, radiusPx,
   pillar }` for pulsing build-pad rings or vertical light pillars isolating a hero
   target on busy maps and arenas.
@@ -213,8 +230,11 @@ Key v2 compositor primitives:
   short natural reactions max) over breathless multi-line AI play-by-play TTS. When
   using voiceover, pass expressive notes via `tts_generate.ts --direction "..."`, route
   clips through **`voiceovers` + `music` + `sfx`** (never a quiet pre-mixed master
-  track) so `reels_compose.ts` normalizes every VO clip individually to **`-13 LUFS`**
-  and ducks music by **`-14 dB`** via deep side-chain compression (`ratio=10`), end
+  track) so `reels_compose.ts` normalizes every VO clip individually via
+  `volumedetect` mean RMS + `alimiter` to **`-15.5 dB`** (avoiding FFmpeg's `< 3 s`
+  single-pass `loudnorm` silence bug), sets static `music.gainDb` to **`-14 dB`** by
+  default, and applies `sidechaincompress`
+  (`threshold=0.015:ratio=8:attack=12:release=260`) under speech. End
   with a spoken brand CTA on the end-card cut, and match on-screen subtitles verbatim.
   Master the mix against an objective **`250 ms` RMS envelope**: keep gameplay
   continuous (`>= -24 dB` RMS, zero silence holes), lock the **loudest RMS peak** to

@@ -7,8 +7,10 @@ codes below are external platform facts (confirm current docs before shipping); 
 strategy, experiments, and scripts are guidance to adapt per game.
 
 For ad creative and paid UA, see [reels-ads.md](reels-ads.md) and
-[marketing.md](marketing.md). For crafting high-converting icons, captioned screenshots,
-headers, feature graphics, and event art, see [ASO assets and icons](aso-assets.md). For
+[marketing.md](marketing.md). For store copy craft, release notes, and pixel-truth
+captions, see [ASO copywriting](aso-copywriting.md). For crafting high-converting
+icons, logos, splash screens, captioned screenshots, headers, feature graphics, and event
+art, see [ASO assets and icons](aso-assets.md). For
 the game and store translation system, see
 [game and store i18n](../../create/references/i18n.md).
 
@@ -53,7 +55,7 @@ Build the keyword matrix before writing titles or capturing screenshots:
 | Subtitle | `30 chars` | High | Secondary keywords + clear player promise; zero words repeated from Name |
 | Keywords | `100 bytes/chars` | Medium (hidden) | Comma-separated, **no spaces after commas**, singular nouns, zero duplicates from Name, Subtitle, or Primary Category |
 | Promotional Text | `170 chars` | Not indexed | Editable without binary review; refresh for updates, events, or social proof |
-| IAP Name / Description | `35` / `55 chars` | Name indexed | Name packs, passes, and promos with real player search terms |
+| IAP Name / Description | `30` / `45 chars` (some legacy docs cite `35`/`55`) | Name indexed | Name packs, passes, and promos with real player search terms; verify live ASC caps |
 | In-App Events | Name `30`, Short `50`, Long `120` | Indexed | Max `15` approved / `10` published, up to `31` days; attach `9:16` (`1080×1920`) details image |
 
 Exclude stop words (`the`, `and`, `for`, `of`, `with`), competitor trademarks,

@@ -438,6 +438,8 @@ function validateClipRef(
   }
 }
 
+const defaultMeterY = (safeFrame?: boolean): number => (safeFrame ? 280 : SAFE.top + 115);
+
 function validateManifest(manifest: Manifest, baseDir: string, skipProbe: boolean): { errors: string[]; warnings: string[] } {
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -663,20 +665,25 @@ function validateManifest(manifest: Manifest, baseDir: string, skipProbe: boolea
             `subtitles[${i}] "${sub.text}" duplicates overlapping meter label "${mt.label}" (${mt.atSec.toFixed(2)}-${mEnd.toFixed(2)}s); omit one`,
           );
         }
-        const mtY = mt.y ?? (manifest.safeFrame ? 250 : 278);
+        const mtY = mt.y ?? defaultMeterY(manifest.safeFrame);
         if (Math.abs(subY - mtY) < 140) {
           warnings.push(
             `subtitles[${i}] "${sub.text}" (y=${subY}) collides vertically with meter "${mt.label ?? "meter"}" (y=${mtY}) during ${mt.atSec.toFixed(2)}-${mEnd.toFixed(2)}s; separate by >= 140px`,
           );
         }
       }
-      if (manifest.hudAvoidY) {
-        for (const [yMin, yMax] of manifest.hudAvoidY) {
-          if (subY >= yMin - 30 && subY <= yMax + 30) {
-            warnings.push(
-              `subtitles[${i}] "${sub.text}" (y=${subY}) overlaps hudAvoidY band [${yMin}, ${yMax}]; move subtitle into clean frame space`,
-            );
-          }
+    }
+  }
+  if (manifest.subtitles && manifest.hudAvoidY) {
+    for (let i = 0; i < manifest.subtitles.length; i++) {
+      const sub = manifest.subtitles[i];
+      if (!sub.text?.trim()) continue;
+      const subY = sub.y ?? 1070;
+      for (const [yMin, yMax] of manifest.hudAvoidY) {
+        if (subY >= yMin - 30 && subY <= yMax + 30) {
+          warnings.push(
+            `subtitles[${i}] "${sub.text}" (y=${subY}) overlaps hudAvoidY band [${yMin}, ${yMax}]; move subtitle into clean frame space`,
+          );
         }
       }
     }
@@ -782,6 +789,15 @@ function buildBlurredBg(srcMp4: string, outBgMp4: string): void {
   ]);
 }
 
+function measureMeanDb(file: string): number | null {
+  const proc = Bun.spawnSync(["ffmpeg", "-nostdin", "-i", file, "-af", "volumedetect", "-f", "null", "-"], {
+    stdout: "pipe",
+    stderr: "pipe",
+  });
+  const m = proc.stderr.toString().match(/mean_volume:\s*(-?\d+(?:\.\d+)?)\s*dB/);
+  return m ? Number(m[1]) : null;
+}
+
 function measureLoudnorm(file: string): { I: string; TP: string; LRA: string; thresh: string; offset: string } | null {
   const proc = Bun.spawnSync(
     ["ffmpeg", "-nostdin", "-i", file, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
@@ -845,11 +861,16 @@ function buildSoundtrack(manifest: Manifest, baseDir: string, totalSec: number, 
     if (voList.length > 0) {
       const voLabels: string[] = [];
       for (let i = 0; i < voList.length; i++) {
+        const voFile = resolveFrom(baseDir, voList[i].file);
         const ms = Math.max(0, Math.round((voList[i].atSec ?? 0) * 1000));
-        const g = voList[i].gainDb ?? 0;
+        const meanDb = measureMeanDb(voFile);
+        // Avoid single-pass loudnorm on short (< 3 s) TTS clips: its 3 s lookahead
+        // window can emit silence and truncate amix buses.
+        const autoGain = meanDb !== null && Number.isFinite(meanDb) ? clamp(-15.5 - meanDb, -12, 18) : 0;
+        const g = fixed(autoGain + (voList[i].gainDb ?? 0));
         const lbl = `voc${i}`;
         chains.push(
-          `[${voStartIdx + i}:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-13:TP=-1.5:LRA=7,volume=${g}dB,adelay=${ms}|${ms}[${lbl}]`,
+          `[${voStartIdx + i}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${g}dB,alimiter=limit=0.89:attack=5:release=50,adelay=${ms}|${ms}[${lbl}]`,
         );
         voLabels.push(`[${lbl}]`);
       }
@@ -862,13 +883,13 @@ function buildSoundtrack(manifest: Manifest, baseDir: string, totalSec: number, 
 
     if (voList.length > 0 && musIdx !== null) {
       const musicGain = manifest.music!.gainDb ?? -14;
-      chains.push(`[${musIdx}:a]atrim=duration=${fixed(totalSec)},asetpts=PTS-STARTPTS,volume=${musicGain}dB,aresample=48000,aformat=channel_layouts=stereo[mus_raw]`);
+      chains.push(`[${musIdx}:a]atrim=duration=${fixed(totalSec)},asetpts=PTS-STARTPTS,volume=${musicGain}dB,aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur=${fixed(totalSec)},atrim=duration=${fixed(totalSec)}[mus_raw]`);
       chains.push(`[vo_raw]asplit=2[vo_mix][vo_sc]`);
-      chains.push(`[mus_raw][vo_sc]sidechaincompress=threshold=0.012:ratio=10:attack=12:release=260:makeup=1[mus_duck]`);
+      chains.push(`[mus_raw][vo_sc]sidechaincompress=threshold=0.015:ratio=8:attack=12:release=260:makeup=1[mus_duck]`);
       buses.push("[mus_duck]", "[vo_mix]");
     } else if (musIdx !== null) {
       const musicGain = manifest.music!.gainDb ?? -3;
-      chains.push(`[${musIdx}:a]atrim=duration=${fixed(totalSec)},asetpts=PTS-STARTPTS,volume=${musicGain}dB,aresample=48000,aformat=channel_layouts=stereo[mus]`);
+      chains.push(`[${musIdx}:a]atrim=duration=${fixed(totalSec)},asetpts=PTS-STARTPTS,volume=${musicGain}dB,aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur=${fixed(totalSec)},atrim=duration=${fixed(totalSec)}[mus]`);
       buses.push("[mus]");
     } else if (voList.length > 0) {
       buses.push("[vo_raw]");
@@ -1241,7 +1262,7 @@ function buildHtml(
       const dur = clamp(o.dur, 0.2, endStart - start);
       const id = `ov-meter-${i}`;
       const fillId = `ov-meter-fill-${i}`;
-      const my = clamp(o.y ?? (safeFrame ? 280 : SAFE.top + 115), SAFE.top + 8, SAFE.bottom - 90);
+      const my = clamp(o.y ?? defaultMeterY(safeFrame), SAFE.top + 8, SAFE.bottom - 90);
       const cFrom = o.colorFrom ?? "#34d399";
       const cTo = o.colorTo ?? "#ef4444";
       const labelHtml = o.label?.trim() ? `<div class="meter-label">${escapeHtml(o.label)}</div>` : "";
@@ -1484,18 +1505,18 @@ function buildHtml(
     const rcDur = clamp(rc.dur, 0.35, endStart - rcStart + 0.08);
     const rcAccent = rc.accent ?? accent;
     const rcBadge = rc.badge?.trim()
-      ? `<div class="rc-badge" style="background:${rcAccent};color:${contrastTextForHex(rcAccent)}">${escapeHtml(rc.badge)}</div>`
+      ? `<div class="rc-badge" data-layout-allow-overlap="true" data-layout-allow-occlusion="true" style="background:${rcAccent};color:${contrastTextForHex(rcAccent)}">${escapeHtml(rc.badge)}</div>`
       : "";
-    const rcSub = rc.subtitle?.trim() ? `<div class="rc-sub">${escapeHtml(rc.subtitle)}</div>` : "";
-    const rcStat = rc.stat?.trim() ? `<div class="rc-stat" style="border-color:${rcAccent}">${escapeHtml(rc.stat)}</div>` : "";
+    const rcSub = rc.subtitle?.trim() ? `<div class="rc-sub" data-layout-allow-overlap="true" data-layout-allow-occlusion="true">${escapeHtml(rc.subtitle)}</div>` : "";
+    const rcStat = rc.stat?.trim() ? `<div class="rc-stat" data-layout-allow-overlap="true" data-layout-allow-occlusion="true" style="border-color:${rcAccent}">${escapeHtml(rc.stat)}</div>` : "";
     rewardCardEl = `<div id="reward-card-bg" class="clip" data-start="${fixed(rcStart)}" data-duration="${fixed(rcDur)}" data-track-index="61" data-layout-allow-overlap="true" data-layout-allow-occlusion="true"></div>
       <div id="reward-card-wrap" class="clip" data-start="${fixed(rcStart)}" data-duration="${fixed(rcDur)}" data-track-index="62" data-layout-allow-overlap="true" data-layout-allow-occlusion="true">
         <div class="rc-aura" style="background:conic-gradient(from 0deg, ${rcAccent}, rgba(255,255,255,0), ${rcAccent}, rgba(255,255,255,0))"></div>
         <div class="rc-card" style="border-color:${rcAccent};box-shadow:0 28px 68px rgba(0,0,0,0.85),0 0 64px ${rcAccent}">
-          <div id="rc-sheen"></div>
+          <div id="rc-sheen" data-layout-allow-overlap="true" data-layout-allow-occlusion="true" data-layout-allow-overflow="true"></div>
           ${rcBadge}
           <img class="rc-img" src="${rewardCardImageName}" alt="" />
-          <div class="rc-title">${escapeHtml(rc.title)}</div>
+          <div class="rc-title" data-layout-allow-overlap="true" data-layout-allow-occlusion="true">${escapeHtml(rc.title)}</div>
           ${rcSub}
           ${rcStat}
         </div>
