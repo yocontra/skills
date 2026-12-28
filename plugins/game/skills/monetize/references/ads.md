@@ -80,3 +80,18 @@ Google `UMP` for EEA, UK, and applicable US states) and Apple's App Tracking Tra
 
 Check current rules for external payment links, loot boxes, and children's privacy in each
 market you ship.
+
+## Rewarded economy calibration and ad-format trade-offs
+
+- **Calibrate rewarded payouts to session income.** Make each optional reward feel
+  worth tapping (for example, aiming for `40–60%` opt-in across active players) without
+  dwarfing normal play or collapsing IAP demand. High-fit placements include: **revive /
+  second wind**, **`2×` run reward**, **free shop reroll**, **timer skip**, and
+  **daily bonus boost**.
+- **Format trade-offs:**
+  - *Rewarded video:* highest eCPM and best player sentiment.
+  - *Interstitials:* natural breaks only, capped tightly, protected by onboarding grace
+    and Remove Ads IAP.
+  - *Banners / MRECs / App Open / native ads:* typically lower eCPM with high
+    accidental-click and AdMob-policy risk in fast action games. Consider them mainly in
+    calm portrait puzzle/board games when anchored far outside active tap zones.

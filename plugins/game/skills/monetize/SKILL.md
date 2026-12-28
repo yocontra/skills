@@ -1,6 +1,6 @@
 ---
 name: monetize
-description: Earn from a game — ads (AdMob, UMP/ATT, app-ads.txt), IAP, subscriptions, paywalls (StoreKit, Play Billing, RevenueCat), analytics (PostHog), retention, attribution, and ratings. Use for "monetize my game", "add ads", "why don't players pay?", "track retention". Store launch, IG Reels, ASO, paid UA → publish.
+description: Earn from a game and measure unit economics — ads (AdMob, UMP/ATT), IAP/subs (RevenueCat), Meta-to-PostHog attribution wiring, PostHog dashboards, LTV vs CAC/ROAS, retention. Use for "monetize my game", "wire attribution", "PostHog dashboards", "LTV vs CAC", "which game wins?". Reels/ASO → publish.
 argument-hint: "[game, model, or question]"
 effort: medium
 ---
@@ -12,10 +12,20 @@ $ARGUMENTS
 Players pay for a game they already want to play. If few come back the next day, fix the
 game first (`/game:gameplay`), because no paywall will repair it.
 
-- [Pricing](references/pricing.md): unit economics, premium/sub/IAP tiers, price tests, and regional `PPP` pricing.
-- [Money](references/money.md): subscriptions, paywalls, trials, IAP packs, refunds, and reversals.
-- [Ads and consent](references/ads.md): AdMob rewarded/interstitial pacing, `app-ads.txt`, ILRD, and `UMP`/`ATT` order.
+[The bar](../../shared/bar.md) holds the fixed outcomes (and store, privacy, and ad
+policies are external constraints). Everything else here is guidance and starting
+defaults — adapt stacks, benchmarks, and scripts to the game and use stronger methods
+when available.
+
+- [Pricing](references/pricing.md): unit economics, premium/PC KPIs, sub/IAP tiers, price tests, and regional `PPP` pricing.
+- [Game economy and offers](references/game-economy-and-offers.md): hybrid-casual offer stack, currency balance, and fraud/anti-cheat defense.
+- [Money](references/money.md): subscriptions, paywalls, IAP packs, refunds, D2C web shops/steering, and cross-platform wallet isolation.
+- [Ads and consent](references/ads.md): AdMob rewarded calibration, format trade-offs, `app-ads.txt`, ILRD, and `UMP`/`ATT` order.
+- [Ad mediation](references/ad-mediation.md): MAX/LevelPlay switchover, `SKAdNetworkItems` sync, and AdMob account protection.
 - [Measurement](references/measurement.md): event taxonomy, attribution, store-report traps, and experiments.
+- [Attribution wiring](references/attribution-wiring.md): end-to-end Meta/Google/Apple Ad -> Store (`CPP` / Play Referrer AES-256-GCM) -> PostHog / RevenueCat / AdMob `ILRD` + postbacks.
+- [PostHog dashboards](references/posthog-dashboards.md): 5 standard dashboards for D1/D3/D7 retention, FTUE bounce, churn, paywall/ad funnels, and tracking health (`posthog_dashboards.ts`).
+- [Unit economics eval](references/unit-economics-eval.md): reconciling Meta, AdMob, RevenueCat, store reports, and PostHog for LTV vs CAC and Kill/Scale verdicts (`flywheel_eval.ts`).
 
 For engagement loops and push re-engagement, see
 [engagement and feedback loops](../gameplay/references/engagement-and-loops.md) in
@@ -58,8 +68,10 @@ and most players there do not accept ads.
 
 Before launch, write down the few numbers that would change your mind: first session
 finished, next-day and week return, share who pay, and revenue per player. After each
-release, compare like groups of new players. Then name the biggest leak and go and fix it
-with the skill that owns it.
+release, compare like groups of new players. When helpful, you can score games on
+`Net LTV` vs `CAC`, `ROAS`, retention, and creative funnel health with
+`bun run ${CLAUDE_PLUGIN_ROOT}/scripts/flywheel_eval.ts <snapshot.json> --json`. Then
+name the biggest leak and go and fix it with the skill that owns it.
 
 Report the model and why, what was wired, which purchase, restore, refund, and consent
 paths you ran in a sandbox and which you did not, and the numbers to watch with their

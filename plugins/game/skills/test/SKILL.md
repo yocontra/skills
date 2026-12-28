@@ -12,9 +12,17 @@ $ARGUMENTS
 Tests answer three different questions, and a pass on one says nothing about the others:
 does it work, does it run well, and is it fun?
 
-[The bar](../../shared/bar.md) sets the fixed rules. For frame rate, stutter, or blur, go to
+[The bar](../../shared/bar.md) holds the fixed outcomes. Everything else here is guidance
+and starting defaults — adapt harnesses, budgets, and scripts to the game and use
+stronger methods when available. For frame rate, stutter, or blur, go to
 [performance](references/performance.md); [native resolution by engine](references/native-resolution.md)
-lists the settings that quietly lower it.
+lists the settings that quietly lower it. For RAM ceilings, asset compression, and the
+`800 MB` budget (`bundle_budget.ts`), see [memory and size](references/memory-and-size.md).
+For headless Web/Unity/Godot capture, device profiling, and bot simulations
+(`sim_stats.ts`), see [QA harnesses](references/qa-harnesses.md). For human playtesting
+protocols, visual LQA / pseudo-localization (`pseudo_loc.ts`), and console cert edge
+cases (XR/TRC/Lotcheck), see
+[playtesting, LQA, and cert](references/playtesting-lqa-and-cert.md).
 
 ## Does it work?
 
@@ -39,8 +47,9 @@ lists the settings that quietly lower it.
 - On a foldable, go through closed, partly open both ways, and fully open in both
   orientations, and fold in the middle of play. State and native resolution hold,
   and no touch sticks.
-- Capture key screens at each size and language and look at them. Automated differences
-  tell you where to look, not whether it is good.
+- Capture key screens at each size and language (including RTL, CJK, and the longest
+  translation; see [game and store i18n](../create/references/i18n.md)) and look at them.
+  Automated differences tell you where to look, not whether it is good.
 
 ## Does it run well?
 

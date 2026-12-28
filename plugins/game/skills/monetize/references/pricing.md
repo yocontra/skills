@@ -71,3 +71,6 @@ Treat these as starting checks, not guarantees:
   trial-to-paid `> 40%`.
 - **Unit viability:** track `LTV = (conversion × ARPPU) + ad LTV` against `CAC` per
   channel and country before raising paid-UA budgets.
+- **Premium / PC & console:** swap D1/D7 F2P curves for wishlist-to-sale conversion
+  (often `~10–20%` week one on Steam), refund rate (watch Steam's `2 h / 14 d` window
+  closely for pacing/crash issues), DLC attach rate, and long-tail seasonal sale spikes.

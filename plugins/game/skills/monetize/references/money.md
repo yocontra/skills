@@ -100,3 +100,32 @@ Every other paywall opens only when the player taps a paid offer or locked featu
 
 Test buy, cancel, pending approval, restore on a second device, refund, refund reversal,
 expiry, upgrade, billing retry, and the app dying mid-purchase.
+
+## Direct-to-consumer (D2C) web shops and regional steering
+
+For mid-core and live-service games with repeat payers (`ARPPU`-heavy titles), a web
+shop can drop `30%` store fees to roughly `5–10%` Merchant-of-Record fees (for example,
+Stripe, Paddle, Xsolla, FastSpring, Appcharge, or RevenueCat Web Billing). For `$0.99`
+impulse titles on the `15%` Small Business tier, checkout friction rarely pays back.
+
+- **Check regional steering compliance first:** US anti-steering rules, EU DMA external
+  offer terms/fees, and South Korea/Japan payment rules change frequently — confirm
+  current Apple/Google entitlements and fee disclosures before adding in-app link-outs.
+- **Account identity linking is mandatory for delivery:** anonymous guest-only installs
+  cannot claim web purchases reliably across devices. Offer clean player-ID, email, or
+  sign-in linking and deliver items server-side via idempotent webhooks.
+- **Defend and reconcile:** apply 3DS/velocity checks for friendly-fraud chargebacks,
+  and merge web-shop net proceeds (minus MoR fees and chargebacks) into cohort `Net LTV`
+  alongside store IAP and AdMob `ILRD`.
+
+## PC/console catalogs and cross-platform wallet isolation
+
+- **Catalog patterns:** Early Access pricing (start lower, announce any 1.0 price raise
+  weeks ahead), Deluxe/Supporter editions, **Soundtrack (OST) & Art Book DLC** (high
+  margin for fans), Season/Expansion Passes, and Steam DLC/Inventory Service alongside
+  console entitlement APIs.
+- **Partition paid virtual currency wallets by platform:** Sony, Nintendo, Microsoft,
+  and Apple restrict spending **platform-purchased virtual currency** on other
+  platforms. Track paid currency balances *per platform wallet* (separate from earned
+  free currency) while syncing unlocked **durable items, cosmetics, and passes** across
+  platforms through one unified studio account.

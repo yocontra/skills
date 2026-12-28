@@ -50,6 +50,16 @@ cannot tell which one helped.
 
 ## In the game
 
+- **Blend trees and layered masks.** Drive locomotion with smooth speed/direction blend
+  trees, and isolate upper-body actions (reloading, waving, aiming) with masked layers so
+  feet keep moving cleanly.
+- **Root motion vs capsule-driven movement.** Capsule-driven velocity feels snappier and
+  easier to network-predict; root motion gives heavier grounded momentum (just keep
+  collision separation strict and watch latency in multiplayer).
+- **Runtime IK and ragdoll blending.** Add lightweight foot placement IK on stairs/slopes,
+  look-at IK for NPC eyes/heads, hand IK for weapon grips, and smooth animation-to-ragdoll
+  blending on knockouts (clamping angular velocity so limbs do not explode).
+
 The clip is not the result; the character under a player's control is. Check starts, stops,
 turns, slopes, stairs, interrupted actions, and blends between clips. Response comes
 before realism: if a beautiful wind-up delays the input, shorten it. Re-check the exported

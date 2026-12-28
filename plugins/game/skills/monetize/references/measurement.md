@@ -18,6 +18,12 @@ sends the same thing.
 
 ## Attribution
 
+For the complete Meta/Google/Apple ad -> store -> PostHog/RevenueCat/AdMob implementation
+(Play Install Referrer AES-256-GCM decryption, 18-digit ID quoting, iOS `CPP` + ASC
+3-day settle ingest, boot buffering, and postback mapping), see
+[attribution wiring](attribution-wiring.md). For ready-to-provision PostHog dashboards,
+see [PostHog dashboards](posthog-dashboards.md).
+
 - **First-touch per `(user, source)`.** Store one immutable row per player and source so
   reinstalls never overwrite original acquisition. Combine your MMP's install conversion
   data (for example, AppsFlyer GCD; note Meta and TikTok campaign fields read `restricted`

@@ -1,6 +1,6 @@
 ---
 name: publish
-description: Ship and market a game across App Store, Apple TV, Mac, Google Play, Google TV, Steam, Steam Deck, Xbox, and web — store pages, IG Reels, ASO, paid ads (Apple, Google/AdMob, Meta), ratings, review, launch, updates. Use for "get my game on Steam", "submit to the App Store", "market my game", "my build was rejected".
+description: Ship and market a game across App Store, Apple TV, Mac, Google Play, Google TV, Steam, Deck, Xbox, and web — ASO, icons, screenshots, cinematic IG Reels ads, paid ads (Apple, Google/AdMob, Meta), launch. Use for "get my game on Steam", "make Reels ads", "ASO", "store icon", "my build was rejected".
 argument-hint: "[stores, or the rejection]"
 effort: medium
 ---
@@ -12,13 +12,27 @@ $ARGUMENTS
 Uploading is the short part. Most of the calendar is waiting: identity checks, mandatory
 periods, and reviews. Start every clock you can on day one, then build during the wait.
 
-[The bar](../../shared/bar.md) holds the rules that every build and capture must meet.
+[The bar](../../shared/bar.md) holds the fixed outcomes (and store, legal, and platform
+limits are external constraints). Everything else here is guidance and starting defaults —
+adapt pipelines, budgets, and scripts to the game and use stronger methods when available.
 
 - [Phones and TV](references/phones-and-tv.md): App Store, Apple TV, Mac, Google Play, Google TV.
-- [Steam and Xbox](references/steam-and-xbox.md): PC, handhelds, and consoles.
+- [Steam and Xbox](references/steam-and-xbox.md): PC, PlayStation, Switch, Epic, subscription catalogs, and consoles.
+- [Steam GTM](references/steam-gtm.md): wishlists, tags, capsule CRO, demos, Next Fest, discounts, and bundles.
+- [Web game portals](references/web-portals.md): Poki, CrazyGames, YouTube Playables, Discord Activities, itch.io, and `< 25 MB` initial loads.
+- [Community and creators](references/community-and-creators.md): streamability, creator seeding, press kits, organic short-form, and Discord ops.
+- [Legal and IP](references/legal-and-ip.md): font/music/OSS licenses, AI disclosures, provenance (`asset_license_audit.ts`), and tax hygiene.
 - [Global distribution and regional rules](references/territories.md): worldwide availability, automatic store licensing gates, and regulated markets (China, Korea, Vietnam, EU, Germany, Japan).
 - [Launch](references/launch.md): the store page, the audience, launch week, and updates.
-- [Marketing, Reels, and UA](references/marketing.md): Instagram Reels creative, ASO, `PPO`/`CPP` tests, Apple Ads, and Google App Campaigns.
+- [Release engineering](references/release-engineering.md): CI/CD, signing, iOS/Android/R8 pitfalls, OTA gates, crash symbols, and `release_preflight.ts`.
+- [Store compliance and rejections](references/store-compliance-and-rejections.md): multi-game 4.3(a) differentiation, 4-SDK privacy matrix, account deletion, and rejection playbook.
+- [Live-ops and incidents](references/live-ops-and-incidents.md): Android Vitals, kill switches, live-ops cadence, review watchdog (`store_reviews_watch.ts`), refund defense, and sunsetting.
+- [Mobile game UA Reels ads](references/reels-ads.md): thesis-first UA archetypes, tactile motion compositing (`reels_compose.ts`), safe-zone QA (`reels_check.ts`), Blind UA Critic loop, and Meta Advantage+ diagnostics.
+- [Paid UA operations](references/paid-ua-ops.md): `$10/day` creative isolation, SKAN 4.0 schema, Meta AEM, and `ua_guard.ts`.
+- [ASO](references/aso.md): keyword research, Apple `30/30/100` & US cross-localization, locale-code map, Google Play metadata, experiments, and `aso_lint.ts`.
+- [ASO assets and icons](references/aso-assets.md): `60×60 pt` icons (dark/tinted, adaptive), captioned Public Player View screenshots, headers, feature graphics, and event art.
+- [Game and store i18n](../create/references/i18n.md): typed `LocaleProfile` registry, split catalogs, incremental AI translation, and CI parity gates.
+- [Marketing, Reels, and UA](references/marketing.md): Reels specs, zero-ATT Meta `CPP` attribution, Apple Ads, and Google App Campaigns.
 
 Store rules change several times a year. The facts in these pages were read in December
 2026, so confirm any date, size, or fee on the store's own page before you rely on it.

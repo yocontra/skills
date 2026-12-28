@@ -1,6 +1,6 @@
 ---
 name: gameplay
-description: Design, tune, or judge how a game plays — core loop, feedback loops, engagement, retention, touch controls, game feel, sound and haptics, camera, combat, difficulty, onboarding, pacing. Use for "is this fun?", "why is it boring?", "make it addictive", "hits have no impact". Full game plan → create.
+description: Design, tune, or judge how a game plays — core loop, feedback loops, churn/bounce detection and saves, retention, touch controls, game feel, sound and haptics, camera, combat, difficulty, onboarding. Use for "is this fun?", "why is it boring?", "users bouncing", "hits have no impact". Full plan → create.
 argument-hint: "[game, mechanic, or question]"
 effort: high
 ---
@@ -12,8 +12,10 @@ $ARGUMENTS
 A beautiful game can still be dull. Your most useful job here is to be the one who says
 so, with a reason and a fix.
 
-[The bar](../../shared/bar.md) applies: a dropped frame is a feel bug. For generated music,
-effects, and voices, see [tools](../../shared/tools.md).
+[The bar](../../shared/bar.md) holds the fixed outcomes (a dropped frame is a feel bug).
+Everything else here is guidance and starting defaults — adapt to the game and use
+stronger methods when available. For generated music, effects, and voices, see
+[tools](../../shared/tools.md).
 
 ## What is the game?
 
@@ -56,7 +58,10 @@ Pull comes from mastery, curiosity, and anticipation. Do not get it from guilt, 
 timers, hidden odds, or punishing a day off. Players leave over those, and stores and
 regulators act on them. For nested loops, positive/negative feedback balance, streaks,
 session runway, and lift-measured push re-engagement, see
-[engagement, feedback loops, and retention](references/engagement-and-loops.md).
+[engagement, feedback loops, and retention](references/engagement-and-loops.md). For
+detecting bounce/churn moments and offering honest saves (empty runway, Day-0 FTUE,
+close-loss lifelines, lapse-episode pushes, daily watchdog), see
+[churn and retention saves](references/churn-and-retention-saves.md).
 
 ## Feel
 
@@ -124,7 +129,14 @@ foldables are in [phones and foldables](../visuals/references/mobile.md).
 
 For movement, fights, rewards, retry and saves, co-op, and hints, see
 [systems that hold up](references/systems.md). Read it when you build one of these, or when
-play breaks at an edge.
+play breaks at an edge. For narrative/dialogue, PCG/roguelites, puzzle, strategy/sim/RPG,
+and enemy AI craft, see [genres and AI](references/genres-and-ai.md). For cross-platform
+input layers, deadzones, glyphs, and haptics, see
+[input and haptics](../create/references/input-and-haptics.md). For level metrics, pacing
+curves, and reachability validation (`level_validate.ts`), see
+[level design](references/level-design.md). For mixer buses, loudness/peak targets, codec
+budgets, OS session recovery, and `audio_lint.ts`, see
+[audio engineering](references/audio.md).
 
 Tune with live values and change one at a time. Keep motion independent of frame rate, or
 the feel will change on every machine.

@@ -99,6 +99,12 @@ local linters = new Mapping<String, Step> {
     #"for t in plugins/*/scripts/test_*.py plugins/*/skills/*/scripts/test_*.py; do python3 "$t" || exit 1; done"#
   )
 
+  // Behavior tests for portable Bun plugin scripts (*.test.ts).
+  ["bun-script-tests"] = repoCheck(
+    Regex(#"^plugins/[^/]+/(skills/[^/]+/)?scripts/"#),
+    #"bun test --timeout 30000 plugins/*/scripts/*.test.ts"#
+  )
+
   // Cross-harness skill flattener tests.
   ["flatten-skills-tests"] = repoCheck(
     Regex(#"^(scripts/flatten-skills\.py|scripts/test_flatten_skills\.py|plugins/)"#),

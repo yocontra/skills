@@ -30,8 +30,16 @@ If the service is down, work from games you know and say so.
   every screen, beats ornament.
 - Each input gets an answer on the same frame: focus, press, confirm, deny, each with its
   own motion and sound. Transitions are quick and can be interrupted.
+- **UI motion that sells impact:** use crisp ease-out / subtle overshoot curves (avoid
+  sluggish linear slides), **delayed-drain health bars** (trailing white/yellow damage
+  ghost bar so hits read clearly), and **pooled/clustered floating damage numbers** that
+  fan out instead of stacking into unreadable blobs.
+- **Diegetic vs screen-space HUD:** place state on the world object (ammo strip on the
+  weapon, cracking armor, fading vignette) when immersion benefits; keep precise timers,
+  menus, and accessibility captions crisp in screen space.
 - Every screen works with the inputs the game supports. With a controller, focus is always
-  visible, moves where the player expects, and returns where it was.
+  visible, moves where the player expects (support radial wheels or 2D grid wrap for
+  inventories), and returns where it was.
 - Test over the brightest, darkest, and busiest scenes in the game, at the real viewing
   distance, with the longest localized string, safe areas, text scaling, and the widest
   and narrowest aspect ratios.

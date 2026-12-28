@@ -2,8 +2,9 @@
 
 Check what the project and this session already have before you install anything. Start
 with only the 2–3 tools the game needs (for example, a renderer, physics, and an editor
-bridge) instead of installing the whole table. Use a tool when it is the shortest route to
-the result; none of these is required. Read its current README for setup.
+bridge) instead of installing the whole table. Every entry below is an example option,
+not a mandate — prefer the project's existing stack or newer, better tools when they fit
+the job. Read the current README for setup.
 
 | Need | Tool | Good to know |
 |---|---|---|
@@ -15,6 +16,7 @@ the result; none of these is required. Read its current README for setup.
 | Fast 2D/3D physics | [Rapier](https://github.com/dimforge/rapier) | Rust/WASM vehicles, ragdolls, deterministic collisions |
 | Drive the Unity editor | [unity-mcp](https://github.com/CoplayDev/unity-mcp) | Scenes, assets, scripts, play mode |
 | Unreal itself | [Unreal 5.9 low-spec fork](https://github.com/call-me-sensei-app/unreal-engine) | The default for Unreal games: agent editor, cheap phones, test tools. See [the Unreal page](../skills/create/references/unreal.md) |
+| Exact Android and TV | [Exact Android & TV guide](../skills/create/references/exact.md) | API 30+ config, `host.android.television`, ARM splits, and GLES 3.1 shader/fallback path |
 | Drive the Unreal editor | [EngineWire](https://github.com/ChiR24/Unreal_mcp) | Levels, Blueprints, materials, effects |
 | Drive Blender | [mcp-for-blender](https://github.com/ahujasid/mcp-for-blender), or the `bpy` package with no window | Runs any Python in Blender, so work on a copy. `bpy` suits long builds you can rebuild from text |
 | Blender know-how | [Blender for agents](../skills/visuals/references/blender.md), then [blender-skills](https://github.com/arjun988/blender-skills) | 95 specialist skills; read one file at a time |
@@ -40,11 +42,15 @@ the result; none of these is required. Read its current README for setup.
 | Music | [ACE-Step](https://github.com/ACE-Music/ACE-Step-1.5) | Runs locally, on a Mac too |
 | Retro sound effects | [jsfxr](https://github.com/chr15m/jsfxr) | JavaScript, instant |
 | Voice | [Kokoro](https://github.com/hexgrad/kokoro) | Small and fast |
-| Reels, trailer, and changelog cuts | [HyperFrames](https://github.com/heygen-com/hyperframes) | Scripted HTML-to-MP4 portrait video composition |
+| Reels, trailer, and changelog cuts | [HyperFrames](https://github.com/heygen-com/hyperframes) and [Remotion](https://www.remotion.dev) | Code-driven HTML or React video composition for `9:16` Reels ads and variants |
+| AI cinematic hook clips | Kling, Seedance, Veo 3.1 (via `/asset-gen:asset-gen` or fal.ai) | Start/end-frame anchored `4–15 s` cinema shots paired with real gameplay |
+| Meta Reels upload and insights | [Meta Marketing API](https://developers.facebook.com/docs/marketing-apis) | Paused Reels test ad sets and Hook/Hold/IPM/spend insights |
+| Store ASO and upload automation | [App Store Connect API](https://developer.apple.com/documentation/appstoreconnectapi) and [Fastlane](https://docs.fastlane.tools) | Scripted metadata, `PPO`, `CPP`, and localized screenshot uploads |
 | Steam builds and beta branches | [SteamCMD](https://developer.valvesoftware.com/wiki/SteamCMD) | Scripted depot uploads via Steamworks VDF files |
 | IAP, subscriptions, and SSV | [RevenueCat](https://www.revenuecat.com) | Cross-store entitlements, paywalls, and ad-reward webhooks |
 | Mobile ads and consent | [AdMob and UMP](https://admob.google.com) | Rewarded/interstitial ads and regional consent forms |
 | Product analytics and flags | [PostHog](https://posthog.com) | Retention cohorts, funnels, and feature flags |
 | Mobile install attribution | [AppsFlyer](https://www.appsflyer.com) | Optional when running paid user acquisition |
+| Cheap small-lobby multiplayer (`<= 32` players) | [Cloudflare Durable Objects](https://developers.cloudflare.com/durable-objects/) and [colyseus-cloudflare](https://github.com/yocontra/colyseus-cloudflare) | Zero-idle per-room or tile-based lobbies with optional Wasm physics; see [multiplayer](../skills/create/references/multiplayer.md) |
 
 For images, sound, video, or 3D models from a hosted service, use `/asset-gen:asset-gen`.

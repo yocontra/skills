@@ -50,6 +50,9 @@ device, plus everything the game downloads, not the size of the file you upload.
   appending.
 - Budget phones decide your reach. Look at which devices the console excludes, and why,
   before launch.
+- On Exact mobile and TV builds, configure `minSdkVersion`, `host.android.television`,
+  ARM splits, and the OpenGL ES 3.1 fallback per the
+  [Exact Android and TV guide](../../create/references/exact.md).
 - Test the bundle as Play delivers it. Shrinking and splitting can drop a library or an
   asset that worked in debug.
 

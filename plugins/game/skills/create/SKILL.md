@@ -1,6 +1,6 @@
 ---
 name: create
-description: Make a cross-platform game from idea to launch, or work out what an existing one still needs — concept, engine choice, prototype, production, test, release, growth. Use for "make me a game", "take this game to launch", or "what is left before we ship?". A single known job goes straight to the matching game skill.
+description: Make a cross-platform game from idea to launch, or run a 4-games-a-month portfolio flywheel — concept, engine choice, prototype, i18n, test, release, growth. Use for "make me a game", "game flywheel", "4 games a month", "set up i18n", "what is left before we ship?". Single job → matching skill.
 argument-hint: "[idea, or path to the game]"
 effort: high
 ---
@@ -15,8 +15,10 @@ shape the plan from the start instead of surprising you at the end.
 For an existing game, play it, place it on the path below, and work on the first stage that
 is not yet true. For a new one, make the creative calls yourself unless they were given.
 
-[The bar](../../shared/bar.md) holds the fixed rules for native resolution, smooth frames,
-mobile size, touch, and evidence. Read it before you build.
+[The bar](../../shared/bar.md) holds the fixed quality outcomes (and platform, store, and
+legal limits are external constraints). Everything else here is guidance and starting
+defaults — adapt approaches, stacks, budgets, and scripts to the game and use stronger
+methods when available. Read [the bar](../../shared/bar.md) before you build.
 
 | Stage | It is done when | Skill |
 |---|---|---|
@@ -42,7 +44,9 @@ fix it.
 - **Engine.** Choose by target platforms, the look, and what the team knows. Check that
   each store you want has a real export path, consoles above all. For an existing game,
   keep its engine. For Unreal, use [the low-spec fork](references/unreal.md): agents can
-  drive it, and it runs on cheap phones. Start with a minimal proven stack from
+  drive it, and it runs on cheap phones. For mobile and TV games on Exact, use the Android
+  [OpenGL ES 3.1 and TV guide](references/exact.md) so older phones and TVs work. Start
+  with a minimal proven stack from
   [tools](../../shared/tools.md) (for example, a renderer, real physics such as Rapier,
   an editor MCP bridge, and Playwright for web) rather than hand-rolling physics or
   installing a sprawling toolchain.
@@ -52,18 +56,31 @@ fix it.
 - **One core, thin edges.** Keep rules, economy, pricing, caps, and paywall gates apart
   from rendering, input, storage, purchases, and platform services, so each port is a thin
   layer. Pure deterministic modules with a seed give you replays, bots, balance runs, and
-  fast unit tests (or formal checks with `/lemmascript:convert-project`).
+  fast unit tests (or formal checks with `/lemmascript:convert-project`). See
+  [architecture, lifecycle, and saves](references/architecture.md).
 - **Explicit phases.** Model any feature or UI lifecycle that would need three or more
   related boolean flags (paywalls, ad flows, loading, cutscenes) as a phase state machine
   with pure transition tests, to avoid stuck screens and soft locks.
 - **Safe dev builds.** Guard physical-device dev builds so they never silently fall back
   to production APIs or live ad units without explicit intent.
-- **Multiplayer.** Server authority, prediction or rollback, cheating, and matchmaking shape
-  the whole codebase. Adding them later is close to a rewrite.
+- **Multiplayer.** Default to offline / no online component whenever the game works
+  without it, to keep server costs at zero and margins healthy. For live rooms up to
+  `32` players or tile-based lobbies, use Cloudflare Workers + SQLite Durable Objects;
+  for MMO games, budget dedicated regional servers before committing. See
+  [multiplayer](references/multiplayer.md).
 - **Saves.** Give the format a version from the first build, migrate old ones, and decide what
   happens when two devices disagree.
+- **Internationalization (`i18n`).** Wrap UI copy early and keep a typed locale profile
+  (RTL, connected scripts, Western digits, per-script fonts, split catalogs, and CI
+  ratchet) so the game and both store listings localize cleanly; see
+  [game and store i18n](references/i18n.md).
 - **Controls and screens.** On phones, choose a scheme made for touch before you accept a
   joystick, plan large targets, and design for every iPhone Duo hinge state from the start.
+  For cross-platform action layers, deadzones, glyphs, and platform haptics, see
+  [input and haptics](references/input-and-haptics.md).
+- **Licensing and IP.** Track font embedding, music broadcast rights, open-source
+  licenses, AI disclosures, and contractor IP assignment early — see
+  [legal and IP](../publish/references/legal-and-ip.md).
 - **Size.** A mobile game stays under 800 MB in total. That decides early how much is made by
   code and how much is shipped as files.
 - **Budgets.** Frame rate, memory, and download size on the weakest device.
@@ -75,6 +92,10 @@ fix it.
 Set up builds, crash reports, and a few analytics events with the slice, not at launch.
 Put the store page up as soon as the game looks like itself, because an audience takes
 longer to build than a game.
+
+For a multi-game studio cadence (shipping compact AAA titles monthly, testing on IG
+Reels, killing losers, and doubling down once `Net LTV > CAC`), see
+[portfolio flywheel](references/flywheel.md).
 
 ## Hand over
 

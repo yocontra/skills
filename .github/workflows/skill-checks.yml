@@ -46,6 +46,8 @@ jobs:
         run: node --test plugins/*/workflows/*/__tests__/*.test.mjs
       - name: Plugin hook tests
         run: node --test plugins/*/hooks/__tests__/*.test.mjs
+      - name: Bun plugin script tests
+        run: bun test --timeout 30000 plugins/*/scripts/*.test.ts
       - name: Setup CLI tests
         run: node --test scripts/test_setup.mjs
       - name: Shared workflow tests

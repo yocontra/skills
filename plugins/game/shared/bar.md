@@ -1,7 +1,8 @@
 # The bar
 
-These rules hold for the whole game, in every engine. How to meet them is
-your call.
+These are the fixed quality outcomes that hold across engines. How you meet them — and
+everything else in this plugin — is guidance and starting defaults to adapt as games,
+tools, and AI capabilities evolve.
 
 ## Native resolution
 
@@ -23,7 +24,7 @@ control, so never lower it to gain frame rate and never suggest it.
 
 If the user overrides this rule themselves, name the cost once and follow their choice.
 
-`node ${CLAUDE_PLUGIN_ROOT}/scripts/native_res_lint.mjs <project>` finds the usual
+`bun run ${CLAUDE_PLUGIN_ROOT}/scripts/native_res_lint.ts <project>` finds the usual
 offenders. It reads text only, so also compare the real render target with the display's
 pixels in the running game.
 

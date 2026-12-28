@@ -21,7 +21,8 @@
   fight. Test Proton even if you do not ask for a badge, and check that any anti-cheat
   supports it.
 - Next Fest can be entered once per game, before release, with a demo. Save it for when the
-  demo is polished and the page already has followers.
+  demo is polished and the page already has followers — see [Steam GTM](steam-gtm.md)
+  for wishlist velocity, tags, capsules, and discount/bundle cadence.
 - PC players expect remappable keys, any aspect ratio, borderless and exclusive windows,
   uncapped frame rates, and settings that do what they say.
 
@@ -47,13 +48,33 @@
 - The Microsoft Store on PC is a separate and smaller job. Play Anywhere joins the two
   when saves and cross-entitlement purchases work on both.
 
-PlayStation and Nintendo work the same way: apply, sign an NDA, get kits, certify. Allow
-months, and consider a publisher or porting studio if the team has not done it before.
+## PlayStation, Nintendo Switch, Epic Games Store, and catalogs
+
+- **PlayStation (PS4/PS5):** apply for Partner access, sign the NDA, and budget months
+  for kits and Sony **TRC** certification. Plan Trophy/Platinum structure, DualSense
+  haptics/adaptive triggers (with an intensity toggle), PS4→PS5 cross-gen entitlements,
+  and regional submissions (SIEA / SIEE / SIEJ).
+- **Nintendo Switch / Switch 2:** use the Nintendo Developer Portal and build for
+  **Lotcheck** early — test **docked vs handheld** performance/resolution profiles,
+  smooth transitions between single Joy-Con, split Joy-Con, Pro Controller, and touch,
+  and Nintendo's A/B confirm-cancel button layout. eShop visibility relies heavily on
+  timed launches, wishlists, and disciplined sale windows.
+- **Epic Games Store & PC alternatives:** Epic offers an 88/12 revenue share (check
+  current self-publishing checklists and First Run promo terms); multiplayer games
+  shipping on Epic alongside other PC stores typically need **Epic Online Services
+  (EOS)** crossplay support. Consider GOG for DRM-free PC releases where the audience fits.
+- **Subscription & curated catalogs (Apple Arcade, Game Pass, PS+, Netflix):**
+  - *Apple Arcade:* forbids IAP, ads, and third-party tracking while expecting Game
+    Center, iCloud, and Family Sharing support.
+  - *Game Pass / PS+ / Netflix:* evaluate minimum guarantees vs royalty/cannibalization
+    trade-offs and plan post-catalog DLC or expansion add-ons where supported.
+
 For regional ratings (such as Germany on Steam) and territorial licensing holds, see
 [global distribution and regional rules](territories.md).
 
-## Web
+## Web and social platforms
 
-Itch and web portals are the fastest public test. Keep the first download small, start sound
-on the first tap, handle a lost graphics context, and check the portal's rules on ads and
-outside links.
+Itch, Poki, CrazyGames, YouTube Playables, and Discord Activities are fast zero-install
+channels with tight initial payload budgets (`< 10–25 MB`). See
+[web game portals](web-portals.md) for SDK lifecycle hooks, ad pauses, external-link
+restrictions, and Butler CLI uploads.

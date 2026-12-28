@@ -13,7 +13,7 @@ that break the first one, several of them without telling you.
   editor viewport, a debug build, or a software renderer gives numbers about something
   else; for a browser, confirm the GPU name.
 - Capture frame intervals over real play, then judge them:
-  `node ${CLAUDE_PLUGIN_ROOT}/scripts/frame_times.mjs <capture> --fps 60`. It reads
+  `bun run ${CLAUDE_PLUGIN_ROOT}/scripts/frame_times.ts <capture> --fps 60`. It reads
   PresentMon, the Unreal CSV profiler, or a plain list of milliseconds such as
   `requestAnimationFrame` deltas.
 - With sync on, a frame at the cap hides how much room is left. Use GPU and CPU time per
@@ -50,12 +50,22 @@ Re-measure after each change on the same path and revert what did not help. When
 does not fit, bring the user a choice between specific features, with the cost of each in
 milliseconds. Resolution is not on that list.
 
-## Thermal and battery profiling
+## Quality tiering, thermal adaptation, and soak testing
 
 Heat is sustained CPU, GPU, radio, or NPU load, not memory. Profile on real hardware:
 
-- Cool the device to `nominal` before each 5-minute test scene, fix brightness (for example,
-  50%), and unplug the charger (charging phones warm on their own).
+- **Device quality tiering (preserve native resolution):** detect GPU/RAM tier on first
+  launch and expose coherent `Low` / `Medium` / `High` / `Ultra` presets that scale
+  **effect costs** (shadow cascades, foliage density, reflection updates, particle caps,
+  LOD bias) while keeping native display resolution and gameplay readability intact.
+- **Runtime thermal-state response:** monitor OS thermal signals (`ProcessInfo.thermalState`
+  on iOS, `PowerManager.getCurrentThermalStatus()` on Android) and step down optional
+  effect budgets gracefully *before* the OS hard-throttles clocks into sudden stutter.
+- **Sustained soak and battery budgets:** 5-minute runs catch early spikes, while
+  **20–30 minute sustained runs** expose steady-state mobile throttling (fix brightness,
+  for example `50%`, and unplug the charger — charging phones warm on their own). Add
+  **1–4 hour automated leak soak runs** for long-session/live-service builds and track
+  battery drain (`%/hr` or Watts on mobile and Steam Deck).
 - Compare active scenes (idle main screen, worst gameplay, menus) against a 5-minute
   background idle run to catch loops, timers, or GPS that keep running off-screen.
 - On iOS, separate CPU, GPU, WebView/WebContent, and radio in Xcode Instruments (Energy

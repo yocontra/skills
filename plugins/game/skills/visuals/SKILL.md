@@ -13,8 +13,10 @@ Aim for work that someone who does this for a living would respect. You are the 
 director as well as the builder: make the creative calls, say what they were, and spend
 most of the time looking at the result and fixing it.
 
-[The bar](../../shared/bar.md) holds the fixed rules: native resolution, smooth frames,
-mobile size, touch, and evidence. Everything else here is guidance. Open the branch that the work needs:
+[The bar](../../shared/bar.md) holds the fixed outcomes: native resolution, smooth frames,
+mobile size, touch, and evidence. Everything else here is guidance and starting defaults —
+adapt approaches, stacks, and scripts to the game and use stronger methods when available.
+Open the branch that the work needs:
 
 ```
 visuals
@@ -35,10 +37,13 @@ visuals
 - [Vocabulary](references/vocabulary.md): from a vague complaint to a term and the view that shows it.
 - [Places and props](references/world.md): silhouette, thickness, support, variety, LODs.
 - [Materials](references/materials.md): wear, wetness, roughness, scans, grown materials.
+- [2D, pixel art, and stylized 3D](references/2d-and-stylized.md): atlases, tile extrusion, pixel grids, cel/toon shading.
+- [VFX and shaders](references/vfx-and-shaders.md): everyday shaders, mobile precision/overdraw, readable VFX layering.
 - [Nature, light, and atmosphere](references/nature-and-light.md): the render pipeline, key light, fog, foliage, water.
 - [Characters](references/characters.md): skinning, motion, contact, cloth, export.
 - [Set pieces](references/set-pieces.md): boss moments, trailers, shot direction, a world that reacts.
 - [Game UI](references/ui.md): HUD and menus, with the OpenGame reference database.
+- [Accessibility](references/accessibility.md): contrast, colorblind cues, flash safety, reduced motion, captions, focus routing, and store labels.
 - [Phones, tablets, and foldables](references/mobile.md): bigger targets, the 800 MB limit, iPhone Duo hinge states.
 - [Blender for agents](references/blender.md): scripting, modeling, export to the engine, specialist files.
 - [Tools](../../shared/tools.md): editors, generators, and asset libraries.
@@ -73,7 +78,7 @@ This is most of the job. Each round:
   play camera, a revealing side angle, and the background. One fake tree or a dead patch
   of water gives the whole frame away.
 - Step through consecutive frames in motion for flicker, popping, sliding, and swimming
-  detail. `uv run ${CLAUDE_PLUGIN_ROOT}/scripts/flicker.py <frames>` points at suspects.
+  detail. `bun run ${CLAUDE_PLUGIN_ROOT}/scripts/flicker.ts <frames>` points at suspects.
 - If it is interactive, play it as a player would, including the clumsy ways.
 - Name the single worst thing and fix its cause. "Is it good?" always gets a yes; "what
   is worst?" gets work done.

@@ -3,6 +3,10 @@
 A store rewards games that turn views into players who stay. Pair honest creative with
 retention-first bidding so acquisition buys real fans rather than Day-0 churn.
 
+For the full AI-anchored cinematic Reels production pipeline, hook matrix, safe-zone QA
+script, and Meta Advantage+ diagnostics, see [reels-ads.md](reels-ads.md). For deep
+keyword matrices, US cross-localization, CRO, and `aso_lint.ts`, see [aso.md](aso.md).
+
 ## Instagram Reels, TikTok, and Meta paid creative
 
 | Setting | Spec |
@@ -10,16 +14,17 @@ retention-first bidding so acquisition buys real fans rather than Day-0 churn.
 | Aspect ratio | `9:16` full screen (feed: `4:5` at `1080×1350`; square: `1:1`) |
 | Resolution | `1080×1920` practical target (Meta max `1440×2560`) |
 | Format | MP4 or MOV, H.264, `yuv420p`, `30 fps`, `-14 LUFS`, `+faststart`, audio included |
-| Paid cut length | `6–15 s`, roughly 6–7 shots (~`1.8 s` each) joined by `0.4 s` crossfades |
+| Paid cut length | `10–25 s` continuous single-take gameplay, 2-act contrast, or split-screen with crisp hard/whip cuts (avoid `2 s` fade montages) |
 | Safe zone | Keep text, logos, and key action clear of the **top 14%, bottom 35%, and 6% on each side** |
 | Reels ad copy | ~44 chars primary text, ~55 chars headline (set in Ads Manager) |
 
 - **Frame 1 is the hook.** Open on motion already happening — never a logo card or fade from
   black, because frame 1 is the feed thumbnail. Make every cut read both muted and with
   sound.
-- **Keep cuts calm and readable.** Start each shot after UI slide/wipe motion finishes so
-  app motion does not clash with edit transitions. Stick to simple crossfades and generate
-  a safe-zone review sheet before uploading.
+- **Show continuous gameplay and visible player agency.** Hold one clear camera perspective
+  with a tactile touch cursor, or use one sharp hard/whip contrast cut (`WAVE 1` vs
+  `FULL BUILD`), so the viewer learns the rules muted without reading changing captions.
+  Generate a safe-zone review sheet and run a Blind UA Critic pass before uploading.
 - **Real footage beats generated UI.** Never ask video models to invent screens, logos, or
   text; they misspell and miss safe zones. Capture real gameplay from QA/debug builds and
   overlay captions and end cards inside the safe zone afterwards (for example, with
@@ -90,3 +95,18 @@ terms that install cheaply and churn on Day 0.
 - **Scripted localized capture.** Automate screenshots and previews for every store locale
   via deep links, `testID`s, clean demo accounts, and public-player mode; replace each
   store slot cleanly rather than appending duplicates.
+
+## Interactive playable ads (HTML5 MRAID)
+
+Alongside Reels video ads, interactive **playable ads** are often top-IPM UA creatives
+for mobile puzzle, arcade, and strategy games — especially for web-stack teams who can
+export a stripped-down vertical slice directly from their core simulation:
+
+- **Target `2–5 MB` single-file HTML5 bundle** with compressed/inlined assets and zero
+  external network requests (ad networks block remote fetches).
+- **Wire standard MRAID wrappers:** wait for `mraid.isViewable()` before starting audio
+  or timers, route end-card CTA taps through `mraid.open()` (or the specific network's
+  click helper), and support portrait + landscape resizing gracefully.
+- **Pace `15–30 s` to CTA:** drop the player into a real core move within `1–2 s` with a
+  subtle diegetic hand hint, deliver a quick juicy payoff, and offer a clean retry/install
+  end-card. Keep gameplay honest and representative of the shipped app.

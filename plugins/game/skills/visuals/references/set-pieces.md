@@ -31,7 +31,10 @@ Objects that ignore each other look fake however good each one is.
 
 Prefer to run it live in the engine with the player in control, or handing control back fast.
 It stays sharp at native resolution, it weighs little, and it matches the game. Let players
-skip what they have seen. The gameplay read comes first: a wall of snow is a fine attack only
+skip what they have seen — **make cutscene skips state-idempotent** (explicitly apply
+end-state transforms, camera targets, music cues, quest flags, and boss wake triggers on
+skip so jumping straight to gameplay does not break a door, soft-lock AI, or leave the
+camera detached). The gameplay read comes first: a wall of snow is a fine attack only
 if the player can see it coming.
 
 An offline render, for example Blender's Cycles, suits a trailer or key art. Build the scene
