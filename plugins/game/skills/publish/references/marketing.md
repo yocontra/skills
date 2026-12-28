@@ -14,7 +14,7 @@ keyword matrices, US cross-localization, CRO, and `aso_lint.ts`, see [aso.md](as
 | Aspect ratio | `9:16` full screen (feed: `4:5` at `1080×1350`; square: `1:1`) |
 | Resolution | `1080×1920` practical target (Meta max `1440×2560`) |
 | Format | MP4 or MOV, H.264, `yuv420p`, `30 fps`, `-14 LUFS`, `+faststart`, audio included |
-| Paid cut length | `10–25 s` continuous single-take gameplay, 2-act contrast, or split-screen with crisp hard/whip cuts (avoid `2 s` fade montages) |
+| Paid cut length | `8–15 s` (`15 s` max, chosen to fit the story beat) continuous gameplay, 2-act contrast, or split-screen with crisp hard/whip cuts (avoid `2 s` fade montages) |
 | Safe zone | Keep text, logos, and key action clear of the **top 14%, bottom 35%, and 6% on each side** |
 | Reels ad copy | ~44 chars primary text, ~55 chars headline (set on `status=PAUSED` drafts via Meta Marketing API `adcreatives`; use Ads Manager in browser only for UI previews) |
 

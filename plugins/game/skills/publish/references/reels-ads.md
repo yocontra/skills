@@ -173,9 +173,13 @@ Key v2 compositor primitives:
   mismatched captures mid-combo — even one flipped piece color between frames kills
   blind-viewer trust immediately.
 - **Layout & copy collision lint:** `validateManifest()` warns automatically when a
-  `stamp` overlaps vertically with a concurrent `subtitle` (`< 180 px` apart) or when
-  a `subtitle` repeats an overlapping `meter.label` phrase (`"HOLD TO SEAL"` + `"Hold
-  to seal!"`). Show each cue once.
+  `stamp` overlaps vertically with a concurrent `subtitle` (`< 180 px` apart), when a
+  `subtitle` collides vertically with a concurrent `meter` (`< 140 px` apart), when a
+  `subtitle` enters a declared **`hudAvoidY: [[yMin, yMax], ...]`** band (protecting
+  in-game health, score, or patience bars), when a `subtitle` repeats an overlapping
+  `meter.label` phrase (`"HOLD TO SEAL"` + `"Hold to seal!"`), or when estimated total
+  duration falls outside **`8–15 s` (`15 s` max)**. Show each cue once in clean frame
+  space.
 - **Full-bleed `1080×1920` default:** keep real gameplay full-bleed edge-to-edge and
   place only HUD, pills, stamps, subtitles, and end-card elements inside
   **`x: 65..940 px`, `y: 270..1248 px`**. Use `safeFrame: true` (rounded `856×856`
@@ -207,7 +211,10 @@ Key v2 compositor primitives:
 - **Audio strategy (pure ASMR vs. voiceover):** for fast arcade, puzzle, or tower
   defense ads, prefer **crisp escalating ASMR foley plus driving music** (with `0–2`
   short natural reactions max) over breathless multi-line AI play-by-play TTS. When
-  using voiceover, pass expressive notes via `tts_generate.ts --direction "..."`, end
+  using voiceover, pass expressive notes via `tts_generate.ts --direction "..."`, route
+  clips through **`voiceovers` + `music` + `sfx`** (never a quiet pre-mixed master
+  track) so `reels_compose.ts` normalizes every VO clip individually to **`-13 LUFS`**
+  and ducks music by **`-14 dB`** via deep side-chain compression (`ratio=10`), end
   with a spoken brand CTA on the end-card cut, and match on-screen subtitles verbatim.
   Master the mix against an objective **`250 ms` RMS envelope**: keep gameplay
   continuous (`>= -24 dB` RMS, zero silence holes), lock the **loudest RMS peak** to
@@ -225,7 +232,10 @@ Key v2 compositor primitives:
   solid opaque flat colored flash walls, which read as washed-out or corrupted frames
   at `2.5 FPS`; `"crossfade"` optional) over a bright blurred live backdrop, outer-flank
   glow particles (clear of title and tagline text), a rotating glow ring, a floating
-  swaying icon, auto-shrinking brand title (`font`), one short human line (`endLine`),
+  swaying icon, auto-shrinking brand title (`font` matching the app's **real locale
+  and exact brand casing** — never pick an arbitrary or wrong-locale font file from
+  `fonts/`, or supply **`endWordmark`** with the exact SVG/PNG logo art), one
+  short human line (`endLine`),
   a continuously pulsing sheen `ctaText` pill (`"Play Free"`) ringed by an expanding
   **`#cta-ring`** ripple (`immediateRender: false`), an optional off-text animated CTA
   tap cue (`endCtaTap: true`, off by default — lands on the **right flank** of the pill

@@ -4,8 +4,11 @@ Audio carries impact, spatial readability, and emotional pacing. Engineer a clea
 graph, headroom rules, codec budgets, and OS interrupt recovery so the mix holds up on
 phone speakers, earbuds, TVs, and web browsers alike.
 
-For sound design and haptic feel principles, see [gameplay](../SKILL.md). For generated
-music, SFX, and voice tools, see [tools](../../../shared/tools.md).
+For sound design and haptic feel principles, see [gameplay](../SKILL.md). For
+research-backed gratifying SFX synthesis, combo scales, `< 20 ms` audio-haptic binding,
+and ethical reward rules, see
+[audio-haptic feel and reward](audio-haptic-feel-and-reward.md). For generated music,
+SFX, and voice tools, see [tools](../../../shared/tools.md).
 
 ## 1. Bus graph and voice budgets
 

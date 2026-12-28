@@ -590,8 +590,8 @@ function main(): number {
 
     if (vDur < args.minSec || vDur > args.maxSec) {
       errors.push(`duration ${vDur.toFixed(2)}s outside allowed range [${args.minSec}s, ${args.maxSec}s]`);
-    } else if (vDur > 15.0) {
-      warnings.push(`duration ${vDur.toFixed(2)}s exceeds 6-15s paid Reels sweet spot (narrative cut)`);
+    } else if (vDur < 8.0 || vDur > 15.0) {
+      warnings.push(`duration ${vDur.toFixed(2)}s outside 8-15s Reels target (15s max)`);
     }
 
     let avDelta: number | null = null;

@@ -126,7 +126,9 @@ foldables are in [phones and foldables](../visuals/references/mobile.md).
   cleanly. Limit how many copies of a sound can play at once, muffle what is behind a
   wall, and match the platform's loudness target.
 - Send every cue through one table that maps an event to its sound, haptic, and priority, so
-  that a small tick never masks a warning or a win.
+  that a small tick never masks a warning or a win. See
+  [audio-haptic feel and reward](references/audio-haptic-feel-and-reward.md) for the
+  research-backed synthesis, combo scale, `< 20 ms` binding, and haptic vocabulary rules.
 - Respect the mute switch and other apps' audio. Give shake, flash, haptics, music, and
   effects their own controls, and never make any of them the only signal.
 
@@ -141,7 +143,9 @@ input layers, deadzones, glyphs, and haptics, see
 curves, and reachability validation (`level_validate.ts`), see
 [level design](references/level-design.md). For mixer buses, loudness/peak targets, codec
 budgets, OS session recovery, and `audio_lint.ts`, see
-[audio engineering](references/audio.md).
+[audio engineering](references/audio.md). For dopamine-aligned SFX synthesis,
+synchronized `< 20 ms` haptics, and anti-fatigue recipes, see
+[audio-haptic feel and reward](references/audio-haptic-feel-and-reward.md).
 
 Tune with live values and change one at a time. Keep motion independent of frame rate, or
 the feel will change on every machine.

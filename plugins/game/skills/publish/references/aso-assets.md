@@ -66,11 +66,13 @@ device size rebuilds cleanly from the real app.
   matching `9:19.5` when possible. When brightening dark captures, note that
   `sharp.gamma(g)` applies `x^g` and *darkens* when `g > 1`, the opposite of FFmpeg
   `eq=gamma=g`.)
-- **Per-locale typography.** Render in headless Chrome (`chrome-headless-shell` avoids
+- **Per-locale typography & real brand logo.** Render in headless Chrome (`chrome-headless-shell` avoids
   macOS Chrome for Testing teardown hangs) or Playwright at exact store pixels with each
-  locale's `dir` (`ltr`/`rtl`), display font (and `digits: "system"` fallback when a
-  decorative font draws misleading Western digits), and `word-break` rule (`keep-all`
-  for Korean, `auto-phrase` for others).
+  locale's `dir` (`ltr`/`rtl`), **exact repo logo type/casing and locale-matched
+  display font** (never pick an arbitrary or wrong-locale font file from `fonts/`, such
+  as an Arabic-only face for English; add `digits: "system"` fallback when a decorative
+  font draws misleading Western digits), and `word-break` rule (`keep-all` for Korean,
+  `auto-phrase` for others).
 - **Story arc (keep arc labels internal):**
   1. Core fantasy + bold thumbnail-readable promise.
   2. Signature mechanic or loop showing what the player actually does.

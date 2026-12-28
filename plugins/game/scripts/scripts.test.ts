@@ -1238,6 +1238,35 @@ describe("reels_compose.ts", () => {
     expect(htmlV28).toContain('id="end-cta-ripple"');
     expect(htmlV28).toContain("left:666px");
     expect(htmlV28).toContain("x: 718, y: 942");
+
+    const wmPath = writeTmp("wordmark.svg", '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="100"></svg>');
+    const voPath = writeTmp("vo.mp3", "stub");
+    const v29Manifest = writeTmp(
+      "v29.json",
+      JSON.stringify({
+        title: "Beacon",
+        icon,
+        endWordmark: wmPath,
+        voiceovers: [{ file: voPath, atSec: 0.2 }],
+        hudAvoidY: [[180, 320]],
+        shots: [{ src: clip, dur: 4.0 }],
+        overlays: [{ kind: "meter", label: "HP", atSec: 0.5, dur: 2.0, fromPct: 100, toPct: 40, y: 500 }],
+        subtitles: [
+          { startSec: 0.2, endSec: 1.0, text: "Top bar text", y: 240 },
+          { startSec: 0.8, endSec: 1.8, text: "Meter text", y: 560 },
+        ],
+      }),
+    );
+    const workV29 = path.join(tmpDir, "hf-v29");
+    const okV29 = runCmd(["bun", "run", path.join(HERE, "reels_compose.ts"), v29Manifest, "--work-dir", workV29, "--dry-run", "--json"]);
+    expect(okV29.exitCode).toBe(0);
+    const v29Report = JSON.parse(okV29.stdout);
+    const v29Warns = v29Report.warnings.join(" | ");
+    expect(v29Warns).toContain("hudAvoidY band");
+    expect(v29Warns).toContain("collides vertically with meter");
+    expect(v29Warns).toContain("outside the 8-15s Reels target");
+    const htmlV29 = readFileSync(v29Report.html, "utf8");
+    expect(htmlV29).toContain('src="wordmark.svg"');
   });
 });
 

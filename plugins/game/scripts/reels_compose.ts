@@ -254,6 +254,8 @@ interface Manifest {
   rewardCard?: RewardCardSpec;
   font?: string;
   captionFont?: string;
+  endWordmark?: string;
+  hudAvoidY?: Array<[number, number]>;
   brief?: BriefSpec;
   theme?: {
     accent?: string;
@@ -453,6 +455,17 @@ function validateManifest(manifest: Manifest, baseDir: string, skipProbe: boolea
   if (manifest.captionFont && !existsSync(resolveFrom(baseDir, manifest.captionFont))) {
     errors.push(`captionFont not found: ${manifest.captionFont}`);
   }
+  if (manifest.endWordmark && !existsSync(resolveFrom(baseDir, manifest.endWordmark))) {
+    errors.push(`endWordmark not found: ${manifest.endWordmark}`);
+  }
+  if (manifest.hudAvoidY) {
+    for (let i = 0; i < manifest.hudAvoidY.length; i++) {
+      const band = manifest.hudAvoidY[i];
+      if (!Array.isArray(band) || band.length !== 2 || !Number.isFinite(band[0]) || !Number.isFinite(band[1]) || band[0] >= band[1]) {
+        errors.push(`hudAvoidY[${i}] must be [yMin, yMax] with yMin < yMax`);
+      }
+    }
+  }
   if (manifest.voiceover) {
     if (!manifest.voiceover.file?.trim() || !existsSync(resolveFrom(baseDir, manifest.voiceover.file))) {
       errors.push(`voiceover.file not found: ${manifest.voiceover.file ?? "(empty)"}`);
@@ -644,14 +657,37 @@ function validateManifest(manifest: Manifest, baseDir: string, skipProbe: boolea
       for (const mt of meters) {
         const mNorm = norm(mt.label ?? "");
         const mEnd = mt.atSec + mt.dur;
-        if (!mNorm || sub.startSec >= mEnd || sub.endSec <= mt.atSec) continue;
-        if (subNorm === mNorm || (mNorm.length >= 4 && (subNorm.includes(mNorm) || mNorm.includes(subNorm)))) {
+        if (sub.startSec >= mEnd || sub.endSec <= mt.atSec) continue;
+        if (mNorm && (subNorm === mNorm || (mNorm.length >= 4 && (subNorm.includes(mNorm) || mNorm.includes(subNorm))))) {
           warnings.push(
             `subtitles[${i}] "${sub.text}" duplicates overlapping meter label "${mt.label}" (${mt.atSec.toFixed(2)}-${mEnd.toFixed(2)}s); omit one`,
           );
         }
+        const mtY = mt.y ?? (manifest.safeFrame ? 250 : 278);
+        if (Math.abs(subY - mtY) < 140) {
+          warnings.push(
+            `subtitles[${i}] "${sub.text}" (y=${subY}) collides vertically with meter "${mt.label ?? "meter"}" (y=${mtY}) during ${mt.atSec.toFixed(2)}-${mEnd.toFixed(2)}s; separate by >= 140px`,
+          );
+        }
+      }
+      if (manifest.hudAvoidY) {
+        for (const [yMin, yMax] of manifest.hudAvoidY) {
+          if (subY >= yMin - 30 && subY <= yMax + 30) {
+            warnings.push(
+              `subtitles[${i}] "${sub.text}" (y=${subY}) overlaps hudAvoidY band [${yMin}, ${yMax}]; move subtitle into clean frame space`,
+            );
+          }
+        }
       }
     }
+  }
+
+  const totalShotsDur = manifest.shots.reduce((s, sh) => s + (Number.isFinite(sh.dur) ? sh.dur : 0), 0);
+  const estTotalDur = totalShotsDur + (manifest.endCardDur ?? 2.5);
+  if (estTotalDur < 8.0 || estTotalDur > 15.0) {
+    warnings.push(
+      `estimated duration ${estTotalDur.toFixed(2)}s is outside the 8-15s Reels target (15s max); tighten or choose length to match the story beat`,
+    );
   }
 
   return { errors, warnings };
@@ -810,9 +846,11 @@ function buildSoundtrack(manifest: Manifest, baseDir: string, totalSec: number, 
       const voLabels: string[] = [];
       for (let i = 0; i < voList.length; i++) {
         const ms = Math.max(0, Math.round((voList[i].atSec ?? 0) * 1000));
-        const g = voList[i].gainDb ?? 1.5;
+        const g = voList[i].gainDb ?? 0;
         const lbl = `voc${i}`;
-        chains.push(`[${voStartIdx + i}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${g}dB,adelay=${ms}|${ms}[${lbl}]`);
+        chains.push(
+          `[${voStartIdx + i}:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-13:TP=-1.5:LRA=7,volume=${g}dB,adelay=${ms}|${ms}[${lbl}]`,
+        );
         voLabels.push(`[${lbl}]`);
       }
       if (voLabels.length === 1) {
@@ -823,10 +861,10 @@ function buildSoundtrack(manifest: Manifest, baseDir: string, totalSec: number, 
     }
 
     if (voList.length > 0 && musIdx !== null) {
-      const musicGain = manifest.music!.gainDb ?? -4;
+      const musicGain = manifest.music!.gainDb ?? -14;
       chains.push(`[${musIdx}:a]atrim=duration=${fixed(totalSec)},asetpts=PTS-STARTPTS,volume=${musicGain}dB,aresample=48000,aformat=channel_layouts=stereo[mus_raw]`);
       chains.push(`[vo_raw]asplit=2[vo_mix][vo_sc]`);
-      chains.push(`[mus_raw][vo_sc]sidechaincompress=threshold=0.025:ratio=6:attack=18:release=220:makeup=1[mus_duck]`);
+      chains.push(`[mus_raw][vo_sc]sidechaincompress=threshold=0.012:ratio=10:attack=12:release=260:makeup=1[mus_duck]`);
       buses.push("[mus_duck]", "[vo_mix]");
     } else if (musIdx !== null) {
       const musicGain = manifest.music!.gainDb ?? -3;
@@ -840,7 +878,7 @@ function buildSoundtrack(manifest: Manifest, baseDir: string, totalSec: number, 
       const sfxLabels: string[] = [];
       for (let i = 0; i < sfx.length; i++) {
         const ms = Math.max(0, Math.round(sfx[i].atSec * 1000));
-        const g = sfx[i].gainDb ?? 0;
+        const g = sfx[i].gainDb ?? -2;
         const lbl = `sx${i}`;
         chains.push(`[${sfxStartIdx + i}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${g}dB,adelay=${ms}|${ms}[${lbl}]`);
         sfxLabels.push(`[${lbl}]`);
@@ -923,6 +961,7 @@ function buildHtml(
   captionFontFileName: string | null,
   endBgRel: string | null,
   rewardCardImageName: string | null,
+  endWordmarkFileName: string | null = null,
 ): string {
   const accent = manifest.theme?.accent ?? "#34d399";
   const bgTop = manifest.theme?.bgTop ?? "#0d2a20";
@@ -1653,7 +1692,7 @@ function buildHtml(
       <div id="end-halo" class="clip" data-start="${fixed(endFrom)}" data-duration="${fixed(endDur)}" data-track-index="72" data-layout-allow-overlap="true"></div>
       <div id="end-ring" class="clip" data-start="${fixed(endFrom)}" data-duration="${fixed(endDur)}" data-track-index="72" data-layout-allow-overlap="true"></div>
       <div id="end-icon" class="clip" data-start="${fixed(endFrom)}" data-duration="${fixed(endDur)}" data-track-index="74"></div>
-      <div id="end-title" class="clip" data-start="${fixed(endFrom)}" data-duration="${fixed(endDur)}" data-track-index="75">${escapeHtml(manifest.title)}</div>
+      <div id="end-title" class="clip" data-start="${fixed(endFrom)}" data-duration="${fixed(endDur)}" data-track-index="75">${endWordmarkFileName ? `<img src="${endWordmarkFileName}" alt="${escapeHtml(manifest.title)}" style="max-width:100%;max-height:132px;object-fit:contain;filter:drop-shadow(0 0 28px ${glow});" />` : escapeHtml(manifest.title)}</div>
       ${endLineEl}
       ${ctaRingEl}
       ${endCtaEl}
@@ -1883,6 +1922,11 @@ function main(): number {
       rewardCardImageName = `reward-card${path.extname(manifest.rewardCard.image)}`;
       copyFileSync(resolveFrom(baseDir, manifest.rewardCard.image), path.join(projDir, rewardCardImageName));
     }
+    let endWordmarkFileName: string | null = null;
+    if (manifest.endWordmark) {
+      endWordmarkFileName = `wordmark${path.extname(manifest.endWordmark)}`;
+      copyFileSync(resolveFrom(baseDir, manifest.endWordmark), path.join(projDir, endWordmarkFileName));
+    }
 
     if (!args.dryRun) {
       buildSoundtrack(manifest, baseDir, total, path.join(projDir, "soundtrack.mp3"));
@@ -1897,7 +1941,7 @@ function main(): number {
     }
 
     const htmlPath = path.join(projDir, "index.html");
-    writeFileSync(htmlPath, buildHtml(manifest, placed, endStart, total, fontFileName, captionFontFileName, endBgRel, rewardCardImageName), "utf8");
+    writeFileSync(htmlPath, buildHtml(manifest, placed, endStart, total, fontFileName, captionFontFileName, endBgRel, rewardCardImageName, endWordmarkFileName), "utf8");
 
     if (args.dryRun) {
       const report = { pass: true, dryRun: true, projectDir: projDir, html: htmlPath, totalSec: Math.round(total * 1000) / 1000, warnings: validation.warnings, errors: [] };

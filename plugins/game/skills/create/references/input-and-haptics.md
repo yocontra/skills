@@ -52,6 +52,10 @@ and focus traps, see [accessibility](../../visuals/references/accessibility.md).
 
 ## 4. Platform haptic APIs
 
+For research-backed `< 20 ms` audio-tactile binding, intensity/sharpness envelopes,
+anti-numbness burst limits, and ethical reward rules, see
+[audio-haptic feel and reward](../../gameplay/references/audio-haptic-feel-and-reward.md).
+
 Keep haptics behind one semantic table (`tick`, `thud`, `buzz`, `swell`, `success`) with
 per-platform backends and graceful no-op fallback:
 
