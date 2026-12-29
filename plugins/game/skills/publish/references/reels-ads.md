@@ -27,11 +27,14 @@ Do not open a video editor until you know **why a stranger would tap Install rig
      (*aim and match*, *tap to calm guests*, *freeze and shatter the swarm*, *catch a
      ghost on your street*).
    - `honestClaim`: the promise the first 5 minutes of the shipped game actually delivers.
-3. **Hard honesty gate.** If you cannot capture the game's actual core mechanic right now
-   (for example, only standalone CGI cutscenes exist while real gameplay lives in a
-   simulator or device build), **stop and capture real gameplay first**. Never assemble
-   a pretend gameplay ad out of disconnected cutscenes; misleading creatives trigger
-   Day-0 churn and tank `ROAS`.
+3. **Hard honesty gate.** Audit the actual app source and screens first to list the
+   real player loop and signature meta/retention feature (for example, camera photo →
+   mini-game → ghost appears in photo → Sanctuary base-building) before writing the
+   brief. If you cannot capture the game's actual core mechanic right now (for example,
+   only standalone CGI cutscenes exist while real gameplay lives in a simulator or
+   device build), **stop and capture real gameplay first**. Never invent fake mechanics
+   over unrelated cutscenes, and never omit the game's best/signature feature;
+   misleading creatives trigger Day-0 churn and tank `ROAS`.
 
 ## 2. Five proven studio archetypes (avoid one-size-fits-all)
 
@@ -134,6 +137,14 @@ bun run ${CLAUDE_PLUGIN_ROOT}/scripts/tts_generate.ts --out vo.mp3 \
   Pair voiceover with genre-matched instrumental music (`generate-music.ts`), punchy
   custom SFX (`generate-sound-effect.ts`), and optional `4 s` real-frame cinematic
   opening hooks (`generate-video.ts --aspect 9:16 --resolution 1080p`).
+- **Zero-monotone voiceover:** pick lively voices (`Puck`, `Zephyr`, `Fenrir`,
+  `Aoede`) and direct an explicit emotional arc across lines (for example: intrigued →
+  urgent → amazed → inviting). `tts_generate.ts` supplies an expressive default
+  direction, rejects flat/deadpan prompts (`monotone`, `deadpan`, `robotic`, `flat
+  delivery`, `emotionless`), and reports `prosody` (`pitchStdSt`, `pitchRangeSt`,
+  `energyStdDb`, `monotoneRisk`). Require **`prosody.monotoneRisk === false`** (aim
+  for `pitchStdSt >= 1.5` semitones) and **audition every generated VO clip** before
+  composing — regenerate any flat take immediately.
 - **Voiceover mix (`voiceover`):** keep spoken lines conversational and concise.
   `reels_compose.ts` automatically ducks the music bed under the voiceover using
   compression and normalizes the final master to **`-14 LUFS`**.

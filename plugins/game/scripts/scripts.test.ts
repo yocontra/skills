@@ -1292,5 +1292,38 @@ describe("tts_generate.ts", () => {
     expect(report.pass).toBe(true);
     expect(report.provider).toBe("gemini");
     expect(report.voice).toBe("Puck");
+    expect(report.direction).toContain("never monotone");
+
+    const flatDir = runCmd(["bun", "run", path.join(HERE, "tts_generate.ts"), "--out", out, "--text", "Hi", "--direction", "monotone flat voice", "--provider", "gemini", "--dry-run"], env);
+    expect(flatDir.exitCode).toBe(2);
+    expect(flatDir.stderr).toContain("flat delivery");
+
+    const negatedDir = runCmd(["bun", "run", path.join(HERE, "tts_generate.ts"), "--out", out, "--text", "Hi", "--direction", "Energetic, never monotone, flat, or robotic", "--provider", "gemini", "--dry-run"], env);
+    expect(negatedDir.exitCode).toBe(0);
+
+    // Analyze synthetic flat-pitch vs pitch-modulated MP3 files
+    const flatMp3 = path.join(tmpDir, "vo_flat.mp3");
+    const exprMp3 = path.join(tmpDir, "vo_expr.mp3");
+    expect(
+      runCmd(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=180:duration=1.2", "-ar", "48000", "-ac", "1", "-c:a", "libmp3lame", flatMp3]).exitCode,
+    ).toBe(0);
+    expect(
+      runCmd([
+        "ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi",
+        "-i", "aevalsrc=0.6*sin(2*PI*(180*t+30*sin(2*PI*2.2*t))):s=48000:d=1.2",
+        "-c:a", "libmp3lame", exprMp3,
+      ]).exitCode,
+    ).toBe(0);
+
+    const flatCheck = runCmd(["bun", "run", path.join(HERE, "tts_generate.ts"), "--analyze", flatMp3, "--json"]);
+    expect(flatCheck.exitCode).toBe(0);
+    const flatProsody = JSON.parse(flatCheck.stdout).prosody;
+    expect(flatProsody.monotoneRisk).toBe(true);
+
+    const exprCheck = runCmd(["bun", "run", path.join(HERE, "tts_generate.ts"), "--analyze", exprMp3, "--json"]);
+    expect(exprCheck.exitCode).toBe(0);
+    const exprProsody = JSON.parse(exprCheck.stdout).prosody;
+    expect(exprProsody.monotoneRisk).toBe(false);
+    expect(exprProsody.pitchStdSt).toBeGreaterThan(1.5);
   });
 });

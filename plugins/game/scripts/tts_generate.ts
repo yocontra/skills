@@ -12,6 +12,7 @@
  *   bun run tts_generate.ts --out OUT.mp3 --text "..."
  *     [--voice Kore] [--direction "..."] [--model MODEL]
  *     [--provider auto|vertex|gemini|elevenlabs] [--dry-run] [--json]
+ *   bun run tts_generate.ts --analyze FILE.mp3 [--json]
  *
  * Credentials are read strictly from environment variables and never printed.
  * Exit: 0 success, 1 API/encoding error, 2 bad args or missing credentials.
@@ -24,22 +25,51 @@ import path from "node:path";
 type Provider = "auto" | "vertex" | "gemini" | "elevenlabs";
 type ResolvedProvider = Exclude<Provider, "auto">;
 
+const DEFAULT_DIRECTION =
+  "Expressive, lively, conversational delivery with clear pitch movement, natural emphasis, and authentic energy — never monotone, flat, or robotic.";
+const BANNED_DIRECTION_RE = /\b(monotone|deadpan|robotic|flat delivery|emotionless)\b/i;
+
+export interface ProsodyReport {
+  voicedFrames: number;
+  voicedPitchedFrames: number;
+  pitchStdSt: number;
+  pitchRangeSt: number;
+  energyStdDb: number;
+  monotoneRisk: boolean;
+}
+
 interface Args {
+  analyze?: string;
   out: string;
   text: string;
   voice: string;
-  direction?: string;
+  direction: string;
   model?: string;
   provider: Provider;
   dryRun: boolean;
   json: boolean;
 }
 
+function normalizeDirection(raw?: string): string {
+  const trimmed = raw?.trim();
+  if (!trimmed) return DEFAULT_DIRECTION;
+  const withoutNegated = trimmed.replace(
+    /\b(?:never|not|no|avoid|without|zero)\s+(?:be\s+|sound\s+)?(?:monotone|deadpan|robotic|flat delivery|emotionless)(?:,\s*(?:flat|robotic|deadpan|monotone|emotionless))*(?:,?\s*(?:or|and)\s+(?:flat|robotic|deadpan|monotone|emotionless))?\b/gi,
+    "",
+  );
+  if (BANNED_DIRECTION_RE.test(withoutNegated)) {
+    throw new Error(`--direction must not ask for flat delivery (matched: ${withoutNegated.match(BANNED_DIRECTION_RE)?.[0]})`);
+  }
+  if (/pitch|variation|monotone/i.test(trimmed)) return trimmed;
+  return `${trimmed} Use dynamic pitch variation and lively natural phrasing — never monotone.`;
+}
+
 function parseArgs(argv: string[]): Args {
+  let analyze: string | undefined;
   let out = "";
   let text = "";
   let voice = "Kore";
-  let direction: string | undefined;
+  let directionRaw: string | undefined;
   let model: string | undefined;
   let provider: Provider = "auto";
   let dryRun = false;
@@ -49,9 +79,11 @@ function parseArgs(argv: string[]): Args {
     const a = argv[i];
     if (a === "-h" || a === "--help") {
       console.log(
-        'Usage: bun run tts_generate.ts --out OUT.mp3 --text "..." [--voice Kore] [--direction "..."] [--model MODEL] [--provider auto|vertex|gemini|elevenlabs] [--dry-run] [--json]',
+        'Usage: bun run tts_generate.ts --out OUT.mp3 --text "..." [--voice Kore] [--direction "..."] [--model MODEL] [--provider auto|vertex|gemini|elevenlabs] [--dry-run] [--json]\n       bun run tts_generate.ts --analyze FILE.mp3 [--json]',
       );
       process.exit(0);
+    } else if (a === "--analyze") {
+      analyze = argv[++i] ?? "";
     } else if (a === "--out") {
       out = argv[++i] ?? "";
     } else if (a === "--text") {
@@ -59,7 +91,7 @@ function parseArgs(argv: string[]): Args {
     } else if (a === "--voice") {
       voice = argv[++i] ?? "";
     } else if (a === "--direction") {
-      direction = argv[++i] ?? "";
+      directionRaw = argv[++i] ?? "";
     } else if (a === "--model") {
       model = argv[++i] ?? "";
     } else if (a === "--provider") {
@@ -77,12 +109,26 @@ function parseArgs(argv: string[]): Args {
     }
   }
 
+  if (analyze !== undefined) {
+    if (!analyze.trim()) throw new Error("--analyze FILE is required");
+    return { analyze: analyze.trim(), out: "", text: "", voice: "", direction: DEFAULT_DIRECTION, provider, dryRun, json };
+  }
+
   if (!out.trim()) throw new Error("--out OUT.mp3 is required");
   if (path.extname(out).toLowerCase() !== ".mp3") throw new Error("--out must end with .mp3");
   if (!text.trim()) throw new Error("--text is required and cannot be empty");
   if (!voice.trim()) throw new Error("--voice cannot be empty");
 
-  return { out, text: text.trim(), voice: voice.trim(), direction: direction?.trim() || undefined, model: model?.trim() || undefined, provider, dryRun, json };
+  return {
+    out,
+    text: text.trim(),
+    voice: voice.trim(),
+    direction: normalizeDirection(directionRaw),
+    model: model?.trim() || undefined,
+    provider,
+    dryRun,
+    json,
+  };
 }
 
 function hasVertex(): boolean {
@@ -227,8 +273,115 @@ function probeDuration(file: string): number {
   return Number(proc.stdout.toString().trim()) || 0;
 }
 
-function buildPromptText(text: string, direction?: string): string {
-  if (!direction) return text;
+function stdDev(values: number[]): number {
+  if (values.length < 2) return 0;
+  const mean = values.reduce((a, b) => a + b, 0) / values.length;
+  const variance = values.reduce((a, b) => a + (b - mean) * (b - mean), 0) / values.length;
+  return Math.sqrt(variance);
+}
+
+function percentile(sorted: number[], p: number): number {
+  if (sorted.length === 0) return 0;
+  const idx = (sorted.length - 1) * p;
+  const lo = Math.floor(idx);
+  const hi = Math.ceil(idx);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
+}
+
+function analyzeProsody(audioPath: string): ProsodyReport {
+  const sr = 16000;
+  const frameLen = 640; // 40 ms
+  const minLag = Math.floor(sr / 420); // ~38
+  const maxLag = Math.floor(sr / 75); // ~213
+
+  const proc = Bun.spawnSync(
+    ["ffmpeg", "-nostdin", "-v", "error", "-i", audioPath, "-ar", String(sr), "-ac", "1", "-f", "s16le", "pipe:1"],
+    { stdout: "pipe", stderr: "pipe" },
+  );
+  if (proc.exitCode !== 0) {
+    throw new Error(`ffmpeg decode failed for prosody analysis (${proc.exitCode}): ${proc.stderr.toString().slice(0, 400)}`);
+  }
+  const buf = proc.stdout;
+  const totalSamples = Math.floor(buf.byteLength / 2);
+  const samples = new Float32Array(totalSamples);
+  const view = new DataView(buf.buffer, buf.byteOffset, totalSamples * 2);
+  for (let i = 0; i < totalSamples; i++) samples[i] = view.getInt16(i * 2, true) / 32768;
+
+  const frames: Array<{ start: number; db: number }> = [];
+  let peakDb = -Infinity;
+  for (let start = 0; start + frameLen <= totalSamples; start += frameLen) {
+    let sumSq = 0;
+    for (let i = 0; i < frameLen; i++) {
+      const s = samples[start + i];
+      sumSq += s * s;
+    }
+    const db = 20 * Math.log10(Math.sqrt(sumSq / frameLen) + 1e-9);
+    if (db > peakDb) peakDb = db;
+    frames.push({ start, db });
+  }
+
+  const voiced = frames.filter((f) => f.db >= peakDb - 26 && f.db > -42);
+  const energyDb = voiced.map((f) => f.db);
+  const semitones: number[] = [];
+
+  for (const f of voiced) {
+    let mean = 0;
+    for (let i = 0; i < frameLen; i++) mean += samples[f.start + i];
+    mean /= frameLen;
+
+    let norm0 = 0;
+    for (let i = 0; i < frameLen; i++) {
+      const d = samples[f.start + i] - mean;
+      norm0 += d * d;
+    }
+    if (norm0 < 1e-6) continue;
+
+    let bestCorr = 0;
+    let bestLag = 0;
+    for (let lag = minLag; lag <= maxLag; lag++) {
+      let num = 0;
+      let denA = 0;
+      let denB = 0;
+      const n = frameLen - lag;
+      for (let i = 0; i < n; i++) {
+        const a = samples[f.start + i] - mean;
+        const b = samples[f.start + i + lag] - mean;
+        num += a * b;
+        denA += a * a;
+        denB += b * b;
+      }
+      const den = Math.sqrt(denA * denB);
+      if (den < 1e-9) continue;
+      const corr = num / den;
+      if (corr > bestCorr) {
+        bestCorr = corr;
+        bestLag = lag;
+      }
+    }
+    if (bestCorr >= 0.55 && bestLag > 0) {
+      const f0 = sr / bestLag;
+      semitones.push(12 * Math.log2(f0 / 100));
+    }
+  }
+
+  const sorted = [...semitones].sort((a, b) => a - b);
+  const round2 = (v: number) => Math.round(v * 100) / 100;
+  const pitchStdSt = round2(stdDev(semitones));
+  const pitchRangeSt = round2(sorted.length >= 2 ? percentile(sorted, 0.9) - percentile(sorted, 0.1) : 0);
+  const energyStdDb = round2(stdDev(energyDb));
+  const monotoneRisk = semitones.length >= 4 && pitchStdSt < 1.2;
+
+  return {
+    voicedFrames: voiced.length,
+    voicedPitchedFrames: semitones.length,
+    pitchStdSt,
+    pitchRangeSt,
+    energyStdDb,
+    monotoneRisk,
+  };
+}
+
+function buildPromptText(text: string, direction: string): string {
   return `Synthesize speech. Speak only the transcript, verbatim. Do not read the performance notes or headings aloud.\n\nPERFORMANCE NOTES:\n${direction}\n\nTRANSCRIPT:\n${text}`;
 }
 
@@ -324,6 +477,33 @@ async function main(): Promise<number> {
     return 2;
   }
 
+  if (args.analyze) {
+    if (!Bun.which("ffmpeg")) {
+      console.error("ffmpeg is required on PATH");
+      return 2;
+    }
+    try {
+      const target = path.resolve(args.analyze);
+      const prosody = analyzeProsody(target);
+      const report = { pass: true, file: target, prosody };
+      if (args.json) console.log(JSON.stringify(report, null, 2));
+      else {
+        console.log(
+          `${target}: pitchStdSt=${prosody.pitchStdSt} pitchRangeSt=${prosody.pitchRangeSt} energyStdDb=${prosody.energyStdDb} voicedPitched=${prosody.voicedPitchedFrames} monotoneRisk=${prosody.monotoneRisk}`,
+        );
+      }
+      if (prosody.monotoneRisk) {
+        console.error(`WARN: monotoneRisk=true (pitchStdSt=${prosody.pitchStdSt} < 1.2 semitones) for ${target}`);
+      }
+      return 0;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (args.json) console.log(JSON.stringify({ pass: false, file: path.resolve(args.analyze), error: msg }, null, 2));
+      else console.error(`ERROR: ${msg}`);
+      return 1;
+    }
+  }
+
   let provider: ResolvedProvider;
   try {
     provider = resolveProvider(args.provider);
@@ -334,7 +514,7 @@ async function main(): Promise<number> {
 
   const model = args.model ?? defaultModel(provider);
   if (args.dryRun) {
-    const report = { pass: true, dryRun: true, out: path.resolve(args.out), provider, model, voice: args.voice, textChars: args.text.length };
+    const report = { pass: true, dryRun: true, out: path.resolve(args.out), provider, model, voice: args.voice, direction: args.direction, textChars: args.text.length };
     if (args.json) console.log(JSON.stringify(report, null, 2));
     else console.log(`DRY RUN OK: provider=${provider} model=${model} voice=${args.voice} -> ${report.out}`);
     return 0;
@@ -352,9 +532,13 @@ async function main(): Promise<number> {
 
     const outAbs = path.resolve(args.out);
     const durationSec = Math.round(probeDuration(outAbs) * 1000) / 1000;
-    const report = { pass: true, out: outAbs, provider, model, voice: args.voice, durationSec };
+    const prosody = analyzeProsody(outAbs);
+    const report = { pass: true, out: outAbs, provider, model, voice: args.voice, durationSec, prosody };
     if (args.json) console.log(JSON.stringify(report, null, 2));
-    else console.log(`OK: ${outAbs} (${durationSec.toFixed(2)}s, ${provider}/${model}/${args.voice})`);
+    else console.log(`OK: ${outAbs} (${durationSec.toFixed(2)}s, ${provider}/${model}/${args.voice}, pitchStdSt=${prosody.pitchStdSt}, monotoneRisk=${prosody.monotoneRisk})`);
+    if (prosody.monotoneRisk) {
+      console.error(`WARN: monotoneRisk=true (pitchStdSt=${prosody.pitchStdSt} < 1.2 semitones) — regenerate with a livelier voice or stronger --direction`);
+    }
     return 0;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
