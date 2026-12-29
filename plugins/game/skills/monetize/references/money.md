@@ -7,6 +7,17 @@ trial lengths, regional `PPP` pricing, and price-test rollback rules, see
 [pricing](pricing.md). For ads, server-verified rewarded views, `app-ads.txt`, and
 `UMP`/`ATT` consent order, see [ads and consent](ads.md).
 
+## Contents
+
+- [One paywall, every entry point](#one-paywall-every-entry-point)
+- [When to interrupt](#when-to-interrupt)
+- [Trial transparency and layout](#trial-transparency-and-layout)
+- [Subscription retention and billing states](#subscription-retention-and-billing-states)
+- [IAP packs and starter bundle](#iap-packs-and-starter-bundle)
+- [Server-authoritative fulfillment and refunds](#server-authoritative-fulfillment-and-refunds)
+- [Direct-to-consumer (D2C) web shops and regional steering](#direct-to-consumer-d2c-web-shops-and-regional-steering)
+- [PC/console catalogs and cross-platform wallet isolation](#pcconsole-catalogs-and-cross-platform-wallet-isolation)
+
 ## One paywall, every entry point
 
 Use one shared paywall screen driven by the live store or RevenueCat offering. Pass a
@@ -131,7 +142,7 @@ For mid-core and live-service games with repeat payers (`ARPPU`-heavy titles), a
 shop can drop `30%` standard store fees (or `15%` on Apple Small Business / Year-2+
 subscriptions) to roughly `5–10%` Merchant-of-Record fees (for example, Stripe, Paddle,
 Xsolla, FastSpring, Appcharge, or RevenueCat Web Billing). On Google Play (US/UK/EEA
-from June 30, 2026), fees split into **`10%` service + `5%` billing**, so alt-billing
+verify current Play fee effective dates), fees split into **`10%` service + `5%` billing**, so alt-billing
 or web links drop only the `5%` billing fee — verify current store terms. For `$0.99`
 impulse titles on the `15%` Small Business tier, checkout friction rarely pays back.
 

@@ -8,6 +8,13 @@ script, and Meta Advantage+ diagnostics, see [reels-ads.md](reels-ads.md). For R
 TikTok, Shorts, and UAC post copywriting, see [ad copywriting](ad-copywriting.md). For
 deep keyword matrices, US cross-localization, CRO, and `aso_lint.ts`, see [aso.md](aso.md).
 
+## Contents
+
+- [Instagram Reels, TikTok, and Meta paid creative](#instagram-reels-tiktok-and-meta-paid-creative)
+- [Paid user acquisition](#paid-user-acquisition)
+- [ASO and store experiments](#aso-and-store-experiments)
+- [Interactive playable ads (HTML5 MRAID)](#interactive-playable-ads-html5-mraid)
+
 ## Instagram Reels, TikTok, and Meta paid creative
 
 | Setting | Spec |

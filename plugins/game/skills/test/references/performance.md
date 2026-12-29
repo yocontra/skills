@@ -34,7 +34,13 @@ Take the largest measured cost first. The usual places:
 - **Geometry and draws**: no instancing or batching, no LODs, triangles smaller than a
   pixel, objects off screen that still cast shadows.
 - **CPU**: work every frame that could run on change, allocation that triggers garbage
-  collection, physics and animation for things nobody sees.
+  collection, physics and animation for things nobody sees. Four classic patterns (from
+  *Game Programming Patterns*) pay off once profiling proves the bottleneck: **Object
+  Pool** (reuse high-churn bullets, particles, voices instead of allocating), **Dirty
+  Flag** (recompute derived transforms or stats only after mutation), **Spatial
+  Partition** (uniform grid or quadtree/BVH instead of `O(n²)` proximity checks), and
+  **Data Locality / Hot-Cold split** (keep per-frame active fields contiguous and move
+  rarely read metadata like flavor text or loot tables aside).
 - **Hitches**: shader compilation, texture upload, streaming, spawning. Move them behind a
   load or spread them across frames, and warm up what the player will meet. For shaders,
   look at PSO precaching in Unreal, variant stripping and warm-up in Unity, and async

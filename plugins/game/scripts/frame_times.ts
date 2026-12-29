@@ -166,7 +166,12 @@ export function judge(capture: Capture, { fps = 60, warmup = 0 }: { fps?: number
 }
 
 function main(): void {
-  const args = Bun.argv.slice(2).flatMap((a) =>
+  const raw = Bun.argv.slice(2);
+  if (raw.includes("-h") || raw.includes("--help")) {
+    console.log("usage: bun run frame_times.ts CAPTURE [--fps 60] [--column NAME] [--process NAME] [--warmup SECONDS] [--json]");
+    process.exit(0);
+  }
+  const args = raw.flatMap((a) =>
     /^--\w+=/.test(a) ? [a.slice(0, a.indexOf("=")), a.slice(a.indexOf("=") + 1)] : [a],
   );
   const flag = (name: string, fallback?: string): string | undefined => {

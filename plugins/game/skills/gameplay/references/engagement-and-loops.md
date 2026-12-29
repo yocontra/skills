@@ -3,6 +3,22 @@
 Lasting pull comes from layered loops that reward skill, curiosity, and anticipation —
 never from guilt, fake scarcity, or punishing a day off.
 
+## First 90 seconds vs. next 90 minutes
+
+Great graphics win the first 90 seconds; a real loop wins the next 90 minutes (see
+[@jasteinerman](https://x.com/jasteinerman/status/2137911043787468819)):
+
+- **"Remove rewards" litmus test:** strip away rewards and progression. If nobody wants
+  to repeat the core verb for 5 minutes, fix the verb before adding more art. If they
+  love the verb but have no reason to open the game tomorrow, build the session and meta
+  layers.
+- **Circle vs. spiral:** the core loop is a *circle* producing resources; the meta loop
+  is a *spiral* consuming them to change what the next session looks like (new
+  behaviors, contexts, or tradeoffs — not flat stat inflation).
+- **Design sinks first and make losses useful:** decide what players actually want to
+  spend on before tuning faucets (aim for a mild, reachable pinch point), and let
+  losses bank partial currency, knowledge, or unlock progress when possible.
+
 ## Four nested loops
 
 | Horizon | Shape | What keeps it pulling |

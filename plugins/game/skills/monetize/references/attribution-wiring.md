@@ -11,6 +11,15 @@ For dashboards built on top of these properties, see
 [unit economics evaluation](unit-economics-eval.md). For general measurement traps, see
 [measurement](measurement.md).
 
+## Contents
+
+- [End-to-end signal map](#end-to-end-signal-map)
+- [Leg 1 — Android Meta Install Referrer (AES-256-GCM)](#leg-1-android-meta-install-referrer-aes-256-gcm)
+- [Leg 2 — Android Google Ads Play Install Referrer](#leg-2-android-google-ads-play-install-referrer)
+- [Leg 3 — iOS Meta attribution (CPP, AppsFlyer, and ASC ingest)](#leg-3-ios-meta-attribution-cpp-appsflyer-and-asc-ingest)
+- [Leg 4 — Client boot buffering, PostHog, RevenueCat, AdMob, and postbacks](#leg-4-client-boot-buffering-posthog-revenuecat-admob-and-postbacks)
+- [Serverless attribution (games without a backend server)](#serverless-attribution-games-without-a-backend-server)
+
 ## End-to-end signal map
 
 ```text
@@ -141,10 +150,16 @@ players. Combine three signals so Meta iOS traffic stays measurable:
   Analytics joins ad spend to cohorts. Use `$set` only for deterministic authoritative
   overwrites (decrypted Meta referrer or Google Ads click IDs). Throttle repeat
   server-side `identify` healing calls to once per 24 h per player.
-- **RevenueCat `$appsflyerId` deduplication.** AppsFlyer re-delivers cached conversion
-  data on every launch, and RevenueCat treats `$appsflyerId` as immutable (backend error
-  `7263`). Persist the last ID sent per RevenueCat `appUserId` so relaunches skip
-  resending while sign-ins and reinstalls send once.
+- **RevenueCat / AppsFlyer single-variant choice (avoid double-counted purchases).**
+  Choose **exactly one** wiring variant per game:
+  - *Variant A (RevenueCat -> AppsFlyer S2S):* send `$appsflyerId` to RevenueCat and
+    enable RevenueCat's AppsFlyer integration. AppsFlyer re-delivers cached conversion
+    data on every launch, and RevenueCat treats `$appsflyerId` as immutable (backend
+    error `7263`), so persist the last ID sent per RevenueCat `appUserId` and resend
+    only on sign-in or reinstall.
+  - *Variant B (consent-minimized / direct):* set `$appsflyerId` to `null` in RevenueCat
+    on purpose and keep RevenueCat's AppsFlyer integration **disabled** so no purchase
+    is counted twice.
 - **AdMob `ILRD` forwarding.** Send every ad lifecycle event (`loaded`, `displayed`,
   `clicked`/`opened`, `failed_to_load`, `revenue`) to RevenueCat and/or PostHog with
   distinct `placement` names, Google's `impressionId`, `revenueMicros`, `currency`,
@@ -169,3 +184,43 @@ players. Combine three signals so Meta iOS traffic stays measurable:
   prefer **verified paid conversions** (first renewal / `af_purchase`), delayed CAPI
   postbacks after trial settlement, or value-weighted `pLTV` signals that discount
   high-cancel cohorts.
+
+## Serverless attribution (games without a backend server)
+
+Many mobile games ship with no backend API, no Postgres database, and no
+`install_attributions` table. Do not skip attribution or weaken secrets to fit the
+server-based diagram above — wire the same chain cleanly without a game server:
+
+1. **Android Meta Install Referrer (no client secret).** Never embed the 32-byte Meta
+   AES-256-GCM Install Referrer Decryption Key inside the app binary — anyone can
+   extract it. Instead, let **AppsFlyer's active Meta partner integration** decrypt and
+   attribute Android Meta installs server-side on AppsFlyer's infrastructure (**owner-only:**
+   paste the key from Meta app `App settings > Basic > Android` into
+   `AppsFlyer > Partner Integrations > Meta ads > General settings > "Install Referrer Decryption Key"`,
+   or Android Meta installs lose campaign data). For iOS SKAN reports, complete
+   `AppsFlyer > Meta ads > SKAN tab > Login` with the Meta account owning the ad account
+   (**owner-only**), and confirm **"Advanced data sharing"** and **"Advanced matching"**
+   match the privacy answers in both stores. Have the client forward only non-secret Play
+   referrer fields (`gclid`, `gbraid`, `wbraid`, `gad_source`, `utm_*`) directly to PostHog. If you later need raw Meta referrer
+   plaintext without standing up a game server, deploy one tiny stateless edge worker
+   (for example, a Cloudflare Worker) that holds only the decryption key.
+2. **Client-side idempotency (replaces `install_attributions`).** Persist a per-source
+   delivered flag in device storage (`UserDefaults` / `SharedPreferences`, which clears
+   automatically on uninstall so reinstalls count cleanly). Emit
+   `install_attribution_received` directly to PostHog with `$set_once` (omitting
+   `null`/`undefined` keys) and reserve `$set` for authoritative click-ID overwrites
+   (`gclid`, `gbraid`, `wbraid`, `gad_source`).
+3. **iOS Meta + Apple download reports (no backend server).** Keep the keyword-free
+   App Store Custom Product Page (`?ppid=...`), AppsFlyer GCD + SKAN, and your chosen
+   RevenueCat/AppsFlyer single variant (Variant A or Variant B above). Run the daily
+   **ASC Downloads Ingest** script on a scheduled **GitHub Actions cron workflow**
+   (requires `POST /v1/analyticsReportRequests` with `ONGOING` created once per app on
+   day one in App Store Connect).
+4. **Postbacks without a server.** Under Variant A, route RevenueCat server-to-server
+   events straight to AppsFlyer (`af_purchase`, `af_subscribe`); under Variant B, keep
+   that integration disabled so purchases are never double-counted. Send client AdMob
+   `ILRD` straight to PostHog (`ad_revenue`) and RevenueCat, and let AppsFlyer forward
+   configured postbacks to Meta and Google.
+
+For the full multi-service checklist and read-only verification script covering every
+link above, see [service map and checklist](../../publish/references/service-setup.md).

@@ -1,6 +1,6 @@
 ---
 name: test
-description: Test a web, Unreal, Unity, or Godot game before players do — automated play, balance bots, device and input matrix, playtests, frame rate, stutter, and native DPI. Fixes lag without lowering resolution. Use for "test my game", "my game lags", "low fps", "blurry on retina", or ship-readiness tests (for lifecycle stage, use create).
+description: Test a web, Unreal, Unity, or Godot game before players do — automated play, balance bots, device and input matrix, playtests, frame rate, stutter, and native DPI. Fixes lag without lowering resolution. Use for game testing, lag, low FPS, Retina blur, or ship-readiness checks (lifecycle stage → create).
 argument-hint: "[game, build, or symptom]"
 effort: high
 ---

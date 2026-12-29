@@ -20,9 +20,15 @@ stronger methods when available. For generated music, effects, and voices, see
 ## What is the game?
 
 State the core loop in one sentence: what the player does, what they risk, what they get,
-and why they do it again. If you cannot, that is the first problem. Prove the loop with
-plain shapes before art covers it. Ten good minutes are worth more than a long design
-document, so write down only what someone will build from.
+and why they do it again. If you cannot, that is the first problem. Before adding rules,
+scores, or win states, run the **toy test** (*Lens of the Toy*, Jesse `Schell`): is
+manipulating the core object or move inherently satisfying on its own? Prove the loop
+with plain shapes before art covers it. Ten good minutes are worth more than a long
+design document, so write down only what someone will build from.
+
+Check **Elemental Tetrad** alignment when a prototype feels strangely off: mechanics,
+story, aesthetics, and technology should reinforce one another (for example, snappy
+arcade physics can clash with sluggish realistic visuals).
 
 ## Play it, then say what is true
 
@@ -30,10 +36,15 @@ Play the build with real inputs: as a newcomer who reads nothing, as someone goo
 and as someone trying to break it. Note when you made an interesting choice and when you
 were only waiting or walking. The long gaps are where it is boring.
 
-Common causes: one best answer to every situation, no cost for failure or too much of it,
-rewards that change nothing, nothing new after the first minute, and a goal the player
-cannot see. Lead with the biggest one. Do not soften it, and do not bury it in a list of
-small bugs.
+Common causes: one best answer to every situation, no **risk-reward fork** (a safe,
+low-reward path paired against a risky, high-reward one — `Schell`'s `triangularity`), no cost for failure or too
+much of it, rewards that change nothing, nothing new after the first minute, and a goal
+the player cannot see. Audit mechanics with the **Lens of Elegance**: favor elements doing
+two or three jobs (goal, navigation, risk, pacing) and cut or merge single-purpose bloat.
+When weighing odds or rewards, compare actual **expected value (`EV`)** with how those
+odds *feel* (players routinely treat a `75%` miss streak as rigged and weigh small losses
+more heavily than equal gains) without hiding true probabilities. Lead with the biggest
+cause. Do not soften it, and do not bury it in a list of small bugs.
 
 An agent can find dead time, confusion, broken states, and slow response. It cannot feel
 fun. Say which of your judgments are measured and which are taste, and name the question
@@ -145,9 +156,12 @@ curves, and reachability validation (`level_validate.ts`), see
 budgets, OS session recovery, and `audio_lint.ts`, see
 [audio engineering](references/audio.md). For dopamine-aligned SFX synthesis,
 synchronized `< 20 ms` haptics, and anti-fatigue recipes, see
-[audio-haptic feel and reward](references/audio-haptic-feel-and-reward.md). For clear,
-concise, engaging in-game copy, tooltips, buttons, and FTUE hints, see
-[in-game copywriting](references/game-copywriting.md).
+[audio-haptic feel and reward](references/audio-haptic-feel-and-reward.md). For
+multidisciplinary game-feel science (`RPE`, `SDT`, Flow, habituation, subtraction) and
+the feel-prototyping swarm workflow, see
+[game-feel science and prototyping](references/game-feel-science.md). For clear,
+concise, engaging in-game copy, formatted and humanized numbers, tooltips, buttons, and
+FTUE hints, see [in-game copywriting](references/game-copywriting.md).
 
 Tune with live values and change one at a time. Keep motion independent of frame rate, or
 the feel will change on every machine.

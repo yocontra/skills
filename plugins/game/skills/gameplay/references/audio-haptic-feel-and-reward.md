@@ -9,6 +9,13 @@ For mixer buses, loudness targets, codecs, and OS session recovery, see
 [audio engineering](audio.md). For cross-platform input contexts and platform haptic
 APIs, see [input and haptics](../../create/references/input-and-haptics.md).
 
+## Contents
+
+- [1. Research foundation (papers and PhD theses)](#1-research-foundation-papers-and-phd-theses)
+- [2. Gratifying SFX engineering recipes](#2-gratifying-sfx-engineering-recipes)
+- [3. Synchronized haptics design (`< 20 ms` binding)](#3-synchronized-haptics-design-20-ms-binding)
+- [4. Ethical boundaries (honest gratification only)](#4-ethical-boundaries-honest-gratification-only)
+
 ## 1. Research foundation (papers and PhD theses)
 
 <!-- vale off -->

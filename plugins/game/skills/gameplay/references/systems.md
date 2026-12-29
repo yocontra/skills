@@ -3,13 +3,34 @@
 Many games feel bad because a rule is wrong at its edges and not because of tuning. The
 numbers here are places to start; measure and change them.
 
+## Contents
+
+- [Movement](#movement)
+- [Fights](#fights)
+- [Rewards](#rewards)
+- [Failure, pause, and saves](#failure-pause-and-saves)
+- [Playing together](#playing-together)
+- [Hints and warnings](#hints-and-warnings)
+- [Teach, test, twist](#teach-test-twist)
+- [Deeper checks](#deeper-checks)
+
 ## Movement
 
 - Run the rules on a fixed step and draw between steps. Clamp a long frame, so that a
   stall does not throw the player through a wall.
 - Design a jump from its height and its time to the top, then work out gravity and launch
-  speed. About 0.35 s up, 0.1 s of coyote time, and a slightly longer jump buffer suit a quick
-  platformer. Release early for a lower jump.
+  speed. About `0.35 s` up, `0.1 s` of coyote time (clear the timer immediately on jump
+  so no double-jump exploit appears), and a slightly longer jump buffer (clear on spend
+  **and** on death so players never auto-jump on respawn) suit a quick platformer.
+- **Variable jump height and faster falling.** Launch on frame 1; cut upward velocity on
+  early release only while still rising (never after the apex). Multiply gravity around
+  `1.5×` during descent for snappy landings, then re-test the widest gaps.
+- **Camera look-ahead.** Shift the camera gently along sustained movement intent to
+  reveal threats earlier. Ignore small stick micro-movements and let the view settle
+  before flipping on rapid reversals.
+- **Dash resets.** Show dash charge in-world (scarf, glow, or meter), change it
+  immediately on spend, and refill only on true ground contact (never wall brushes).
+  Place safe reset islands between multi-gap chains.
 - Where art looks solid, it is solid. Walk every edge from both sides. Steep slopes slide, and
   step-up must not climb them.
 - A rider moves with the platform and is drawn at the same instant. If only the picture
@@ -22,7 +43,30 @@ numbers here are places to start; measure and change them.
 - Every attack has a warning, a moment when it commits, the hit, and an opening. The warning
   shape and end match the real hit. Around half a second suits a normal enemy and a second
   suits a boss. A source that is off screen still gives a cue.
-- Limit how many enemies attack at once, and spread them out.
+- **Hit stop.** Freeze actor motion for roughly `3` frames (`~50 ms` at `60 fps`) on
+  confirmed contact only — never on whiffed swings, and never on every pellet or tick of
+  a rapid multi-hit attack.
+- **Forgiving hurtboxes.** Sit the player's damage zone slightly inside the visible
+  silhouette (trim loose clothing, hair, and corners while keeping the torso honest).
+- **Animation cancels.** Let players dodge-cancel recovery after a confirmed hit while
+  keeping missed swings committed. Deactivate the old attack hitbox the instant the
+  cancel begins.
+- **Invincibility frames (`i-frames`).** Tie safe frames visibly to the tuck/dodge apex,
+  restore vulnerability as the character stands up, and explicitly test lingering area
+  attacks against the expiry frame.
+- **Bullet magnetism.** Within a narrow reticle cone, nudge aim toward visible targets
+  in range (skip targets behind cover or two equidistant targets). Draw the tracer along
+  the corrected path and expose an assist toggle.
+- **Last-chance health.** When a player above a safe health threshold takes a lethal
+  blow, optionally leave `1 HP` with brief burst-grace once per encounter. Never reset
+  that mercy charge from a tiny heal.
+- **Delayed health bars.** Drop the solid fill immediately on damage; hold a pale
+  damage strip across rapid hits so combos read as one burst before easing down.
+- **Attack slots and offscreen attacks.** Cap simultaneous attackers (for example, `2`
+  active while others circle, flank, or block exits) and release the slot immediately on
+  attack end, interrupt, or death. Give offscreen threats a directional sound and edge
+  warning, and reposition hidden enemies if the player turns away so camera-spinning
+  cannot freeze combat.
 - Check that a player who dodged can reach the opening in time. Find the longest wait with
   nothing to decide.
 - Teach a boss rule somewhere safe before it can kill.
@@ -36,12 +80,17 @@ numbers here are places to start; measure and change them.
 - Limit bad luck, and make the first reward a clear upgrade. The odds you show are the odds
   you use.
 - Tell tiers apart by shape, sound, and light as well as by color.
+- **Pickup magnetism.** Pull nearby coins or drops smoothly toward the player's live
+  position once inside a clear radius and unobstructed by walls. Keep the radius tight
+  so players never loot across unreachable gaps.
 - In a group, each player gets their own rewards.
 
 ## Failure, pause, and saves
 
-- Go from defeat to control in about a second, close to the challenge. Skip what the player
-  has seen. On the fifth try, walking back teaches nothing.
+- Go from defeat to control in about a second, close to the first real decision. Reset
+  moving platforms, enemies, and abilities together so retries match the initial timing.
+  Skip repeated fades, dialogue, and long run-backs — on the fifth try, walking back
+  teaches nothing.
 - Pause stops every rule: timers, cooldowns, spawns, and scripted waits. Menus keep their own
   clock.
 - Start each run from one function that builds all of its state. Clearing fields one at a time
@@ -65,6 +114,15 @@ numbers here are places to start; measure and change them.
   key or button, and drop the hint if the player has already solved it.
 - Give a warning one condition to start and a different one to stop, so that it does not
   flicker at the edge. It must come early enough to act on.
+
+## Teach, test, twist
+
+Build each mechanic in three quick beats:
+
+1. **Teach safely:** let the player try the move with a safe floor or low penalty first.
+2. **Test the skill:** add one clear constraint (height, spacing, or timing).
+3. **Twist one rule:** change a single variable at a time (never controls and obstacles
+   together) so failures remain self-explanatory.
 
 ## Deeper checks
 

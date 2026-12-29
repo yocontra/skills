@@ -8,6 +8,15 @@ For deeper performance profiling and native resolution checks, see
 [performance](../../test/references/performance.md) and
 [native resolution](../../test/references/native-resolution.md).
 
+## Contents
+
+- [1. Web builds (Playwright / `CDP`)](#1-web-builds-playwright-cdp)
+- [2. iOS Simulator, Xcode Device Hub (physical iPhone), and Android (`adb`)](#2-ios-simulator-xcode-device-hub-physical-iphone-and-android-adb)
+- [3. Unreal (`-AgentEditor` low-spec fork)](#3-unreal--agenteditor-low-spec-fork)
+- [4. Unity and Godot](#4-unity-and-godot)
+- [5. Quantitative checks on captured output](#5-quantitative-checks-on-captured-output)
+- [6. Evidence capture hygiene](#6-evidence-capture-hygiene)
+
 ## 1. Web builds (Playwright / `CDP`)
 
 Drive the served production or preview build (not only a bare unit test) in a real

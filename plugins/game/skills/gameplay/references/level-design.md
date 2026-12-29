@@ -32,8 +32,10 @@ one mechanic at a time:
 4. **Combine (mastery):** pair the mechanic with a previous one to reward real choice.
 
 Alternate intensity with brief rest beats (upgrade, safe room, reveal, shorter breezy
-stage) so players feel momentum instead of fatigue. Avoid flat empty arenas, blind drops,
-and stages with a single dominant solution.
+stage) so players feel momentum instead of fatigue. Use **indirect control** (constraints,
+clear goals, visual cues, sightlines, moving actors, and audio/music cues) instead of
+invisible walls or nagging popups so players feel autonomous while reading the intended
+path. Avoid flat empty arenas, blind drops, and stages with a single dominant solution.
 
 ## 3. Data-driven schemas and asset fingerprinting
 

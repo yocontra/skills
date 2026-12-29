@@ -3,6 +3,16 @@
 Keep ads optional where you can, pace forced ones so new players stay, and verify every
 rewarded view before granting anything valuable.
 
+## Contents
+
+- [Before launch: `app-ads.txt`](#before-launch-app-adstxt)
+- [Rewarded ads](#rewarded-ads)
+- [Interstitials](#interstitials)
+- [Ad revenue reporting](#ad-revenue-reporting)
+- [Consent and tracking order](#consent-and-tracking-order)
+- [Rewarded economy calibration and ad-format trade-offs](#rewarded-economy-calibration-and-ad-format-trade-offs)
+- [Monetization-gameplay firewall and per-user ad tolerance](#monetization-gameplay-firewall-and-per-user-ad-tolerance)
+
 ## Before launch: `app-ads.txt`
 
 Host `app-ads.txt` at the root of the developer website linked in both App Store and

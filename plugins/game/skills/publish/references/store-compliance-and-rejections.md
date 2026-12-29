@@ -8,6 +8,16 @@ For build/CI signing and packaging pitfalls, see
 [release engineering](release-engineering.md). For platform store timelines, see
 [phones and TV](phones-and-tv.md) and [global regulations](territories.md).
 
+## Contents
+
+- [1. Multi-game differentiation (Apple 4.3(a) & Play Repetitive Content)](#1-multi-game-differentiation-apple-43a-play-repetitive-content)
+- [2. Four-SDK privacy and data safety matrix](#2-four-sdk-privacy-and-data-safety-matrix)
+- [3. Account deletion (5.1.1(v)) and Sign in with Apple (4.8)](#3-account-deletion-511v-and-sign-in-with-apple-48)
+- [4. Mixed-audience / Families traps, age gates, and ratings](#4-mixed-audience-families-traps-age-gates-and-ratings)
+- [5. Honest disclosures (AI content, odds, subscriptions)](#5-honest-disclosures-ai-content-odds-subscriptions)
+- [6. Fast rejection playbook](#6-fast-rejection-playbook)
+- [7. Recent policy shifts and pre-submission grep scans](#7-recent-policy-shifts-and-pre-submission-grep-scans)
+
 ## 1. Multi-game differentiation (Apple 4.3(a) & Play Repetitive Content)
 
 Sharing an engineering chassis (analytics, billing, consent, CI, save migrations) is
@@ -112,26 +122,24 @@ in a few plain sentences. Appeal only when the build genuinely followed the rule
 | `4.8` / `5.1.1(v)` | Missing Sign in with Apple or in-app account deletion | Add equal-prominence Apple login and idempotent deletion + token revoke |
 | `5.6.1` / Play Reviews | Custom pre-screen rating popup or review gating | Switch to native OS review API only; keep feedback links open to all players |
 
-## 7. 2026 policy delta and pre-submission grep scans
+## 7. Recent policy shifts and pre-submission grep scans
 
-Confirm live store docs before relying on dates or deadlines:
+Confirm live Apple, Google, and regional regulations before relying on specific deadlines:
 
-- **Apple `Multiseat` (default-on since September 16, 2026):** App Store Connect enables
-  multi-seat sharing by default for eligible subscriptions. Explicitly disable or cap it for
-  single-player game subscriptions so one purchase does not share unexpectedly.
-- **Google Play chargebacks (orders after August 3, 2026):** developers absorb order
-  price minus service fee plus chargeback fee. Handle `PendingRefundReviewNotification`
-  real-time notifications by calling `orders.reviewrefund` **within `24` hours** with
-  `obfuscatedAccountId` and usage evidence (**first call wins** — later calls return
-  OK but are ignored).
-- **Play Billing Library (`PBL`) `8+` / `9`:** `PBL 8+` is required for new apps and
-  updates (`PBL 8` deadline `2027-08-31`, extension `2027-11-01`; `PBL 9` released May
-  2026). Track Play's eligibility-discount disclosure (`2027-01-27`).
+- **Apple `Multiseat` (default-on for eligible subscriptions):** App Store Connect can
+  enable multi-seat sharing by default. Explicitly disable or cap it for single-player
+  game subscriptions so one purchase does not share unexpectedly.
+- **Google Play chargebacks:** developers absorb order price minus service fee plus
+  chargeback fee. Handle `PendingRefundReviewNotification` real-time notifications by
+  calling `orders.reviewrefund` **within `24` hours** with `obfuscatedAccountId` and
+  usage evidence (**first call wins** — later calls return OK but are ignored).
+- **Play Billing Library (`PBL`):** track the current required minimum (`PBL 8+` / newer
+  major versions) and Play's eligibility-discount disclosure rules in live Play Console
+  docs before each update.
 - **External / web billing & EU withdrawal:** gate US Apple external links on
   `Storefront.current?.countryCode` (`3.1.1(a)` rejects them elsewhere). For EU D2C web
-  distance contracts, **EU Directive 2023/2673** (active June 19, 2026) requires a
-  prominent two-step **withdrawal button** and durable receipt during the 14-day window.
-  Monitor UK DMCCA rules (provisional `2027-01-01`).
+  distance contracts, verify EU Directive 2023/2673 withdrawal-button and durable-receipt
+  rules, plus current UK DMCCA requirements.
 
 Run quick pre-submission scans (`R1–R6`) over your source tree before uploading:
 - **`R1` Restore path:** verify every paywall calls a real Restore Purchases handler.

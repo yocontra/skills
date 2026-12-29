@@ -9,6 +9,16 @@ For general simulation boundaries and cloud-save conflict resolution, see
 economics, see [portfolio flywheel](flywheel.md) and
 [unit economics eval](../../monetize/references/unit-economics-eval.md).
 
+## Contents
+
+- [Start offline-first when possible](#start-offline-first-when-possible)
+- [Pick the cheapest tier that fits](#pick-the-cheapest-tier-that-fits)
+- [Tier 2: Cloudflare Workers + Durable Objects (`<= 32` players or tile lobbies)](#tier-2-cloudflare-workers-durable-objects-32-players-or-tile-lobbies)
+- [Tier 3: Large-scale and MMO (`> 32` concurrent players)](#tier-3-large-scale-and-mmo-32-concurrent-players)
+- [Netcode mechanics and transport trade-offs](#netcode-mechanics-and-transport-trade-offs)
+- [Anti-cheat threat model (right-sized)](#anti-cheat-threat-model-right-sized)
+- [Store and safety considerations for online games](#store-and-safety-considerations-for-online-games)
+
 ## Start offline-first when possible
 
 Prefer **no live online component** unless real-time interaction between humans is the

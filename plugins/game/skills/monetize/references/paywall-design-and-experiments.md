@@ -9,6 +9,14 @@ see [paywall saves and offer queues](paywall-saves-and-queues.md).
 Store rules and OS layout behavior change frequently; confirm current Apple and Google
 policies before shipping.
 
+## Contents
+
+- [1. On-screen anatomy and Guideline 3.1.2 rules](#1-on-screen-anatomy-and-guideline-312-rules)
+- [2. Honest onboarding-to-paywall handoff](#2-honest-onboarding-to-paywall-handoff)
+- [3. Worst-case layout and remote rollout checks](#3-worst-case-layout-and-remote-rollout-checks)
+- [4. Paywall localization sizing](#4-paywall-localization-sizing)
+- [5. Paywall A/B experiment rigor](#5-paywall-ab-experiment-rigor)
+
 ## 1. On-screen anatomy and Guideline 3.1.2 rules
 
 Every paywall screen should read clearly at a glance on a small phone and stay strictly

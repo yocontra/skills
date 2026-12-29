@@ -195,6 +195,10 @@ export function lint(root: string): { files: number; findings: Finding[]; allowe
 
 function main(): void {
   const args = Bun.argv.slice(2);
+  if (args.includes("-h") || args.includes("--help")) {
+    console.log("usage: bun run native_res_lint.ts [PROJECT_DIR] [--json]");
+    process.exit(0);
+  }
   const root = path.resolve(args.find((a) => !a.startsWith("--")) ?? ".");
   let r;
   try {

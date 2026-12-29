@@ -1,6 +1,6 @@
 ---
 name: monetize
-description: Earn from a game and measure unit economics — ads (AdMob, UMP/ATT), IAP/subs (RevenueCat), Meta-to-PostHog attribution wiring, PostHog dashboards, LTV vs CAC/ROAS, retention. Use for "monetize my game", "wire attribution", "PostHog dashboards", "LTV vs CAC", "which game wins?". Reels/ASO → publish.
+description: Earn from a game and measure unit economics — ads (AdMob, UMP/ATT), IAP/subs (RevenueCat), Meta-to-PostHog attribution wiring, PostHog dashboards, LTV vs CAC/ROAS, retention. Use for game monetization, attribution wiring, PostHog dashboards, LTV vs CAC, or picking winners. Reels/ASO → publish.
 argument-hint: "[game, model, or question]"
 effort: medium
 ---
@@ -25,7 +25,8 @@ when available.
 - [Ads and consent](references/ads.md): AdMob rewarded calibration, format trade-offs, `app-ads.txt`, ILRD, and `UMP`/`ATT` order.
 - [Ad mediation](references/ad-mediation.md): MAX/LevelPlay switchover, `SKAdNetworkItems` sync, and AdMob account protection.
 - [Measurement](references/measurement.md): event taxonomy, attribution, store-report traps, and experiments.
-- [Attribution wiring](references/attribution-wiring.md): end-to-end Meta/Google/Apple Ad -> Store (`CPP` / Play Referrer AES-256-GCM) -> PostHog / RevenueCat / AdMob `ILRD` + postbacks.
+- [Attribution wiring](references/attribution-wiring.md): end-to-end Meta/Google/Apple Ad -> Store (`CPP` / Play Referrer AES-256-GCM) -> PostHog / RevenueCat / AdMob `ILRD` + postbacks (including serverless games).
+- [Service map and checklist](../publish/references/service-setup.md): cross-service wiring checklist, live read-back proof, and read-only multi-game audit script (`service_check.ts`).
 - [PostHog dashboards](references/posthog-dashboards.md): 5 standard dashboards for D1/D3/D7 retention, FTUE bounce, churn, paywall/ad funnels, and tracking health (`posthog_dashboards.ts`).
 - [Unit economics eval](references/unit-economics-eval.md): reconciling Meta, AdMob, RevenueCat, store reports, and PostHog for LTV vs CAC and Kill/Scale verdicts (`flywheel_eval.ts`).
 

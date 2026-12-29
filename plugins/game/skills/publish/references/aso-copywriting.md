@@ -9,6 +9,13 @@ icons, logos, splash screens, screenshots, and feature graphics, see
 [ASO assets and icons](aso-assets.md). For the translation system and shared glossary,
 see [game and store i18n](../../create/references/i18n.md).
 
+## Contents
+
+- [Voice and anti-cliché rules](#voice-and-anti-clich-rules)
+- [Field-by-field craft and budgets](#field-by-field-craft-and-budgets)
+- [Compliance and regional localization rules](#compliance-and-regional-localization-rules)
+- [Copy QA audit before uploading](#copy-qa-audit-before-uploading)
+
 ## Voice and anti-cliché rules
 
 Write concrete, sensory copy that shows what the player physically does in the first

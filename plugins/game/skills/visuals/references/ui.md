@@ -10,23 +10,31 @@ and foldable targets and hinge states, see [phones, tablets, and foldables](mobi
 For contrast, colorblind cues, and focus routing, see
 [accessibility](accessibility.md).
 
+## Contents
+
+- [Look before you draw (`opengame-gui` MCP workflow)](#look-before-you-draw-opengame-gui-mcp-workflow)
+- [Extract UI tokens before writing code](#extract-ui-tokens-before-writing-code)
+- [Screen-type playbooks](#screen-type-playbooks)
+- [Craft, motion, and performance](#craft-motion-and-performance)
+- [Verify in the running game (plus blind UI critic)](#verify-in-the-running-game-plus-blind-ui-critic)
+
 ## Look before you draw (`opengame-gui` MCP workflow)
 
 This plugin bundles the `opengame-gui` MCP server: complete `5–15` screen game UI sets
 at `1920×1080`, each inspired by a released game and styled consistently from title to
 results, with optional `6 s` gameplay motion clips.
 
-1. **Discover valid filter tokens with `list_types`** when unsure of exact names for
+1. **Discover valid filter tokens with `opengame-gui:list_types`** when unsure of exact names for
    `type`, `category`, `style`, `genre`, `view`, `platform`, or `era`. If a search
    returns `not_understood` with `did_you_mean`, re-run with the suggested value.
-2. **Pull a whole cohesive style with `search_sets` → `get_set`.** Filter by `genre`,
+2. **Pull a whole cohesive style with `opengame-gui:search_sets` → `opengame-gui:get_set`.** Filter by `genre`,
    `style`, and `type` (set `has_video: true` when studying HUD motion and pacing) so
    every screen (`title`, `main-menu`, `hud`, `inventory`, `shop`, `dialogue`, `pause`,
    `results`, `settings`) shares one visual language.
-3. **Inspect individual screens and motion before citing them.** Call `search_screens`
-   for targeted layouts, then **`get_screen`** to actually look at the `image`
-   yourself before recommending or building from it, and **`get_gameplay_video`** for
-   a set's `6 s` motion clip. Call `get_my_library` when the user has saved sets on
+3. **Inspect individual screens and motion before citing them.** Call `opengame-gui:search_screens`
+   for targeted layouts, then **`opengame-gui:get_screen`** to actually look at the `image`
+   yourself before recommending or building from it, and **`opengame-gui:get_gameplay_video`** for
+   a set's `6 s` motion clip. Call `opengame-gui:get_my_library` when the user has saved sets on
    `opengame.io/gui` and configured an OpenGame token.
 4. **HTTP fallback (no MCP client):** query
    `https://gui.opengame.io/v1/search?q=&type=&style=` (filter names at `/v1/types`).
@@ -56,7 +64,10 @@ screen stays cohesive instead of drifting per widget:
   1. Display / word mark face matching the shipped brand identity.
   2. Crisp readable body / tooltip face.
   3. **`tabular-nums`** lining numerals for timers, scores, gold, and HP so changing
-     counters never shift surrounding HUD elements.
+     counters never shift surrounding HUD elements. Format and humanize every HUD
+     number (locale grouping, compact `K`/`M` abbreviations in tight slots, humanized
+     timers like `2m 15s`, zero raw floats; see
+     [in-game copywriting](../../gameplay/references/game-copywriting.md)).
 - **Layout grid and safe zones:** anchor portrait HUDs inside the thumb-reach arc and
   clear OS notches, Dynamic Island, and gesture bars; anchor landscape/TV HUDs inside
   safe insets and clear center sightlines so critical action stays unobstructed.

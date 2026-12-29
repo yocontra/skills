@@ -53,6 +53,7 @@ const SAFE_CY = (SAFE.top + SAFE.bottom) / 2;
 const SAFE_W = SAFE.right - SAFE.left;
 const SAFE_BOX = { left: 72, top: 368, size: 856 } as const;
 const FULL_CENTER = W / 2;
+const END_CENTER = 540;
 
 const STILL_EXTS = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".avif", ".tiff", ".svg"]);
 const SPEC_DUMP_RE = /[·|•]/g;
@@ -138,6 +139,7 @@ interface PillOverlay {
   dur: number;
   x: number;
   y: number;
+  align?: "left" | "right";
   bg?: string;
   color?: string;
 }
@@ -246,6 +248,7 @@ interface Manifest {
   endLine?: string;
   ctaText?: string;
   endCtaTap?: boolean;
+  endCtaTapOffsetSec?: number;
   showStoreBadges?: boolean;
   storeBadges?: "both" | "ios" | "android" | "none";
   cursorStyle?: "touch-dot" | "hand";
@@ -273,6 +276,7 @@ interface Manifest {
   voiceover?: VoiceoverClipSpec;
   voiceovers?: VoiceoverClipSpec[];
   subtitleStyle?: "clean" | "pill";
+  calloutStyle?: "sans" | "display";
   sfx?: SfxSpec[];
   audio?: string;
   shots: ShotSpec[];
@@ -666,9 +670,9 @@ function validateManifest(manifest: Manifest, baseDir: string, skipProbe: boolea
           );
         }
         const mtY = mt.y ?? defaultMeterY(manifest.safeFrame);
-        if (Math.abs(subY - mtY) < 140) {
+        if (Math.abs(subY - mtY) < 86) {
           warnings.push(
-            `subtitles[${i}] "${sub.text}" (y=${subY}) collides vertically with meter "${mt.label ?? "meter"}" (y=${mtY}) during ${mt.atSec.toFixed(2)}-${mEnd.toFixed(2)}s; separate by >= 140px`,
+            `subtitles[${i}] "${sub.text}" (y=${subY}) collides vertically with meter "${mt.label ?? "meter"}" (y=${mtY}) during ${mt.atSec.toFixed(2)}-${mEnd.toFixed(2)}s; separate by >= 86px`,
           );
         }
       }
@@ -761,7 +765,7 @@ function cutClipToFile(
 }
 
 function buildEndBackdrop(srcMp4: string, durSec: number, outBgMp4: string): void {
-  const vf = "scale=270:480:force_original_aspect_ratio=increase,crop=270:480,gblur=sigma=15,eq=brightness=-0.18:saturation=1.35,scale=1080:1920:flags=bilinear,fps=30,format=yuv420p";
+  const vf = "scale=270:480:force_original_aspect_ratio=increase,crop=270:480,gblur=sigma=15,eq=brightness=-0.03:saturation=1.42,scale=1080:1920:flags=bilinear,fps=30,format=yuv420p";
   runSync([
     "ffmpeg", "-nostdin", "-v", "error", "-y",
     "-stream_loop", "-1", "-i", srcMp4,
@@ -827,7 +831,7 @@ function buildSoundtrack(manifest: Manifest, baseDir: string, totalSec: number, 
     runSync([
       "ffmpeg", "-nostdin", "-v", "error", "-y", "-i", src,
       "-t", fixed(totalSec),
-      "-af", `apad=whole_dur=${fixed(totalSec)},afade=t=in:d=0.12,afade=t=out:st=${fixed(Math.max(0, totalSec - 0.9))}:d=0.9`,
+      "-af", `apad=whole_dur=${fixed(totalSec)},afade=t=in:d=0.12,afade=t=out:st=${fixed(Math.max(0, totalSec - 0.15))}:d=0.15`,
       "-ar", "48000", "-ac", "2", tmpWav,
     ]);
   } else if (manifest.music || manifest.voiceover || (manifest.voiceovers?.length ?? 0) > 0) {
@@ -870,7 +874,7 @@ function buildSoundtrack(manifest: Manifest, baseDir: string, totalSec: number, 
         const g = fixed(autoGain + (voList[i].gainDb ?? 0));
         const lbl = `voc${i}`;
         chains.push(
-          `[${voStartIdx + i}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${g}dB,alimiter=limit=0.89:attack=5:release=50,adelay=${ms}|${ms}[${lbl}]`,
+          `[${voStartIdx + i}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${g}dB,alimiter=limit=0.94:attack=5:release=50,adelay=${ms}|${ms}[${lbl}]`,
         );
         voLabels.push(`[${lbl}]`);
       }
@@ -885,7 +889,7 @@ function buildSoundtrack(manifest: Manifest, baseDir: string, totalSec: number, 
       const musicGain = manifest.music!.gainDb ?? -14;
       chains.push(`[${musIdx}:a]atrim=duration=${fixed(totalSec)},asetpts=PTS-STARTPTS,volume=${musicGain}dB,aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur=${fixed(totalSec)},atrim=duration=${fixed(totalSec)}[mus_raw]`);
       chains.push(`[vo_raw]asplit=2[vo_mix][vo_sc]`);
-      chains.push(`[mus_raw][vo_sc]sidechaincompress=threshold=0.015:ratio=8:attack=12:release=260:makeup=1[mus_duck]`);
+      chains.push(`[mus_raw][vo_sc]sidechaincompress=threshold=0.04:ratio=3.5:attack=15:release=140:makeup=1[mus_duck]`);
       buses.push("[mus_duck]", "[vo_mix]");
     } else if (musIdx !== null) {
       const musicGain = manifest.music!.gainDb ?? -3;
@@ -909,9 +913,9 @@ function buildSoundtrack(manifest: Manifest, baseDir: string, totalSec: number, 
     }
 
     if (buses.length === 1) {
-      chains.push(`${buses[0]}afade=t=in:d=0.10,afade=t=out:st=${fixed(Math.max(0, totalSec - 0.9))}:d=0.9[out]`);
+      chains.push(`${buses[0]}afade=t=in:d=0.10,afade=t=out:st=${fixed(Math.max(0, totalSec - 0.15))}:d=0.15[out]`);
     } else {
-      chains.push(`${buses.join("")}amix=inputs=${buses.length}:normalize=0:dropout_transition=0,atrim=duration=${fixed(totalSec)},afade=t=in:d=0.10,afade=t=out:st=${fixed(Math.max(0, totalSec - 0.9))}:d=0.9[out]`);
+      chains.push(`${buses.join("")}amix=inputs=${buses.length}:normalize=0:dropout_transition=0,atrim=duration=${fixed(totalSec)},afade=t=in:d=0.10,afade=t=out:st=${fixed(Math.max(0, totalSec - 0.15))}:d=0.15[out]`);
     }
 
     runSync([
@@ -1237,11 +1241,39 @@ function buildHtml(
       const color = o.color ?? contrastTextForHex(bg);
       const px = clamp(o.x, SAFE.left + 4, SAFE.right - 180);
       const py = clamp(o.y, SAFE.top + 4, SAFE.bottom - 70);
+      const hasPrevSame = overlays.some((other, j) => {
+        if (j === i || other.kind !== "pill") return false;
+        const ox = clamp(other.x, SAFE.left + 4, SAFE.right - 180);
+        const oy = clamp(other.y, SAFE.top + 4, SAFE.bottom - 70);
+        const oEnd = clamp(other.atSec, 0, Math.max(0, endStart - 0.15)) + clamp(other.dur, 0.15, endStart - clamp(other.atSec, 0, Math.max(0, endStart - 0.15)));
+        return Math.abs(ox - px) <= 4 && Math.abs(oy - py) <= 4 && Math.abs(oEnd - start) <= 0.06;
+      });
+      const hasNextSame = overlays.some((other, j) => {
+        if (j === i || other.kind !== "pill") return false;
+        const ox = clamp(other.x, SAFE.left + 4, SAFE.right - 180);
+        const oy = clamp(other.y, SAFE.top + 4, SAFE.bottom - 70);
+        const oStart = clamp(other.atSec, 0, Math.max(0, endStart - 0.15));
+        return Math.abs(ox - px) <= 4 && Math.abs(oy - py) <= 4 && Math.abs((start + dur) - oStart) <= 0.06;
+      });
+      const posCss = o.align === "right"
+        ? `right:${Math.round(W - clamp(o.x, SAFE.left + 120, SAFE.right))}px;top:${Math.round(py)}px`
+        : `left:${Math.round(px)}px;top:${Math.round(py)}px`;
       hudEls.push(
-        `<div id="${id}" class="clip ov-pill" data-start="${fixed(start)}" data-duration="${fixed(dur)}" data-track-index="54" data-layout-allow-overlap="true" data-layout-allow-occlusion="true" style="left:${Math.round(px)}px;top:${Math.round(py)}px;background:${bg};color:${color}">${escapeHtml(o.text)}</div>`,
+        `<div id="${id}" class="clip ov-pill" data-start="${fixed(start)}" data-duration="${fixed(dur)}" data-track-index="54" data-layout-allow-overlap="true" data-layout-allow-occlusion="true" style="${posCss};background:${bg};color:${color}">${escapeHtml(o.text)}</div>`,
       );
-      tl.push(`tl.fromTo("#${id}", { scale: 0.65, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.2, ease: "back.out(1.8)" }, ${fixed(start)});`);
-      tl.push(`tl.to("#${id}", { opacity: 0, duration: 0.14, ease: "power2.in" }, ${fixed(Math.max(start + 0.1, start + dur - 0.14))});`);
+      if (start <= 0.05) {
+        tl.push(`tl.set("#${id}", { scale: 1, opacity: 1 }, 0);`);
+      } else if (hasPrevSame) {
+        tl.push(`tl.set("#${id}", { opacity: 1, scale: 1.08 }, ${fixed(start)});`);
+        tl.push(`tl.to("#${id}", { scale: 1, duration: 0.10, ease: "power2.out" }, ${fixed(start)});`);
+      } else {
+        tl.push(`tl.fromTo("#${id}", { scale: 0.85, opacity: 0.7 }, { scale: 1, opacity: 1, duration: 0.08, ease: "power2.out" }, ${fixed(start)});`);
+      }
+      if (hasNextSame) {
+        tl.push(`tl.set("#${id}", { opacity: 0 }, ${fixed(start + dur)});`);
+      } else {
+        tl.push(`tl.to("#${id}", { opacity: 0, duration: 0.06, ease: "power2.in" }, ${fixed(Math.max(start + 0.06, start + dur - 0.06))});`);
+      }
     } else if (o.kind === "stamp") {
       const start = clamp(o.atSec, 0, Math.max(0, endStart - 0.15));
       const dur = clamp(o.dur, 0.15, endStart - start);
@@ -1275,6 +1307,19 @@ function buildHtml(
       const my = clamp(o.y ?? defaultMeterY(safeFrame), SAFE.top + 8, SAFE.bottom - 90);
       const cFrom = o.colorFrom ?? "#34d399";
       const cTo = o.colorTo ?? "#ef4444";
+      const hasPrevMeter = overlays.some((other, j) => {
+        if (j === i || other.kind !== "meter") return false;
+        const oy = clamp(other.y ?? defaultMeterY(safeFrame), SAFE.top + 8, SAFE.bottom - 90);
+        const oStart = clamp(other.atSec, 0, Math.max(0, endStart - 0.2));
+        const oEnd = oStart + clamp(other.dur, 0.2, endStart - oStart);
+        return Math.abs(oy - my) <= 6 && Math.abs(oEnd - start) <= 0.06;
+      });
+      const hasNextMeter = overlays.some((other, j) => {
+        if (j === i || other.kind !== "meter") return false;
+        const oy = clamp(other.y ?? defaultMeterY(safeFrame), SAFE.top + 8, SAFE.bottom - 90);
+        const oStart = clamp(other.atSec, 0, Math.max(0, endStart - 0.2));
+        return Math.abs(oy - my) <= 6 && Math.abs((start + dur) - oStart) <= 0.06;
+      });
       const labelHtml = o.label?.trim() ? `<div class="meter-label">${escapeHtml(o.label)}</div>` : "";
       hudEls.push(
         `<div id="${id}" class="clip ov-meter" data-start="${fixed(start)}" data-duration="${fixed(dur)}" data-track-index="55" data-layout-allow-overlap="true" data-layout-allow-occlusion="true" style="top:${Math.round(my)}px">
@@ -1282,11 +1327,23 @@ function buildHtml(
           <div class="meter-track"><div id="${fillId}" class="meter-fill" style="background:${cFrom}"></div></div>
         </div>`,
       );
-      tl.push(`tl.fromTo("#${id}", { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.16, ease: "power2.out" }, ${fixed(start)});`);
+      if (start <= 0.05) {
+        tl.push(`tl.set("#${id}", { opacity: 1, y: 0 }, 0);`);
+        tl.push(`tl.set("#${fillId}", { scaleX: ${fixed(clamp(o.fromPct, 0, 100) / 100)}, backgroundColor: "${cFrom}" }, 0);`);
+      } else if (hasPrevMeter) {
+        tl.push(`tl.set("#${id}", { opacity: 1, y: 0 }, ${fixed(start)});`);
+        tl.push(`tl.set("#${fillId}", { scaleX: ${fixed(clamp(o.fromPct, 0, 100) / 100)}, backgroundColor: "${cFrom}" }, ${fixed(start)});`);
+      } else {
+        tl.push(`tl.fromTo("#${id}", { opacity: 0.7, y: -6 }, { opacity: 1, y: 0, duration: 0.08, ease: "power2.out" }, ${fixed(start)});`);
+      }
       tl.push(
-        `tl.fromTo("#${fillId}", { scaleX: ${fixed(clamp(o.fromPct, 0, 100) / 100)}, backgroundColor: "${cFrom}" }, { scaleX: ${fixed(clamp(o.toPct, 0, 100) / 100)}, backgroundColor: "${cTo}", duration: ${fixed(Math.max(0.15, dur - 0.2))}, ease: "power1.inOut" }, ${fixed(start + 0.05)});`,
+        `tl.fromTo("#${fillId}", { scaleX: ${fixed(clamp(o.fromPct, 0, 100) / 100)}, backgroundColor: "${cFrom}" }, { scaleX: ${fixed(clamp(o.toPct, 0, 100) / 100)}, backgroundColor: "${cTo}", duration: ${fixed(Math.max(0.15, dur - 0.1))}, ease: "power1.inOut" }, ${fixed(start + (hasPrevMeter ? 0 : 0.03))});`,
       );
-      tl.push(`tl.to("#${id}", { opacity: 0, duration: 0.15, ease: "power2.in" }, ${fixed(Math.max(start + 0.15, start + dur - 0.15))});`);
+      if (hasNextMeter) {
+        tl.push(`tl.set("#${id}", { opacity: 0 }, ${fixed(start + dur)});`);
+      } else {
+        tl.push(`tl.to("#${id}", { opacity: 0, duration: 0.08, ease: "power2.in" }, ${fixed(Math.max(start + 0.08, start + dur - 0.08))});`);
+      }
     }
   }
 
@@ -1353,7 +1410,11 @@ function buildHtml(
     hudEls.push(
       `<div id="ui-dock" class="clip ui-dock" data-start="${fixed(dStart)}" data-duration="${fixed(dDur)}" data-track-index="54" data-layout-allow-overlap="true" data-layout-allow-occlusion="true" style="top:${Math.round(dy)}px">${cardHtmls.join("")}</div>`,
     );
-    tl.push(`tl.fromTo("#ui-dock", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }, ${fixed(dStart)});`);
+    if (dStart <= 0.05) {
+      tl.push(`tl.set("#ui-dock", { opacity: 1, y: 0 }, 0);`);
+    } else {
+      tl.push(`tl.fromTo("#ui-dock", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }, ${fixed(dStart)});`);
+    }
     tl.push(`tl.to("#ui-dock", { opacity: 0, y: 16, duration: 0.16, ease: "power2.in" }, ${fixed(Math.max(dStart + 0.16, dStart + dDur - 0.16))});`);
   }
 
@@ -1371,27 +1432,51 @@ function buildHtml(
     const color = c.color ?? "#fde047";
     const bgStyle = c.bg ? `background:${c.bg};padding:6px 18px;border-radius:999px;border:2px solid rgba(255,255,255,0.28);box-shadow:0 8px 22px rgba(0,0,0,0.52);` : "";
     const pillCls = c.bg ? " ov-callout-pill" : "";
+    const displayCls = !c.bg && manifest.calloutStyle === "display" ? " ov-callout-display" : "";
     hudEls.push(
-      `<div id="${id}" class="clip ov-callout${pillCls}" data-start="${fixed(start)}" data-duration="${fixed(dur)}" data-track-index="55" data-layout-allow-overlap="true" data-layout-allow-occlusion="true" style="left:${Math.round(cx)}px;top:${Math.round(cy)}px;color:${color};${bgStyle}">${escapeHtml(c.text)}</div>`,
+      `<div id="${id}" class="clip ov-callout${pillCls}${displayCls}" data-start="${fixed(start)}" data-duration="${fixed(dur)}" data-track-index="55" data-layout-allow-overlap="true" data-layout-allow-occlusion="true" style="left:${Math.round(cx)}px;top:${Math.round(cy)}px;color:${color};${bgStyle}">${escapeHtml(c.text)}</div>`,
     );
-    const holdDur = Math.max(0.1, dur - 0.34);
-    tl.push(`tl.fromTo("#${id}", { scale: 0.45, opacity: 0, y: 0 }, { scale: ${peakScale}, opacity: 1, y: -${Math.round(rise * 0.35)}, duration: 0.18, ease: "back.out(2.2)" }, ${fixed(start)});`);
-    tl.push(`tl.to("#${id}", { scale: 1.0, y: -${Math.round(rise * 0.78)}, duration: ${fixed(holdDur)}, ease: "power1.out" }, ${fixed(start + 0.18)});`);
-    tl.push(`tl.to("#${id}", { opacity: 0, y: -${Math.round(rise)}, scale: 0.92, duration: 0.16, ease: "power2.in" }, ${fixed(Math.max(start + 0.18, start + dur - 0.16))});`);
+    const holdDur = Math.max(0.1, dur - 0.16);
+    tl.push(`tl.fromTo("#${id}", { scale: 0.65, opacity: 0.85, y: 0 }, { scale: ${peakScale}, opacity: 1, y: -${Math.round(rise * 0.35)}, duration: 0.09, ease: "back.out(2.0)" }, ${fixed(start)});`);
+    tl.push(`tl.to("#${id}", { scale: 1.0, y: -${Math.round(rise * 0.78)}, duration: ${fixed(holdDur)}, ease: "power1.out" }, ${fixed(start + 0.09)});`);
+    tl.push(`tl.to("#${id}", { opacity: 0, y: -${Math.round(rise)}, scale: 0.94, duration: 0.07, ease: "power2.in" }, ${fixed(Math.max(start + 0.09, start + dur - 0.07))});`);
   }
 
   const subtitleStyle = manifest.subtitleStyle ?? "clean";
-  for (let i = 0; i < (manifest.subtitles ?? []).length; i++) {
-    const sub = manifest.subtitles![i];
+  const subs = manifest.subtitles ?? [];
+  for (let i = 0; i < subs.length; i++) {
+    const sub = subs[i];
     const start = clamp(sub.startSec, 0, Math.max(0, endStart - 0.15));
     const end = clamp(sub.endSec, start + 0.15, endStart);
     const id = `sub-${i}`;
     const sy = clamp(sub.y ?? 1070, SAFE.top + 12, SAFE.bottom - 110);
+    const hasPrevSub = subs.some((other, j) => {
+      if (j === i) return false;
+      const oStart = clamp(other.startSec, 0, Math.max(0, endStart - 0.15));
+      const oEnd = clamp(other.endSec, oStart + 0.15, endStart);
+      return Math.abs(oEnd - start) <= 0.06;
+    });
+    const hasNextSub = subs.some((other, j) => {
+      if (j === i) return false;
+      const oStart = clamp(other.startSec, 0, Math.max(0, endStart - 0.15));
+      return Math.abs(end - oStart) <= 0.06;
+    });
     hudEls.push(
       `<div id="${id}" class="clip vo-sub ${subtitleStyle === "pill" ? "vo-sub-pill" : "vo-sub-clean"}" data-start="${fixed(start)}" data-duration="${fixed(end - start)}" data-track-index="57" data-layout-allow-overlap="true" data-layout-allow-occlusion="true" style="top:${Math.round(sy)}px">${captionHtml(sub.text)}</div>`,
     );
-    tl.push(`tl.fromTo("#${id}", { opacity: 0, y: 10, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.14, ease: "back.out(1.6)" }, ${fixed(start)});`);
-    tl.push(`tl.to("#${id}", { opacity: 0, scale: 0.96, duration: 0.11, ease: "power2.in" }, ${fixed(Math.max(start + 0.1, end - 0.11))});`);
+    if (start <= 0.05) {
+      tl.push(`tl.set("#${id}", { opacity: 1, y: 0, scale: 1 }, 0);`);
+    } else if (hasPrevSub) {
+      tl.push(`tl.set("#${id}", { opacity: 1, y: 0, scale: 0.96 }, ${fixed(start)});`);
+      tl.push(`tl.to("#${id}", { scale: 1, duration: 0.05, ease: "power2.out" }, ${fixed(start)});`);
+    } else {
+      tl.push(`tl.fromTo("#${id}", { opacity: 0.72, y: 6, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.08, ease: "power2.out" }, ${fixed(start)});`);
+    }
+    if (hasNextSub) {
+      tl.push(`tl.set("#${id}", { opacity: 0 }, ${fixed(end)});`);
+    } else {
+      tl.push(`tl.to("#${id}", { opacity: 0, scale: 0.97, duration: 0.07, ease: "power2.in" }, ${fixed(Math.max(start + 0.07, end - 0.07))});`);
+    }
   }
 
   // Alive breathing end-card inside shared safe box (y: 270..1248), bright live blurred backdrop + outer-flank bokeh particles + flash cut + #cta-ring.
@@ -1403,14 +1488,14 @@ function buildHtml(
     if (endBgRel) {
       tl.push(`tl.fromTo("#end-bg", { opacity: 0, scale: 1.05 }, { opacity: 1, scale: 1, duration: 0.18, ease: "power2.out" }, ${fixed(Math.max(0, endStart - 0.04))});`);
     }
-    tl.push(`tl.fromTo("#end", { opacity: 0, scale: 1.05 }, { opacity: ${endBgRel ? 0.52 : 1}, scale: 1, duration: 0.18, ease: "power2.out" }, ${fixed(Math.max(0, endStart - 0.04))});`);
-    tl.push(`tl.fromTo("#end-flash", { opacity: 0 }, { opacity: 0.78, duration: 0.08, ease: "power2.in" }, ${fixed(Math.max(0, endStart - 0.08))});`);
-    tl.push(`tl.to("#end-flash", { opacity: 0, duration: 0.15, ease: "power2.out" }, ${fixed(endStart)});`);
+    tl.push(`tl.fromTo("#end", { opacity: 0, scale: 1.05 }, { opacity: ${endBgRel ? 0.36 : 1}, scale: 1, duration: 0.18, ease: "power2.out" }, ${fixed(Math.max(0, endStart - 0.04))});`);
+    tl.push(`tl.fromTo("#end-flash", { opacity: 0 }, { opacity: 0.42, duration: 0.06, ease: "power2.in" }, ${fixed(Math.max(0, endStart - 0.08))});`);
+    tl.push(`tl.to("#end-flash", { opacity: 0, duration: 0.12, ease: "power2.out" }, ${fixed(endStart)});`);
   } else {
     if (endBgRel) {
-      tl.push(`tl.fromTo("#end-bg", { opacity: 0 }, { opacity: 1, duration: ${CROSSFADE}, ease: "sine.inOut" }, ${fixed(endFrom)});`);
+      tl.push(`tl.fromTo("#end-bg", { opacity: 0 }, { opacity: 1, duration: 0.20, ease: "sine.inOut" }, ${fixed(endFrom)});`);
     }
-    tl.push(`tl.fromTo("#end", { opacity: 0 }, { opacity: ${endBgRel ? 0.48 : 1}, duration: ${CROSSFADE}, ease: "sine.inOut" }, ${fixed(endFrom)});`);
+    tl.push(`tl.fromTo("#end", { opacity: 0 }, { opacity: ${endBgRel ? 0.36 : 1}, duration: 0.20, ease: "sine.inOut" }, ${fixed(endFrom)});`);
   }
   const particleEls: string[] = [];
   const particleSeeds = [
@@ -1426,6 +1511,12 @@ function buildHtml(
     { left: 970, top: 610, size: 14, delay: 0.3, alpha: 0.55, rise: 300 },
     { left: 924, top: 440, size: 16, delay: 0.4, alpha: 0.56, rise: 290 },
     { left: 992, top: 1080, size: 12, delay: 0.0, alpha: 0.64, rise: 330 },
+    { left: 160, top: 1380, size: 14, delay: 0.15, alpha: 0.38, rise: 280 },
+    { left: 360, top: 1560, size: 18, delay: 0.35, alpha: 0.42, rise: 320 },
+    { left: 540, top: 1680, size: 12, delay: 0.1, alpha: 0.34, rise: 260 },
+    { left: 720, top: 1520, size: 16, delay: 0.45, alpha: 0.4, rise: 300 },
+    { left: 860, top: 1640, size: 14, delay: 0.25, alpha: 0.36, rise: 290 },
+    { left: 260, top: 1440, size: 16, delay: 0.05, alpha: 0.46, rise: 340 },
   ];
   for (let i = 0; i < particleSeeds.length; i++) {
     const ps = particleSeeds[i];
@@ -1448,33 +1539,33 @@ function buildHtml(
   tl.push(`tl.fromTo("#end-ring", { opacity: 0, rotation: 0, scale: 0.9 }, { opacity: 0.88, rotation: 180, scale: 1.08, duration: ${fixed(endDur)}, ease: "none" }, ${fixed(endFrom)});`);
   tl.push(`tl.fromTo("#end-icon", { opacity: 0, scale: 0.78, y: 0, rotation: 0 }, { opacity: 1, scale: 1, y: 0, rotation: 0, duration: 0.32, ease: "back.out(1.6)" }, ${fixed(endStart)});`);
   if (endStart + 0.85 < total) {
-    tl.push(`tl.to("#end-icon", { y: -24, rotation: -4, duration: 0.54, ease: "sine.inOut" }, ${fixed(endStart + 0.34)});`);
-    tl.push(`tl.to("#end-icon", { y: 0, rotation: 4, duration: 0.54, ease: "sine.inOut" }, ${fixed(endStart + 0.88)});`);
+    tl.push(`tl.to("#end-icon", { y: -14, rotation: 0, duration: 0.54, ease: "sine.inOut" }, ${fixed(endStart + 0.34)});`);
+    tl.push(`tl.to("#end-icon", { y: 0, rotation: 0, duration: 0.54, ease: "sine.inOut" }, ${fixed(endStart + 0.88)});`);
   }
   if (endStart + 1.9 < total) {
-    tl.push(`tl.to("#end-icon", { y: -20, rotation: -3, duration: 0.54, ease: "sine.inOut" }, ${fixed(endStart + 1.42)});`);
+    tl.push(`tl.to("#end-icon", { y: -10, rotation: 0, duration: 0.54, ease: "sine.inOut" }, ${fixed(endStart + 1.42)});`);
     tl.push(`tl.to("#end-icon", { y: 0, rotation: 0, duration: 0.5, ease: "sine.inOut" }, ${fixed(endStart + 1.96)});`);
   }
-  tl.push(`tl.fromTo("#end-title", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, ${fixed(endStart + 0.03)});`);
+  tl.push(`tl.fromTo("#end-title", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }, ${fixed(endStart)});`);
   if (manifest.endLine?.trim()) {
-    tl.push(`tl.fromTo("#end-line", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" }, ${fixed(endStart + 0.06)});`);
+    tl.push(`tl.fromTo("#end-line", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }, ${fixed(endStart)});`);
   }
   let ctaRingEl = "";
   let endCtaTapEl = "";
   if (ctaText.trim()) {
     const showCtaTap = manifest.endCtaTap === true && total - endStart >= 1.4;
-    const tapAt = Math.min(total - 0.55, endStart + 0.92);
+    const tapAt = Math.min(total - 0.55, endStart + Math.max(0.25, manifest.endCtaTapOffsetSec ?? 0.92));
     ctaRingEl = `<div id="cta-ring" class="clip" data-start="${fixed(endStart)}" data-duration="${fixed(Math.max(0.2, total - endStart))}" data-track-index="76" data-layout-allow-overlap="true"></div>`;
     tl.push(`tl.set("#cta-ring", { opacity: 0 }, 0);`);
-    tl.push(`tl.fromTo("#end-cta", { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.8)" }, ${fixed(endStart + 0.08)});`);
+    tl.push(`tl.fromTo("#end-cta", { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(1.6)" }, ${fixed(endStart)});`);
     let pt = endStart + 0.34;
     let pulseUp = true;
     while (pt + 0.45 <= total + 0.15) {
-      const durStep = 0.55;
+      const durStep = 0.42;
       if (!showCtaTap || pt + durStep < tapAt - 0.02 || pt > tapAt + 0.32) {
-        tl.push(`tl.to("#end-cta", { scale: ${pulseUp ? 1.13 : 0.97}, duration: ${durStep}, ease: "sine.inOut" }, ${fixed(pt)});`);
+        tl.push(`tl.to("#end-cta", { scale: ${pulseUp ? 1.13 : 0.95}, duration: ${durStep}, ease: "sine.inOut" }, ${fixed(pt)});`);
         if (pulseUp) {
-          tl.push(`tl.fromTo("#cta-sheen", { x: -160 }, { x: 480, duration: 0.62, ease: "power2.inOut" }, ${fixed(pt)});`);
+          tl.push(`tl.fromTo("#cta-sheen", { x: -160 }, { x: 480, duration: 0.46, ease: "power2.inOut" }, ${fixed(pt)});`);
         }
       }
       pt += durStep;
@@ -1482,17 +1573,17 @@ function buildHtml(
     }
     let rt = endStart + 0.28;
     while (rt + 0.4 <= total) {
-      tl.push(`tl.fromTo("#cta-ring", { scaleX: 1.0, scaleY: 1.0, opacity: 0.92 }, { scaleX: 1.2, scaleY: 1.58, opacity: 0, duration: 0.82, ease: "power2.out", immediateRender: false }, ${fixed(rt)});`);
+      tl.push(`tl.fromTo("#cta-ring", { scaleX: 1.0, scaleY: 1.0, opacity: 0.72 }, { scaleX: 1.14, scaleY: 1.32, opacity: 0, duration: 0.82, ease: "power2.out", immediateRender: false }, ${fixed(rt)});`);
       rt += 0.85;
     }
     if (showCtaTap) {
-      const tapX = FULL_CENTER + 178;
+      const tapX = END_CENTER + 196;
       const glideFrom = Math.max(endStart, tapAt - 0.26);
       const tapDur = Math.min(total - glideFrom, 0.72);
-      endCtaTapEl = `<div id="end-cta-ripple" class="clip tap-ripple" data-start="${fixed(tapAt)}" data-duration="${fixed(Math.min(total - tapAt, 0.52))}" data-track-index="79" data-layout-allow-overlap="true" data-layout-allow-occlusion="true" style="z-index:79;left:${Math.round(tapX - 52)}px;top:890px;border-color:#ffffff;box-shadow:0 0 28px ${accent};opacity:0"></div>
+      endCtaTapEl = `<div id="end-cta-ripple" class="clip tap-ripple" data-start="${fixed(tapAt)}" data-duration="${fixed(Math.min(total - tapAt, 0.52))}" data-track-index="79" data-layout-allow-overlap="true" data-layout-allow-occlusion="true" style="z-index:79;left:${Math.round(tapX - 52)}px;top:926px;border-color:#ffffff;box-shadow:0 0 28px ${accent};opacity:0"></div>
       <div id="end-cta-tap" class="clip cursor-dot" data-start="${fixed(glideFrom)}" data-duration="${fixed(tapDur)}" data-track-index="80" data-layout-allow-overlap="true" data-layout-allow-occlusion="true" style="z-index:80;opacity:0"><div class="touch-dot-inner"></div></div>`;
-      tl.push(`tl.set("#end-cta-tap", { x: ${Math.round(tapX + 110)}, y: 1080, opacity: 0, scale: 1 }, ${fixed(glideFrom)});`);
-      tl.push(`tl.to("#end-cta-tap", { x: ${tapX}, y: 942, opacity: 1, duration: 0.26, ease: "power2.out" }, ${fixed(glideFrom)});`);
+      tl.push(`tl.set("#end-cta-tap", { x: ${Math.round(tapX + 110)}, y: 1088, opacity: 0, scale: 1 }, ${fixed(glideFrom)});`);
+      tl.push(`tl.to("#end-cta-tap", { x: ${tapX}, y: 978, opacity: 1, duration: 0.26, ease: "power2.out" }, ${fixed(glideFrom)});`);
       tl.push(`tl.to("#end-cta-tap", { scale: 0.68, duration: 0.09, ease: "power2.in" }, ${fixed(tapAt)});`);
       tl.push(`tl.to("#end-cta", { scale: 0.92, duration: 0.09, ease: "power2.in" }, ${fixed(tapAt)});`);
       tl.push(`tl.fromTo("#end-cta-ripple", { scale: 0.3, opacity: 0.95 }, { scale: 2.4, opacity: 0, duration: 0.45, ease: "power2.out", immediateRender: false }, ${fixed(tapAt)});`);
@@ -1505,7 +1596,7 @@ function buildHtml(
     ? `<div id="end-flash" class="clip" data-start="${fixed(Math.max(0, endStart - 0.10))}" data-duration="0.280" data-track-index="79" data-layout-allow-overlap="true" data-layout-allow-occlusion="true"></div>`
     : "";
   if (showStoreBadges) {
-    tl.push(`tl.fromTo("#end-badges", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" }, ${fixed(endStart + 0.04)});`);
+    tl.push(`tl.fromTo("#end-badges", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }, ${fixed(endStart)});`);
   }
 
   // Collectible reward card reveal (e.g. caught ghost card, unlocked tower card).
@@ -1574,10 +1665,10 @@ function buildHtml(
     ? `position: absolute; left: ${SAFE_BOX.left}px; top: ${SAFE_BOX.top}px; width: ${SAFE_BOX.size}px; height: ${SAFE_BOX.size}px; border-radius: 36px; overflow: hidden; border: 3px solid rgba(255,255,255,0.22); box-shadow: 0 24px 64px rgba(0,0,0,0.75), 0 0 42px ${glow}; z-index: 2;`
     : `position: absolute; inset: 0; width: ${W}px; height: ${H}px; z-index: 1;`;
   const wrapOrigin = safeFrame ? `${Math.round(SAFE_BOX.left + SAFE_BOX.size / 2)}px ${Math.round(SAFE_BOX.top + SAFE_BOX.size / 2)}px` : `${FULL_CENTER}px ${H / 2}px`;
-  const meterLeft = safeFrame ? SAFE_BOX.left : 96;
-  const meterWidth = safeFrame ? SAFE_BOX.size : 720;
-  const stampLeft = safeFrame ? SAFE_BOX.left : 112;
-  const stampWidth = safeFrame ? SAFE_BOX.size : 780;
+  const meterLeft = safeFrame ? SAFE_BOX.left : 160;
+  const meterWidth = safeFrame ? SAFE_BOX.size : 760;
+  const stampLeft = safeFrame ? SAFE_BOX.left : 160;
+  const stampWidth = safeFrame ? SAFE_BOX.size : 760;
 
   return `<!doctype html>
 <html lang="${escapeHtml(lang)}" dir="${dir}">
@@ -1618,13 +1709,17 @@ function buildHtml(
         font-size: 34px; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
         box-shadow: inset 0 3px 0 rgba(255,255,255,0.42), inset 0 -4px 0 rgba(0,0,0,0.28), 0 10px 28px rgba(0,0,0,0.65); }
       .ov-stamp { position: absolute; left: ${stampLeft}px; width: ${stampWidth}px; z-index: 56; text-align: center; white-space: nowrap;
+        display: flex; align-items: center; justify-content: center;
+        padding: 14px 42px; border-radius: 28px; border: 3px solid #fbbf24;
+        background: linear-gradient(180deg, rgba(14,20,38,0.94) 0%, rgba(7,10,20,0.97) 100%);
+        box-shadow: 0 14px 36px rgba(0,0,0,0.72), 0 0 34px ${glow};
         font-family: ${sansStack}; font-size: 92px; font-weight: 900; font-synthesis: none; letter-spacing: 0.03em; text-transform: uppercase; }
       .ov-beacon { position: absolute; z-index: 48; pointer-events: none; }
       .beacon-core { position: absolute; inset: 0; border-radius: 999px; border: 5px solid var(--accent); opacity: 0.92; }
       .beacon-ring { position: absolute; inset: 0; border-radius: 999px; border: 5px solid var(--accent); opacity: 0; }
       .beacon-pillar { position: absolute; left: 50%; bottom: 50%; height: 420px; border-radius: 999px 999px 0 0; opacity: 0.38; filter: blur(6px); pointer-events: none; }
-      .ui-dock { position: absolute; left: 112px; width: 780px; z-index: 54; display: flex; align-items: center; justify-content: center; gap: 20px;
-        padding: 12px 22px; border-radius: 28px; background: rgba(8,12,20,0.82); border: 2.5px solid rgba(255,255,255,0.28);
+      .ui-dock { position: absolute; left: 540px; transform: translateX(-50%); width: fit-content; max-width: 776px; z-index: 54; display: flex; align-items: center; justify-content: center; gap: 18px;
+        padding: 12px 18px; border-radius: 28px; background: rgba(8,12,20,0.84); border: 2.5px solid rgba(255,255,255,0.28);
         box-shadow: 0 14px 36px rgba(0,0,0,0.72), inset 0 2px 0 rgba(255,255,255,0.2); }
       .dock-card { min-width: 170px; padding: 12px 20px; border-radius: 20px; border: 3px solid var(--accent);
         display: flex; flex-direction: column; align-items: center; gap: 6px; transform-origin: 50% 80%; }
@@ -1636,10 +1731,11 @@ function buildHtml(
         font-family: ${sansStack}; font-size: 52px; font-weight: 900; font-synthesis: none; letter-spacing: 0.02em;
         text-shadow: ${outlineShadow(3, "#000000", "0 6px 16px rgba(0,0,0,0.92)")}; }
       .ov-callout-pill { text-shadow: none; }
+      .ov-callout-display { font-family: ${titleStack}; font-weight: ${fontFileName ? 400 : 900}; font-synthesis: none; }
       .ov-meter { position: absolute; left: ${meterLeft}px; width: ${meterWidth}px; z-index: 55; }
       .meter-label { display: inline-block; padding: 4px 16px; border-radius: 999px; background: rgba(8,10,18,0.72); border: 1.5px solid rgba(255,255,255,0.22);
         font-size: 26px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; text-shadow: 0 2px 8px rgba(0,0,0,0.9); }
-      .meter-track { width: 100%; height: 30px; border-radius: 999px; background: linear-gradient(180deg, rgba(0,0,0,0.82) 0%, rgba(16,20,30,0.74) 100%);
+      .meter-track { width: 100%; height: 30px; border-radius: 999px; background: linear-gradient(180deg, rgba(8,10,18,0.96) 0%, rgba(14,18,28,0.94) 100%);
         border: 3px solid rgba(255,255,255,0.9); overflow: hidden; box-shadow: inset 0 3px 6px rgba(0,0,0,0.6), 0 8px 22px rgba(0,0,0,0.58); }
       .meter-fill { width: 100%; height: 100%; transform-origin: 0% 50%; border-radius: 999px;
         background-image: linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0) 55%); }
@@ -1657,48 +1753,48 @@ function buildHtml(
       .rc-sub { font-family: ${sansStack}; font-size: 28px; font-weight: 700; color: rgba(255,255,255,0.82); }
       .rc-stat { margin-top: 4px; padding: 10px 24px; border-radius: 999px; border: 2px solid var(--accent); background: rgba(0,0,0,0.58);
         font-family: ${sansStack}; font-size: 24px; font-weight: 900; letter-spacing: 0.03em; color: #fff; white-space: nowrap; }
-      .vo-sub { position: absolute; left: 112px; width: 780px; z-index: 57; text-align: center; text-wrap: balance;
+      .vo-sub { position: absolute; left: 160px; width: 760px; z-index: 57; text-align: center; text-wrap: balance;
         font-family: ${captionStack}; font-weight: ${captionFontFileName ? 700 : 800}; font-synthesis: none; line-height: 1.14; }
       .vo-sub-clean { font-size: 52px; letter-spacing: -0.01em;
         text-shadow: ${outlineShadow(2.5, "#000000", "0 5px 18px rgba(0,0,0,0.94)")}; }
-      .vo-sub-pill { padding: 14px 28px; border-radius: 26px; background: rgba(8,10,18,0.74); border: 2px solid rgba(255,255,255,0.18);
-        font-size: 46px; text-shadow: 0 2px 10px rgba(0,0,0,0.85); box-shadow: 0 12px 30px rgba(0,0,0,0.58); }
+      .vo-sub-pill { padding: 14px 28px; border-radius: 26px; background: linear-gradient(180deg, rgba(14,16,28,0.94) 0%, rgba(6,8,16,0.96) 100%); border: 2.5px solid ${accent};
+        font-size: 46px; text-shadow: 0 2px 10px rgba(0,0,0,0.85); box-shadow: 0 12px 32px rgba(0,0,0,0.68), 0 0 18px ${glow}, inset 0 1px 0 rgba(255,255,255,0.22); }
       .hl { color: var(--accent); }
       #end-bg { position: absolute; inset: 0; width: ${W}px; height: ${H}px; object-fit: cover; z-index: 70; opacity: 0; }
       #end { position: absolute; inset: 0; z-index: 71; opacity: 0;
-        background: radial-gradient(960px 1180px at 50% 36%, ${bgTop} 0%, ${bgMid} 62%, rgba(0,0,0,0.92) 100%); }
+        background: radial-gradient(960px 1180px at 50% 36%, ${bgTop} 0%, ${bgMid} 62%, rgba(0,0,0,0.48) 100%); }
       #end-particles { position: absolute; inset: 0; z-index: 72; pointer-events: none; overflow: hidden; }
       .end-particle { position: absolute; border-radius: 999px; pointer-events: none; }
-      #end-halo { position: absolute; z-index: 72; left: ${Math.round(FULL_CENTER - 280)}px; top: ${endWordmarkFileName ? 175 : 220}px; width: 560px; height: 560px; border-radius: 999px;
+      #end-halo { position: absolute; z-index: 72; left: ${Math.round(END_CENTER - 280)}px; top: ${endWordmarkFileName ? 156 : 196}px; width: 560px; height: 560px; border-radius: 999px;
         background: radial-gradient(circle, ${glow} 0%, rgba(0,0,0,0) 70%); pointer-events: none; }
-      #end-ring { position: absolute; z-index: 72; left: ${Math.round(FULL_CENTER - 148)}px; top: ${endWordmarkFileName ? 307 : 352}px; width: 296px; height: 296px; border-radius: 68px;
+      #end-ring { position: absolute; z-index: 72; left: ${Math.round(END_CENTER - 164)}px; top: ${endWordmarkFileName ? 278 : 322}px; width: 328px; height: 328px; border-radius: 78px;
         background: conic-gradient(from 0deg, ${accent}, rgba(255,255,255,0.0), ${accent}, rgba(255,255,255,0.0));
         filter: blur(18px); opacity: 0; pointer-events: none; }
-      #end-icon { position: absolute; z-index: 74; left: ${Math.round(FULL_CENTER - 110)}px; top: ${endWordmarkFileName ? 345 : 390}px; width: 220px; height: 220px; border-radius: 50px;
-        background: url("icon.png") center / cover; box-shadow: 0 0 110px ${glow}; }
-      #end-title { position: absolute; z-index: 75; left: 140px; width: ${W - 280}px; top: ${endWordmarkFileName ? 590 : 645}px; height: ${endWordmarkFileName ? 195 : 135}px;
+      #end-icon { position: absolute; z-index: 74; left: ${Math.round(END_CENTER - 140)}px; top: ${endWordmarkFileName ? 302 : 346}px; width: 280px; height: 280px; border-radius: 62px;
+        background: url("icon.png") center / cover; box-shadow: 0 0 36px ${glow}, 0 16px 36px rgba(0,0,0,0.62); }
+      #end-title { position: absolute; z-index: 75; left: 160px; width: 760px; top: ${endWordmarkFileName ? 598 : 644}px; height: ${endWordmarkFileName ? 228 : 148}px;
         display: flex; align-items: center; justify-content: center; text-align: center; white-space: nowrap;
         font-family: ${titleStack}; font-size: 128px; font-weight: ${fontFileName ? 400 : 900}; font-synthesis: none; line-height: 1; color: ${wordmarkColor}; letter-spacing: 0.02em; text-shadow: 0 0 38px ${glow}; }
-      #end-line { position: absolute; z-index: 76; left: 140px; width: ${W - 280}px; top: ${endWordmarkFileName ? 805 : 800}px; text-align: center;
-        font-family: ${sansStack}; font-size: 42px; font-weight: 700; line-height: 1.2; color: #f3f4f6; }
-      #cta-ring { position: absolute; z-index: 76; left: ${Math.round(FULL_CENTER - 210)}px; width: 420px; top: 896px; height: 92px; border-radius: 999px;
-        border: 5px solid #ffffff; box-shadow: 0 0 38px ${glow}, 0 0 14px ${accent}; pointer-events: none; opacity: 0; }
-      #end-cta { position: absolute; z-index: 77; left: ${Math.round(FULL_CENTER - 210)}px; width: 420px; top: 896px; height: 92px; overflow: hidden;
+      #end-line { position: absolute; z-index: 76; left: 160px; width: 760px; top: ${endWordmarkFileName ? 842 : 816}px; text-align: center;
+        font-family: ${sansStack}; font-size: 44px; font-weight: 700; line-height: 1.2; color: #ffffff; text-shadow: 0 3px 16px rgba(0,0,0,0.85); }
+      #cta-ring { position: absolute; z-index: 76; left: ${Math.round(END_CENTER - 260)}px; width: 520px; top: 924px; height: 108px; border-radius: 999px;
+        border: 2px solid rgba(255,255,255,0.42); box-shadow: 0 0 36px ${glow}; pointer-events: none; opacity: 0; }
+      #end-cta { position: absolute; z-index: 77; left: ${Math.round(END_CENTER - 260)}px; width: 520px; top: 924px; height: 108px; overflow: hidden;
         border-radius: 999px; display: flex; align-items: center; justify-content: center;
         background: linear-gradient(180deg, ${accent} 0%, ${accent} 100%); color: ${ctaTextColor};
-        font-family: ${sansStack}; font-size: 46px; font-weight: 900; letter-spacing: 0.01em;
-        box-shadow: 0 0 44px ${glow}, 0 14px 32px rgba(0,0,0,0.55); }
+        font-family: ${sansStack}; font-size: 50px; font-weight: 900; letter-spacing: 0.01em;
+        box-shadow: inset 0 3px 0 rgba(255,255,255,0.48), inset 0 -4px 0 rgba(0,0,0,0.22), 0 0 44px ${glow}, 0 14px 32px rgba(0,0,0,0.55); }
       #end-flash { position: absolute; inset: 0; z-index: 79; pointer-events: none; opacity: 0;
         background: radial-gradient(circle at 50% 42%, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.38) 40%, rgba(255,255,255,0) 76%); }
-      #end-badges { position: absolute; z-index: 78; left: 140px; width: ${W - 280}px; top: 1020px; display: flex; align-items: center; justify-content: center; gap: 22px; opacity: 0; }
-      .store-badge { display: inline-flex; align-items: center; gap: 12px; padding: 10px 22px; border-radius: 14px;
+      #end-badges { position: absolute; z-index: 78; left: 160px; width: 760px; top: 1068px; display: flex; align-items: center; justify-content: center; gap: 20px; opacity: 0; }
+      .store-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 248px; gap: 12px; padding: 12px 22px; border-radius: 16px;
         background: #05070b; border: 2px solid rgba(255,255,255,0.78); color: #fff;
         font-family: ${sansStack}; box-shadow: 0 8px 22px rgba(0,0,0,0.52); }
       .sb-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.05; }
-      .sb-top { font-size: 14px; font-weight: 600; letter-spacing: 0.02em; color: rgba(255,255,255,0.86); }
-      .sb-main { font-size: 26px; font-weight: 800; letter-spacing: -0.01em; color: #fff; }
-      #cta-sheen { position: absolute; top: 0; left: 0; width: 96px; height: 100%; transform: skewX(-24deg);
-        background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.42) 50%, rgba(255,255,255,0) 100%); pointer-events: none; z-index: 1; }
+      .sb-top { font-size: 16px; font-weight: 600; letter-spacing: 0.02em; color: rgba(255,255,255,0.86); }
+      .sb-main { font-size: 29px; font-weight: 800; letter-spacing: -0.01em; color: #fff; }
+      #cta-sheen { position: absolute; top: 0; left: 0; width: 160px; height: 100%; transform: skewX(-24deg);
+        background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.78) 50%, rgba(255,255,255,0) 100%); pointer-events: none; z-index: 1; }
     </style>
   </head>
   <body>
@@ -1724,7 +1820,7 @@ function buildHtml(
       <div id="end-halo" class="clip" data-start="${fixed(endFrom)}" data-duration="${fixed(endDur)}" data-track-index="72" data-layout-allow-overlap="true"></div>
       <div id="end-ring" class="clip" data-start="${fixed(endFrom)}" data-duration="${fixed(endDur)}" data-track-index="72" data-layout-allow-overlap="true"></div>
       <div id="end-icon" class="clip" data-start="${fixed(endFrom)}" data-duration="${fixed(endDur)}" data-track-index="74"></div>
-      <div id="end-title" class="clip" data-start="${fixed(endFrom)}" data-duration="${fixed(endDur)}" data-track-index="75">${endWordmarkFileName ? `<img src="${endWordmarkFileName}" alt="${escapeHtml(manifest.title)}" style="max-width:94%;max-height:190px;object-fit:contain;filter:drop-shadow(0 8px 26px rgba(0,0,0,0.65)) drop-shadow(0 0 28px ${glow});" />` : escapeHtml(manifest.title)}</div>
+      <div id="end-title" class="clip" data-start="${fixed(endFrom)}" data-duration="${fixed(endDur)}" data-track-index="75">${endWordmarkFileName ? `<img src="${endWordmarkFileName}" alt="${escapeHtml(manifest.title)}" style="max-width:94%;max-height:224px;object-fit:contain;filter:drop-shadow(0 8px 26px rgba(0,0,0,0.65)) drop-shadow(0 0 28px ${glow});" />` : escapeHtml(manifest.title)}</div>
       ${endLineEl}
       ${ctaRingEl}
       ${endCtaEl}
@@ -1991,9 +2087,12 @@ function main(): number {
     mkdirSync(path.dirname(outAbs), { recursive: true });
 
     const ln = measureLoudnorm(masterMp4);
-    const af = ln && Number.isFinite(Number(ln.I)) && Number(ln.I) >= -22
-      ? `loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=${ln.I}:measured_TP=${ln.TP}:measured_LRA=${ln.LRA}:measured_thresh=${ln.thresh}:offset=${ln.offset}:linear=true`
-      : "loudnorm=I=-14:TP=-1.5:LRA=11";
+    const inTargetWindow = ln && Number.isFinite(Number(ln.I)) && Number(ln.I) >= -15.2 && Number(ln.I) <= -13.0 && Number(ln.TP) <= -1.0;
+    const afArgs = inTargetWindow
+      ? []
+      : ["-af", ln && Number.isFinite(Number(ln.I)) && Number(ln.I) >= -22
+        ? `loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=${ln.I}:measured_TP=${ln.TP}:measured_LRA=${ln.LRA}:measured_thresh=${ln.thresh}:offset=${ln.offset}:linear=true`
+        : "loudnorm=I=-14:TP=-1.5:LRA=11"];
     const vf = `scale=${W}:${H}:force_original_aspect_ratio=increase:in_range=auto:out_range=tv:out_color_matrix=bt709,crop=${W}:${H},fps=${FPS},format=yuv420p`;
 
     runSync([
@@ -2005,7 +2104,7 @@ function main(): number {
       "-color_range", "tv", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
       "-x264-params", "colorprim=bt709:transfer=bt709:colormatrix=bt709:fullrange=off",
       "-video_track_timescale", "15360",
-      "-af", af,
+      ...afArgs,
       "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
       "-movflags", "+faststart",
       outAbs,

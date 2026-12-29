@@ -11,6 +11,15 @@ resolution, smooth frames through worst moments, under `800 MB` total on mobile,
 touch targets, and foldable support. Speed comes from compact scope and a shared studio
 chassis rather than cutting craft.
 
+## Contents
+
+- [Shared studio chassis](#shared-studio-chassis)
+- [Compact AAA scope](#compact-aaa-scope)
+- [Weekly cadence (1 game in per week)](#weekly-cadence-1-game-in-per-week)
+- [Starting kill / iterate / double-down benchmarks](#starting-kill-iterate-double-down-benchmarks)
+- [Doubling down on winners (`Net LTV > CAC`)](#doubling-down-on-winners-net-ltv-cac)
+- [Near-misses and losers](#near-misses-and-losers)
+
 ## Shared studio chassis
 
 Build this foundation once and clone it for every new title so roughly 90% of build time

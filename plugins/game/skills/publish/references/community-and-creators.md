@@ -36,6 +36,10 @@ Keep one always-up-to-date link (no login walls, no giant uncompressed `.zip` ga
 
 - **One-page fact sheet:** title, release date/window, platforms, price, developer,
   1-paragraph pitch, 5 bullet features, contact email.
+- **Two one-sentence pitches:** write one pitch for **genre insiders** (the mechanical
+  twist and clear comps) and one for **outsiders** (plain-English fantasy with zero
+  jargon). As [@crierlon](https://x.com/crierlon/status/2137580783519080905) notes, if
+  you cannot write both cleanly, the concept is too complicated to hook cold viewers.
 - **Logo & key art:** transparent PNG wordmark/icon plus horizontal and vertical key art.
 - **High-res screenshots:** clean gameplay shots without watermarks matching the live build.
 - **Clean B-roll:** `15–30 s` native-res gameplay clips with **no VO and no baked music**
@@ -50,7 +54,11 @@ Organic posts follow different rules than paid Reels ads:
 - **TikTok, YouTube Shorts, and Reels (organic):** lead with a visual problem, satisfying
   mechanic, or surprising dev story inside the first `1–2 s`. Skip logo intros and hard
   sales copy; answer comments with quick follow-up video clips showing player-requested
-  tweaks.
+  tweaks. Build an unmistakably weird, satisfying, or high-contrast visual hook directly
+  into gameplay so a sustained cadence of `40+` short clips compounds organically (for
+  example, [@onlypancak3s_](https://x.com/onlypancak3s_/status/2137503579309048058)
+  reported `100M+` views and `100k+` Steam wishlists from 40 short videos on *Sensory
+  Overload* at `$0` ad spend with no prior audience).
 - **Reddit:** participate genuinely and read each subreddit's self-promotion rules first.
   Share compelling GIFs showing a clever mechanic or before/after polish rather than bare
   "Buy my game" links.

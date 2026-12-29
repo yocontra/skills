@@ -12,6 +12,16 @@ copy, captions, and review replies, see [ASO copywriting](aso-copywriting.md). F
 translation system that feeds captions and store copy, see
 [game and store i18n](../../create/references/i18n.md).
 
+## Contents
+
+- [Logos, word marks, and brand typography](#logos-word-marks-and-brand-typography)
+- [Splash and launch screens](#splash-and-launch-screens)
+- [Icons that win the search row](#icons-that-win-the-search-row)
+- [Captioned store screenshots (scripted pipeline)](#captioned-store-screenshots-scripted-pipeline)
+- [Headers, feature graphics, previews, and event art](#headers-feature-graphics-previews-and-event-art)
+- [Blind ASO asset critic gate](#blind-aso-asset-critic-gate)
+- [Asset Library deduplication and clean uploads](#asset-library-deduplication-and-clean-uploads)
+
 ## Logos, word marks, and brand typography
 
 Create one reusable identity kit before generating screenshots, headers, or ad

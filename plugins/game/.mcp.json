@@ -3,6 +3,10 @@
     "opengame-gui": {
       "type": "http",
       "url": "https://gui.opengame.io/mcp"
+    },
+    "opengame-gcd": {
+      "type": "http",
+      "url": "https://characters.opengame.io/mcp"
     }
   }
 }

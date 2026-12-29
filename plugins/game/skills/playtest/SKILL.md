@@ -1,6 +1,6 @@
 ---
 name: playtest
-description: Spawn autonomous AI agents to play a game build blind, stress edges, and return evidence-backed visual, bug, performance, sharp-edge, fun, and balance feedback. Use for "playtest this build", "have an agent play my game", or "AI playtest report".
+description: Spawn autonomous AI agents to play a game build blind, stress edges, and return evidence-backed visual, bug, performance, sharp-edge, fun, and balance feedback. Use for blind playtesting, agent-driven QA runs, or structured playtest reports.
 argument-hint: "[build, URL, device, or focus]"
 effort: high
 ---

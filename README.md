@@ -168,7 +168,7 @@ it created. Plugin hooks stay Claude Code-only.
 
 | Plugin | Trigger | Description |
 |--------|---------|-------------|
-| [game](plugins/game/) | `/game:create`, `/game:visuals`, `/game:gameplay`, `/game:playtest`, `/game:test`, `/game:publish`, `/game:monetize` | Make a cross-platform game from idea to launch (web, Unreal, Unity, Godot): AAA visual quality, fun and feel, in-game/ASO/ad copywriting, autonomous playtesting and testing at smooth frame rates and native resolution, publishing (ASO assets, Reels ads, app stores, TV, Steam, Xbox), and monetization with analytics. Bundles the [OpenGame](https://opengame.io/gui) game UI reference MCP server |
+| [game](plugins/game/) | `/game:create`, `/game:visuals`, `/game:gameplay`, `/game:playtest`, `/game:test`, `/game:publish`, `/game:monetize` | Make a cross-platform game from idea to launch (web, Unreal, Unity, Godot): AAA visual quality, fun and feel, in-game/ASO/ad copywriting, autonomous playtesting and testing at smooth frame rates and native resolution, publishing (ASO assets, Reels ads, app stores, TV, Steam, Xbox), and monetization with analytics. Bundles the OpenGame [Game UI](https://opengame.io/gui) and [Game Character](https://opengame.io/gcd) MCP servers |
 
 ### Assets
 

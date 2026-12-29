@@ -4,6 +4,11 @@ import os from "node:os";
 import path from "node:path";
 import { deflateSync } from "node:zlib";
 
+// Strip inherited GIT_* vars so `git init` in temp dirs cannot touch the host repo's config.
+for (const k of Object.keys(process.env)) {
+  if (k.startsWith("GIT_")) delete process.env[k];
+}
+
 const HERE = import.meta.dir;
 
 const CRC_TABLE = new Uint32Array(256);
@@ -1126,7 +1131,7 @@ describe("reels_compose.ts", () => {
     expect(htmlV24).toContain('document.querySelectorAll(".ov-stamp")');
     expect(htmlV24).toContain('id="ov-callout-0"');
     expect(htmlV24).toContain('id="ov-callout-1"');
-    expect(htmlV24).toContain("left: 96px; width: 720px; z-index: 55;");
+    expect(htmlV24).toContain("left: 160px; width: 760px; z-index: 55;");
 
     const v25Manifest = writeTmp(
       "v25.json",
@@ -1240,8 +1245,8 @@ describe("reels_compose.ts", () => {
     expect(htmlV28).toContain('tl.to("#stage-wrap", { scale: 1.07, opacity: 0, duration: 0.16');
     expect(htmlV28).toContain('id="end-cta-tap"');
     expect(htmlV28).toContain('id="end-cta-ripple"');
-    expect(htmlV28).toContain("left:666px");
-    expect(htmlV28).toContain("x: 718, y: 942");
+    expect(htmlV28).toContain("left:684px");
+    expect(htmlV28).toContain("x: 736, y: 978");
 
     const wmPath = writeTmp("wordmark.svg", '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="100"></svg>');
     const voPath = writeTmp("vo.mp3", "stub");
@@ -1271,7 +1276,89 @@ describe("reels_compose.ts", () => {
     expect(v29Warns).toContain("outside the 8-15s Reels target");
     const htmlV29 = readFileSync(v29Report.html, "utf8");
     expect(htmlV29).toContain('src="wordmark.svg"');
-  });
+  }, 30000);
+
+  test("renders atSec<=0.05 overlays, dock, and subtitles visible on frame 0 with crisp contrast and larger end card", () => {
+    const clip = path.join(tmpDir, "f0.mp4");
+    expect(
+      runCmd(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=1080x1920:rate=30:duration=6.0", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-preset", "ultrafast", clip]).exitCode,
+    ).toBe(0);
+    const icon = path.join(tmpDir, "f0_icon.png");
+    runCmd(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0x10b981:s=256x256:d=1", "-frames:v", "1", icon]);
+    const manifest = writeTmp(
+      "f0.json",
+      JSON.stringify({
+        title: "Beacon",
+        icon,
+        subtitleStyle: "pill",
+        endTransition: "crossfade",
+        shots: [{ src: clip, dur: 6.0 }],
+        dock: { atSec: 0, dur: 2.0, cards: [{ label: "FROST", cost: "65G" }] },
+        overlays: [
+          { kind: "pill", text: "180G", atSec: 0, dur: 1.5, x: 908, y: 274, align: "right" },
+          { kind: "pill", text: "115G", atSec: 1.5, dur: 1.5, x: 908, y: 274, align: "right" },
+          { kind: "meter", label: "HP", atSec: 0, dur: 3.0, fromPct: 100, toPct: 50, y: 340 },
+        ],
+        subtitles: [{ startSec: 0.02, endSec: 2.0, text: "Hook now!", y: 520 }],
+      }),
+    );
+    const work = path.join(tmpDir, "hf-f0");
+    const res = runCmd(["bun", "run", path.join(HERE, "reels_compose.ts"), manifest, "--work-dir", work, "--dry-run", "--json"]);
+    expect(res.exitCode).toBe(0);
+    const html = readFileSync(JSON.parse(res.stdout).html, "utf8");
+    expect(html).toContain('tl.set("#ov-pill-0", { scale: 1, opacity: 1 }, 0);');
+    expect(html).toContain('tl.set("#ov-pill-0", { opacity: 0 }, 1.500);');
+    expect(html).toContain('tl.set("#ov-pill-1", { opacity: 1, scale: 1.08 }, 1.500);');
+    expect(html).toContain("right:172px;top:274px");
+    expect(html).toContain('tl.set("#ov-meter-2", { opacity: 1, y: 0 }, 0);');
+    expect(html).toContain('tl.set("#ui-dock", { opacity: 1, y: 0 }, 0);');
+    expect(html).toContain('tl.set("#sub-0", { opacity: 1, y: 0, scale: 1 }, 0);');
+    expect(html).toContain("rgba(14,16,28,0.94)");
+    expect(html).toContain("duration: 0.20");
+    expect(html).toContain("width: 280px; height: 280px;");
+    expect(html).toContain("width: 520px; top: 924px; height: 108px;");
+    const src = readFileSync(path.join(HERE, "reels_compose.ts"), "utf8");
+    expect(src).toContain("eq=brightness=-0.03:saturation=1.42");
+  }, 30000);
+
+  test("supports calloutStyle display font and smooth non-wobbling end-icon float", () => {
+    const shotA = path.join(tmpDir, "callout_disp.mp4");
+    const audio = path.join(tmpDir, "callout_disp.wav");
+    const icon = path.join(tmpDir, "callout_icon.png");
+    expect(runCmd(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=1080x1920:rate=30:duration=4.0", "-c:v", "libx264", "-pix_fmt", "yuv420p", shotA]).exitCode).toBe(0);
+    expect(runCmd(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=6.5", "-ar", "48000", "-ac", "1", audio]).exitCode).toBe(0);
+    expect(runCmd(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=purple:s=256x256:d=1", "-frames:v", "1", icon]).exitCode).toBe(0);
+
+    const manifest = path.join(tmpDir, "callout_disp.json");
+    writeFileSync(
+      manifest,
+      JSON.stringify({
+        title: "Mystic Hall",
+        endLine: "Crisp contrast.",
+        calloutStyle: "display",
+        icon,
+        audio,
+        endCardDur: 2.5,
+        shots: [{ src: shotA, start: 0, dur: 4.0 }],
+        callouts: [
+          { atSec: 0.5, dur: 0.8, x: 400, y: 700, text: "MEGA!" },
+          { atSec: 1.5, dur: 0.8, x: 400, y: 700, text: "+50", bg: "#111827" },
+        ],
+      }),
+    );
+    const work = path.join(tmpDir, "hf-disp");
+    const res = runCmd(["bun", "run", path.join(HERE, "reels_compose.ts"), manifest, "--work-dir", work, "--dry-run", "--json"]);
+    expect(res.exitCode).toBe(0);
+    const html = readFileSync(JSON.parse(res.stdout).html, "utf8");
+    expect(html).toContain("ov-callout-display");
+    expect(html).toContain(".ov-callout-display { font-family:");
+    expect(html).toMatch(/id="ov-callout-0" class="clip ov-callout ov-callout-display"/);
+    expect(html).toMatch(/id="ov-callout-1" class="clip ov-callout ov-callout-pill"/);
+    expect(html).toContain('tl.to("#end-icon", { y: -14, rotation: 0, duration: 0.54');
+    expect(html).not.toContain('tl.to("#end-icon", { y: -24, rotation: -4');
+    expect(html).toContain("box-shadow: 0 0 36px");
+    expect(html).toContain("color: #ffffff; text-shadow: 0 3px 16px rgba(0,0,0,0.85);");
+  }, 25000);
 });
 
 describe("tts_generate.ts", () => {
@@ -1328,5 +1415,254 @@ describe("tts_generate.ts", () => {
     const exprProsody = JSON.parse(exprCheck.stdout).prosody;
     expect(exprProsody.monotoneRisk).toBe(false);
     expect(exprProsody.pitchStdSt).toBeGreaterThan(1.5);
+  });
+});
+
+describe("service_check.ts", () => {
+  test("prints usage on --help and validates bad input", () => {
+    const help = runCmd(["bun", "run", path.join(HERE, "service_check.ts"), "--help"]);
+    expect(help.exitCode).toBe(0);
+    expect(help.stdout).toContain("GAMES.json");
+
+    const missing = runCmd(["bun", "run", path.join(HERE, "service_check.ts"), path.join(tmpDir, "nope.json")]);
+    expect(missing.exitCode).toBe(2);
+  });
+
+  test("extractVisibleText strips script, style, and canvas content", async () => {
+    const { extractVisibleText } = await import("./service_check.ts");
+    const canvasOnly = "<html><head><style>body{margin:0}</style><script>console.log('hi')</script></head><body><canvas>Fallback</canvas></body></html>";
+    expect(extractVisibleText(canvasOnly)).toBe("");
+
+    const realPage = "<html><body><h1>My Game</h1><p>A cozy puzzle game for iOS and Android players.</p><canvas></canvas></body></html>";
+    expect(extractVisibleText(realPage)).toContain("My Game");
+  });
+
+  test("runs multi-game table with mocked HTTP, /oneTimeProducts, PostHog, and browserChecks", async () => {
+    const { runServiceChecks, formatMarkdownTable } = await import("./service_check.ts");
+    const seenUrls: string[] = [];
+    const seenMethods: string[] = [];
+    const mockFetch = async (input: string | URL, init?: RequestInit) => {
+      const url = String(input);
+      const method = (init?.method ?? "GET").toUpperCase();
+      seenUrls.push(url);
+      seenMethods.push(`${method} ${url}`);
+      if (url === "https://good.example.com/about.html") {
+        return new Response(
+          "<html><body><h1>Good Game</h1><p>Good Game is a cozy haunted sorting puzzle adventure built for phones, tablets, and TV.</p></body></html>",
+        );
+      }
+      if (url === "https://thin.example.com") {
+        return new Response("<html><body><h1>Thin Game</h1></body></html>");
+      }
+      if (url.endsWith("/app-ads.txt")) {
+        return new Response("google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n");
+      }
+      // Legal fallback: bare /privacy returns 404, /privacy.html returns 200
+      if (url === "https://good.example.com/privacy") {
+        return new Response("not found", { status: 404 });
+      }
+      if (url.includes("/privacy.html") || url.includes("/terms") || url.includes("/support")) {
+        return new Response("ok");
+      }
+      // ASC checks
+      if (url.includes("/appStoreVersions")) {
+        return Response.json({
+          data: [
+            {
+              attributes: { versionString: "1.0.2", appStoreState: "READY_FOR_SALE" },
+              relationships: { build: { data: { id: "b1" } } },
+            },
+          ],
+          included: [{ id: "b1", type: "builds", attributes: { version: "42" } }],
+        });
+      }
+      if (url.includes("/inAppPurchasesV2")) {
+        return Response.json({ data: [{ attributes: { productId: "pro", state: "APPROVED" } }] });
+      }
+      if (url.endsWith("/appCustomProductPages")) {
+        return Response.json({ data: [{ id: "cpp1", attributes: { name: "meta-ios" } }] });
+      }
+      if (url.includes("/appCustomProductPages/cpp1/appCustomProductPageVersions")) {
+        return Response.json({
+          data: [{ id: "v1", attributes: { state: "APPROVED" } }],
+          included: [
+            {
+              id: "loc1",
+              type: "appCustomProductPageLocalizations",
+              attributes: { locale: "en-US", promotionalText: "Play now!" },
+            },
+          ],
+        });
+      }
+      if (url.includes("/appCustomProductPageLocalizations/loc1/appScreenshotSets")) {
+        return Response.json({
+          data: [{ id: "s1" }],
+          included: [{ type: "appScreenshots" }, { type: "appScreenshots" }],
+        });
+      }
+      if (url.includes("/analyticsReportRequests")) {
+        return Response.json({ data: [{ attributes: { accessType: "ONGOING" } }] });
+      }
+      if (url.includes("/betaGroups")) {
+        return Response.json({ data: [{ id: "bg1" }] });
+      }
+      // Play checks
+      if (url.includes("/oneTimeProducts")) {
+        return Response.json({ oneTimeProducts: [{ productId: "pro" }] });
+      }
+      if (url.endsWith("/edits") && method === "POST") {
+        return Response.json({ id: "edit1" });
+      }
+      if (url.endsWith("/edits/edit1") && method === "DELETE") {
+        return new Response(null, { status: 204 });
+      }
+      if (url.endsWith("/edits/edit1/tracks")) {
+        return Response.json({
+          tracks: [{ track: "production", releases: [{ versionCodes: ["12"] }] }],
+        });
+      }
+      if (url.endsWith("/edits/edit1/listings")) {
+        return Response.json({ listings: [{ language: "en-US" }] });
+      }
+      if (url.includes("/edits/edit1/listings/en-US/phoneScreenshots")) {
+        return Response.json({ images: [{ id: "i1" }, { id: "i2" }] });
+      }
+      if (url.includes("/edits/edit1/listings/en-US/")) {
+        return Response.json({ images: [] });
+      }
+      if (url.includes("/achievements")) {
+        return Response.json({ items: [{ id: "ach1" }] });
+      }
+      if (url.includes("/api/projects/")) {
+        return Response.json({
+          results: [
+            ["install_attribution_received", 5],
+            ["first_play", 20],
+            ["ad_revenue", 12],
+            ["purchase", 1],
+            ["app_downloads_total_reported", 30],
+          ],
+        });
+      }
+      return new Response("not found", { status: 404 });
+    };
+
+    const report = await runServiceChecks(
+      [
+        {
+          name: "Good Game",
+          repo: "org/good-game",
+          domain: "good.example.com",
+          homePath: "/about.html",
+          admobPublisherId: "pub-1234567890123456",
+          ascAppId: "123",
+          ascCppName: "meta-ios",
+          packageName: "com.example.good",
+          playGamesAppId: "111",
+          posthogProjectId: "999",
+          requiredVars: ["APP_ID"],
+          requiredSecrets: ["KEY_A"],
+          browserChecks: { revenuecat: "pass", admob: "pending" },
+        },
+        {
+          name: "Thin Game",
+          repo: "org/thin-game",
+          domain: "thin.example.com",
+          admobPublisherId: "pub-9999999999999999",
+          browserChecks: { meta: "fail" },
+        },
+      ],
+      {
+        fetchFn: mockFetch,
+        ghListFn: async (kind) => (kind === "variable" ? ["APP_ID"] : ["KEY_A"]),
+        env: {
+          GOOGLE_PLAY_ACCESS_TOKEN: "tok",
+          POSTHOG_PERSONAL_API_KEY: "phk",
+        },
+      },
+    );
+
+    expect(seenUrls.some((u) => u.includes("/oneTimeProducts"))).toBe(true);
+    expect(seenUrls.some((u) => u.includes("/inappproducts"))).toBe(false);
+    expect(seenMethods.some((m) => m === "DELETE https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.good/edits/edit1")).toBe(true);
+    expect(report.pass).toBe(false);
+    expect(report.failures.some((f) => f.game === "Thin Game" && f.check.includes("homepage"))).toBe(true);
+    expect(report.failures.some((f) => f.game === "Thin Game" && f.check.includes("app-ads.txt"))).toBe(true);
+    expect(report.failures.some((f) => f.game === "Thin Game" && f.check.includes("Meta"))).toBe(true);
+    expect(report.failures.some((f) => f.game === "Good Game")).toBe(false);
+    const tracksRow = report.rows.find((r) => r.key === "play_tracks");
+    expect(tracksRow?.cells["Good Game"]?.detail).toContain("production:[12]");
+    const imgsRow = report.rows.find((r) => r.key === "play_images");
+    expect(imgsRow?.cells["Good Game"]?.detail).toContain("phoneScreenshots:2");
+
+    const md = formatMarkdownTable(report);
+    expect(md).toContain("| Check | Good Game | Thin Game |");
+    expect(md).toContain("PASS");
+    expect(md).toContain("BROWSER");
+  });
+
+  test("ASC version+build and deep CPP checks detect empty promo or 0 screenshots", async () => {
+    const { runServiceChecks } = await import("./service_check.ts");
+    const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+    const pkcs8 = new Uint8Array(await crypto.subtle.exportKey("pkcs8", kp.privateKey));
+    const b64 = Buffer.from(pkcs8).toString("base64");
+    const pemHeader = ["-----BEGIN", "PRIVATE", "KEY-----"].join(" ");
+    const pemFooter = ["-----END", "PRIVATE", "KEY-----"].join(" ");
+    const pem = `${pemHeader}\n${b64}\n${pemFooter}`;
+    const runWithCpp = async (promo: string, shotCount: number) =>
+      runServiceChecks(
+        [{ name: "G", ascAppId: "123", ascCppName: "meta-ios" }],
+        {
+          env: { ASC_KEY_ID: "K1", ASC_ISSUER_ID: "I1", ASC_PRIVATE_KEY: pem },
+          fetchFn: async (input) => {
+            const url = String(input);
+            if (url.includes("/appStoreVersions")) {
+              return Response.json({
+                data: [{ attributes: { versionString: "1.2.0", appStoreState: "PREPARE_FOR_SUBMISSION" }, relationships: { build: { data: { id: "b9" } } } }],
+                included: [{ id: "b9", type: "builds", attributes: { version: "99" } }],
+              });
+            }
+            if (url.includes("/inAppPurchasesV2")) return Response.json({ data: [] });
+            if (url.endsWith("/appCustomProductPages")) return Response.json({ data: [{ id: "c1", attributes: { name: "meta-ios" } }] });
+            if (url.includes("/appCustomProductPageVersions")) {
+              return Response.json({
+                data: [{ id: "v1", attributes: { state: "APPROVED" } }],
+                included: [{ id: "l1", type: "appCustomProductPageLocalizations", attributes: { locale: "en-US", promotionalText: promo } }],
+              });
+            }
+            if (url.includes("/appScreenshotSets")) {
+              return Response.json({ data: [], included: Array.from({ length: shotCount }, () => ({ type: "appScreenshots" })) });
+            }
+            if (url.includes("/analyticsReportRequests")) return Response.json({ data: [{ attributes: { accessType: "ONGOING" } }] });
+            if (url.includes("/betaGroups")) return Response.json({ data: [{ id: "bg1" }] });
+            return new Response("nf", { status: 404 });
+          },
+        },
+      );
+
+    const good = await runWithCpp("Try free!", 3);
+    expect(good.rows.find((r) => r.key === "asc_version")?.cells.G?.detail).toContain("1.2.0 PREPARE_FOR_SUBMISSION (build 99)");
+    expect(good.rows.find((r) => r.key === "asc_cpp")?.cells.G?.status).toBe("PASS");
+    expect(good.rows.find((r) => r.key === "asc_cpp")?.cells.G?.detail).toContain("3 shot(s)");
+
+    const bad = await runWithCpp("", 0);
+    expect(bad.rows.find((r) => r.key === "asc_cpp")?.cells.G?.status).toBe("FAIL");
+    expect(bad.rows.find((r) => r.key === "asc_cpp")?.cells.G?.detail).toContain("1 empty promo, 0 shot(s)");
+  });
+
+  test("offline mode emits SKIP without network calls and exits 0", () => {
+    const cfg = path.join(tmpDir, "games.json");
+    writeFileSync(
+      cfg,
+      JSON.stringify({
+        games: [{ name: "Demo", domain: "demo.example.com", browserChecks: { revenuecat: "pending" } }],
+      }),
+    );
+    const res = runCmd(["bun", "run", path.join(HERE, "service_check.ts"), cfg, "--offline", "--json"]);
+    expect(res.exitCode).toBe(0);
+    const parsed = JSON.parse(res.stdout);
+    expect(parsed.pass).toBe(true);
+    expect(parsed.rows.some((r: { key: string; cells: Record<string, { status: string }> }) => r.key === "web_homepage" && r.cells.Demo.status === "SKIP")).toBe(true);
+    expect(parsed.rows.some((r: { key: string; cells: Record<string, { status: string }> }) => r.key === "browser_revenuecat" && r.cells.Demo.status === "BROWSER")).toBe(true);
   });
 });

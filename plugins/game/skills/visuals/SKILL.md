@@ -40,12 +40,15 @@ visuals
 - [2D, pixel art, and stylized 3D](references/2d-and-stylized.md): atlases, tile extrusion, pixel grids, cel/toon shading.
 - [VFX and shaders](references/vfx-and-shaders.md): everyday shaders, mobile precision/overdraw, readable VFX layering.
 - [Nature, light, and atmosphere](references/nature-and-light.md): the render pipeline, key light, fog, foliage, water.
-- [Characters](references/characters.md): skinning, motion, contact, cloth, export.
+- [Characters](references/characters.md): starting rigged models (`opengame-gcd` MCP), skinning, motion, contact, cloth, export.
 - [Set pieces](references/set-pieces.md): boss moments, trailers, shot direction, a world that reacts.
 - [Game UI](references/ui.md): HUD and menus, with the OpenGame reference database.
 - [Accessibility](references/accessibility.md): contrast, colorblind cues, flash safety, reduced motion, captions, focus routing, and store labels.
 - [Phones, tablets, and foldables](references/mobile.md): bigger targets, the 800 MB limit, iPhone Duo hinge states.
-- [Blender for agents](references/blender.md): scripting, modeling, export to the engine, specialist files.
+- [Blender for agents](references/blender.md): hub for
+  [scripting](references/blender-scripting.md),
+  [modeling](references/blender-modeling.md), and
+  [export](references/blender-export.md) (one hop from here).
 - [Tools](../../shared/tools.md): editors, generators, and asset libraries.
 
 One known fault needs one branch and one fix. A whole scene, or "make it AAA", gets the

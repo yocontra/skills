@@ -14,6 +14,15 @@ art, see [ASO assets and icons](aso-assets.md). For
 the game and store translation system, see
 [game and store i18n](../../create/references/i18n.md).
 
+## Contents
+
+- [Keyword research, niche discovery, and intent mapping](#keyword-research-niche-discovery-and-intent-mapping)
+- [Apple App Store metadata](#apple-app-store-metadata)
+- [Google Play metadata](#google-play-metadata)
+- [Conversion rate optimization and ad-to-store continuity](#conversion-rate-optimization-and-ad-to-store-continuity)
+- [Experiments and API automation](#experiments-and-api-automation)
+- [Optional pre-upload lint helper](#optional-pre-upload-lint-helper)
+
 ## Keyword research, niche discovery, and intent mapping
 
 Build the keyword matrix before writing titles or capturing screenshots:
@@ -68,13 +77,12 @@ and UTF-8 byte length (check live App Store Connect validation when pushing, as 
 has also been observed enforcing `100` *characters* rather than `100` bytes on some
 non-Latin locales).
 
-Additional Apple store facts (verify live docs before relying on dates or caps):
-- **50 ASC metadata languages** (11 added March 2026) — localize promising markets
-  before rewriting code.
-- **Up to `70` Custom Product Pages (`CPP`s)**, indexed in organic search since July
-  2025 when given unique keyword combinations.
-- **Screenshot captions** are reported indexed in App Store search (since June 2025) —
-  use honest, readable player-intent phrases.
+Additional Apple store facts (verify live docs for current caps and indexing behavior):
+- **Expanded ASC metadata languages** — localize promising markets before rewriting code.
+- **Up to `70` Custom Product Pages (`CPP`s)**, indexed in organic search when given
+  unique keyword combinations.
+- **Screenshot captions** are reported indexed in App Store search — use honest,
+  readable player-intent phrases.
 - **`SKStoreReviewController`** permits at most **`3` prompts per `365` days** per user.
 
 ### US 10-locale cross-localization matrix

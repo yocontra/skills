@@ -8,6 +8,15 @@ For localization architecture, `LocaleProfile`, ICU plurals, and CI parity, see
 [game and store i18n](../../create/references/i18n.md). For HUD hierarchy and screen
 layouts, see [Game UI](../../visuals/references/ui.md). For App Store and Play copy, see [ASO copywriting](../../publish/references/aso-copywriting.md).
 
+## Contents
+
+- [1-page voice bible](#1-page-voice-bible)
+- [Microcopy rules](#microcopy-rules)
+- [Surface-by-surface budgets and patterns](#surface-by-surface-budgets-and-patterns)
+- [Number formatting and humanization](#number-formatting-and-humanization)
+- [Localization and layout safety](#localization-and-layout-safety)
+- [In-game copy QA pass](#in-game-copy-qa-pass)
+
 ## 1-page voice bible
 
 Write one short voice sheet before filling string catalogs so menus, tooltips, errors,
@@ -71,6 +80,37 @@ and dialogue sound like the same game:
 - Interpolate prices, limits, and durations from live game config so copy never lies
   after a balance patch.
 
+## Number formatting and humanization
+
+Never render raw code numbers to players. Ban integers without digit grouping
+(`125000`), raw floats (`3.4000000000000004`, `0.35`, `1.2500`), raw seconds or
+milliseconds (`90000 ms`, `3720s`), `NaN` / `Infinity` / `-0`, and broken singulars
+(`1 coins`, `1 coin(s)`).
+
+Route every player-facing number through one shared locale-aware formatter
+(`Intl.NumberFormat` or your engine's locale formatter honoring
+`LocaleProfile.numberingSystem`; see [game and store i18n](../../create/references/i18n.md)):
+
+- **Counts, scores, and currencies:** always apply locale grouping separators (`1,250`,
+  `1 250`, `1.250`). Switch to compact humanized notation (`12.4K`, `1.2M`, `3.5B`, or
+  locale equivalents like `1.2万`) when digits exceed a tight `HUD` slot; keep full
+  grouped precision in detail, receipt, and shop screens where exact values matter.
+- **Durations, timers, and cooldowns:** humanize to natural unit pairs for the scale
+  (`2.4 s` for sub-`10 s` cooldowns, `42 s`, `2m 15s` or `02:15` for live clocks,
+  `1h 20m`, `3d 4h`, and relative recency like `5m ago`) instead of raw seconds or
+  milliseconds.
+- **Percentages, multipliers, and deltas:** round intentionally (`+35%`, `1.5×`,
+  `-12 HP`), strip trailing `.0` when exact (`2×` rather than `2.0×`), show explicit
+  signs on deltas (`+4 ATK`, `-20%`), and normalize `-0` to `0`.
+- **Ordinals, ratios, and plurals:** use localized ordinals (`1st`, `2nd`, `3rd`), clean
+  ratios (`3 / 10`), and ICU plural forms (`1 coin` vs. `2 coins`).
+- **Store prices:** always render the exact localized price string returned by the store
+  SDK (`StoreKit`, `Google Play Billing`, `RevenueCat`), never hand-formatted currency
+  symbols or math on raw micros.
+- **Stability during animation:** pair formatted numbers with `tabular-nums` (or
+  fixed-width digit sprites) and smooth roll-up formatting so ticking counters stay
+  readable without layout jitter.
+
 ## Localization and layout safety
 
 - **Budget `+35–40%` width** for text expansion in German, Russian, French, and Spanish.
@@ -94,3 +134,7 @@ and dialogue sound like the same game:
    wrapping past `2–3` lines or overlap with world action.
 4. **Glossary consistency check:** confirm every mechanic, currency, and button noun
    matches both the voice bible and your store listing copy.
+5. **Number humanization check:** inspect `HUD`, shop, tooltips, timers, leaderboards,
+   and results screens across edge values (`0`, `1`, `999`, `10,000`, `1,250,000`,
+   fractional stats, and multi-hour timers) to verify zero raw floats, unformatted
+   integers, raw seconds/ms, `NaN`/`-0`, or plural glitches.

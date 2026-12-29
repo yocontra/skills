@@ -53,3 +53,9 @@ Give important effects a clear three-beat silhouette:
 - **Trails, ribbons, and flipbooks:** short weapon ribbons sell speed better than motion
   blur; compact sub-UV flipbooks give hand-crafted fire/smoke/splash silhouettes without
   spawning hundreds of overlapping sprites.
+- **Physics-tied surfaces:** static maps read as cheap demos. Drive particles, terrain
+  deformation, decals, and surface effects directly from actual physics collisions and
+  velocities (see [@maxt3chno](https://x.com/maxt3chno/status/2137917203424911518)).
+- **Camera and post polish:** replace rigid locked cameras with subtle camera inertia,
+  filmic tone mapping, gentle depth of field, and velocity-based motion blur tuned so
+  combat stays crisp on iGPU/web budgets.

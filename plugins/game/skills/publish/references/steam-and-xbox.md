@@ -27,12 +27,27 @@
 - PC players expect remappable keys, any aspect ratio, borderless and exclusive windows,
   uncapped frame rates, and settings that do what they say.
 
+### Steam pre-review rejection checklist
+
+Before pressing **Submit for Review** (see
+[@IndieDevGiulio](https://x.com/IndieDevGiulio/status/2137626726033244482)):
+
+- At least **5 real gameplay screenshots** (never tag concept art as gameplay).
+- No prices written in the store description.
+- No awards or review quotes inside **"About This Game"**.
+- Every advertised feature on the store page is live in the submitted build.
+- Every listed language is actually implemented in the build.
+- Every achievement can be unlocked.
+- Release build uploaded (not a debug build).
+- Submit the page at least **7 business days early** — add extra buffer when review
+  queues slow down.
+
 ## Xbox
 
 - You ship through ID@Xbox: an agreement, a Partner Center account, then the Game
   Development Kit. Joining is free. Enrollment is the slow part, so start it as soon as Xbox
   is a serious option.
-- Microsoft announced changes in December 2026 that relax concept approval and allow
+- Microsoft has moved to relax concept approval and allow
   development on retail consoles. Inspect the partner portal via a signed-in browser
   session (pause only at login/2FA) for what applies to you.
 - The base GDK and its samples are public. Console extensions and their documents are under

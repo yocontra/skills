@@ -62,3 +62,8 @@ cel-shaded, painterly, or toy-like 3D:
   foreground characters pop without turning distant props into black noise.
 - **Selective specular and rim lighting.** Crisp stylized rim lights keep dark characters
   readable against moody backdrops far better than boosting ambient fill globally.
+- **Stop-motion and tactile clay aesthetics.** Stepped `12 fps` pose holds, subtle
+  fingerprint surface variation, and soft `SDF`-blended shapes create a handmade look
+  without heavy texture budgets. For `three.js` stop-motion clay games or title loops,
+  see [`claymation`](https://github.com/fournarin/claymation) (MIT, includes an optional
+  agent skill).

@@ -1,6 +1,6 @@
 ---
 name: publish
-description: Ship and market a game across App Store, Apple TV, Mac, Google Play, Google TV, Steam, Deck, Xbox, and web — ASO, store/ad copy, icons, splash/logos, screenshots, Reels ads, paid UA, launch. Use for "get my game on Steam", "make Reels ads", "ASO", "ad copy", "store icon", "my build was rejected".
+description: Ship and market a game across App Store, Apple TV, Mac, Google Play, Google TV, Steam, Deck, Xbox, and web — ASO, store/ad copy, icons, splash/logos, screenshots, Reels ads, paid UA, launch. Use for store publishing, Reels ads, ASO, ad copy, store icons, or store rejections.
 argument-hint: "[stores, or the rejection]"
 effort: medium
 ---
@@ -25,6 +25,7 @@ adapt pipelines, budgets, and scripts to the game and use stronger methods when 
 - [Global distribution and regional rules](references/territories.md): worldwide availability, automatic store licensing gates, and regulated markets (China, Korea, Vietnam, EU, Germany, Japan).
 - [Launch](references/launch.md): the store page, the audience, launch week, and updates.
 - [Release engineering](references/release-engineering.md): CI/CD, signing, iOS/Android/R8 pitfalls, OTA gates, crash symbols, and `release_preflight.ts`.
+- [Service map and checklist](references/service-setup.md): cross-service dependencies, API/browser/owner-only gates, live read-back proof, end-to-end chain, and `service_check.ts`.
 - [Browser automation ladder](references/browser-automation.md): API/CLI first, harness browser control for no-API consoles (Play, ASC, AdMob, Meta, AppsFlyer, Steamworks), and strict owner-only gates.
 - [Store compliance and rejections](references/store-compliance-and-rejections.md): multi-game 4.3(a) differentiation, 4-SDK privacy matrix, account deletion, and rejection playbook.
 - [Live-ops and incidents](references/live-ops-and-incidents.md): Android Vitals, kill switches, live-ops cadence, review watchdog (`store_reviews_watch.ts`), refund defense, and sunsetting.
@@ -37,9 +38,8 @@ adapt pipelines, budgets, and scripts to the game and use stronger methods when 
 - [Game and store i18n](../create/references/i18n.md): typed `LocaleProfile` registry, split catalogs, incremental AI translation, and CI parity gates.
 - [Marketing, Reels, and UA](references/marketing.md): Reels specs, zero-ATT Meta `CPP` attribution, Apple Ads, and Google App Campaigns.
 
-Store rules change several times a year. The facts in these pages were read in December
-2026, so check the live store page via web or browser before you rely on any date, size,
-or fee.
+Store rules, fees, and SDK requirements change several times a year — check the live
+store documentation via web or browser before relying on any date, size, or fee.
 
 ## The order that works
 

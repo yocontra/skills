@@ -9,6 +9,16 @@ For store submission rules and rejections, see
 [store compliance and rejections](store-compliance-and-rejections.md). For staged
 rollouts and kill switches, see [live-ops and incidents](live-ops-and-incidents.md).
 
+## Contents
+
+- [1. CI pipeline and release integrity](#1-ci-pipeline-and-release-integrity)
+- [2. Signing and environment flavor guards](#2-signing-and-environment-flavor-guards)
+- [3. iOS packaging pitfalls](#3-ios-packaging-pitfalls)
+- [4. Android packaging and R8 pitfalls](#4-android-packaging-and-r8-pitfalls)
+- [5. OTA / script update gates](#5-ota-script-update-gates)
+- [6. Crash symbolication and native exit reasons](#6-crash-symbolication-and-native-exit-reasons)
+- [7. Optional pre-flight helper](#7-optional-pre-flight-helper)
+
 ## 1. CI pipeline and release integrity
 
 Pin CI action commits by full SHA (not floating tags) and pin tool versions in one config
@@ -74,7 +84,7 @@ file (such as `mise.toml`) so local and CI builds match.
 
 ## 4. Android packaging and R8 pitfalls
 
-- Keep `targetSdkVersion` current (`36` phones / `34` TV as of August 2026) and
+- Keep `targetSdkVersion` current (check live Play API requirements for phones and TV) and
   `usesCleartextTraffic: false`.
 - Strip unused permissions and foreground services explicitly (`tools:node="remove"`)
   until Play demo videos are filed; avoid leaving background location or overlay

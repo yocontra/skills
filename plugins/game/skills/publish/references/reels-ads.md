@@ -10,6 +10,17 @@ For Apple Ads, Google App Campaigns, and zero-ATT Meta `CPP` attribution, see
 that ship beside the video, see [ad copywriting](ad-copywriting.md). For store page
 conversion and keywords, see [ASO](aso.md).
 
+## Contents
+
+- [1. Install thesis first (competitor spy pass and creative brief)](#1-install-thesis-first-competitor-spy-pass-and-creative-brief)
+- [2. Five proven studio archetypes (avoid one-size-fits-all)](#2-five-proven-studio-archetypes-avoid-one-size-fits-all)
+- [3. Common failure modes to avoid](#3-common-failure-modes-to-avoid)
+- [4. Stage marketing-fidelity gameplay (`?adMode=1` and synced taps)](#4-stage-marketing-fidelity-gameplay-admode1-and-synced-taps)
+- [5. Tactile ASMR foley and voiceover audio](#5-tactile-asmr-foley-and-voiceover-audio)
+- [6. Compose with HyperFrames (`reels_compose.ts` v2.7) and run `reels_check.ts`](#6-compose-with-hyperframes-reelscomposets-v27-and-run-reelscheckts)
+- [7. Mandatory agentic creative loop (Blind UA Critic Gate)](#7-mandatory-agentic-creative-loop-blind-ua-critic-gate)
+- [8. Modular creative testing matrix and Meta Advantage+ diagnostics](#8-modular-creative-testing-matrix-and-meta-advantage-diagnostics)
+
 ## 1. Install thesis first (competitor spy pass and creative brief)
 
 Do not open a video editor until you know **why a stranger would tap Install right now**.
@@ -53,19 +64,20 @@ archetype that exposes your game's core thrill without relying on walls of text:
 pick the exact length that fits the story beat without padding dead air.*
 
 *Optional AI cinematic hook models (`.mp4` only, anchored to real engine start/end
-frames — never ask video models to invent HUD, UI, text, or logos):*
+frames — pick the strongest current version available; never ask video models to invent
+HUD, UI, text, or logos):*
 
-| Shot type | Model | Strength |
+| Shot type | Model family (examples) | Strength |
 |---|---|---|
-| Start-to-end combat or transition | Kling 3.0 / 4.0 / Motion Control | Holds character identity and heavy physics between explicit start/end frames |
-| Multi-reference action hook (`5–15 s`) | ByteDance Seedance 2.0 / 2.5 | Keeps hero, props, and world coherent via `@image`/`@motion` references |
-| Hero establishing shot (`4–8 s`) | Google Veo 3.1 (`veo-3.1-generate-001` / `veo-3.1-fast-generate-001`) | Crisp lighting and native synchronized audio via `generate-video.ts --aspect 9:16 --resolution 1080p` |
-| Kinetic camera whip or VFX bridge | Runway Gen-4 / 4.5 | Fast orbital tracks, zooms, and stylized transitions into real gameplay |
+| Start-to-end combat or transition | Kling (Motion Control) | Holds character identity and heavy physics between explicit start/end frames |
+| Multi-reference action hook (`5–15 s`) | ByteDance Seedance | Keeps hero, props, and world coherent via `@image`/`@motion` references |
+| Hero establishing shot (`4–8 s`) | Google Veo | Crisp lighting and native synchronized audio via `generate-video.ts --aspect 9:16 --resolution 1080p` |
+| Kinetic camera whip or VFX bridge | Runway Gen | Fast orbital tracks, zooms, and stylized transitions into real gameplay |
 
 Prompt video models for **camera move, subject action, timing, and physics**, not style
 adjectives. The anchored start frame already locks in palette, art direction, and design.
 
-## 3. Anti-patterns to retire immediately
+## 3. Common failure modes to avoid
 
 - **Random clips + changing top captions:** stitching `3–4` short clips (`2–3 s` each)
   with `0.4 s` crossfades and pasting a new sentence on every cut resets viewer
@@ -85,24 +97,43 @@ adjectives. The anchored start frame already locks in palette, art direction, an
 
 Top mobile studios rarely record an untouched production build hoping for a lucky take.
 
-- **Build an optional `?adMode=1` / debug ad harness** in the game when you plan to
-  ship repeated creative waves (strictly gated behind `?adMode=1` so normal player
-  builds remain untouched):
-  - **Safe-zone-shifted full-bleed `9:16` marketing camera:** keep the full 3D/2D world
-    filling `1080×1920` edge-to-edge while pulling the active board, door, track, or
-    tables into the shared safe box (`x: 65..940 px`, `y: 270..1248 px`).
+- **Build an optional `?adMode=1` / promo-capture harness** in the game when you plan to
+  ship repeated creative waves (strictly gated behind `?adMode=1` or a dev/ledger flag so
+  normal player builds remain untouched). Always check active peer agents and make engine
+  edits inside an isolated worktree (for example `.claude/worktrees/ad-capture`), never
+  inside a shared release checkout:
+  - **Safe-box full-bleed `9:16` marketing camera (world vs. UI):** keep the live
+    3D/2D play area filling **`y: 200..1580 px`** edge-to-edge so characters, tracks,
+    and VFX stay big and chunky at phone scale — shrinking the *entire* world into
+    `y: 270..1248 px` wastes `38–45%` of the frame on empty bottom floor, lawn, or void.
+    Reserve the shared safe box (**`x: 65..940 px`, `y: 270..1248 px`**) for UI,
+    meters, callouts, critical interactive tap targets, and end-card lockups. Cut dead
+    margins in the camera itself — never patch cropped framing with synthetic blurred
+    fill strips.
+  - **Promo lighting & figure-ground contrast:** lift dim ambient floors into a readable
+    mobile exposure band (mean brightness **`~85–125`**), dim distracting unused props, boost
+    silhouette rim light and color separation (for example icy cyan vs. dark road,
+    bright red urgency vs. calm green/teal), and enlarge hit/combo/shatter bursts so a
+    muted viewer parses the scene on frame 1 at phone size.
+  - **Visual cause-and-effect bridges:** make every player input visibly connect to its
+    result on screen — keep dotted aim lasers and flying projectile trails bright, lock
+    touch-drag reticles directly to the tip of traced gestures, give elemental towers or
+    skills unmistakable silhouettes and status tints, and render visible energy beams,
+    hit flashes, and stagger recoil on boss damage.
   - **Clean capture visuals:** hide clutter HUD, settings, currency spam, dev bars,
     build-placement tile grids, tutorial tips, and loose off-screen physics clutter
     (collect coins or particles cleanly instead of letting them roll off-screen).
-  - **High-contrast readable cues:** boost silhouette rim light and figure-ground
-    contrast, show crisp overhead order bubbles or target bars, and enlarge hit/combo
-    pops so a muted stranger reads every cause and effect on a phone.
-  - **Deterministic `?adScene=` states:** let capture scripts jump straight to tense
-    openings, clean fails, stacked endgame waves, or chain clears with zero idle stalls
-    and locked `60`/`30 fps` rendering. **`?adMode=1` may tune camera framing,
-    lighting, and HUD cleanliness only** — never add fake gameplay cheats (such as
-    making a bell calm every guest when the real game does not).
-- **Capture native `>= 1080 px` footage (`20–24 Mbps`).**
+  - **Zero-lull deterministic `?adScene=` choreography & hit-locked timing:** let
+    capture scripts jump straight to tense openings, immediate first moves (holding the
+    first item or ready to fire on frame 0 — cut multi-second walking/brewing
+    downtime), clean fails, stacked waves, or near-finish cliffhangers at locked
+    `60`/`30 fps`. **`?adMode=1` may tune camera framing, lighting, VFX legibility,
+    and starting scenario only** — never add fake gameplay cheats (such as calming
+    waiting guests, faking a win over raging targets, or hiding a silent HP leak
+    during a "perfect hold"). Fire every combo/KO/reveal banner, meter drop, and SFX
+    **AT or `+0.03 s` AFTER the actual visual impact frame** — never spoil an outcome
+    `0.4–1.2 s` before the shot lands or the cascade finishes.
+- **Capture native `>= 1080 px` footage (`20–24 Mbps`) and verify cuts:**
   - **Web / WebGPU / three.js:** if a build clamps `devicePixelRatio`, launch
     `chrome-headless-shell` at **`1440×2560 @ dpr=1`** (`24 Mbps` VP9) for tight
     `>= 1080 px` wide crops via `crop`, or **`1080×1920 @ dpr=1`** (`20 Mbps`). Verify
@@ -112,12 +143,21 @@ Top mobile studios rarely record an untouched production build hoping for a luck
     `COEP: require-corp`, pass `--enable-unsafe-webgpu --use-angle=metal` (omit
     `--enable-features=Vulkan` on macOS Metal), and avoid blind `Escape` presses that
     open pause menus.
+  - **Trim Chromium startup frames:** Playwright `recordVideo` often emits 1–3 flat
+    mid-gray frames at `0.0–0.2 s`. Trim `-ss 0.25` to `-ss 0.35` when converting
+    every captured shot and visually inspect frame `0.0 s` plus every shot-cut boundary
+    PNG before composing.
   - **iOS / Android native:** capture real simulator or device video with dense
     keyframes (`-r 30 -g 30`) so compositors seek cleanly.
   - **Log exact player input coordinates (`events.json`).** Record `{ x, y, t, action }`
-    for every scripted tap, click, or drag, then transform `(x, y)` through your `crop`
-    rectangle into `1080×1920` output coordinates so `reels_compose.ts` animates the
-    pointing hand and tap ripple on the exact pixel and frame the game reacts.
+    for every scripted tap, click, or drag (plus real HUD state deltas such as gold,
+    HP, or score), then transform `(x, y)` through your `crop` rectangle into
+    `1080×1920` output coordinates so `reels_compose.ts` animates the touch ring and
+    tap ripple on the exact pixel and frame the game reacts.
+  - **Use exact shipping brand assets on the end card:** pull the live store/app
+    icon PNG and shipped logo word-mark SVG/PNG straight from the app repository (never
+    scratch variants or draft icon files) so ad-to-store visual continuity matches
+    1:1.
 
 ## 5. Tactile ASMR foley and voiceover audio
 
@@ -237,9 +277,11 @@ Key v2 compositor primitives:
 - **Mobile card / ability dock (`dock`):** `{ atSec, dur, y, cards: [{ label, cost,
   color, activeAtSec, spentAtSec }] }` for beveled bottom card trays showing what the
   player drags or activates.
-- **World-space pop callouts (`callouts`):** `{ atSec, dur, x, y, text, color, bg,
+- **World-space pop callouts (`callouts` & `calloutStyle`):** `{ atSec, dur, x, y, text, color, bg,
   risePx, scale }` for crisp floating gameplay feedback (`+100`, `x3 COMBO!`, `-40g`,
-  `FROZEN!`).
+  `FROZEN!`). Set top-level **`calloutStyle: "display"`** to render borderless (non-pill)
+  callouts in your manifest's display `font` (`font-weight: 400`, `font-synthesis: none`)
+  so fantasy and Victorian games stay typographically unified with their end card.
 - **Collectible reward card (`rewardCard`):** `{ atSec, dur, image, badge, title,
   subtitle, stat, accent }` for post-capture or post-level payoff cards with a spinning
   rarity aura, diagonal `#rc-sheen` foil sweep, portrait, title, and wide reward pill
@@ -265,7 +307,11 @@ Key v2 compositor primitives:
   verb. Keep `0–3 s` grounded in real gameplay unless art direction, palette, and
   mascot match 1:1. When generating vertical Veo hooks, never write `"9:16"` or
   `"phone"` inside the prompt text (pass `aspectRatio: "9:16"` and an explicit
-  `negativePrompt` blocking bezels, frames, text, and watermarks).
+  `negativePrompt` blocking bezels, frames, text, and watermarks). **Icon-anchored
+  `2–3 s` hooks** (padding the exact shipping `icon.png` into a matching `9:16`
+  gradient backdrop as the Veo `start` frame, then cutting via `"zoom-punch"` into
+  unbroken gameplay) bridge app-icon identity directly to live combat and eliminate
+  end-card style shock.
 - **Slick live CTA end-card:** defaults to **`endTransition: "flash"`** (pure-white
   specular radial bloom plus `#stage-wrap` zoom-dissolve into the end-card — avoid
   solid opaque flat colored flash walls, which read as washed-out or corrupted frames

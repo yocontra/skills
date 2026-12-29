@@ -10,6 +10,16 @@ For video production, safe zones, and Blind UA Critic QA, see
 diagnostics, see [paid UA ops](paid-ua-ops.md). For store listing copy, see
 [ASO copywriting](aso-copywriting.md).
 
+## Contents
+
+- [Platform surfaces and truncation limits](#platform-surfaces-and-truncation-limits)
+- [Video-to-post complement rule](#video-to-post-complement-rule)
+- [Google App Campaigns `5×5` modular matrix](#google-app-campaigns-55-modular-matrix)
+- [Ad-to-store continuity](#ad-to-store-continuity)
+- [Paid vs organic differences](#paid-vs-organic-differences)
+- [Policy and anti-slop gate](#policy-and-anti-slop-gate)
+- [Testing and Blind Scroll Critic pass](#testing-and-blind-scroll-critic-pass)
+
 ## Platform surfaces and truncation limits
 
 Write the **entire hook inside the visible pre-truncation window**. Anything past the

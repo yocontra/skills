@@ -6,13 +6,20 @@ developer can compare builds objectively and act on the worst player-facing issu
 Do not inflate scores. A working prototype with placeholder art is not an `8/10` on Visual
 Craft, and a game that merely avoids crashes is not a `9/10` on Fun & Core Loop.
 
+## Contents
+
+- [1. Severity definitions](#1-severity-definitions)
+- [2. Scorecard anchors (`1–10`)](#2-scorecard-anchors-110)
+- [3. Measured facts vs taste judgments](#3-measured-facts-vs-taste-judgments)
+- [4. Standardized report template](#4-standardized-report-template)
+
 ## 1. Severity definitions
 
 | Severity | Meaning | Example |
 |---|---|---|
 | `P0` | Blocker / unplayable | Crash on boot, hard soft-lock, corrupted/lost save, impossible-to-finish tutorial, black screen |
 | `P1` | Severe ship defect | Major visual break, broken retry/pause, severe frame hitch/below-native resolution, unfair unreadable death loop, broken mobile touch target |
-| `P2` | Meaningful friction | Confusing `FTUE` step, awkward transition, clipping text, noticeable minor stutter, economy spike, weak telegraph or feedback |
+| `P2` | Meaningful friction | Confusing `FTUE` step, awkward transition, clipping text, unformatted raw numbers, noticeable minor stutter, economy spike, weak telegraph or feedback |
 | `P3` | Polish / nice-to-have | Minor animation pop, small spacing tweak, secondary flavor polish, minor tuning tweak |
 
 ## 2. Scorecard anchors (`1–10`)

@@ -53,11 +53,13 @@ fix it.
 - **Factual assets.** Keep real logos, copy, brand hex colors, and measured dimensions
   separate from creative choices. Read facts from reference files and list missing ones
   rather than inventing stand-in brand assets.
-- **One core, thin edges.** Keep rules, economy, pricing, caps, and paywall gates apart
-  from rendering, input, storage, purchases, and platform services, so each port is a thin
-  layer. Pure deterministic modules with a seed give you replays, bots, balance runs, and
-  fast unit tests (or formal checks with `/lemmascript:convert-project`). See
-  [architecture, lifecycle, and saves](references/architecture.md).
+- **Architecture and patterns.** Keep rules, economy, pricing, caps, and paywall gates
+  apart from rendering, input, storage, purchases, and platform services, so each port is
+  a thin layer. Pure deterministic modules with a seed give you replays, bots, balance
+  runs, and fast unit tests (or formal checks with `/lemmascript:convert-project`). See
+  [architecture, lifecycle, and saves](references/architecture.md). Verify the chosen
+  engine ships your genre's baseline tools (UI, saves, inventory, cameras) before
+  committing, and timebox solo rewrites so perfectionism does not stall shipping.
 - **Explicit phases.** Model any feature or UI lifecycle that would need three or more
   related boolean flags (paywalls, ad flows, loading, cutscenes) as a phase state machine
   with pure transition tests, to avoid stuck screens and soft locks.
@@ -87,7 +89,8 @@ fix it.
 - **Money.** Premium, free with ads, purchases, or a subscription. It shapes the loop, so
   it cannot be added at the end.
 - **Accounts and names.** Developer accounts, name and trademark checks, and console
-  enrollment take weeks of waiting. Start them during the prototype.
+  enrollment take weeks of waiting. Start them during the prototype and track live
+  read-back proof with the [service map and checklist](../publish/references/service-setup.md).
 
 Set up builds, crash reports, and a few analytics events with the slice, not at launch.
 Put the store page up as soon as the game looks like itself, because an audience takes
@@ -96,6 +99,22 @@ longer to build than a game.
 For a multi-game studio cadence (shipping compact AAA titles monthly, testing on IG
 Reels, killing losers, and doubling down once `Net LTV > CAC`), see
 [portfolio flywheel](references/flywheel.md).
+
+## Larger indie games (multi-week or multi-month)
+
+When a title spans more than a one-week flywheel sprint, add three lightweight production
+guards (adapted from Richard `Lemarchand`'s *A Playful Production Process*):
+
+- **Concentric rings.** Build outward in shippable layers: **Core ring** (the loop and
+  controls polished to fun), **Inner ring** (primary mechanics and levels), **Outer
+  ring** (secondary features). Cutting outer rings under schedule pressure still leaves a
+  complete, playable game.
+- **One-page Game Design Macro.** Replace a sprawling design doc with a single table
+  mapping levels or beats × mechanics introduced × player goals × pacing. Treat it as a
+  scope ceiling: adding a new cell means cutting or swapping an existing one.
+- **Separate `Feature Lock` from `Content Lock`.** Stop adding new mechanics at Feature
+  Lock before scaling levels and art, and stop adding new content at Content Lock so
+  bug triage and polish finish on a calm curve instead of crunch.
 
 ## Hand over
 

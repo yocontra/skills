@@ -27,13 +27,17 @@ the job. Read the current README for setup.
 | Fixes for typical detail faults | [game-model-detail](https://github.com/starwakelabs-sketch/game-model-detail) | Ready prompts for streets and props, in Chinese |
 | Grown PBR materials | [Matsynth](https://github.com/xirtus/Matsynth) | Command line; makes normal texture sets, any size and seed, and fits presets to scans |
 | Node-based materials | [Material Maker](https://github.com/RodZill4/material-maker) | Also paints on models |
-| Scanned materials, skies, props | [Poly Haven](https://polyhaven.com) | Large library, ready to use |
+| Scanned `4K`/`8K` `PBR` textures, `HDRI`s, nature models | [Poly Haven](https://polyhaven.com) | `100%` `CC0` textures, skies, props, and trees/foliage via `api.polyhaven.com` or `mcp-for-blender` |
+| Additional `CC0` `PBR` textures | [ambientCG](https://ambientcg.com) | `2,000+` `CC0` `1K–8K` `PBR` material sets (bark, moss, terrain, stone) |
+| Procedural 3D trees and foliage | [`ez-tree`](https://www.eztree.dev), [`Quaternius`](https://quaternius.com), and [Fab](https://www.fab.com) | Procedural `three.js`/`GLB` trees (`ez-tree`), `CC0` stylized packs (`Quaternius`), and AAA `Megascans` (Fab; check license) |
 | Image to 3D | [TRELLIS.2](https://github.com/microsoft/TRELLIS.2) | Needs a 24 GB NVIDIA GPU |
 | Text or image to 3D | [Hunyuan3D-2](https://github.com/Tencent-Hunyuan/Hunyuan3D-2) | Textured characters and props |
 | Post-processing for `three.js` | [pmndrs/postprocessing](https://github.com/pmndrs/postprocessing) | Selective bloom, ambient occlusion, filmic tone mapping |
 | GPU particles for `three.js` | [three.quarks](https://github.com/Alchemist0823/three.quarks) | Explosions, sparks, and trails |
+| Stop-motion clay games in `three.js` | [`claymation`](https://github.com/fournarin/claymation) | MIT procedural `SDF` clay kit for `three.js` (`12 fps` stop-motion animation, optional agent skill) for clay games, title loops, and promos |
 | Web Audio synthesis | [Tone.js](https://github.com/Tonejs/Tone.js) | Code-generated soundtracks, engine audio, adaptive music |
 | Browser playtest and capture | [Playwright](https://github.com/microsoft/playwright) | Headless web-game input and deterministic frame capture |
+| Starting rigged 3D characters and base clips | [OpenGame Game Character Database](https://opengame.io/gcd) | Bundled here as the `opengame-gcd` MCP server (`2,375+` Mixamo-rigged `GLB`/`FBX` models + `168+` animations); refine imported rigs and motion with `conceptual-smooth-rigging` |
 | Automatic rigging | [UniRig](https://github.com/VAST-AI-Research/UniRig) | Needs CUDA |
 | Text to motion | [HY-Motion](https://github.com/Tencent-Hunyuan/HY-Motion-1.0) | About 24 GB of GPU memory; short clips work best |
 | Rig repair, contact, and joint checks | [conceptual-smooth-rigging](https://github.com/gokayfem/conceptual-smooth-rigging) | Blender scripts that measure slip, twist, volume, and snaps |
@@ -54,3 +58,20 @@ the job. Read the current README for setup.
 | Cheap small-lobby multiplayer (`<= 32` players) | [Cloudflare Durable Objects](https://developers.cloudflare.com/durable-objects/) and [colyseus-cloudflare](https://github.com/yocontra/colyseus-cloudflare) | Zero-idle per-room or tile-based lobbies with optional Wasm physics; see [multiplayer](../skills/create/references/multiplayer.md) |
 
 For images, sound, video, or 3D models from a hosted service, use `/asset-gen:asset-gen`.
+
+## Core craft, asset, and market references
+
+| Need | Resource | Good to know |
+|---|---|---|
+| Vector game icons (`SVG`) | [`game-icons.net`](https://game-icons.net) | `4,000+` CC-BY icons for abilities, items, and `HUD` cues |
+| Free `CC0` `2D`/`3D`/`UI`/`SFX` packs | [`Kenney`](https://kenney.nl) and [`KayKit`](https://kaylousberg.itch.io) | `100%` `CC0` starter kits for `2D`/`3D` props, `UI`, audio (`Kenney`), and stylized low-poly characters/worlds (`KayKit`) |
+| Math, hex grids, pathfinding | [`redblobgames.com`](https://www.redblobgames.com) | Interactive guides for grids, noise, steering, and maps |
+| Easing curves | [`easings.net`](https://easings.net) | Visual reference for animation and game-feel curves |
+| `2D` tile-map editor | [`Tiled`](https://www.mapeditor.org) | Open-source map, object-layer, and tile-set editor |
+| Pixel-art palettes and tools | [`lospec.com`](https://lospec.com) | Curated color palettes and pixel-art tutorials |
+| Shaders and `GLSL` craft | [`Shadertoy`](https://www.shadertoy.com) and [`The Book of Shaders`](https://thebookofshaders.com) | Live shader community and step-by-step shader fundamentals |
+| Game architecture patterns | [`Game Programming Patterns`](https://gameprogrammingpatterns.com) | Free online reference for decoupling, loops, pools, and state |
+| Accessibility checklist | [`Game Accessibility Guidelines`](https://gameaccessibilityguidelines.com) | Practical tiered checklist across motor, vision, hearing, and cognition |
+| Browser retro synth & free `SFX` | [`BeepBox`](https://www.beepbox.co) and [`Freesound`](https://freesound.org) | Instant browser synth music; large `SFX` archive (check per-clip license) |
+| Talks and postmortems | [`GDC Vault` free](https://www.gdcvault.com/free) | Free conference talks, postmortems, and technical breakdowns |
+| Steam market intelligence | [`SteamDB`](https://steamdb.info), [`Gamalytic`](https://gamalytic.com), and [`How To Market A Game`](https://howtomarketagame.com) | Player/price history, revenue estimates, and indie `GTM` playbooks |

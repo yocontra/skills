@@ -3,6 +3,15 @@
 Players know what trees, water, and daylight look like, so these give a scene away first.
 Judge them in motion and in the background, where nobody has checked.
 
+## Contents
+
+- [Light](#light)
+- [The render pipeline](#the-render-pipeline)
+- [Air](#air)
+- [Trees and plants](#trees-and-plants)
+- [Water](#water)
+- [Fire, smoke, and particles](#fire-smoke-and-particles)
+
 ## Light
 
 - Decide what the light says before you place it: where the eye goes, what time it is, how
@@ -62,6 +71,47 @@ Give each effect a cause in the scene and an amount.
 - Wind goes from trunk to branch to leaf, each faster than the last, with gusts that cross
   the field. Neighbors do not move in step.
 - Watch distant foliage for shimmer and for thinning as it shrinks; keep its mass and color.
+
+### Where to get trees and foliage (and when to generate)
+
+- **Photorealistic `CC0` hero trees, shrubs, and ground cover:**
+  [Poly Haven](https://polyhaven.com) (`110+` scanned nature models plus `4K` `PBR`
+  bark/foliage maps via `api.polyhaven.com`; decimate or add `LOD`s before instancing
+  across forests).
+- **AAA realistic forests (commercial license):** [Fab](https://www.fab.com) (`Quixel`
+  `Megascans` trees and vegetation; review Fab Standard / engine terms — not `CC0`).
+- **Stylized, low-poly, and mobile `CC0` packs:** [`Quaternius`](https://quaternius.com)
+  and `Kenney` (`CC0`, lightweight across web, mobile, Godot, Unity, and Unreal).
+- **Procedural tree generation (infinite variety, custom silhouettes):** use rule-based
+  botanical growth (`Weber-Penn` algorithm) for recognizable species presets via
+  [`ez-tree`](https://www.eztree.dev) (`three.js`/`GLB`), Blender Geometry Nodes, or
+  `SpeedTree`; use **Space Colonization** (`Runions` et al.) for organic gnarled trees,
+  roots, vines, and obstacle-aware crowns growing toward open light.
+
+### Cutting-edge real-time foliage rendering and wind
+
+- **Opaque micro-geometry and `voxel` `LOD`s vs. tight leaf cards:** where virtualized
+  geometry is supported (such as Unreal `Nanite` Foliage with instanced branch
+  `Assemblies` and distant `Nanite` `voxels`), favor opaque modeled leaves/needles to
+  eliminate alpha overdraw. On web, mobile, and card-based engines, trim leaf cards
+  tightly around twig clusters (never large sparse quads) and pack them into a shared
+  atlas.
+- **Spherical / bent vertex normals + subsurface translucency:** bend card vertex
+  normals outward from each cluster center (or a proxy sphere) for fluffy volumetric
+  shading without dark plane seams, and add two-sided thin-leaf subsurface translucency
+  so sunlit canopies glow from behind.
+- **Coverage-preserving `mipmaps` and `A2C`:** standard box-filtered `mipmaps` thin and
+  vanish distant leaves; build alpha-coverage-preserving `mipmaps` (or mip-scaled alpha
+  cutoff) and use alpha-to-coverage (`A2C`) or temporal dithering so silhouettes hold
+  mass without shimmer.
+- **Hierarchical GPU wind (zero bone cost) and ray-traced cages:** bake trunk sway,
+  branch lag, and leaf flutter weights into vertex colors or pivot textures
+  (`Pivot Painter` style) driven by a world-space gust field so neighbors never sway in
+  lockstep. For ray-traced forests, deform a coarse proxy/tetrahedral cage around static
+  high-res meshes so the GPU avoids rebuilding dense `BVH` structures every frame.
+- **Distance scaling (`LOD`s → Octahedral Impostors):** pair `3–4` geometric `LOD`
+  tiers with **octahedral impostor** billboards for distant forest bands (multi-angle
+  parallax plus baked normal/depth maps), GPU instancing, and frustum/`Hi-Z` culling.
 
 ## Water
 

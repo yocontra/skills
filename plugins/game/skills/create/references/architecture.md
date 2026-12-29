@@ -8,6 +8,16 @@ captures.
 For multi-game chassis layout, see [portfolio flywheel](flywheel.md). For localization
 architecture, see [game and store i18n](i18n.md).
 
+## Contents
+
+- [1. Headless simulation boundary](#1-headless-simulation-boundary)
+- [2. Fixed-timestep loop and render decoupling](#2-fixed-timestep-loop-and-render-decoupling)
+- [3. Scene load and async disposal lifecycle](#3-scene-load-and-async-disposal-lifecycle)
+- [4. Crash-safe saves and cloud sync](#4-crash-safe-saves-and-cloud-sync)
+- [5. Multiplayer and netcode choices](#5-multiplayer-and-netcode-choices)
+- [6. World streaming, asset validation, and modding](#6-world-streaming-asset-validation-and-modding)
+- [7. Gameplay and performance patterns (earn them when pain appears)](#7-gameplay-and-performance-patterns-earn-them-when-pain-appears)
+
 ## 1. Headless simulation boundary
 
 - **One source of truth.** Put rules, physics queries, AI, scoring, economy, and win/loss
@@ -90,3 +100,34 @@ for the full tier table, Durable Objects pitfalls, and MMO guidance.
 - **Modding / UGC basics (PC & sandbox):** keep game content in data-override layers so
   mods patch tables cleanly without editing core code. Sandbox any user scripting, and
   remember iOS and console store rules generally restrict downloading executable code.
+
+## 7. Gameplay and performance patterns (earn them when pain appears)
+
+Patterns carry abstraction cost: during a throwaway prototype, write direct, simple code
+and get the data structures right first. Introduce a pattern below (from
+[*Game Programming Patterns*](https://gameprogrammingpatterns.com/) by Robert `Nystrom`)
+only when coupling, state growth, or measured frame time actually hurts.
+
+- **State machine scaling ladder.** Start with a flat tagged enum; when states multiply,
+  split orthogonal concerns into **concurrent `FSM`s** (locomotion vs. weapon), share
+  transitions in a **hierarchical `FSM`** (`OnGround` handling jump/duck for substates),
+  or use a **push-down stack automaton** when temporary states (modals, interrupts) must
+  return to the prior state.
+- **Command pattern.** Reify actions as typed command objects so player input, AI
+  agents, deterministic replays, remapping, and puzzle undo all flow through one seam.
+- **Double buffer for simulation ticks.** When actors read each other's state inside the
+  same fixed tick, read from the previous snapshot and write to the next buffer so
+  update order never causes hidden determinism bugs.
+- **Type Object and Flyweight.** Favor a single entity type referencing data-defined
+  descriptors (`Breed`, item/enemy tables, shared immutable terrain) over deep OOP
+  subclass trees (`FireGoblin`, `IceGoblin`). Tables balance, mod, and serialize cleanly.
+- **Event queue coalescing.** When decoupling across frames, aggregate duplicate
+  simultaneous events (for example, playing only the loudest of ten identical hit sounds
+  in one tick) — without turning the queue into a hidden global variable bus.
+- **Singleton caution.** Avoid global singletons that hide coupling and break parallel
+  test isolation; pass dependencies explicitly (or limit lookup to one narrow service
+  boundary).
+
+For the matching CPU and memory patterns (**Object Pool**, **Dirty Flag**, **Spatial
+Partition**, **Data Locality / Hot-Cold split**), see
+[performance](../../test/references/performance.md).

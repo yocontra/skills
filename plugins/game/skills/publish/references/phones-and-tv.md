@@ -44,7 +44,7 @@ device, plus everything the game downloads, not the size of the file you upload.
   verify state before committing API edits (with it off, every committed edit goes
   straight to review and live on approval). The first production release goes to
   everyone; stage later ones.
-- New apps and updates must target a recent API level, raised each August. Since August 2026
+- New apps and updates must target Google Play's current required API level (raised annually). Recently
   it is 36 for phones and 34 for TV.
 - Keep **Play Integrity API monitor-only** by default: never block, degrade, or nag
   uncertified or budget phones, which many honest players use in emerging markets. Log
