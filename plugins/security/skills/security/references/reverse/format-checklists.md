@@ -1,6 +1,6 @@
 # Format-specific checklists and REA provider caveats
 
-Pass the matching section to hunters as extra context. When REA or a format provider is unavailable, apply the same checks to output from [fallback-toolchain.md](fallback-toolchain.md).
+Pass the matching section to hunters as extra context. REA tool names are short: `open_binary` means `mcp__rea__open_binary`. When REA or a format provider is unavailable, apply the same checks to output from [fallback-toolchain.md](fallback-toolchain.md).
 
 ## REA provider caveats
 

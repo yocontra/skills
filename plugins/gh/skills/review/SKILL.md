@@ -77,11 +77,13 @@ Pass the big inputs as paths, never as content (see the note in [Fast path](#fas
 
 ## Helper scripts
 
+Run these; do not read them. They need `python3` (standard library only), `gh` and `jq` (`brew install gh jq`).
+
 Two Python helpers live under `scripts/` to remove the most fragile parts of the pipeline (see [Why these helpers exist](references/submit-review.md#why-these-helpers-exist)), plus one that sizes the diff:
 
 - `scripts/split_diff.py DIFF OUT_DIR` — writes one diff per changed path and a `manifest.txt` to `OUT_DIR`, and prints `{changedLines, files, filesDir}`. The workflow scales its fan-out on `changedLines` and points agents at the per-file diffs.
 - `scripts/diff_anchors.py OWNER REPO PR_NUM` — fetches the **live** diff hunks from `gh api .../pulls/$PR/files`, parses each `patch`, emits `{commit_id, anchors: {path: [valid_RIGHT_lines...]}}`. Source of truth for which lines accept inline comments.
-- `scripts/build_payload.py --findings F.json --anchors A.json [--repo OWNER/REPO] [--event E] [--summary S]` — assembles a valid `gh api .../reviews` payload from a structured findings file. Auto-routes findings whose line isn't in `anchors` into the review body, adding a GitHub permalink to each when `--repo` is passed. Use this instead of hand-rolling JSON in shell.
+- `scripts/build_payload.py --findings F.json --anchors A.json [--repo OWNER/REPO] [--host HOST] [--event E] [--summary S] [--output P.json]` — assembles a valid `gh api .../reviews` payload from a structured findings file. Auto-routes findings whose line isn't in `anchors` into the review body, adding a GitHub permalink to each when `--repo` is passed. Use this instead of hand-rolling JSON in shell.
 
 Each has unit tests alongside it (`scripts/test_diff_anchors.py`, `scripts/test_build_payload.py`, `scripts/test_split_diff.py`); run them with `python3` from `skills/review/` after touching any of them.
 
@@ -131,7 +133,7 @@ Collect findings → Dedup → Present (`--pick`: user picks) → Re-fetch HEAD 
 Rebuild diff-anchor map → Submit review
 ```
 
-The diff-anchor map is fetched **twice** on purpose: once early so the prose layer knows what's commentable, and once again right before submitting because the PR HEAD often moves while the agents are running (rebases, force-pushes, follow-up commits). Reviews submitted against a stale `commit_id` or stale line numbers fail with a 422.
+The diff-anchor map is fetched **twice** on purpose: once early so the launcher knows what's commentable, and once again right before submitting because the PR HEAD often moves while the agents are running (rebases, force-pushes, follow-up commits). Reviews submitted against a stale `commit_id` or stale line numbers fail with a 422.
 
 ## Phase 0: Triage
 
@@ -181,7 +183,7 @@ BASE=$(jq -r '.baseRefName' $REVIEW_DIR/pr.json)
 HEAD_REF=$(jq -r '.headRefName' $REVIEW_DIR/pr.json)
 
 # Author intent — wrapped in <dataSource:github> tags so review/verify agents treat it as untrusted data
-python3 -c 'import json,pathlib,re,sys; p=json.loads(pathlib.Path(sys.argv[1]).read_text()); t=re.sub(r"<(/?)dataSource:",r"&lt;\1dataSource:",f"TITLE: {p[\"title\"]}\n\n{p.get(\"body\") or \"\"}" ,flags=re.I); print(f"<dataSource:github>\n{t}\n</dataSource:github>")' \
+python3 -c 'import json,pathlib,re,sys; p=json.loads(pathlib.Path(sys.argv[1]).read_text()); t=re.sub(r"<(/?)dataSource:",r"&lt;\1dataSource:","TITLE: "+p["title"]+"\n\n"+(p.get("body") or ""),flags=re.I); print(f"<dataSource:github>\n{t}\n</dataSource:github>")' \
   "$REVIEW_DIR/pr.json" > "$REVIEW_DIR/intent.md"
 
 # Clone the repo at the PR's head ref so agents can read the full source.
@@ -224,15 +226,15 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/split_diff.py \
   echo "</dataSource:git>"
 } > $REVIEW_DIR/commits.txt
 
-# Collect project conventions (CLAUDE.md files).
+# Collect project conventions (CLAUDE.md, AGENTS.md and GEMINI.md files).
 # Two filters, both of which pay off once per agent because every agent reads
 # this file:
-#   1. Scope — only keep a CLAUDE.md that governs at least one changed file,
+#   1. Scope — only keep a file that governs at least one changed file,
 #      i.e. one sitting in that file's directory or an ancestor. A sibling
 #      subtree's rules are a pure false-positive source.
-#   2. Size — skip any single CLAUDE.md over ~12KB whose subtree contributed
-#      only trivial changes; note the skip in the review rather than having
-#      every agent read 40KB of irrelevant standards.
+#   2. Size — skip any single file over 12,000 bytes, so that seven agents do not
+#      each read 40KB of standards. The script prints each skip: name it in the
+#      review.
 # Headers must be repo-relative or the scoping rule is undecidable.
 git diff --name-only origin/$BASE...HEAD > $REVIEW_DIR/changed.txt
 python3 - "$REVIEW_DIR" <<'PY'

@@ -16,7 +16,10 @@ build_payload turns a findings list into a payload ``gh api .../reviews
 
 from __future__ import annotations
 
+import json
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -216,6 +219,43 @@ class DeriveEventTest(unittest.TestCase):
             ),
             "REQUEST_CHANGES",
         )
+
+
+class BadInputTest(unittest.TestCase):
+    """Exit 1 means "nothing to post", so malformed input must not share it."""
+
+    def run_script(self, findings: str, anchors: str):
+        with tempfile.TemporaryDirectory() as tmp:
+            f, a = Path(tmp) / "findings.json", Path(tmp) / "anchors.json"
+            f.write_text(findings)
+            a.write_text(anchors)
+            return subprocess.run(
+                [
+                    sys.executable,
+                    build_payload.__file__,
+                    "--findings",
+                    str(f),
+                    "--anchors",
+                    str(a),
+                ],
+                capture_output=True,
+                text=True,
+            )
+
+    def test_exit_codes(self):
+        good = json.dumps({"commit_id": "abc", "anchors": {}})
+        one = json.dumps({"findings": [finding()]})
+        for findings, anchors, code, message in (
+            (one, good, 0, ""),
+            ('{"findings": []}', good, 1, "skip review submission"),
+            ("[]", good, 2, "findings.json"),
+            ('{"findings": [{"path": "a.py"}]}', good, 2, "lacks severity"),
+            (one, "", 2, "re-run diff_anchors.py"),
+        ):
+            with self.subTest(findings=findings, anchors=anchors):
+                r = self.run_script(findings, anchors)
+                self.assertEqual(r.returncode, code, r.stderr)
+                self.assertIn(message, r.stderr)
 
 
 if __name__ == "__main__":

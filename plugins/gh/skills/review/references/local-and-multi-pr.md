@@ -2,6 +2,14 @@
 
 Companion to [`review`](../SKILL.md). The review pipeline itself is identical in all three modes — only setup and output differ.
 
+## Contents
+
+- Pre-PR mode: build the local changeset
+  - Run it
+  - Present findings (and optionally fix)
+- Multi-PR mode
+  - Recurring sweeps (cron, `/loop`, "check every N minutes")
+
 ## Pre-PR mode: build the local changeset
 
 Use the current repo directly as the review repo — no clone needed. The live working tree is a *better* source than a clone because it reflects uncommitted edits, exactly what the verify pass should check against.
@@ -35,7 +43,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/split_diff.py \
 git log "$MERGE_BASE"..HEAD --oneline > $REVIEW_DIR/commits.txt
 
 # Project conventions — governed files only, <=12KB per file
-{ git diff --name-only "$MERGE_BASE"..HEAD; git ls-files --others --exclude-standard; } | sort -u > "$REVIEW_DIR/changed.txt"
+{ git diff --name-only "$MERGE_BASE"; git ls-files --others --exclude-standard; } | sort -u > "$REVIEW_DIR/changed.txt"
 python3 - "$REVIEW_DIR" "$REVIEW_REPO" <<'PY'
 import os, pathlib, sys
 d, repo = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
@@ -79,7 +87,7 @@ Workflow({ scriptPath: "${CLAUDE_PLUGIN_ROOT}/workflows/review/review.js",
 
 Triage still runs here — a local changeset that's pure lockfile churn is no more worth a full fan-out than a PR would be. Pass `force: true` to override.
 
-If the `Workflow` tool is unavailable, run Phases 2–3 of the prose pipeline (the dimension agents + verify + dedup) against `$REVIEW_DIR/diff.txt` and `$REVIEW_REPO` exactly as written — those phases are PR-agnostic.
+If the `Workflow` tool is unavailable, run Phases 2–3 of the prose pipeline (the dimension agents + verify + dedup) against `$REVIEW_DIR/diff.txt` and `$REVIEW_REPO` as written — those phases are PR-agnostic. Leave the INTENT and EXISTING REVIEWS lines out of the agent prompts: neither file exists here.
 
 ### Present findings (and optionally fix)
 
@@ -89,7 +97,7 @@ Present the surviving findings grouped by tier, then severity, then file — the
 ## Pre-PR Review Findings (N total)
 
 ### Bug
-- **[High] [path:line]** Title — detail *(dimension)*
+- **[High] [path:line]** Title — detail *(dimension, 85% confidence)*
 
 ### Quality / ### Nit
 - ...
@@ -121,7 +129,7 @@ Per-PR errors should not abort the sweep. If one PR's anchor fetch fails or its 
 
 ### Recurring sweeps (cron, `/loop`, "check every N minutes")
 
-A sweep that runs on a schedule needs two things a one-shot sweep doesn't. Both were learned the expensive way.
+A sweep that runs on a schedule needs two things a one-shot sweep doesn't.
 
 **Take a single-flight lock.** A review takes 10–25 minutes per PR, so any sweep with a backlog outlives a 30-minute interval. The next tick then re-reviews PRs whose reviews haven't been submitted yet — the HEAD-SHA check can't help, because it only sees *submitted* reviews — and duplicate reviews land on other people's PRs. Hold a lockfile for the whole run, skip the run outright if it's held, and treat a lock past a generous age as stale so a crashed run can't wedge the schedule:
 
@@ -139,7 +147,11 @@ Queued ticks are a separate hazard: if the agent was busy, several identical pro
 
 ```bash
 LEDGER="${XDG_STATE_HOME:-$HOME/.local/state}/gh-review/clean-ledger.json"   # outside /tmp so it survives reboots
-mkdir -p "$(dirname "$LEDGER")"
+mkdir -p "$(dirname "$LEDGER")"; [ -s "$LEDGER" ] || echo '{}' > "$LEDGER"
+KEY="$OWNER/$REPO#$PR_NUM@$HEAD_SHA"                                          # headRefOid, all 40 characters
+jq -e --arg k "$KEY" 'has($k)' "$LEDGER" >/dev/null && echo "already clean at this HEAD: skip"
+# after a review with zero findings and no `note`:
+jq --arg k "$KEY" --arg t "$(date -u +%FT%TZ)" '.[$k] = $t' "$LEDGER" > "$LEDGER.new" && mv "$LEDGER.new" "$LEDGER"
 ```
 
 Key it on the **full 40-char SHA**, not an abbreviation. Keying the write on `sha[:8]` while the lookup builds the full SHA fails silently — the ledger simply never matches, and the only symptom is the PR coming back.

@@ -1,7 +1,7 @@
 ---
 name: rca
 effort: medium
-description: Author a post-incident review (PIR), postmortem, or root cause analysis (RCA) by pulling incident data, drafting with marked assumptions, and filing CAs; also create or audit onboarding-first, anti-drift service runbooks (every link masked, never raw URLs). Writes Markdown into the repo by default. Live PagerDuty/Sentry/Splunk ops → sre:ops.
+description: Use to author a post-incident review (PIR), postmortem, or root cause analysis (RCA) by pulling incident data, drafting with marked assumptions, and filing CAs; also create or audit onboarding-first, anti-drift service runbooks (every link masked, never raw URLs). Writes Markdown into the repo by default. Live PagerDuty/Sentry/Splunk ops → sre:ops.
 ---
 
 $ARGUMENTS
@@ -24,7 +24,7 @@ For live queries or changes in PagerDuty, Sentry, or Splunk, use `sre:ops`.
 
 ## Pre-RCA: gather data before drafting
 
-Pull hard data before drafting and never ask for what a source can answer. Check installed CLIs (`command -v pd gh glab sentry-cli kubectl`), MCP tools (chat, docs, trackers), and repo files (alert rules, SDKs, CI, `docs/rca/`, runbooks).
+Pull hard data before drafting and never ask for what a source can answer. Check installed CLIs (`command -v pd gh glab sentry-cli kubectl`; filing CAs on GitHub needs `gh`: `brew install gh`, or cli.github.com on Linux), MCP tools (chat, docs, trackers), and repo files (alert rules, SDKs, CI, `docs/rca/`, runbooks).
 
 The first three rows are required on every PIR and come before the draft — even when the user names only an incident ID, pull its chat channel and prior PIRs yourself (find the channel from the incident record or channel search). Run the rest in parallel where available:
 
@@ -46,12 +46,12 @@ If a source is unreachable (no token or network), keep drafting: mark missing da
 
 ## Drafting order
 
-Draft every section in order without waiting for answers between sections. Mark missing facts `TBD` or **Assumption:** (with basis) and add them to the closing batch. With no reachable sources, still write the full skeleton and invent nothing. Render every commit SHA, PR/MR number, and issue as a clickable link per [rca-template.md](references/rca-template.md#linking-commits-prs-and-issues) (derive `<repo-web-url>` from `git remote get-url origin`).
+Draft every section in order without waiting for answers between sections. Mark missing facts `TBD` or **Assumption:** (with basis) and add them to the closing batch. With no reachable sources, still write the full skeleton and invent nothing. Section headings come from the template: Root Cause fills *What Broke*, Recurrence fills *Why this is the Nth occurrence*, and Remediation fills *Fixes Deployed*. Render every commit SHA, PR/MR number, and issue as a clickable link per [rca-template.md](references/rca-template.md#linking-commits-prs-and-issues) (derive `<repo-web-url>` from `git remote get-url origin`).
 
 1. **Identity** — Title, date, team, tracking issue (`TBD` until filed), incident ID/URL, Authors, Presenters, Reviewers.
 2. **Categorical fields** — Pick Severity, Detection method, Impact type, and Avoidable per [rca-template.md](references/rca-template.md#field-definitions) (mark thin evidence as an assumption; `Yes`/`Partially` avoidable must yield a CA).
 3. **Impact** — One-line summary, start/end, quantified scope. Quantify data/request loss from logs when available; if access logs aren't shipped, file that telemetry gap as a CA.
-4. **Timeline** — Normalize causal and response events into one table in UTC (plus team-local in parens for daytime entries). **Bold** the impact-start and outage-end rows.
+4. **Timeline** — Normalize causal and response events into one table in UTC (plus team-local in parens for daytime entries). **Bold** the impact-start and impact-end rows.
 5. **Time-To Metrics** — Detect (user and alarm), Engage, Diagnose, Mitigate. Anchor TTD to impact-start (not deploy-start) for load-dependent bugs (`~12 min from impact-start, ~9h from deploy-time`). Flag if a human signal beat the alarm.
 6. **Detection** — Ordered signals with quoted log/alarm signatures, plus a `Gap → Implication` table (telemetry silenced by crash, unpaged LB metrics, missing logs/synthetic probes, signal masking, heavy release). Each gap must map to a CA.
 7. **Root Cause** — What failed, why that caused the outcome, why it wasn't caught earlier, plus contributing factors (see [rca-template.md](references/rca-template.md#common-contributing-factors-to-look-for)). Mark inferred links and check for "one root cause, two failure surfaces" (exposed latent bugs).

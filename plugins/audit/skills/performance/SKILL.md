@@ -42,7 +42,7 @@ The load decides what counts. A finding is real only when it names the scale at 
    })
    ```
 
-   If `${CLAUDE_PLUGIN_ROOT}` does not expand inside `scriptPath`, resolve it with `echo "${CLAUDE_PLUGIN_ROOT}"` and pass the literal path. If the tool is missing or disabled, use the [prose pipeline](../../shared/prose-pipeline.md).
+   If `${CLAUDE_PLUGIN_ROOT}` does not expand inside `scriptPath`, resolve it with `echo "${CLAUDE_PLUGIN_ROOT}"` and pass the literal path. If the tool is missing or disabled, use the [prose pipeline](../../shared/prose-pipeline.md). When a run stalls, fails, or must be resumed or killed, use the recipes in [OPERATIONS.md](../../shared/OPERATIONS.md).
 6. **Report.** Print the returned block verbatim. It uses `PERF-NNN` ids and a `CONFIDENCE:` field, for example:
 
    ```

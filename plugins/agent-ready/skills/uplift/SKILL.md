@@ -44,7 +44,7 @@ Keep this current. A turn that ends with an item open is a progress report, not 
 
 - [ ] Audit: scan ran (or every dimension is `UNKNOWN` with its probe command)
 - [ ] Verify: every requirement has exactly one row, or is listed under `GAPS`
-- [ ] Agent SDLC: areas 1 to 5 audited from repo evidence, shortlist ranked (skip under `--quick`)
+- [ ] Agent SDLC: areas 1 to 5 audited from repo evidence, shortlist ranked (skip under `--quick` and `--service`)
 - [ ] Report emitted, with the numbered uplift plan
 - [ ] Plan applied (skip under report-only modes), with any assumptions stated
 - [ ] Re-check: each applied item and each user-reported fix re-probed with evidence
@@ -62,7 +62,7 @@ Keep this current. A turn that ends with an item open is a progress report, not 
 |---|---|---|
 | (default) | "make this agent-ready", "uplift this repo" | Audit, report, plan, apply, re-check |
 | `--report` | "just a report", "is this agent-ready?", "preflight" | Audit, report, plan as text; change nothing |
-| `--quick` | "quick check", "just CLIs and auth" | Tooling, Auth, Sandbox permission only; report-only |
+| `--quick` | "quick check", "just CLIs and auth" | Tooling, Auth, Sandbox permissions only; report-only |
 | `--service <name>` | "check sentry", "uplift for kube" | Only rows that mention the name; a `NOT_INTEGRATED` row for it becomes a blocker |
 | `--no-prompt` | "no questions", called by another agent | No `AskUserQuestion`; open questions take their default or stay `UNKNOWN` |
 | `--json` | "parseable", "give me JSON" | JSON `{ verdict, blockers, warnings, coverage_gaps, rows, remediation, fixes, rubric }`; implies `--report --no-prompt` |
@@ -97,7 +97,8 @@ checks; do not repeat its work with `cat`, `ls`, or `grep` over the same paths.
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scan-project.py" "<project-root>"
 ```
 
-The schema is in the script's docstring. If the scan cannot run, keep the full breadth:
+It needs `python3` and uses `rg` when present (without it, a slower `grep -r`; install:
+`brew install ripgrep` or the distro package). The schema is in the script's docstring. If the scan cannot run, keep the full breadth:
 report every dimension below as `UNKNOWN` with the probe that would verify it. A user who
 names one symptom still gets every dimension; the symptom sets the order, not the scope.
 
@@ -107,7 +108,7 @@ names one symptom still gets every dimension; the symptom sets the order, not th
 | `manifests.*`, `toolchain_versions`, `dev_loop`, CI steps | Tooling (CLIs on PATH, version pins) and Dev loop (setup, build, test, lint, run) |
 | `git.remote`, `ci.providers` | Auth for the forge, and one CI row per provider |
 | `claude.mcp_servers`, `claude.enabled_plugins` | MCP and Plugin rows |
-| `claude.permissions`, `claude.hook_events` | Sandbox permission rows (broad rules, `defaultMode`, deny rules) and hook rows |
+| `claude.permissions`, `claude.hook_events` | Sandbox permissions rows (broad rules, `defaultMode`, deny rules) and hook rows |
 | `env_files.env_var_names` | Env rows (names only) |
 | `manifests.*.private_index` / `private_registry`, `containers.registries` | Dependency install and Container registry |
 | `evidence.service_hosts`, manifests | Service component and External service integrations |
@@ -184,8 +185,9 @@ Turn every failing, `WEAK`, `WARN`, and `RECOMMEND` row into a numbered uplift p
 item names the file, whether it is new or an edit, the rows it fixes, and a one-line
 summary. Typical items, each only when the audit shows the gap:
 
-1. `CLAUDE.md` (or `AGENTS.md` / `GEMINI.md` if the repo already uses one) from the template, or the
-   missing sections of an existing one, or stale model ids in it.
+1. `CLAUDE.md` (or `AGENTS.md` / `GEMINI.md` if the repo already uses one) from
+   [claude-md-template.md](references/claude-md-template.md) (read it when the plan creates
+   the doc or adds sections), or the missing sections of an existing one, or stale model ids in it.
 2. `.claude/settings.json` permissions: scoped allow rules for the repo's real, verified
    dev-loop commands; deny rules for `.env*` and secret files; recommended plugins.
 3. Hooks: format and lint on edit, using the repo's own formatter and linter.

@@ -18,8 +18,8 @@ bun run "${CLAUDE_PLUGIN_ROOT}/scripts/generate-video.ts" <output.mp4> <duration
 |---|---|---|
 | `veo-3.1-fast-generate-001` | `4`, `6`, `8` s | Google Veo 3.1 Fast (default) |
 | `veo-3.1-generate-001` | `4`, `6`, `8` s | Google Veo 3.1, best quality |
-| `bytedance-seedance-v2` | whole seconds (default `5`) | Needs model approval from ElevenLabs |
-| `bytedance-seedance-v2-fast` | whole seconds (default `5`) | Needs model approval from ElevenLabs |
+| `bytedance-seedance-v2` | whole seconds, for example `5` | Needs model approval from ElevenLabs |
+| `bytedance-seedance-v2-fast` | whole seconds, for example `5` | Needs model approval from ElevenLabs |
 
 Veo accepts only discrete durations (`4`, `6`, or `8` seconds), `--aspect 16:9` (default) or `9:16` (vertical), and `--resolution 720p` (default), `1080p`, or `4K`. Audio is generated with the video by default.
 

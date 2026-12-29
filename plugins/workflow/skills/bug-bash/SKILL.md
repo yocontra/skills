@@ -1,6 +1,6 @@
 ---
 name: bug-bash
-description: Mass-triage and fix a GitHub Issues backlog. Takes a gh issue search, label, milestone or issue URLs; defaults to your open assigned issues (else label bug). Per-issue investigate, repro and skeptic agents; posts replies, labels and closes; then a swarm of /workflow:go-time fixers, one PR per bug. Use for "bug bash", backlog triage.
+description: Mass-triage and fix a GitHub Issues backlog. Takes a gh issue search, label, milestone or issue URLs; defaults to the user's open assigned issues (else label bug). Per-issue investigate, repro and skeptic agents; posts replies, labels and closes; then a swarm of /workflow:go-time fixers, one PR per bug. Use for "bug bash", backlog triage.
 argument-hint: "[search query | --label L | --milestone M | issue URLs] [--parallel N] [--model sonnet] [--triage-only]"
 effort: medium
 ---
@@ -41,7 +41,7 @@ A turn that ends with items open is a progress note: continue, or name the block
 
 ## 1. Preflight
 
-- **Environment:** run `${CLAUDE_PLUGIN_ROOT}/scripts/detect-env.sh` (resolve the path with `echo` if it does not expand). It needs a non-empty `repo`; otherwise stop and name the blocker (`gh auth login`, or no GitHub remote). Keep `default_branch` and `test_cmd` (a test command in a file under `instructions` wins).
+- **Environment:** needs `git` and an authenticated `gh` (`brew install gh`, `gh auth login`). Run `${CLAUDE_PLUGIN_ROOT}/scripts/detect-env.sh` (resolve the path with `echo` if it does not expand). It needs a non-empty `repo`; otherwise stop and name the blocker (`gh auth login`, or no GitHub remote). Keep `default_branch` and `test_cmd` (a test command in a file under `instructions` wins).
 - **Checkout:** run from the main checkout, after `git fetch origin <default_branch>`.
 - **Run folder:** `~/.claude/bug-bash/<owner>-<name>/<YYYY-MM-DD>/` (add `-2`, `-3` when it exists). The ledger is `~/.claude/bug-bash/<owner>-<name>/ledger.json`. Layout: [run-files.md](references/run-files.md). The run folder and ledger are the run's record; cleanup keeps them.
 - **Snapshots,** so cleanup can tell what the run made: `git worktree list --porcelain | grep '^worktree ' > <run>/worktrees.before` and `git branch --format='%(refname:short)' > <run>/branches.before`.
@@ -125,7 +125,7 @@ Update `plan.md` with each unit's PR and state. Lead the reply with the outcome:
 Clean only what this run created. Never delete the user's files, uncommitted changes, or branches and worktrees that are not new since the snapshots.
 
 1. **Background work:** `TaskStop` every agent, workflow and watcher in the Created list that still runs.
-2. **Worktrees:** compare `git worktree list --porcelain` with `worktrees.before`. For each new worktree, if `git -C <path> status --porcelain` is empty, `git twig remove <path>`; otherwise leave it and report the path. Never a force flag. Then `git twig prune`.
+2. **Worktrees:** compare `git worktree list --porcelain` with `worktrees.before`. For each new worktree, if `git -C <path> status --porcelain` is empty, `git twig remove <path>`; otherwise leave it and report the path. Never a force flag. Then `git twig prune`. Without twig, use `git worktree remove <path>` and `git worktree prune`.
 3. **Branches:** compare `git branch --format='%(refname:short)'` with `branches.before`. Delete a new branch with `git branch -D` only when its PR merged and `git rev-parse <branch>` equals the PR's `headRefOid`, or when `git rev-list --count origin/<default_branch>..<branch>` is 0 (no commits of its own). Keep any other new branch and report it.
 4. **Labels:** remove `bug-bash: fixing` from every issue in the Created list that still carries it. If this run created the label and no issue carries it now (`gh issue list --label "bug-bash: fixing" --state all --limit 1 --json number`), `gh label delete "bug-bash: fixing" --yes`.
 5. **Temp dirs:** `rm -rf` each one in the Created list.

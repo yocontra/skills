@@ -16,6 +16,11 @@ import layer_graph
 
 SCRIPT = Path(__file__).with_name("layer_graph.py")
 
+# A git hook exports GIT_DIR and friends. Inherited, they point `git init` at the
+# caller's repository and, from a linked worktree, mark that repository as bare.
+for name in [k for k in os.environ if k.startswith("GIT_")]:
+    del os.environ[name]
+
 
 class LayerGraphTest(unittest.TestCase):
     def setUp(self):

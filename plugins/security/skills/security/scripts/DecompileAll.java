@@ -29,6 +29,7 @@ public class DecompileAll extends GhidraScript {
         while (funcs.hasNext()) {
             Function func = funcs.next();
             if (func.isExternal()) continue;
+            // 30 s per function: one pathological function must not stall the batch.
             DecompileResults results = decomp.decompileFunction(func, 30, monitor);
             if (results.decompileCompleted()) {
                 out.println("// Function: " + func.getName() + " @ " + func.getEntryPoint());

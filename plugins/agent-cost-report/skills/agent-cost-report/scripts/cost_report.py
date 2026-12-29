@@ -20,6 +20,7 @@ from collections import Counter, defaultdict
 from datetime import date, datetime
 from pathlib import Path
 
+# Opus list prices, USD per million tokens. Override with --rates when they change.
 DEFAULT_RATES = {
     "in": 5.0,
     "cache_write": 6.25,
@@ -27,7 +28,9 @@ DEFAULT_RATES = {
     "cache_read": 0.5,
     "out": 25.0,
 }
+# The default prompt-cache TTL is 5 minutes; a longer gap forces a cache rewrite.
 GAP_SECONDS = 300
+# Shorter sleeps are too small a share of a 300 s gap to be blamed for it.
 SLEEP_MIN_SECONDS = 100
 CAUSES = ("sleep poll", "test run", "git commit", "agent wait", "user message", "other")
 
@@ -80,7 +83,12 @@ def parse_rates(spec: str) -> dict[str, float]:
         key = key.strip()
         if key not in rates:
             sys.exit(f"cost_report: unknown rate {key!r}; valid: {', '.join(rates)}")
-        rates[key] = float(val)
+        try:
+            rates[key] = float(val)
+        except ValueError:
+            sys.exit(
+                f"cost_report: rate {key!r} needs a number, got {val!r}; e.g. --rates in=5,out=25"
+            )
     return rates
 
 
@@ -407,6 +415,8 @@ def list_projects(root: Path, top: int) -> str:
         out.append(
             f"  {size / 1e6:>6.1f}  {date.fromtimestamp(latest)}  {n:>5}  {name}"
         )
+    if not rows:
+        out.append("  none found; set CLAUDE_CONFIG_DIR or pass --root <dir>")
     if len(rows) > top:
         out.append(f"  ... {len(rows) - top} more (raise --top)")
     return "\n".join(out)

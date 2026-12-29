@@ -2,7 +2,7 @@
 name: annual-review
 effort: high
 argument-hint: "[--year YYYY | --from YYYY-MM-DD --to YYYY-MM-DD]"
-description: Draft your own annual self-review from your shipped work (mapped to your rubric) or build a whole-team yearly accomplishment rollup (Highlights, Themes, Per-IC, Gaps). Chat and clipboard only. Also answers whether AI may help with your own review, and declines requests to write, rate, or calibrate a report's or peer's review.
+description: Draft the user's own annual self-review from shipped work (mapped to their rubric) or a whole-team yearly accomplishment rollup (Highlights, Themes, Per-IC, Gaps). Use at review season. Chat and clipboard only. Also answers whether AI may help with one's own review, and declines requests to write, rate, or calibrate a report's or peer's review.
 user-invocable: true
 ---
 
@@ -32,6 +32,8 @@ Pick one mode from the request:
 | **Team yearly rollup** | What your team/group shipped over a year (`--year`, `--from/--to`, or last 12 months) | Summary, Highlights (5–9), Themes (3–7), Per-IC (alphabetical, factual, + former members), By the numbers, Gaps | [yearly-rollup.md](references/yearly-rollup.md), [verification.md](references/verification.md) |
 
 Load `humanizer` (when installed) before writing prose and run every edit through it. House defaults: no em dashes, no buzzwords, describe outcomes instead of counting activities.
+
+Needs `gh` and `jq` (`brew install gh jq`), with `gh` authenticated (`gh auth status`).
 
 ## Step 0: Window and run directory
 

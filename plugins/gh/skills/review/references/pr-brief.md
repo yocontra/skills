@@ -11,9 +11,12 @@ Suggested reruns are not proof the tests passed. Inspect the PR or branch direct
 BASE=$(gh pr view [N] --json baseRefName -q .baseRefName 2>/dev/null \
   || gh repo view --json defaultBranchRef -q .defaultBranchRef.name 2>/dev/null \
   || echo main)
-B=$(git merge-base "origin/$BASE" HEAD)
-git log --oneline "$B..HEAD" | head -50
-git diff --numstat "$B" HEAD | head -200   # bucket by top folder under src/, plus tests, docs/scripts, config
+TIP=$(git rev-parse HEAD)
+# A PR given by number or URL is usually not the checked-out branch: read its own head instead
+#   git fetch -q origin "pull/<N>/head" && TIP=$(git rev-parse FETCH_HEAD)
+B=$(git merge-base "origin/$BASE" "$TIP")
+git log --oneline "$B..$TIP" | head -50
+git diff --numstat "$B" "$TIP" | head -200   # bucket by top folder under src/, plus tests, docs/scripts, config
 ```
 
 If a PR number or URL was passed, also fetch its metadata (`gh pr view <N> --json number,url,title,headRefName,baseRefName,state,isDraft`) so the clickable link and status are exact.
@@ -27,7 +30,7 @@ Use bold labels instead of `###` headings so the layout renders cleanly on mobil
 ```
 **<PR title in plain words> · <branch> · <status: ready / in review / needs you>**
 
-**PR:** [#12345](https://github.com/<owner>/<repo>/pull/12345) · preview link if there is one
+**PR:** [#12345](https://<host>/<owner>/<repo>/pull/12345) · preview link if there is one
 
 **What changes for people:** one sentence.
 **Ask:** ship / review the video / pick an option. -> My pick: ...

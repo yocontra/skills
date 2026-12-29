@@ -35,6 +35,7 @@ const DEFAULT_MODEL: VideoModel = "veo-3.1-fast-generate-001";
 
 const isVeo = (model: VideoModel) => model.startsWith("veo-");
 
+// A clip takes minutes, so 10 s polling adds little delay; 15 min bounds a stuck job.
 const POLL_INTERVAL_MS = 10_000;
 const MAX_WAIT_MS = 15 * 60_000;
 
@@ -122,7 +123,7 @@ const generateVideo = async (
 			break;
 		if (Date.now() - started > MAX_WAIT_MS) {
 			throw new Error(
-				`Timed out after ${MAX_WAIT_MS / 60_000} min; generation ${created.id} is still ${generation.status}`,
+				`Timed out after ${MAX_WAIT_MS / 60_000} min; generation ${created.id} is still ${generation.status}. Check it with GET ${API}/${created.id} before starting (and paying for) another.`,
 			);
 		}
 		console.log(
@@ -137,7 +138,9 @@ const generateVideo = async (
 	}
 
 	const download = await fetch(generation.content_url);
-	if (!download.ok) throw new Error(`Download failed (${download.status})`);
+	if (!download.ok) throw new Error(
+			`Download failed (${download.status}). The generation completed: read GET ${API}/${created.id} again and download its content_url instead of starting another.`,
+		);
 	const buffer = await download.arrayBuffer();
 
 	const outputDir = path.dirname(outputPath);

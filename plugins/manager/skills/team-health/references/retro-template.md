@@ -43,7 +43,7 @@ Retro window <WINDOW_START>..<TODAY> had no incidents, regressions, reverts, or 
 - Issue: #<id> — <link>
 - Rollback: <deploy run> at <time> — <link>
 
-<One-paragraph factual description: what happened and immediate fix; no root-cause speculation unless a linked PIR states it.>
+<One-paragraph factual description: what happened and immediate fix; no root-cause speculation unless a linked post-incident review states it.>
 
 ---
 

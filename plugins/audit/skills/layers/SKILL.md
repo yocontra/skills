@@ -1,6 +1,6 @@
 ---
 name: layers
-description: "Untangle spaghetti dependencies by generating a package graph from the code, placing packages into layers, and cutting import cycles and upward imports until the graph is clean."
+description: "Untangle spaghetti dependencies by generating a package graph from the code, placing packages into layers, and cutting import cycles and upward imports until the graph is clean. Use for circular imports, layering violations, or tangled packages."
 effort: high
 ---
 
@@ -28,7 +28,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/layer_graph.py" <repo> --limit 40
 
 If `${CLAUDE_PLUGIN_ROOT}` does not expand, use the path relative to this file: `../../scripts/layer_graph.py`.
 
-It needs Python 3.11 or later and nothing else. It reads C/C++/Objective-C, C#, Dart, Go, Java/Kotlin, JavaScript/TypeScript (also in `.vue`, `.svelte`, and `.astro` files), PHP, Python, Rust, and Swift. It leaves out tests, vendored code, and hidden directories. Exit status: 0 clean, 1 violations, 2 nothing to analyze or bad input.
+It needs Python 3.11 or later and nothing else. If `python3` is older, run it with `uv run --python 3.12` or install one (`brew install python`). It reads C/C++/Objective-C, C#, Dart, Go, Java/Kotlin, JavaScript/TypeScript (also in `.vue`, `.svelte`, and `.astro` files), PHP, Python, Rust, and Swift. It leaves out tests, vendored code, and hidden directories. Exit status: 0 clean, 1 violations, 2 nothing to analyze or bad input.
 
 | Option | Use |
 |---|---|

@@ -2,6 +2,23 @@
 
 Phases 5 and 6 of [`review`](../SKILL.md), plus the failure history that shaped the helper scripts. Nothing here runs in pre-PR/local mode — there is no PR to post to.
 
+## Contents
+
+- Phase 5: Suggested-diff quality gate
+  - Validate every anchor against the real file
+- Phase 6: Submit the PR review
+  - Step 1: Re-fetch HEAD and rebuild the diff-anchor map
+  - Step 2: Write the surviving findings to a structured file
+  - Step 3: Build the payload
+  - Step 4: Run /humanizer on the review body and inline comments
+  - Step 5: Submit
+  - Step 6: Clean up
+  - Review verdict logic
+  - Inline comment format (what build_payload.py emits)
+  - Rules for suggested changes
+  - Notes
+- Why these helpers exist
+
 ## Phase 5: Suggested-diff quality gate
 
 Before submitting, check every surviving finding that has a SUGGESTED_DIFF. Read `$REVIEW_DIR/conventions.md` and check each suggestion against the project's actual conventions — only the ones whose `CLAUDE.md` governs that file's directory or an ancestor of it.
@@ -99,7 +116,7 @@ What this does:
 - Reads `commit_id` straight from the anchor map (always current).
 - For each finding, checks whether `line` (and `startLine` if set) is in the anchor map for that file.
   - **In-diff findings** become inline comments with the standard `**[TIER · SEVERITY]** TITLE\n\nDETAIL\n\n```suggestion\n…\n```` body, except findings with `tier == "Nit"`, which `build_payload.py` routes into a `### Polish` checklist in the review body instead of inline threads.
-  - **Out-of-diff findings** (callers that should also be updated, existing tests this change breaks, file-level concerns) get rendered as `### [SEVERITY] TITLE — path:line` sections in the review body, each followed by a GitHub permalink so the reader can still jump to the code.
+  - **Out-of-diff findings** (callers that should also be updated, existing tests this change breaks, file-level concerns) get rendered as `### [TIER · SEVERITY] TITLE — path:line` sections in the review body, each followed by a GitHub permalink so the reader can still jump to the code.
 - Derives `event` from severities (any High/Critical → `REQUEST_CHANGES`, otherwise `COMMENT`) unless `--event` is passed.
 - Includes a count line like `**N findings** (1 high, 2 medium)`.
 
@@ -107,7 +124,7 @@ What this does:
 
 **Always pass `--host "$HOST"`** (the value Phase 1 already derived from the PR URL). It defaults to `github.com`, so on GitHub Enterprise every body-routed finding gets a permalink that 404s — and body routing is exactly where out-of-diff findings land, so the links that matter most are the ones that break.
 
-If `findings.json` is empty, the script exits non-zero and prints "skip review submission" — handle that case by not submitting at all (an empty `COMMENT` review is just noise).
+If `findings.json` is empty, the script exits 1 and prints "skip review submission" — handle that case by not submitting at all (an empty `COMMENT` review is just noise). Exit 2 means an input file is missing or malformed: fix what the message names and run it again.
 
 ### Step 4: Run /humanizer on the review body and inline comments
 
@@ -115,7 +132,11 @@ Read `$REVIEW_DIR/payload.json`, run `/humanizer` over the `body` field and ever
 
 ### Step 5: Submit
 
+Check that the Step 4 edit left a valid payload, then post it:
+
 ```bash
+jq -e '(.commit_id | length > 0) and (.body | length > 0) and (.comments | type == "array")' \
+  $REVIEW_DIR/payload.json >/dev/null || { echo "payload.json is broken: re-run Step 3"; exit 1; }
 gh api repos/$OWNER/$REPO/pulls/$PR_NUM/reviews \
   --input $REVIEW_DIR/payload.json
 ```
@@ -177,9 +198,9 @@ The friction the helpers remove (every issue here was hit in production):
 | Failure | Root cause | Fix |
 |---|---|---|
 | 422 `"Pull request review thread line must be part of the diff"` | Local clone HEAD diverged from live PR HEAD (rebase / amend / follow-up commit during the agent run). Line numbers from local diff don't match GitHub's view. | `diff_anchors.py` reads from `gh api .../pulls/$PR/files` (always live), and Phase 6 re-fetches right before submitting. |
-| 422 `"path is invalid"` for findings about callers / breaking tests outside the diff | The skill said "include in the review body" but didn't define how. Launchers tried to attach inline comments to lines GitHub doesn't expose. | `build_payload.py` auto-routes any finding whose line isn't in the anchor map into a `### [SEVERITY] TITLE — path:line` body section. |
+| 422 `"path is invalid"` for findings about callers / breaking tests outside the diff | The skill said "include in the review body" but didn't define how. Launchers tried to attach inline comments to lines GitHub doesn't expose. | `build_payload.py` auto-routes any finding whose line isn't in the anchor map into a `### [TIER · SEVERITY] TITLE — path:line` body section. |
 | 400 `"Problems parsing JSON"` from heredoc payloads | Code samples in finding bodies contain backticks, dollar signs, escaped quotes, real quotes. Shell heredocs and `gh api -f body=...` mangle them. | `build_payload.py` builds the payload via `json.dump`. No escaping bugs. |
-| `fatal: Remote branch <ref> not found in upstream origin` on a fork PR | Phase 1 cloned `$OWNER/$REPO` unconditionally, but a cross-repository PR's head branch only exists in the contributor's fork. | Phase 1 clones `$HEAD_OWNER/$REPO` and fetches the base from an `upstream` remote. |
-| An applied suggestion deletes or duplicates lines | A SUGGESTED_DIFF whose content doesn't align with `startLine`..`line` — content starting below the anchor, or restating neighbours outside it. Measured at 6 of 10 suggestions on one sweep. | The anchor validation in Phase 5 above reads the real lines with `sed -n` and repairs or drops the anchor before submitting. |
+| `fatal: Remote branch <ref> not found in upstream origin` on a fork PR | Phase 1 cloned `$OWNER/$REPO` unconditionally, but a cross-repository PR's head branch only exists in the contributor's fork. | Phase 1 clones `$HEAD_SLUG` and fetches the base from an `upstream` remote. |
+| An applied suggestion deletes or duplicates lines | A SUGGESTED_DIFF whose content doesn't align with `startLine`..`line` — content starting below the anchor, or restating neighbours outside it. | The anchor validation in Phase 5 above reads the real lines with `sed -n` and repairs or drops the anchor before submitting. |
 | A review lands on a merged PR, or the local diff comes back empty | The PR merged between the Phase 0 state check and the submit; a long review outlives a merge. Once merged, the head is an ancestor of the base, so `git diff base...HEAD` is empty. | Re-check `state` in Step 1 above, and treat an empty diff as a signal to stop rather than a reason to review nothing. |
 | Probe submissions ("test inline" reviews) cluttering PRs | Launchers tried to discover valid lines empirically by submitting throwaway reviews. | `diff_anchors.py` is the answer up front. Probe reviews are explicitly forbidden in Step 5. |

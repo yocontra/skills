@@ -1,5 +1,15 @@
 # Rebase
 
+## Contents
+
+- 1. Detect the base
+- 2. Back up
+- 3. Rebase
+- 4. Resolve, scaled to N conflicting files
+- 5. Verify
+- 6. Push
+- 7. Clean up
+
 ```
 Detect base → Back up → Rebase → (conflicts: scaled agents) → Verify → Push → Clean up
 ```
@@ -115,7 +125,7 @@ gh pr view --json reviews --jq '[.reviews[] | .author.login | select(test("\\[bo
 git push --force-with-lease="refs/heads/$BRANCH:$(git rev-parse "$BACKUP")" "$PUSH_REMOTE" "$BRANCH"
 ```
 
-A rejected lease means someone pushed meanwhile: stop and report. Never retry with `--force`.
+If `$BACKUP` holds commits you never pushed, the remote tip is an older ancestor and this lease is always rejected: once the `git log` above prints nothing, pin to that tip instead (`git rev-parse "$PUSH_REMOTE/$BRANCH"`). Any other rejected lease means someone pushed meanwhile: stop and report. Never retry with `--force`.
 
 Report the commits before and after, the conflicts resolved and how, the remote and branch, and any human reviewers: their "Show changes since last review" view resets with the rewrite, so say that in the report.
 

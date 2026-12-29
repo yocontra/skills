@@ -2,6 +2,15 @@
 
 A Universal Forwarder (UF) sidecar tails log files from a shared volume and forwards them to your Splunk indexers on port 9997. For cluster-wide collection of container stdout, the Splunk OpenTelemetry Collector Helm chart (`splunk-otel-collector-chart`) is usually the better fit; use a sidecar when one workload needs its own files, sourcetypes, or index.
 
+## Contents
+
+- Image
+- Deployment YAML
+- ConfigMap (inputs.conf and outputs.conf)
+- Capturing STDOUT/STDERR
+- Network policy
+- Troubleshooting
+
 ## Image
 
 Use the official `splunk/universalforwarder` image, pinned to the version your indexers support (e.g. `splunk/universalforwarder:9.4`). It runs as a non-root user, so the app's log files must be readable by the forwarder's UID (41812 in the official image) or world-readable.

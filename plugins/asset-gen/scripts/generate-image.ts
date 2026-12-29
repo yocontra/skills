@@ -235,10 +235,10 @@ const generateImage = async (
 	});
 
 	if (!response.candidates || response.candidates.length === 0)
-		throw new Error("No candidates in response");
+		throw new Error("No candidates in response. Rephrase the prompt (it may have been blocked) or try another --model.");
 	const candidate = response.candidates[0];
 	if (!candidate?.content?.parts)
-		throw new Error("No content parts in response candidate");
+		throw new Error("No content parts in response candidate. Rephrase the prompt (it may have been blocked) or try another --model.");
 
 	let base64Data: string | undefined;
 	for (const part of candidate.content.parts) {
@@ -247,7 +247,7 @@ const generateImage = async (
 			break;
 		}
 	}
-	if (!base64Data) throw new Error("No image generated in response");
+	if (!base64Data) throw new Error("No image generated in response. Rephrase the prompt (it may have been blocked) or try another --model.");
 
 	const outputDir = path.dirname(outputPath);
 	if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir, { recursive: true });

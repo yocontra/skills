@@ -1,7 +1,7 @@
 ---
 name: mobile-ml
 effort: medium
-description: "On-device mobile ML optimization and quantization for Core ML/ANE (coremltools, split einsum, palettization, stateful KV cache, Foundation Models), Android NPU/GPU/CPU (ExecuTorch QNN/NeuroPilot/Exynos/XNNPACK, LiteRT, LiteRT-LM, ORT Mobile, Gemini Nano), GGUF/llama.cpp, AWQ, GPTQ, ONNX, and phone RAM/KV-cache sizing."
+description: "On-device mobile ML optimization and quantization. Use for Core ML/ANE (coremltools, split einsum, palettization, stateful KV cache, Foundation Models), Android NPU/GPU/CPU (ExecuTorch QNN/NeuroPilot/Exynos/XNNPACK, LiteRT, LiteRT-LM, ORT Mobile, Gemini Nano), GGUF/llama.cpp, AWQ, GPTQ, ONNX, and phone RAM/KV-cache sizing."
 ---
 
 $ARGUMENTS
@@ -17,6 +17,8 @@ Run inference fast and within memory on phones and Apple silicon. Pick the targe
 | Apple iOS/macOS (`coremltools`, ANE placement, `.mlpackage`, palettization/A8W4, split einsum, `MLComputePlan`, `FoundationModels`) | Core ML & ANE pipeline | [references/coreml-ane.md](references/coreml-ane.md) |
 | Android NPU/GPU/CPU (`ExecuTorch` `.pte` for QNN/NeuroPilot/Exynos/XNNPACK, `LiteRT`, `LiteRT-LM`, `ONNX Runtime Mobile`, `Gemini Nano`, `ETRecord`/`Perfetto`) | Android backend export, fallback, and profiling | [references/android-npu.md](references/android-npu.md) |
 | Cross-platform checkpoints & sizing (`GGUF`/`llama.cpp`, `AWQ`, `GPTQ`, `ONNX` quantization, RAM/KV cache math, quality delta gates) | Format quantization and memory budgeting | [references/quantization-formats.md](references/quantization-formats.md) |
+
+Install only the target's host tools: `pip install coremltools`; `pip install executorch`; `pip install litert-torch`; `pip install gptqmodel`; `brew install llama.cpp` (`convert_hf_to_gguf.py` comes from the llama.cpp repo). Vendor NPU SDKs (QNN, NeuroPilot, Exynos) are separate vendor downloads.
 
 ## Universal rules
 

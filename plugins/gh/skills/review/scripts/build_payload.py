@@ -8,7 +8,7 @@ that ``gh api .../pulls/$PR/reviews --input`` accepts on the first try.
 
 It also enforces the diff-anchor invariant: any finding whose ``line`` is not
 in the live diff (per ``diff_anchors.py``) is automatically routed into the
-review **body** as a "Beyond-diff finding" section instead of being submitted
+review **body** as its own section instead of being submitted
 as an inline comment that GitHub will 422-reject.
 
 Inputs:
@@ -21,6 +21,9 @@ Inputs:
   --event {COMMENT|REQUEST_CHANGES|APPROVE} — review verdict
   --summary TEXT — top-line summary that opens the review body
   --output PATH — write the payload here (defaults to stdout)
+
+Exits 1 when there are no findings to post, 2 when an input is missing or
+malformed.
 
 Severity drives verdict only when --event is omitted: any High/Critical →
 REQUEST_CHANGES, otherwise COMMENT. ``--event`` overrides this.
@@ -59,6 +62,8 @@ from typing import Any
 # rendering: a bare #L42-L42 single-line fragment renders as a link, not a
 # snippet.
 CONTEXT_LINES = 1
+
+REQUIRED_FIELDS = ("path", "severity", "title", "detail")
 
 
 def permalink(
@@ -174,12 +179,34 @@ def main() -> int:
         )
         return 2
 
-    with open(args.findings) as fp:
-        findings = json.load(fp).get("findings", [])
-    with open(args.anchors) as fp:
-        anchor_doc = json.load(fp)
-    anchors = anchor_doc["anchors"]
-    commit_id = anchor_doc["commit_id"]
+    try:
+        with open(args.findings) as fp:
+            findings = json.load(fp).get("findings", [])
+    except (OSError, ValueError, AttributeError) as e:
+        print(
+            f'cannot read {args.findings}: {e}; it must be {{"findings": [...]}}',
+            file=sys.stderr,
+        )
+        return 2
+    try:
+        with open(args.anchors) as fp:
+            anchor_doc = json.load(fp)
+        anchors = anchor_doc["anchors"]
+        commit_id = anchor_doc["commit_id"]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print(
+            f"cannot read {args.anchors}: {e!r}; re-run diff_anchors.py to rebuild it",
+            file=sys.stderr,
+        )
+        return 2
+    for i, f in enumerate(findings):
+        missing = [k for k in REQUIRED_FIELDS if k not in f]
+        if missing:
+            print(
+                f"finding {i} in {args.findings} lacks {', '.join(missing)}",
+                file=sys.stderr,
+            )
+            return 2
 
     if not findings:
         print(

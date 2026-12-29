@@ -8,6 +8,10 @@ set -euo pipefail
 DOMAIN="${1:?Usage: whois-lookup.sh <domain>}"
 DOMAIN=$(echo "$DOMAIN" | tr '[:upper:]' '[:lower:]')
 
+if ! command -v whois >/dev/null; then
+  echo "whois-lookup.sh: whois is not installed; install it (macOS ships it; on Debian or Ubuntu run 'apt-get install whois'), then retry" >&2
+fi
+
 # Run whois and parse key fields
 WHOIS_RAW=$(whois "$DOMAIN" 2>/dev/null || echo "WHOIS lookup failed")
 
@@ -52,6 +56,8 @@ elif result['privacy_protected']:
     result['acquisition_notes'] = 'WHOIS privacy enabled. Contact registrar or use domain broker service.'
 elif result['registrant_org']:
     result['acquisition_notes'] = f\"Registered to {result['registrant_org']}. May require direct outreach.\"
+elif result['lookup_failed']:
+    result['acquisition_notes'] = 'WHOIS lookup failed; ownership unknown. Retry, or use the registrar web lookup.'
 else:
     result['acquisition_notes'] = 'Standard registration. Try contacting owner directly or use a broker.'
 

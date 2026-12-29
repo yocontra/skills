@@ -209,6 +209,16 @@ class PrWatchTest(unittest.TestCase):
         self.assertEqual(r.returncode, 4, r.stdout)
         self.assertIn("RESULT: timeout", r.stdout)
 
+    def test_missing_tool_exits_5(self):
+        r = subprocess.run(
+            ["/bin/bash", str(PR_WATCH), "42", "--repo", "o/r"],
+            env={"PATH": str(self.dir)},
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(r.returncode, 5, r.stderr)
+        self.assertIn("jq is not on PATH", r.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

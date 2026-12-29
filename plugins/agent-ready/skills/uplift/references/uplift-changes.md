@@ -3,6 +3,17 @@
 What each uplift plan item contains. Plan an item only when an audit row shows the
 gap, and fill it from the repo's evidence, never from assumptions about the stack.
 
+## Contents
+
+- 1. CLAUDE.md, AGENTS.md, or GEMINI.md
+- 2. `.claude/settings.json` permissions and plugins
+- 3. Hooks (format and lint)
+- 4. MCP config (`.mcp.json`)
+- 5. Runnable dev-loop commands
+- 6. Setup docs
+- 7. `.gitignore` for agent artifacts
+- After applying
+
 ## 1. CLAUDE.md, AGENTS.md, or GEMINI.md
 
 - If none exists, create `CLAUDE.md` from [claude-md-template.md](claude-md-template.md).

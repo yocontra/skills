@@ -79,9 +79,17 @@ def main(argv: list[str]) -> int:
     if len(argv) != 3:
         print(__doc__, file=sys.stderr)
         return 2
+    try:
+        diff = Path(argv[1]).read_text(errors="replace")
+    except OSError as e:
+        print(
+            f"split_diff: cannot read the diff ({e}); write it with `git diff` first",
+            file=sys.stderr,
+        )
+        return 2
     out_dir = Path(argv[2])
     out_dir.mkdir(parents=True, exist_ok=True)
-    files = split(Path(argv[1]).read_text(errors="replace"))
+    files = split(diff)
     manifest = []
     for path, count, text in files:
         target = out_dir / diff_name(path)

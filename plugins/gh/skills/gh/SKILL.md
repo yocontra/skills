@@ -1,6 +1,6 @@
 ---
 name: gh
-description: GitHub CLI for github.com and GitHub Enterprise — issues, checks, CI logs, review comments and threads, GraphQL, auth, repo detection. Acts, then reports — comments, labels, resolves and merges when the task calls for it. PR workflows are /gh:pr, /gh:monitor-pr, /gh:review.
+description: GitHub CLI for github.com and GitHub Enterprise — issues, checks, CI logs, review comments and threads, GraphQL, auth, repo detection. Use for gh commands and GitHub API calls. Acts, then reports — comments, labels, resolves and merges when the task calls for it. PR workflows are /gh:pr, /gh:monitor-pr, /gh:review.
 effort: low
 ---
 
@@ -13,7 +13,9 @@ that clone's host; outside one it uses `GH_HOST`, else github.com. Detect the ho
 layout, default branch, CI and PR conventions with the commands in
 [references/environment.md](references/environment.md) rather than assuming them.
 
-Using the GitHub MCP server instead of the CLI? See
+The gh skills need `gh` and `jq` (`brew install gh jq`; other systems: <https://cli.github.com>).
+
+Default to the CLI. Only when the user asks for the GitHub MCP server, or `gh` cannot run, see
 [references/mcp-reference.md](references/mcp-reference.md).
 
 ## Auth
@@ -129,7 +131,7 @@ gh api graphql -f query='mutation($t:ID!){resolveReviewThread(input:{threadId:$t
 
 **Close out a review round by resolving the threads you fixed.** Reply on a thread when it
 tells the reviewer something the resolve does not: the fixing commit, or why an item was
-skipped. Keep it to one line. The reply mutation is in graphql.md. Never resolve a human's
+skipped. Keep it to one line. The reply mutation is in [references/graphql.md](references/graphql.md). Never resolve a human's
 thread you did not address. Bulk resolution is `/gh:monitor-pr`'s job.
 
 ## Issues and repos

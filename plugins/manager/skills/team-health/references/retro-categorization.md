@@ -48,8 +48,8 @@ Walk this in order and stop at the first match:
 1. Was an outage mitigated while its root cause is still open 14+ days later (follow-up issue open, permanent fix not merged)? → **Partial recovery**. (Overrides Outage and Regression.)
 2. Was there customer-visible impact with an incident filed (incident issue, status-page entry, or named incident tool)? → **Outage**.
 3. Was there customer-visible impact, however brief, with no incident filed? → **Regression**.
-4. Was a defect reverted, rolled back, or fixed before customer impact? → **Regression**.
-5. Did a control (canary, check, review) catch the problem before any defect shipped? → **Near miss**.
+4. Did a control (canary, check, review) catch the problem before any defect shipped? → **Near miss**.
+5. Was a defect reverted, rolled back, or fixed before customer impact? → **Regression**.
 6. None of the above? → drop the entry; it is not retro material.
 
 ## Don't do

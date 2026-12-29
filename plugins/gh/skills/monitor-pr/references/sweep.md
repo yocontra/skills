@@ -14,7 +14,9 @@ Companion to [`monitor-pr`](../SKILL.md#multi-pr-sweep). Args are in
 
 ```bash
 gh pr list --limit 100 --json number,title,statusCheckRollup,reviewDecision,mergeable,isDraft \
-  --jq '.[] | "\(.number)\t\(.isDraft)\t\(.mergeable)\t\(.reviewDecision // "-")\t\(.title)"'
+  --jq 'def s: (.conclusion // "" | select(. != "")) // .state // .status;
+    .[] | [.statusCheckRollup[]? | s] as $c
+    | "\(.number)\tred=\([$c[] | select(IN("FAILURE","ERROR","CANCELLED","TIMED_OUT","STARTUP_FAILURE","ACTION_REQUIRED"))] | length)\tpending=\([$c[] | select(IN("PENDING","EXPECTED","QUEUED","IN_PROGRESS","WAITING","REQUESTED"))] | length)\t\(.isDraft)\t\(.mergeable)\t\(.reviewDecision // "-")\t\(.title)"'
 
 for n in <PR numbers>; do
   gh api graphql --paginate -f query='query($o:String!,$r:String!,$p:Int!,$endCursor:String){repository(owner:$o,name:$r){
@@ -27,7 +29,7 @@ done
 ```
 
    - **Give outliers their own run.** One PR with more open threads than the rest combined holds
-     up the whole wave's result.
+     up the whole sweep's result.
    - **Classify every `CHANGES_REQUESTED` author** as human or bot now; it decides what is
      dismissible later.
    - **Report the size** to the user (PR count, open threads, conflicts) before the spend.
@@ -69,7 +71,7 @@ jq -c 'select(.label | startswith("fix:#")) | {label, status}' <transcriptDir>/j
 - **A `fix:#<N>` agent with no new activity for 20 minutes gets `TaskStop`**, then that PR is
   re-run alone with a narrower brief. Stopping one agent does not stop the others.
 - **Read the Discover output early.** `!! #N discovery passed K feedback items but found M
-  unresolved threads` means feedback was wrongly filtered: stop the run and fix the args. A wave
+  unresolved threads` means feedback was wrongly filtered: stop the run and fix the args. A sweep
   against empty feedback reports success having changed nothing.
 - If you stop a sweep partway, report which PRs were fixed, which were mid-flight, and which never
   started, then run the cleanup for the worktrees that exist.

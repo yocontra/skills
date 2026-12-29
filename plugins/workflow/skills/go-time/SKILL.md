@@ -1,6 +1,6 @@
 ---
 name: go-time
-description: Execute an approved plan end to end — OpenSpec tasks.md or an inline task list → worktree, parallel implementers, sized self-review, E2E matrix, PR, CI and review feedback until green, auto-merge, cleanup. Detects default branch, CI and test command. Workers never run git, even in their own worktrees; the orchestrator commits. New asks queue.
+description: Use to execute an approved plan end to end — OpenSpec tasks.md or inline task list → worktree, parallel implementers, sized self-review, E2E matrix, PR, CI and review feedback until green, auto-merge, cleanup. Detects default branch, CI and test command. Workers never run git, even in their own worktrees; the orchestrator commits. New asks queue.
 argument-hint: "[openspec change | issue #N | plan path] [--model sonnet] [--audit]"
 effort: medium
 ---
@@ -30,11 +30,11 @@ A turn that ends in text with items open is a progress note: continue, or name t
 
 ## 1. Environment
 
-Run `${CLAUDE_PLUGIN_ROOT}/scripts/detect-env.sh` from the repo (resolve the path with `echo` if the variable does not expand). It prints `key=value` lines: `repo`, `default_branch`, `merge_flag`, `auto_merge`, `ci`, `openspec`, `test_cmd`, and `instructions`.
+Needs `git` and an authenticated `gh` (`brew install gh`, `gh auth login`); `git twig` is optional (`brew install leostera/git-twig/git-twig`). Run `${CLAUDE_PLUGIN_ROOT}/scripts/detect-env.sh` from the repo (resolve the path with `echo` if the variable does not expand). It prints `key=value` lines: `repo`, `default_branch`, `merge_flag`, `auto_merge`, `ci`, `openspec`, `test_cmd`, and `instructions`.
 
 - **Test command:** a command named in a file listed under `instructions` (CLAUDE.md, AGENTS.md, GEMINI.md, CONTRIBUTING.md) wins over `test_cmd`. Read only its test and build section. If neither gives one, find it in the build files once, and say which you chose.
 - **CI:** `ci=none` means the local suites are the only gate; say so in the PR body. Otherwise the PR's checks (`gh pr checks`) are the gate.
-- **OpenSpec:** `openspec=yes` enables the OpenSpec paths below. `dir-only` means the folder is there but the CLI is not; read the files directly and tell the user the CLI is missing.
+- **OpenSpec:** `openspec=yes` enables the OpenSpec paths below. `dir-only` means the folder is there but the CLI is not; read the files directly and tell the user the CLI is missing and that `/openspec:setup` installs it.
 - **No GitHub** (`repo` empty): do steps 1 to 6, commit, and stop with the branch ready to push. Name the blocker (`gh auth login`, or no GitHub remote).
 
 ## 2. Tasks
@@ -46,7 +46,7 @@ Run `${CLAUDE_PLUGIN_ROOT}/scripts/detect-env.sh` from the repo (resolve the pat
 
 ## 3. Worktree
 
-Use `/gh:worktree` after `git fetch origin <default_branch>`. Without the gh plugin: `git twig new -b <branch> .claude/worktrees/<name> HEAD` when the checkout's HEAD is the base (copy-on-write), otherwise pass `origin/<default_branch>` and twig delegates to `git worktree` at full disk cost; use plain `git worktree add -b <branch> .claude/worktrees/<name> origin/<default_branch>` where twig is unavailable. Never place the worktree beside the repo or in `/tmp`. Name the branch for the work (`fix/123-null-header`, `feat/<change>`), and add the path and branch to the Created list. Everything below runs in the worktree.
+Use `/gh:worktree` after `git fetch origin <default_branch>`. Without the gh plugin: `git twig new -b <branch> .claude/worktrees/<name> HEAD` when the checkout's HEAD is the base (copy-on-write), otherwise pass `origin/<default_branch>` (twig 0.5.0 or later still shares the files that match a nearby worktree; an older one writes a full copy); use plain `git worktree add -b <branch> .claude/worktrees/<name> origin/<default_branch>` where twig is unavailable. Never place the worktree beside the repo or in `/tmp`. Name the branch for the work (`fix/123-null-header`, `feat/<change>`), and add the path and branch to the Created list. Everything below runs in the worktree.
 
 ## 4. Implement
 
@@ -102,7 +102,7 @@ Work from the Created list. Clean only what this run created; never touch the us
 1. **Background work:** `TaskStop` every agent, workflow and watcher you started that still runs.
 2. **Temp dirs:** `rm -rf` each one on the list. Inside a single shell call, prefer `tmp=$(mktemp -d) && trap 'rm -rf "$tmp"' EXIT && …`, which cleans itself; a temp dir that must outlive one call goes on the list.
 3. **Labels** you added as progress markers: `gh pr edit <N> --remove-label <label>` (or `gh issue edit`). Keep labels that record an outcome.
-4. **Worktree:** if `git -C <path> status --porcelain` is empty, `git twig remove <path>`, then `git twig prune`. If it has changes, leave it and report the path. Never a force flag.
+4. **Worktree:** if `git -C <path> status --porcelain` is empty, `git twig remove <path>`, then `git twig prune` (without twig, `git worktree remove <path>`, then `git worktree prune`). If it has changes, leave it and report the path. Never a force flag.
 5. **Local branch**, once the PR is merged (`gh pr view <N> --json state,headRefOid`): if `git rev-parse <branch>` equals `headRefOid`, every local commit landed, so `git branch -D <branch>` is safe even after a squash merge. If they differ, keep it and report it. While the PR is still open, keep the branch.
 6. **Remote branch** of a merged PR: deleted by the repo's auto-delete setting, else `git push origin --delete <branch>`, for this run's branch only.
 

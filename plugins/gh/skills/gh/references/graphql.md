@@ -2,6 +2,15 @@
 
 Use `gh api graphql` for operations the REST API doesn't support, like resolving review threads, bulk mutations, and complex queries.
 
+## Contents
+
+- Basics
+- Pull Request Queries
+- Review Thread Mutations
+- Review Mutations
+- Common Patterns
+- ID Prefixes
+
 ## Basics
 
 ```bash
@@ -15,7 +24,7 @@ gh api graphql -f query='...' -f owner=my-org -f repo=my-repo
 gh api graphql -f query='...' -F pr=123 -F includeResolved=true
 
 # From a file
-gh api graphql --input query.graphql
+gh api graphql -F query=@query.graphql
 ```
 
 ## Pull Request Queries
@@ -197,14 +206,14 @@ mutation($threadId: ID!, $body: String!) {
   }) {
     comment { id body author { login } }
   }
-}' -f threadId=PRRT_XXXXX -f body="Fixed in latest commit."
+}' -f threadId=PRRT_XXXXX -f body="Fixed in 7a3b05a: the lookup now returns 404 when the row is missing."
 ```
 
 ### Reply and resolve in one script
 
 ```bash
 THREAD_ID=PRRT_XXXXX
-REPLY="Addressed in latest push."
+REPLY="Fixed in 7a3b05a: the lookup now returns 404 when the row is missing."
 
 # Reply
 gh api graphql -f query='

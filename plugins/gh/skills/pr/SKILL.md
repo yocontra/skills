@@ -1,7 +1,7 @@
 ---
 name: pr
 effort: medium
-description: Commit, push, open, update, or rebase GitHub PRs and branches (fork- and Enterprise-aware). Pre-flight review, --body-file descriptions, conflict-scaled rebases with --force-with-lease. Refuses --no-verify and shared-checkout git stash; never commits secrets.
+description: Commit, push, open, update, or rebase GitHub PRs and branches (fork- and Enterprise-aware). Pre-flight review, --body-file descriptions, conflict-scaled rebases with --force-with-lease. Refuses --no-verify and shared-checkout git stash; never commits secrets. Use for "commit this", "open a PR", or "rebase my branch".
 argument-hint: "[commit/push | open | update | rebase] [base-branch]"
 ---
 
@@ -13,7 +13,7 @@ Commit, push, open, refresh descriptions, and rebase branches on github.com and 
 
 In a Graphite-initialized repo (`.graphite_repo_config` in `git rev-parse --git-common-dir`), branches and PRs go through `gt` so stack metadata stays true: use `/graphite:graphite` when installed, not this skill.
 
-Detect host, fork layout, base branch, PR template, `CONTRIBUTING` rules, draft habit, and labels with [../gh/references/environment.md](../gh/references/environment.md) rather than assuming `origin` or `main`.
+Detect host, fork layout, base branch, PR template, `CONTRIBUTING` rules, draft habit, and labels with [../gh/references/environment.md](../gh/references/environment.md) rather than assuming `origin` or `main`. If `gh` is not logged in and no browser is available, see [../gh/references/auth.md](../gh/references/auth.md).
 
 Invoking this skill is the go-ahead: proceed without asking for approval except before rewriting remote commits authored by someone else.
 

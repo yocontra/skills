@@ -58,6 +58,7 @@ NAMESPACE = {
     "jvm": r"^\s*package\s+([\w.]+)",
     "php": r"^[^\n]*?\bnamespace\s+([\w\\]+)\s*[;{]",
 }
+# Android build tools generate these classes, so no source file declares them.
 GENERATED = {"R", "BuildConfig"}
 
 

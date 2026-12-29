@@ -1,7 +1,7 @@
 ---
 name: weekly
 effort: medium
-description: Weekly status for management — what the team shipped since last Wednesday, grouped by author, across the team's repos, from GitHub PRs, git, and issues. Markdown with impact bullets; no links, PR numbers, or hashes.
+description: Weekly status for management — what the team shipped since last Wednesday, grouped by author, across the team's repos, from GitHub PRs, git, and issues. Markdown with impact bullets; no links, PR numbers, or hashes. Use for "weekly update" or "what did the team ship?".
 user-invocable: true
 ---
 
@@ -142,4 +142,4 @@ Keep this list current. A text-only turn with an item still open is a progress r
 
 ## Prerequisites
 
-`gh` authenticated for the host (`gh auth status`). If a command is blocked by permissions or a sandbox, report the blocked command so the user can allow it rather than changing settings yourself.
+`gh` and `jq` (`brew install gh jq`), with `gh` authenticated for the host (`gh auth status`). If a command is blocked by permissions or a sandbox, report the blocked command so the user can allow it rather than changing settings yourself.

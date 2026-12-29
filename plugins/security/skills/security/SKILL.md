@@ -1,6 +1,6 @@
 ---
 name: security
-description: "Adversarial security audit and vulnerability hunting across source code (injection, access control, secrets, CVE scans), live targets (authorized black-box pentest), and binaries (ELF, PE, Mach-O, APK, .ipa, .NET, Electron, firmware, WASM) via REA. Bug sweeps → audit:bugs; REA setup → reverse-engineer-anything."
+description: "Adversarial security audit and vulnerability hunting. Use for source code (injection, access control, secrets, CVE scans), live targets (authorized black-box pentest), and binaries (ELF, PE, Mach-O, APK, .ipa, .NET, Electron, firmware, WASM) via REA. Bug sweeps → audit:bugs; REA setup → reverse-engineer-anything."
 argument-hint: "[<path> | <url> | <binary>] [--fix | --forever] [--hunter-model <model>]"
 effort: high
 ---
@@ -17,11 +17,16 @@ Adversarial vulnerability research across three targets. Route by what the user 
 | Live URL, API, host, or IP | Authorized black-box penetration test with live re-testing | [references/pentest.md](references/pentest.md) |
 | Compiled binary, APK, `.ipa`, `.jar`, `.NET`, Electron `.asar`, WASM, firmware (no source) | REA-first reverse engineering + audit of recovered code | [references/reverse.md](references/reverse.md) |
 
-All three modes share the conventions in [agent-protocol.md](../../shared/agent-protocol.md).
+Files each mode opens:
+
+- **Source audit:** [agent-protocol.md](../../shared/agent-protocol.md) for path choice, fix mode, findings format, and the exit checklist; [prose-pipeline.md](../../shared/prose-pipeline.md) when the `Workflow` tool is unavailable; [OPERATIONS.md](../../shared/OPERATIONS.md) when a workflow run stalls, fails, or must be resumed.
+- **Pentest, before any traffic:** [rules-of-engagement.md](references/pentest/rules-of-engagement.md) for the scope file and authorization header; [attack-surface.md](references/pentest/attack-surface.md) for the classes to check; [kali-container-setup.md](references/pentest/kali-container-setup.md) only when a needed tool is not installed.
+- **Pentest, per role:** [hunter-prompt.md](references/pentest/hunter-prompt.md), [skeptic-prompt.md](references/pentest/skeptic-prompt.md), and [referee-prompt.md](references/pentest/referee-prompt.md) when you spawn or play that role; [poc-prompt.md](references/pentest/poc-prompt.md) only when the user asked for PoCs; [report-template.md](references/pentest/report-template.md) for the final report.
+- **Reverse engineering:** [format-checklists.md](references/reverse/format-checklists.md) for the section that matches the format; [fallback-toolchain.md](references/reverse/fallback-toolchain.md) when REA or a provider is missing. It runs [DecompileAll.java](scripts/DecompileAll.java) with headless Ghidra; you do not need to read the script.
 
 ## Shared rules
 
-- **Adversarial verification.** Every candidate finding passes through three opposing roles before entering the report: a **Finder/Hunter** (traces input to impact), a **Disprover/Skeptic** (attempts to refute against code or live target), and an independent **Referee** (`EXPLOITABLE`, `CONDITIONAL`, or `NOT_EXPLOITABLE`).
+- **Adversarial verification.** Every candidate finding passes through three opposing roles before entering the report: a **Hunter** (traces input to impact), a **Skeptic** (attempts to refute against code or live target), and an independent **Referee** (`EXPLOITABLE`, `CONDITIONAL`, or `NOT_EXPLOITABLE`).
 - **No hypotheticals.** Findings require concrete traced paths in source/decompiled code or quoted server responses on live targets.
 - **Authorization and safety gates:**
   - **Source audit:** never query a remote vulnerability API live (discloses package inventory); PoC sketches are opt-in, text-only, and never executed; fix mode runs baseline checks first and never writes exploit code.

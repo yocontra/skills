@@ -1,7 +1,7 @@
 ---
 name: startup-namer
 effort: medium
-description: Brainstorm and vet startup, company, product, or app names — 20 candidates per batch, each checked for domain availability, domain hacks, WHOIS on taken domains, USPTO trademark conflicts by Nice class, and SEO competition, ranked in a scored table.
+description: Brainstorm and vet startup, company, product, or app names — 20 candidates per batch, each checked for domain availability, domain hacks, WHOIS on taken domains, USPTO trademark conflicts by Nice class, and SEO competition, ranked in a scored table. Use for "name my startup" or "is this name taken?".
 argument-hint: "[startup description or name idea]"
 allowed-tools: WebSearch, WebFetch, Bash, Read, Write
 ---
@@ -15,7 +15,8 @@ with top picks. Draft first: infer the brief from the request and context, state
 assumptions, run the whole batch, and put follow-up questions at the end.
 
 Scripts live at `${CLAUDE_PLUGIN_ROOT}/skills/startup-namer/scripts/`. They need `curl`,
-`python3`, and `whois`, and no API keys.
+`python3`, and `whois` (preinstalled on macOS; `apt-get install whois` on Debian or
+Ubuntu), and no API keys.
 
 ## 1. Build the brief
 
@@ -64,9 +65,12 @@ S="${CLAUDE_PLUGIN_ROOT}/skills/startup-namer/scripts"
 ```
 
 - **Domains** (RDAP): `likely` means no registration record, `no` means registered,
-  `expiring` means inactive or pending delete, `unknown` means the lookup failed. Report
-  a failed lookup as unknown and move on.
-- **WHOIS**: run it only on a strong name whose .com is taken. Parked or for-sale
+  `expiring` means inactive or pending delete, `unknown` or `error` means the lookup failed. Report
+  a failed lookup as unknown and move on, except for status `no_rdap_server_for_tld` (such as
+  .io and .co): there, run `whois-lookup.sh`. Report `likely` only when `lookup_failed` is
+  false, `registrar` and `creation_date` are null, and `nameservers` is empty; if the lookup
+  failed, report unknown.
+- **WHOIS**: otherwise run it only on a strong name whose .com is taken. Parked or for-sale
   signals (Sedo, Dan.com, Afternic, HugeDomains), a near expiry date, or privacy
   protection with no live site suggest the domain can be bought.
 - **Trademark**: pass the vertical's Nice classes. A conflict is a live mark on the exact

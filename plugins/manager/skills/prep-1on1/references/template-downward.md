@@ -4,6 +4,14 @@ The shape of the user's own rolling 1:1 doc, one per direct report.
 The skill never writes to it: Step 4 reads it for carry-over, and
 Step 6 shapes the prep packet so the user can paste it in.
 
+## Contents
+
+- Title
+- Initial content
+- Section per meeting
+- Open action items table
+- Why this shape
+
 ## Title
 
 ```
@@ -96,8 +104,6 @@ found and leaves the table alone.
 
 ## Why this shape
 
-- **Em-dash in title.** Stable exact-match anchor for search.
-  Hyphens are too common to use as a structured marker.
 - **Action items in a table at top, not buried in dated sections.** The
   table answers "what's outstanding?" The dated sections answer "what
   did we talk about then?"

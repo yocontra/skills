@@ -2,6 +2,24 @@
 
 Each row defines an exact probe. Do not invent substitute commands. The `Positive evidence` column is what the agent must cite in the `OK` row -- exit code 0 alone is not sufficient (`gh auth status` exits 0 when the wrong host is loaded).
 
+## Contents
+
+- Claude Code version (run this first)
+- CI provider
+- Tooling on PATH
+- Private package index (dependency install)
+- Container registry auth
+- Env vars
+- MCP servers
+- Plugins
+- Claude Code permissions allowlist (`Sandbox permissions` rows)
+- Cluster correctness (deployment topology: dev / uat / prod)
+- Service components
+- External service integrations
+- Private sibling repos
+- Agent doc adequacy
+- Project-specific skills (`.claude/skills/`, `.agents/skills/`)
+
 ## Claude Code version (run this first)
 
 ```bash
@@ -86,7 +104,7 @@ Positive evidence: an `auths` or `credHelpers` entry for the registry.
 
 Only check presence, never print values. Use the shell-portable form documented in [shell-portability.md](shell-portability.md).
 
-Check the names in `env_files.env_var_names` (from `.env.example`, `.envrc`, and similar) plus any the CI config or CLAUDE.md says local runs need. A name needed only in CI is `WARN`, not `MISSING`. When `.envrc` exists and `direnv` is the loader, a variable missing from the agent's shell may still load inside the project directory: probe with `direnv exec <root> printenv <NAME> >/dev/null` and report presence only.
+Check the names in `env_files.env_var_names` (from `.env`, `.env.example`, `.env.local`, `.env.sample`), the names `.envrc` exports (the scan reports only that the file exists), plus any the CI config or CLAUDE.md says local runs need. A name needed only in CI is `WARN`, not `MISSING`. When `.envrc` exists and `direnv` is the loader, a variable missing from the agent's shell may still load inside the project directory: probe with `direnv exec <root> printenv <NAME> >/dev/null` and report presence only.
 
 ## MCP servers
 
@@ -101,7 +119,7 @@ Declared servers come from `claude.mcp_servers` (project `.mcp.json`) and the `m
 
 For each plugin listed in `.claude/settings.json` `enabledPlugins`, confirm the plugin's required CLIs/auth are also OK. A plugin whose backing tool is missing is itself a blocker -- the agent will be told to use it but cannot.
 
-## Claude Code permissions allowlist
+## Claude Code permissions allowlist (`Sandbox permissions` rows)
 
 A CLI on PATH is not enough for an unattended run -- without a `permissions.allow` rule, every invocation stops for an approval prompt. Check these files in order:
 
@@ -231,7 +249,7 @@ A skill only counts as **operational coverage** when it can actually query the s
 - Honeycomb dataset name or query in code, no MCP loaded, no covering skill -> `NOT_INTEGRATED`.
 - Datadog / Grafana query strings in code or runbooks, no MCP loaded, no covering skill -> `NOT_INTEGRATED`.
 
-Remediation for `NOT_INTEGRATED`: expose the service via a skill (the growing convention) or load an MCP, so the integration is discoverable and portable.
+Remediation for `NOT_INTEGRATED`: expose the service via a skill, or load an MCP server when a vendor publishes one, so the integration is discoverable and portable.
 
 `NOT_INTEGRATED` is a warning by default, blocker only if the user invokes `--service <name>` for that service.
 
@@ -257,7 +275,7 @@ Check `CLAUDE.md` (or `AGENTS.md` / `GEMINI.md`) at the project root against thi
 7. **Testing** -- how to run the suite, how to filter (`PYTEST_ADDOPTS`, `npm test -- --filter`), how to run a single test, and what "test failure investigation rules" the project enforces.
 8. **Feature flags** (optional) -- only when `os.getenv("FF_*")` patterns or env-driven flag tables are observed in code. Table mapping env var to behavior, scope, and default.
 9. **Branch strategy** -- default branch, deploy branch, feature-branch convention, hubflow / git-flow / trunk.
-10. **CI config pointer** -- which file owns CI (`.github/workflows/*.yml`, `.gitlab-ci.yml`, `Jenkinsfile`) and how to validate it locally (`actionlint`, `gitlab-ci-lint`).
+10. **CI config pointer** -- which file owns CI (`.github/workflows/*.yml`, `.gitlab-ci.yml`, `Jenkinsfile`) and how to validate it locally (`actionlint`, `glab ci lint`).
 11. **Related repos** -- sibling services + shared-infra deps + upstream-data-feed repos. Each row pairs a repo name with one-line purpose.
 12. **Bash scripting gotchas** (optional) -- only when shell scripts using `set -euo pipefail` are present. Project-specific notes (e.g. "`command -v foo` lies under pyenv shims; run `foo --version`").
 
@@ -269,7 +287,7 @@ A `WEAK` row's evidence names every missing rubric item by number (e.g. "rubric:
 
 When `CLAUDE.md`, `AGENTS.md`, or `GEMINI.md` is **present** and pins the agent to Claude models or model-specific API behavior, check that its guidance still works with the model this session runs (`claude --version`, and the running model id). `claude_md.model_refs` carries every `claude-*` id the doc names. Emit a `STALE` sub-finding when the doc:
 
-- names a **retired** model id (e.g. `claude-3-5-sonnet-*`, `claude-3-opus-*`, `claude-2*`) -- those 404 now, so any command or example that uses them fails, or
+- names a **retired** model id (e.g. `claude-3-5-sonnet-*`, `claude-3-opus-*`, `claude-2*`) -- requests to a retired id fail, so any command or example that uses it is broken. Look up which ids are retired in the `claude-api` skill or Anthropic's model deprecations page, not from memory, or
 - names a **deprecated** id with a nearer current equivalent, or
 - documents model behavior the current model rejects -- e.g. `budget_tokens`, `thinking: {type: "disabled"}`, forced `tool_choice` (`any` / `tool`), `temperature`/`top_p` on an adaptive-thinking model, or last-assistant-turn prefills.
 

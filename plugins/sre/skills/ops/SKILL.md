@@ -1,7 +1,7 @@
 ---
 name: ops
 effort: low
-description: On-call operations and live triage across PagerDuty (pd CLI incidents, ack, resolve, on-call), Sentry (sentry-cli and REST issues, stacktraces), and Splunk (SPL, REST API, HEC ingest, forwarders). Postmortems/RCAs/runbooks → sre:rca.
+description: On-call operations and live triage across PagerDuty (pd CLI incidents, ack, resolve, on-call), Sentry (sentry-cli and REST issues, stacktraces), and Splunk (SPL, REST API, HEC ingest, forwarders). Use for "who is on call?", "ack this page", or "search Splunk". Postmortems/RCAs/runbooks → sre:rca.
 ---
 
 $ARGUMENTS
@@ -23,7 +23,7 @@ Route to the tool reference matching the task, and follow the shared rules below
 
 ### 1. Discover config before asking
 
-Read existing CLI config, environment variables, and repo files (`~/.config/pagerduty-cli/config.json`, `pd auth get`, `sentry-cli info --config-status-json`, `SENTRY_DSN`, `~/.splunkrc`, `.claude/config/splunk.yaml`, Helm/OTel configs) before asking. Never write tokens into the repo or echo/log them; use `--cacert` instead of `-k` on self-signed certs. Ask only for what config and repo do not answer.
+Read existing CLI config, environment variables, and repo files (`~/.config/pagerduty-cli/config.json`, `pd auth get`, `sentry-cli info --config-status-json`, `SENTRY_DSN`, `~/.splunkrc`, `.claude/config/splunk.yaml`, Helm/OTel configs) before asking. The commands use `curl` and `jq` (`brew install jq` or the distro package); `pd` and `sentry-cli` install commands are in their references. Never write tokens into the repo or echo/log them; use `--cacert` instead of `-k` on self-signed certs. Ask only for what config and repo do not answer.
 
 ### 2. Bound every read
 

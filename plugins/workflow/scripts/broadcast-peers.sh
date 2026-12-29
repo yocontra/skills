@@ -6,7 +6,7 @@
 set -uo pipefail
 shopt -s nullglob
 
-command -v jq >/dev/null 2>&1 || { echo "broadcast-peers: jq is not installed; peer summaries are unavailable (ListAgents still works)"; exit 0; }
+command -v jq >/dev/null 2>&1 || { echo "broadcast-peers: jq is not installed (brew install jq); peer summaries are unavailable (ListAgents still works)"; exit 0; }
 
 for f in "$HOME"/.claude/sessions/*.json; do
   pid=$(jq -r '.pid // empty' "$f" 2>/dev/null) || continue

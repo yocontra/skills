@@ -3,6 +3,8 @@
  * lint-skill.mjs — static checks for one SKILL.md, a skill directory, or a plugin.
  *
  * Usage: node lint-skill.mjs <SKILL.md | skill dir | plugin dir> [--desc-max N] [--body-max N]
+ *   --desc-max  description budget in characters (default 350, it is billed every session)
+ *   --body-max  body budget in lines (default 500, the documented SKILL.md limit)
  *
  * Prints one line per finding (`path: RULE message`) and a summary. Exit 1 when
  * any finding is an error. No dependencies, so it runs in any repo.
@@ -14,13 +16,23 @@ import path from 'node:path'
 const args = process.argv.slice(2)
 const flag = (name, dflt) => {
   const i = args.indexOf(name)
-  return i >= 0 ? Number(args[i + 1]) : dflt
+  if (i < 0) return dflt
+  const n = Number(args[i + 1])
+  if (!(n > 0)) {
+    console.error(`${name} needs a positive number, e.g. ${name} ${dflt}`)
+    process.exit(2)
+  }
+  return n
 }
 const DESC_MAX = flag('--desc-max', 350)
 const BODY_MAX = flag('--body-max', 500)
 const target = args.find((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--'))
 if (!target) {
-  console.error('usage: lint-skill.mjs <SKILL.md | skill dir | plugin dir>')
+  console.error('usage: lint-skill.mjs <SKILL.md | skill dir | plugin dir> [--desc-max N] [--body-max N]')
+  process.exit(2)
+}
+if (!existsSync(target)) {
+  console.error(`${target} does not exist; pass a SKILL.md, a skill directory, or a plugin directory`)
   process.exit(2)
 }
 
@@ -182,6 +194,7 @@ for (const file of files) {
         // "do not ask the user", "never offer to …", "only if the user names one" are
         // the opposite of a gate, as is a clause scoped to a missing credential.
         // Look back to the start of the sentence or list item, across hard-wrapped lines.
+        // 400 characters covers about five wrapped lines, longer than one sentence here.
         const window = text.slice(Math.max(0, hit.index - 400), hit.index)
         const starts = [...window.matchAll(/[.!?](?=\s)|\n[ \t]*\n|\n[ \t]*(?:[-*+]|\d+\.)[ \t]/g)]
         const last = starts.at(-1)

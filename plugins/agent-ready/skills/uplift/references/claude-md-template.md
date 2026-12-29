@@ -1,12 +1,15 @@
 # CLAUDE.md Template
 
-Canonical structure for a project CLAUDE.md. Each section maps to one of the 12 rubric items in [probes.md](probes.md). When the uplift plan references this template, it identifies which sections are missing and tells the user (or a follow-up authoring agent) exactly what to write.
+Canonical structure for a project CLAUDE.md. Each section maps to one of the 12 rubric items in [probes.md](probes.md). Uplift writes the skeleton below (or the missing sections of an existing one) in Phase 4; in report-only modes it lists the missing sections without writing.
 
-The skeleton below is filled in by the user or by an authoring agent. Uplift writes it (or the missing sections of an existing one) in Phase 4; in report-only modes it lists the missing sections without writing.
+## Contents
+
+- Style guidance
+- What this template intentionally omits
 
 ---
 
-```markdown
+````markdown
 # <Project> Development Guidelines
 
 ## Project Overview
@@ -124,7 +127,7 @@ PYTEST_ADDOPTS="-k <pattern>" make test
 
 - **Checking command availability under pyenv:** `command -v foo` returns success even when the tool isn't installed (pyenv shims). Use `foo --version` to verify.
 - **Capturing output under `set -e`:** `VAR=$(cmd)` exits immediately on `cmd` failure. Use `if ! VAR=$(cmd 2>&1); then ...` to handle errors.
-```
+````
 
 ---
 

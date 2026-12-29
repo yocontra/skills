@@ -4,6 +4,14 @@ Uses `GOOGLE_API_KEY` and `${CLAUDE_PLUGIN_ROOT}/scripts/generate-image.ts` (rel
 
 Needs ImageMagick (`magick`); SVG tracing also needs `potrace` and `svgo` (via `bunx`). If `magick` or `potrace` is missing, install with `brew install imagemagick potrace` on macOS or the distro package elsewhere, then continue.
 
+## Contents
+
+- Raster images (`generate-image.ts`)
+  - Inspect and fix padding
+  - Transparent sprites via green screen
+- Vector SVG icons and logos (`potrace` + `svgo`)
+  - Make the SVG themeable and tight
+
 ## Raster images (`generate-image.ts`)
 
 ```bash

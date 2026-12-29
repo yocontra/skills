@@ -13,7 +13,7 @@ Message: $ARGUMENTS
 
 ## 1. Find, summarize and group the agents
 
-Run these in parallel: pulsar `list_agents` with no selector (or `ListAgents` without pulsar), and `${CLAUDE_PLUGIN_ROOT}/scripts/broadcast-peers.sh`. Skip this session (pulsar's "You are ..." line, or `ListAgents`' "This session is ..."). pulsar lists every agent with its harness, `project=` tag, status, self-set tags and summary. The script adds detail for Claude sessions, one line per live local session, read from its transcript without contacting it:
+Run these in parallel: `mcp__pulsar__list_agents` with no selector (or `ListAgents` without pulsar), and `${CLAUDE_PLUGIN_ROOT}/scripts/broadcast-peers.sh`. Skip this session (pulsar's "You are ..." line, or `ListAgents`' "This session is ..."). pulsar lists every agent with its harness, `project=` tag, status, self-set tags and summary. The script adds detail for Claude sessions, one line per live local session, read from its transcript without contacting it:
 
 `name | status | repo | AI title | last user prompt | recent PRs`
 
@@ -42,4 +42,4 @@ Recipients are often in the middle of a task. Write the message so that it infor
 
 ## 4. Send and report
 
-With pulsar, call `send` once per recipient in parallel with `to: "agent:<name>"`, or once with `to: "select:project=<name>"` when every agent of that project gets it. Use priority `normal`: it waits for a busy agent's turn to end and wakes an idle one. `select:*` reaches every agent on the machine; use it only when the message applies to all. Without pulsar, load `SendMessage` with `ToolSearch` (`select:SendMessage`) if it is not loaded, and send to every recipient in parallel, in one response, using bare names. Report in one or two lines: who it was sent to, by group, any peers left out and why, and any failures or delivery notices (pulsar returns a receipt per recipient).
+With pulsar, call `mcp__pulsar__send` once per recipient in parallel with `to: "agent:<name>"`, or once with `to: "select:project=<name>"` when every agent of that project gets it. Use priority `normal`: it waits for a busy agent's turn to end and wakes an idle one. `select:*` reaches every agent on the machine; use it only when the message applies to all. Without pulsar, load `SendMessage` with `ToolSearch` (`select:SendMessage`) if it is not loaded, and send to every recipient in parallel, in one response, using bare names. Report in one or two lines: who it was sent to, by group, any peers left out and why, and any failures or delivery notices (pulsar returns a receipt per recipient).

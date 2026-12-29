@@ -17,8 +17,8 @@ appears in some hunk as added (``+``) or context (`` ``). Removed lines
 Usage:
   diff_anchors.py OWNER REPO PR_NUM > $REVIEW_DIR/diff-anchors.json
 
-The output is consumed by build_payload.py and by the launcher's anchor
-validation step in Phase 5.5 of the review skill.
+The output is consumed by build_payload.py in Phase 6 of the review skill.
+Exits 2 on bad arguments, 1 when a gh call fails.
 """
 
 from __future__ import annotations
@@ -42,13 +42,15 @@ def commentable_lines(patch: str) -> list[int]:
             continue
         if cur is None:
             continue
-        if raw.startswith("+") and not raw.startswith("+++"):
+        # File headers (---/+++) come before the first hunk, so inside one these are
+        # content, such as a removed "-- SQL comment".
+        if raw.startswith("+"):
             lines.append(cur)
             cur += 1
         elif raw.startswith(" "):
             lines.append(cur)
             cur += 1
-        elif raw.startswith("-") and not raw.startswith("---"):
+        elif raw.startswith("-"):
             # Removed line — LEFT side only, doesn't advance RIGHT counter
             pass
         elif raw.startswith("\\"):
@@ -87,6 +89,9 @@ def main() -> int:
         print(f"usage: {sys.argv[0]} OWNER REPO PR_NUM", file=sys.stderr)
         return 2
     owner, repo, pr_str = sys.argv[1:]
+    if not pr_str.isdigit():
+        print(f"PR_NUM must be a number, got {pr_str!r}", file=sys.stderr)
+        return 2
     pr = int(pr_str)
 
     files = fetch_files(owner, repo, pr)
@@ -123,4 +128,12 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except FileNotFoundError:
+        sys.exit("diff_anchors: gh is not on PATH; install it (brew install gh)")
+    except subprocess.CalledProcessError as e:
+        sys.exit(
+            f"diff_anchors: gh api failed: {e.stderr.strip()}\n"
+            "Check `gh auth status` and the OWNER REPO PR_NUM arguments, then re-run."
+        )

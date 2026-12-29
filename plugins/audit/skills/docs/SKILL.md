@@ -1,6 +1,6 @@
 ---
 name: docs
-description: "Audit comments, docstrings, TODOs, and docs for staleness against the code, using adversarial finder, skeptic, and referee passes. Code is authority; fixes only prose and never edits code."
+description: "Audit comments, docstrings, TODOs, and docs for staleness against the code, using adversarial finder, skeptic, and referee passes. Code is authority; fixes only prose and never edits code. Use for stale comments, outdated docs, or docs drift."
 argument-hint: "[<paths>] [--worktree <path>] [report-only]"
 effort: high
 ---
@@ -13,7 +13,7 @@ Adversarial staleness hunting. Three roles with opposing goals filter out false 
 
 | Role | Goal |
 |---|---|
-| **Finder** | Report every comment or doc it can prove is stale |
+| **Finder** (`hunter` in file and argument names) | Report every comment or doc it can prove is stale |
 | **Skeptic** | Prove the comment or doc is still correct |
 | **Referee** | Decide what gets fixed |
 
@@ -36,11 +36,11 @@ Shared conventions (command detection, git and non-git targets, temp dir, fix-mo
 | You cannot spawn (teammate, forked worker, no `Workflow`/`Agent`) | Inline, whatever the size. Read the code and docs directly and run every role, without trying a spawn first. |
 | 4+ files | Workflow (step 3), or the [prose fallback](#4-prose-fallback) with `Agent` if `Workflow` is unavailable |
 
-**Cost.** One cycle is 1 recon, 1 hunter per zone (1 for under 6 files, up to 6), 1 dedup, about 2 agents per 4 findings (skeptic and referee), and 1 fix agent. A whole project is typically 10–25 agents. To bound it, name a narrower scope, or pass `model: { hunter: "<cheaper model>", recon: "<cheaper model>" }`. Keep the skeptic and referee on the session model, because they decide what is rewritten. Lower `effort` before you downgrade a model.
+**Cost.** One cycle is 1 recon, 1 finder per zone (1 for under 6 files, up to 6), 1 dedup, about 2 agents per 4 findings (skeptic and referee), and 1 fix agent. A whole project is typically 10–25 agents. To bound it, name a narrower scope, or pass `model: { hunter: "<cheaper model>", recon: "<cheaper model>" }`. Keep the skeptic and referee on the session model, because they decide what is rewritten. Lower `effort` before you downgrade a model.
 
 ## 3. Workflow path
 
-State the budget before launch: about 12 min for a whole project, less for a named scope. While it runs, report `elapsed Ns / budget Ns`. At 2× the budget with agents still running, read the workflow journal instead of waiting.
+State the budget before launch: about 12 min for a whole project, less for a named scope. While it runs, report `elapsed Ns / budget Ns`. At 2× the budget with agents still running, read the workflow journal ([OPERATIONS.md](../../shared/OPERATIONS.md) has recipes) instead of waiting.
 
 Read `${CLAUDE_PLUGIN_ROOT}/workflows/freshen-docs/audit.config.json`, merge in `scope` and overrides, and run:
 

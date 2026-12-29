@@ -16,25 +16,24 @@ Spec-driven planning, implementation, spec syncing, and archiving via the `opens
 
 ## Routing
 
-| Phase / Intent | Reference | Slash command |
+Read the matching workflow file before running any step, then follow it with the local rules below. Paths inside a workflow file, such as `references/project-recovery.md`, are relative to that file's directory.
+
+| Phase / Intent | Workflow | Slash command |
 |---|---|---|
-| Propose a new change (create change + proposal, specs, design, tasks) | [references/propose.md](references/propose.md) | `/openspec:propose` |
-| Explore ideas, weigh options, investigate problems (no code writes) | [references/explore.md](references/explore.md) | `/openspec:explore` |
-| Implement tasks from an active change | [references/apply.md](references/apply.md) | `/openspec:apply` |
-| Revise existing planning artifacts and keep them coherent | [references/update.md](references/update.md) | `/openspec:update` |
-| Sync delta specs from a change into main specs without archiving | [references/sync.md](references/sync.md) | `/openspec:sync` |
-| Archive a completed change in its landing PR (before merge) | [references/archive.md](references/archive.md) | `/openspec:archive` |
+| Propose a new change (create change + proposal, specs, design, tasks) | [propose](references/propose/workflow.md) | `/openspec:propose` |
+| Explore ideas, weigh options, investigate problems (no code writes) | [explore](references/explore/workflow.md) | `/openspec:explore` |
+| Implement tasks from an active change | [apply](references/apply/workflow.md) | `/openspec:apply` |
+| Revise existing planning artifacts and keep them coherent | [update](references/update/workflow.md) | `/openspec:update` |
+| Sync delta specs from a change into main specs without archiving | [sync](references/sync/workflow.md) | `/openspec:sync` |
+| Archive a completed change in its landing PR (before merge) | [archive](references/archive/workflow.md) | `/openspec:archive` |
+| Status, next steps, project config, setup, or troubleshooting | [guide](references/guide/workflow.md) | none |
 
-Read the matching reference before running any step.
+## Local rules
 
-## Store selection & project check
+The workflow files are unmodified copies from the OpenSpec CLI. Where they differ from these rules, these rules win:
 
-**Store selection:** If the user names a store (a standalone OpenSpec repo registered on this machine) or the work lives in one, run `openspec store list --json` to discover registered store ids, then pass `--store <id>` on commands that read or write specs and changes (`new change`, `status`, `instructions`, `list`, `show`, `validate`, `archive`, `doctor`, `context`, `schemas`, `view`). Treat `--store <id>` as sticky for the rest of the workflow (append it to every unscoped example in the references). Hints printed by commands already carry the flag; keep it on follow-ups. Without a store, commands act on the nearest local `openspec/` root.
-
-**Project check:** Before the first step that writes anything (`new change`, `archive`, `sync specs`, or authoring an artifact file), confirm the project has a root: run `openspec list --json` (with `--store <id>` when a store is selected) and read `root`. A root object means the project is set up. `"root": null` means there is no `openspec/` directory here (the command also exits non-zero, which is that answer rather than a broken CLI — read the JSON instead of retrying or working around it).
-
-- **Unresolved declared store:** when a `status` error starts with `Declared in` or `Invalid store declaration in` and names this project's `openspec/config.yaml` (or `config.yml`), stop before writing and show that error's `message` and `fix`.
-- **Auto-selected with no root:** if you chose this skill yourself without the user naming OpenSpec, this skill, or `/openspec:`, stop using OpenSpec and answer normally — do not mention or suggest OpenSpec setup.
-- **Explicit OpenSpec request with no root:** stop before writing and ask whether to set this project up (`openspec init` or `/openspec:setup`), target an existing store (`--store <id>`), or continue without OpenSpec. Wait for their answer.
-
-Never create the root as a side effect: do not run `openspec init` until requested, do not hand-create `openspec/` files, and do not let a command create it.
+- **Names.** `openspec-propose`, `openspec-apply-change`, `openspec-sync-specs`, and the like are the workflows in the table. They count as installed: when archive calls for `openspec-sync-specs`, run the sync workflow inline.
+- **No project root.** If you chose this skill yourself and the user did not name OpenSpec, answer normally without it and do not mention setup. If they did ask for OpenSpec, `/openspec:setup` is the way to set the project up; never create the root as a side effect.
+- **Update applies its edits.** The request is the approval: write each revision, then report what changed and why.
+- **Archive runs without a menu.** Sync when the delta specs need it, unless the request says to skip sync, then archive. Stop and report when a capability is sync-blocked. When artifacts or tasks are incomplete, stop and report them unless the request says to archive anyway.
+- **When to archive.** In the PR that lands the change's last spec changes (for a stack, its last PR), before that PR merges, so the archive and the synced main specs land with the work. Never leave it for a follow-up after merge. When apply finishes, suggest archiving in this same PR.

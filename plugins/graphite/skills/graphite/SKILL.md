@@ -17,6 +17,8 @@ Full flag catalog: [references/commands.md](references/commands.md).
 
 ## Is this a Graphite repo?
 
+Needs `gt` (`brew install withgraphite/tap/graphite`) and `gh` (`brew install gh`), both logged in.
+
 The repo is initialized when `test -f "$(git rev-parse --git-common-dir)/.graphite_repo_config"`
 succeeds (the common dir, so it also works from a linked worktree). Do not probe with
 `gt trunk` or another `gt` command: in an uninitialized repo they initialize it
@@ -84,8 +86,7 @@ gt submit --no-edit       # push, keep existing title and description
 ```
 
 `gt modify -c -am "msg"` adds a new commit instead of amending. Re-edit the description
-with `body=$(mktemp "${TMPDIR:-/tmp}/pr-body.XXXXXX")`, `gh pr edit <n> --body-file "$body"`,
-and `rm -f "$body"` (`gt submit --edit` is the interactive form).
+through a temp file as in [Open a PR](#open-a-pr) (`gt submit --edit` is the interactive form).
 
 ### Respond to review feedback mid-stack
 

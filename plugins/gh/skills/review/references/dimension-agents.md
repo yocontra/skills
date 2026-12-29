@@ -4,6 +4,11 @@ Used by [`review`](../SKILL.md#phase-2-parallel-review-0-2-or-7-agents) when run
 
 Read [dimension-review.md](../../../workflows/review/prompts/dimension-review.md) once yourself and paste it into every prompt where the template says `${PROTOCOL}`, ahead of everything else.
 
+## Contents
+
+- Agent prompt template
+- Agent dimensions
+
 ## Agent prompt template
 
 ```

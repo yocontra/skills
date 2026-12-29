@@ -2,7 +2,19 @@
 
 Generate GLB 3D models via text-to-3D or image-to-3D.
 
-**Prefer `meshy-ai` MCP tools when available** (`get_balance`, `create_text_to_3d_task`, `retrieve_text_to_3d_task`, `create_remesh_task`, `retrieve_remesh_task`, `create_image_to_3d_task`, `retrieve_image_to_3d_task`). When `meshy-ai` MCP tools are not available, use the Meshy REST API with `Authorization: Bearer $MESHY_API_KEY`.
+**Prefer `meshy-ai` MCP tools when available** (`mcp__meshy-ai__get_balance`, `mcp__meshy-ai__create_text_to_3d_task`, `mcp__meshy-ai__retrieve_text_to_3d_task`, `mcp__meshy-ai__create_remesh_task`, `mcp__meshy-ai__retrieve_remesh_task`, `mcp__meshy-ai__create_image_to_3d_task`, `mcp__meshy-ai__retrieve_image_to_3d_task`). When `meshy-ai` MCP tools are not available, use the Meshy REST API with `Authorization: Bearer $MESHY_API_KEY`.
+
+## Contents
+
+- Pipeline and credits
+- Prompting
+- REST API fallback
+  - Step 1: preview
+  - Step 2: refine (texture)
+  - Step 3: remesh and export
+  - Polling and download
+  - Image-to-3D
+  - Full scripted pipeline
 
 ## Pipeline and credits
 
@@ -14,19 +26,19 @@ Text-to-3D runs three async tasks in sequence:
 | 2. Refine | PBR textures referencing preview (`mode: "refine"`) | 10 | ~90 s |
 | 3. Remesh | Quad topology + GLB export | 5 | ~60 s |
 
-About 35 credits per model. Check balance before a batch and report credits spent. If the balance is below the batch cost or a task returns `FAILED` or `402`, stop before launching further steps and report the balance or error.
+Credits and times are estimates (about 35 credits per model); Meshy sets prices per model version. Check the balance before a batch, and report the difference after it as the credits spent. If the balance is below the batch cost or a task returns `FAILED`, `CANCELED`, or `402`, stop before launching further steps and report the balance or error.
 
 Defaults unless the target specifies otherwise:
 
-- `ai_model: "meshy-7.1"` (what `"latest"` resolves to; same 20 credits as `meshy-6`, while `meshy-6-lite` is 5).
+- `ai_model: "meshy-7.1"` (pinned).
 - `pose_mode: "t-pose"` for humanoid characters (`"a-pose"` also accepted).
 - `enable_pbr: true` for PBR maps (metallic, roughness, normal); `false` only when the target wants baked base color.
 - Remesh with `target_formats: ["glb"]`, `topology: "quad"`, and `target_polycount: 30000` (adjusted to the platform budget).
 - Leave out deprecated parameters: `symmetry_mode`, `art_style`, and `is_a_t_pose`.
 
-With a reference image, **image-to-3D** handles generation, texturing, and remeshing in one async task (30 credits with 2K or 4K textures). Use one clean subject on a plain background; Meshy removes the background itself.
+With a reference image, **image-to-3D** handles generation, texturing, and remeshing in one async task (about 30 credits). Use one clean subject on a plain background; Meshy removes the background itself.
 
-All tasks are async: poll until `status` is `SUCCEEDED` or `FAILED`, then download `model_urls.glb`. The full pipeline takes ~4 minutes; run REST scripts with `run_in_background` and continue other work meanwhile.
+All tasks are async: poll until `status` is `SUCCEEDED`, `FAILED`, or `CANCELED`; on success download `model_urls.glb`. The full pipeline takes ~4 minutes; run REST scripts with `run_in_background` and continue other work meanwhile.
 
 ## Prompting
 
@@ -51,13 +63,11 @@ curl -s -X POST "https://api.meshy.ai/openapi/v2/text-to-3d" \
   -H "Content-Type: application/json" \
   -d '{
     "mode": "preview",
-    "prompt": "Your prompt here",
+    "prompt": "Victorian brass oil lantern, glass chimney, engraved base, weathered patina",
     "ai_model": "meshy-7.1"
   }'
 # → {"result": "<task-id>"}
 ```
-
-Add `"pose_mode": "t-pose"` for humanoid characters (`"a-pose"` also accepted). Omit deprecated `symmetry_mode`, `art_style`, and `is_a_t_pose`.
 
 ### Step 2: refine (texture)
 
@@ -88,7 +98,7 @@ curl -s -X POST "https://api.meshy.ai/openapi/v1/remesh" \
 
 ### Polling and download
 
-Print only the fields needed while polling until `SUCCEEDED` or `FAILED`:
+Print only the fields needed while polling until `SUCCEEDED`, `FAILED`, or `CANCELED`:
 
 ```bash
 # text-to-3d (preview and refine)
@@ -133,7 +143,7 @@ Write the script into a `mktemp -d` directory (never the project), run it with `
 set -euo pipefail
 H=(-H "Authorization: Bearer $MESHY_API_KEY" -H "Content-Type: application/json")
 B="https://api.meshy.ai/openapi"
-id() { python3 -c "import sys,json; print(json.load(sys.stdin)['result'])"; }
+id() { python3 -c "import sys,json; d=json.load(sys.stdin); print(d['result']) if 'result' in d else sys.exit(f'Meshy error: {d}')"; }
 wait_task() {  # $1 = status URL; prints the final JSON once SUCCEEDED, exits 1 on FAILED
   for _ in $(seq 1 60); do
     r=$(curl -s "$1" -H "Authorization: Bearer $MESHY_API_KEY")

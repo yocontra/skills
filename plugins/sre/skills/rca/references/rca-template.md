@@ -2,13 +2,23 @@
 
 Canonical PIR structure. Omit empty sections. Sections marked `(if applicable)` only render when the incident actually has that material — don't pad the doc with empty headers.
 
+## Contents
+
+- Template
+- Field definitions
+- Anti-patterns
+- Common contributing factors to look for
+
 ---
+
+## Template
 
 ```markdown
 # {{title}}
 
 **Status:** {{status}} | **Sev:** {{severity}} | **Type:** {{impact_type}}
 **Active impact:** {{duration}} | **Incident:** [{{incident_id}}]({{incident_url}}) | **Tracking issue:** {{tracking_issue}}
+**Detected by:** {{detection_method}} | **Avoidable:** {{avoidable}}
 **Authors / Presenters / Reviewers:** {{authors}} / {{presenters}} / {{reviewers}}
 
 ## TL;DR
@@ -35,8 +45,6 @@ Canonical PIR structure. Omit empty sections. Sections marked `(if applicable)` 
 | Time | Event |
 |------|-------|
 {{timeline_rows}}
-
-Bold the row marking impact-start and impact-end so they anchor the rest.
 
 ## What Broke
 
@@ -95,6 +103,14 @@ Mid-incident automation hotfixes (independent of the rollback decision):
 ## Contributing Factors
 
 {{contributing_factors_numbered_list}}
+
+## Stakeholder Notification
+
+{{stakeholder_notification_or_na}}
+
+## Previous / Related Incidents  *(omit if covered by the recurrence table)*
+
+{{related_incident_links}}
 
 ## What Went Well  *(skip if there are no factual items)*
 
@@ -208,7 +224,7 @@ Every commit SHA, PR number, and issue referenced in the doc renders as a clicka
 
 ## Common contributing factors to look for
 
-Not exhaustive — but every RCA hits at least 2-3 of these. Surface the ones that apply:
+Not exhaustive. Surface only the ones the evidence supports:
 
 1. **In-process latent bug exposed by the inciting change** — same area, different mechanism. The inciting change pushes a load metric over a threshold and surfaces a second bug. Name both.
 2. **Recurrence of a known behavior** — Nth time the same root cause has bitten. Prior fix had narrow scope.

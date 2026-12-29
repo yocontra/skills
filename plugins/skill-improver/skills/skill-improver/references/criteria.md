@@ -4,12 +4,27 @@ Back to [SKILL.md](../SKILL.md). Defaults mirror a cost-gated marketplace (a CLA
 "Cost" and "Autonomy" policy plus a `check-cost.mjs` gate). A repo's own rules override
 them.
 
+## Contents
+
+- Why the two budgets differ
+- Frontmatter
+- Structure
+- Autonomy
+- Prompt anti-patterns
+- Cost and output
+- Effectiveness
+- Evals
+- Versioning
+- Cross-harness portability
+
 ## Why the two budgets differ
 
 - **The description is billed every session**, in every conversation, whether the skill
   fires or not. Treat it as routing metadata: the trigger phrases a user would type, the
   job in a few words, and an arrow to the neighbor skill it is most often confused with.
-  Detail, rules, and examples belong in the body. Default budget 350 characters.
+  Write it in the third person ("the user's commits", not "your commits"), and say when to
+  use the skill as well as what it does. Detail, rules, and examples belong in the body.
+  Default budget 350 characters.
 - **The body is billed per invocation**, in full, the moment the skill fires. Anything
   inlined is charged to every caller who did not need it. Default budget 500 lines; the
   tail goes to `references/`.
@@ -34,11 +49,20 @@ arguments belong at a specific point in the body.
 - Decision procedure in the body; lookup tables, endpoint catalogs, long prompt
   templates, and worked examples in `references/<topic>.md`.
 - Every reference has a Markdown link from the step that needs it, every link resolves,
-  and every shipped `.md` is reachable transitively from SKILL.md.
+  and every shipped `.md` is reachable from SKILL.md. Link each file the model opens
+  itself directly from SKILL.md: a file named only inside another reference may be
+  previewed instead of read.
+- A reference over 100 lines opens with a `## Contents` list of its sections.
 - Scripts the plugin ships are invoked through `${CLAUDE_PLUGIN_ROOT}`, never an absolute
   home-directory path. Scripts print the derived answer, not raw data to be summarized.
+  The text says whether to run a script or read it, a failure says what to do next, and a
+  tuned constant carries its reason.
+- Every CLI or package the skill needs is named with its install command.
 - Cross-references name skills as they exist now (`/plugin:skill`). A stale name sends
   the model looking for something that is not there.
+- No text that expires ("currently", "new in", prices, beta labels). Say how to look the
+  value up; keep real legacy facts under an "Old patterns" heading.
+- One term per concept, and one default per choice with the exception named.
 
 ## Autonomy
 
@@ -124,8 +148,8 @@ detect updates.
 
 ## Cross-harness portability
 
-Skills in this repo run on Claude Code as plugins and on other harnesses (Antigravity,
-Codex, `omp`, OpenCode, `pi`, Cursor, Gemini CLI) after flattening via
+Applies when the repo also ships its skills to other harnesses (Antigravity, Codex, `omp`,
+OpenCode, `pi`, Cursor, Gemini CLI), for example by flattening them with a
 `scripts/flatten-skills.py`:
 
 - **No broken tool dependencies:** Every skill using `Workflow(...)` must document a

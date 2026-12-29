@@ -77,7 +77,7 @@ of the form:
 ```
 
 Stale items take precedence over new artifact-driven topics. If you
-have 3 stale items, they ARE the talking points (with maybe one new
+have 3 stale items, they are the talking points (with maybe one new
 topic). The skill's job here is to refuse to let things rot quietly.
 
 ## Edge cases

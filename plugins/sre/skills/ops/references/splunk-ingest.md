@@ -51,7 +51,7 @@ sinks:
       enabled: true          # end-to-end acks back to the source; indexer acks (indexer_acknowledgements_enabled) are on by default and need ack enabled on the token
     buffer:
       type: disk
-      max_size: 1073741824
+      max_size: 1073741824   # bytes (1 GiB); size it to the longest indexer outage to ride out
       when_full: block       # drop_newest only when losing logs beats back-pressure
 ```
 

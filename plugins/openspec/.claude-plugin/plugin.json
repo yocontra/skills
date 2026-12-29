@@ -1,7 +1,7 @@
 {
   "name": "openspec",
   "description": "OpenSpec spec-driven planning workflow as a unified openspec skill (propose, explore, apply, update, sync, archive) and /openspec: commands, plus /openspec:setup to adopt it in a repo and migrate existing plans. Wraps the OpenSpec CLI; needs `openspec` on PATH at the version in openspec-version or newer.",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "author": {
     "name": "Eric Schoffstall",
     "url": "https://contra.io"

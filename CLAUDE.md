@@ -134,6 +134,8 @@ Structure:
   references from the body — `see [cli.md](references/cli.md)` — which is the
   only documented way progressive disclosure works. `check-cost.mjs` flags any
   skill still broken this way.
+- **List the sections of a long reference.** A reference over 100 lines opens with a
+  `## Contents` list. `node scripts/add-toc.mjs <file.md>` writes or refreshes it.
 - **Use the frontmatter levers.** `model:`, `effort:`, and
   `context:`/`agent:`/`background:` are recognized keys. The last group forks a
   skill into a subagent so its intermediate output never lands in the caller's

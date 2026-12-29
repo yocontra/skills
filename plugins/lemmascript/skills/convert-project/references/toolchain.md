@@ -5,7 +5,7 @@ Facts for lsc 0.6.x and Dafny 4.11.0. Check the installed `lsc` against these be
 ## Install
 
 - `lemmascript` is an npm package whose `lsc` binary is a Node script (`engines.node >= 18`). Add it as a `devDependency` pinned to an exact version, never `npm install -g`, so CI and every developer run the same checker.
-- Dafny needs .NET 8. Install it from the GitHub release zip for the pinned version (`dafny-<v>-<arch>-<os>.zip`), not from a package manager. The zip bundles the Z3 that `dafny-lang/setup-dafny-action` installs in CI (Z3 4.12.1 for Dafny 4.11.0). Homebrew's `dafny` formula runs the system Z3 (5.5 at the time of writing), and proofs that pass under it can fail in CI. In CI, `actions/setup-dotnet` with `8.0.x`, then `dafny-lang/setup-dafny-action@v1` with `dafny-version`.
+- Dafny needs .NET 8 (on macOS, `brew install dotnet@8`, then put `$(brew --prefix dotnet@8)/bin` on `PATH`; the formula is keg-only). Install Dafny from the GitHub release zip for the pinned version (`dafny-<v>-<arch>-<os>.zip`), not from a package manager. The zip bundles the Z3 that `dafny-lang/setup-dafny-action` installs in CI (Z3 4.12.1 for Dafny 4.11.0). Homebrew's `dafny` formula runs the system Z3 (see `z3 --version`), which is newer, and proofs that pass under it can fail in CI. In CI, `actions/setup-dotnet` with `8.0.x`, then `dafny-lang/setup-dafny-action@v1` with `dafny-version`.
 - `lemmascript-guard` needs Node 22 or newer. `lemmascript-seal` and `lemmascript-skills` are clone-only. `lemmascript-quint` needs the `quint` CLI.
 
 ## Runtimes other than npm

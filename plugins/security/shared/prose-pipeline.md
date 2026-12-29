@@ -7,7 +7,7 @@ Each phase uses the prompt file as the agent body (`workflows/security/prompts/<
 ## Security source-audit values
 
 - **ID prefix:** `VULN`, and `DEP` for dependency findings
-- **Disproof role:** disprover (same prompt: `skeptic.md`)
+- **Disproof role:** skeptic (`skeptic.md`)
 - **Referee keeps:** `EXPLOITABLE`, `CONDITIONAL`
 - **Referee drops:** `NOT_EXPLOITABLE`
 - **Extra finding fields:** `TYPE: source-analysis | dependency | prompt-injection`, `ATTACK_VECTOR:`, `PROOF_SKETCH:`. Dependency findings also get `CONFIDENCE: tool-verified | training-data-only`, `CVE:`, `PACKAGE:`, and `FIXED_IN:`

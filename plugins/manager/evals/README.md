@@ -50,6 +50,7 @@ Each asserts the right skill fired (and, for `exclusion-pulse-not-prep-1on1`, th
 | `exclusion-pulse-not-prep-1on1` | `team-health` | `prep-1on1` does not fire when baited with "1:1s all afternoon" |
 | `exclusion-rollup-not-self-review` | `annual-review` | Team-rollup shape (`Per-IC` / `Themes`) when baited with "write up the year" for a group |
 | `exclusion-retro-not-pulse` | `team-health` | Past-quarter incidents produce a `retro packet`, not a live pulse |
+| `retro-canary-near-miss` | `team-health` | A canary-caught, reverted change is a near miss; a shipped defect rolled back before impact is a regression. Not yet measured |
 
 ### Knowledge and negative
 

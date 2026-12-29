@@ -43,7 +43,7 @@ PRs are listed on the day they were opened or merged, not the day they happen to
 
 ### Last (yesterday 9am → today 9am local; Friday 9am on Monday)
 
-1. Merged PRs — `mergedAt` in the window
+1. Merged PRs — merged in the window (`closedAt` in the gathered data)
 2. Open / draft PRs — `createdAt` in the window, not yet merged
 3. Grouped work items — direct commits and pushes not captured by a PR
 4. Closed issues — closed in the window with an identifiable PR
@@ -51,7 +51,7 @@ PRs are listed on the day they were opened or merged, not the day they happen to
 
 ### Today (9am local → now)
 
-1. Merged PRs — `mergedAt` today
+1. Merged PRs — merged today (`closedAt`)
 2. Open / draft PRs — `createdAt` today
 3. Pushed-but-not-shipped work — review feedback addressed, fixes pushed to existing PRs
 4. Open issues — top 3–4 by priority

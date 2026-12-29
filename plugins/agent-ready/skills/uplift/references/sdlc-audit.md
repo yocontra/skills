@@ -5,6 +5,14 @@ attempt. The codebase is the memory the next agent inherits, and verification to
 its hands and eyes. Every recommendation cites file paths, counts, or commits from this
 repo; generic advice does not count.
 
+## Contents
+
+- Constraint hierarchy
+- Inputs (discover, do not ask)
+- Audit areas
+- Report
+- Execution rules (Apply)
+
 ## Constraint hierarchy
 
 Put each recurring correction as high on this list as it will go. A rule lower down is

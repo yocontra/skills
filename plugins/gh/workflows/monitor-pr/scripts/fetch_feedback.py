@@ -53,6 +53,7 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
+# PRs fetched at once. Each runs 3 gh calls, so up to 36 requests are in flight.
 MAX_WORKERS = 12
 
 THREADS_QUERY = """

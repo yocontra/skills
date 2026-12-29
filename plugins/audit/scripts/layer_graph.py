@@ -37,13 +37,22 @@ import posixpath
 import re
 import subprocess
 import sys
-import tomllib
 import warnings
 from bisect import bisect_right
 from collections import Counter, defaultdict
 from fnmatch import fnmatchcase
 
 import layer_languages
+
+try:
+    import tomllib
+except ImportError:
+    print(
+        f"layer_graph: needs Python 3.11 or later, this is {sys.version.split()[0]}."
+        " Run it with `uv run --python 3.12`, or install one: brew install python",
+        file=sys.stderr,
+    )
+    sys.exit(2)
 
 JS_EXTS = (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs")
 PAGE_EXTS = (".vue", ".svelte", ".astro")
@@ -319,6 +328,7 @@ class Tree(layer_languages.MoreLanguages):
             except OSError as error:
                 raise ExtractorError(f"{program}: {error}") from error
             if done.returncode:
+                # The tail holds the exception; a full traceback would flood the caller.
                 detail = done.stderr.strip()[-500:]
                 raise ExtractorError(f"{program}: exit {done.returncode}: {detail}")
             outputs.append(done.stdout)
@@ -869,8 +879,15 @@ def main(argv=None):
     parser.add_argument("--depth", type=int, help="merge directories below this depth")
     parser.add_argument("--only", help="graph only the files below this path")
     parser.add_argument("--rules", help="JSON file with the declared layer order")
-    parser.add_argument("--include-tests", action="store_true")
-    parser.add_argument("--edge", nargs=2, metavar=("FROM", "TO"))
+    parser.add_argument(
+        "--include-tests", action="store_true", help="keep test files in the graph"
+    )
+    parser.add_argument(
+        "--edge",
+        nargs=2,
+        metavar=("FROM", "TO"),
+        help="list every import behind one edge",
+    )
     parser.add_argument("--format", choices=("text", "json", "mermaid"), default="text")
     parser.add_argument("--limit", type=int, default=40, help="lines per text section")
     parser.add_argument(
@@ -885,7 +902,11 @@ def main(argv=None):
     for item in args.extractor:
         ext, equals, program = item.partition("=")
         if not (ext.startswith(".") and equals and os.path.isfile(program)):
-            print(f"layer_graph: bad --extractor {item}", file=sys.stderr)
+            print(
+                f"layer_graph: bad --extractor {item}: use .EXT=PROGRAM, and PROGRAM"
+                " must be an existing file",
+                file=sys.stderr,
+            )
             return 2
         extractors[ext] = os.path.abspath(program)
     if not os.path.isdir(args.root):
@@ -912,7 +933,9 @@ def main(argv=None):
         for path, line, spec in found:
             print(f"{path}:{line} {spec}")
         if not found:
-            print("no such edge")
+            print(
+                "no such edge: use two package names as the default output prints them"
+            )
         return 0
     graph = analyze(tree, nodes, witnesses, unresolved, rules)
     if args.format == "json":

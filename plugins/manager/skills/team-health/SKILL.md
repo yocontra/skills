@@ -2,7 +2,7 @@
 name: team-health
 effort: medium
 argument-hint: "[--mode weekly|daily | --retro] [--days N | --since YYYY-MM-DD] [--save-config] [--rediscover]"
-description: Live team project health snapshots (project progress, stuck PRs, overdue issues, CI, on-call, active incidents) and blameless past-window retro packets (incidents, regressions, reverts, rollbacks). Organized by project or event, never a per-person scorecard. Not weekly shipping status or annual rollups.
+description: Use for live team project health snapshots (project progress, stuck PRs, overdue issues, CI, on-call, active incidents) and blameless past-window retro packets (incidents, regressions, reverts, rollbacks). Organized by project or event, never a per-person scorecard. Not weekly shipping status or annual rollups.
 user-invocable: true
 ---
 
@@ -25,7 +25,7 @@ Pick one mode from the request:
 | **Live pulse** (default) | Current team/project health, blockers, CI, on-call, active incidents (`--mode weekly\|daily`) | 7 days (`--mode daily`: 1 day) | [pulse-signals.md](references/pulse-signals.md), [pulse-risk-rules.md](references/pulse-risk-rules.md), [pulse-format.md](references/pulse-format.md) |
 | **Past-window retro packet** | Past-window incidents, regressions, reverted PRs, rolled-back deploys (`--retro`, `--days N`, `--since YYYY-MM-DD`) | 30 days | [retro-categorization.md](references/retro-categorization.md), [retro-template.md](references/retro-template.md) |
 
-Load the `humanizer` skill, when installed, before formatting prose. Both modes are read-only and never write to the repo unless the user names a path.
+Load the `humanizer` skill, when installed, before formatting prose. Needs `gh` (`brew install gh`), authenticated (`gh auth status`). Both modes are read-only and never write to the repo unless the user names a path.
 
 ## Step 0: Freeze dates and make a run directory
 

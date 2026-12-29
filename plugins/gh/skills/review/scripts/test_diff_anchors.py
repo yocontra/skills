@@ -117,6 +117,12 @@ class CommentableLinesTest(unittest.TestCase):
         )
         self.assertEqual(diff_anchors.commentable_lines(patch), [3])
 
+    def test_content_that_looks_like_a_file_header(self):
+        patch = "\n".join(
+            ["@@ -1,3 +1,3 @@", " a", "--- sql comment", "+++counter;", " b"]
+        )
+        self.assertEqual(diff_anchors.commentable_lines(patch), [1, 2, 3])
+
     def test_empty_patch(self):
         self.assertEqual(diff_anchors.commentable_lines(""), [])
 

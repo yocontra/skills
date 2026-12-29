@@ -52,12 +52,17 @@ print('https://rdap.org')
   fi
 
   local url="${rdap_base}/domain/${domain}"
-  local http_code
+  local http_code answered_by
 
   # Fetch RDAP response
-  http_code=$(curl -s -m 15 -L -o "$RDAP_TMP" -w "%{http_code}" "$url" 2>/dev/null) || http_code="000"
+  read -r http_code answered_by < <(curl -s -m 15 -L -o "$RDAP_TMP" -w "%{http_code} %{url_effective}\n" "$url" 2>/dev/null || true) || true
+  http_code="${http_code:-000}"
 
-  if [[ "$http_code" == "404" ]]; then
+  # rdap.org redirects to the registry. A 404 from rdap.org itself means the TLD
+  # has no RDAP server, which says nothing about the domain.
+  if [[ "$http_code" == "404" && "$answered_by" == https://rdap.org/* ]]; then
+    echo "{\"domain\": \"$domain\", \"available\": \"unknown\", \"status\": \"no_rdap_server_for_tld\", \"registrar\": null, \"expiry\": null}"
+  elif [[ "$http_code" == "404" ]]; then
     echo "{\"domain\": \"$domain\", \"available\": \"likely\", \"status\": \"no_rdap_record\", \"registrar\": null, \"expiry\": null}"
   elif [[ "$http_code" == "200" ]]; then
     python3 -c "

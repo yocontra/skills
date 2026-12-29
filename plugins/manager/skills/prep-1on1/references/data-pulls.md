@@ -3,6 +3,15 @@
 Tool-level detail for Step 2 (calendar window) and Step 3 (artifact pulls).
 Read it when you reach the step that needs it.
 
+## Contents
+
+- Artifact pulls (Step 3)
+- Calendar: finding the last 1:1 (Step 2)
+- Xfunc meetings (`xfunc-meetings`, upward shape)
+- Docs activity pull (`my-docs`, upward shape)
+- Identity quirks
+- Issue-tracker and calendar caveats
+
 ## Artifact pulls (Step 3)
 
 Every command below is bounded (`--limit`, `--json <fields>`) and writes
@@ -74,16 +83,14 @@ concurrently. Then pick the most recent strictly-past match from the
 union.
 
 ```
-# Emit all six in ONE message — concurrent dispatch:
+# Emit all six in one message — concurrent dispatch:
 # chunk 1: today minus 30d → today
 # chunk 2: today minus 60d → today minus 30d
 # chunk 3: today minus 90d → today minus 60d
 # ...up to 180d
 ```
 
-Sequential early-exit was ~6× slower on a long-gap 1:1 for no quality
-gain — fanning out adds 5 cheap calls and bounds latency to the
-slowest single chunk.
+Fanning out costs 5 cheap calls and bounds latency to the slowest chunk.
 
 **Title matching.** Case-insensitive patterns a 1:1 title should hit:
 
@@ -162,16 +169,16 @@ current repo's `docs/` and design-doc directories, then local notes.
    plans, design docs, proposals, retros, planning drafts, RFCs.
 3. Surface 3-5 with title, last-edit date, one-line "what it is" hint.
 
-*Secondary — shared boss activity* (only when relevant):
+*Secondary — shared manager activity* (only when relevant):
 
-The boss works on lots of stuff unrelated to the user. Don't surface
-all of it. Keep only docs where both the user *and* the boss edited in
+The manager works on much that is unrelated to the user. Don't surface
+all of it. Keep only docs where both the user *and* the manager edited in
 the window (in git: both appear in `git log --format='%ae' -- <file>`
 since `$WINDOW_START`). Surface at most 1-2 shared docs.
 
 ## Identity quirks
 
-- **`$GH_LOGIN` (GitHub username) ≠ email prefix.** Often similar, but
+- **`$LOGIN` (GitHub username) ≠ email prefix.** Often similar, but
   not always. When `gh search` returns "user not found":
   ```bash
   gh api '/search/users?q=<full+name+url+encoded>' --jq '.items[0:5][].login'

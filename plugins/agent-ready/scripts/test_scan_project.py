@@ -99,6 +99,12 @@ class ScanProjectTest(unittest.TestCase):
         self.assertIn("DATABASE_URL", r["env_files"]["env_var_names"])
         self.assertNotIn("hunter2", json.dumps(r))
 
+    def test_eslint_flat_and_legacy_configs(self):
+        for name in ("eslint.config.mjs", ".eslintrc.json"):
+            with tempfile.TemporaryDirectory() as d:
+                write(d, name, "")
+                self.assertTrue(scan(d)["lint_config"]["eslint"], name)
+
     def test_gitignore_agent_artifacts(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertFalse(scan(d)["gitignore"]["present"])

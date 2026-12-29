@@ -15,8 +15,8 @@
 #
 # Usage: detect-env.sh [repo-dir]    (default: the current directory)
 set -u
-cd "${1:-.}" 2>/dev/null || { echo "error=not a directory: ${1:-.}"; exit 1; }
-root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "error=not a git repository"; exit 1; }
+cd "${1:-.}" 2>/dev/null || { echo "error=not a directory: ${1:-.} (pass the path of a repo checkout)"; exit 1; }
+root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "error=not a git repository (run from inside the checkout, or pass its path)"; exit 1; }
 cd "$root"
 echo "root=$root"
 

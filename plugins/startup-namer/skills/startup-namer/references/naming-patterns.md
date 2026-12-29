@@ -15,15 +15,6 @@ Mix these across each batch of 20.
 | Action word | A verb implying what the product does | Gather, Rally, Loom |
 | Respelled | A common word spelled creatively | Lyft, Fiverr, Dialpad |
 
-## Quality bar
-
-- **Pronounceable**: someone can say it after reading it once.
-- **Spellable**: someone who hears it can type it correctly.
-- **Memorable**: two or three syllables, eight characters or fewer preferred.
-- **Inoffensive**: no unfortunate meaning in major languages.
-- **Distinct**: not easily confused with a major brand.
-- **Relevant**: fits the vertical and the product.
-
 ## Vibe references
 
 | Vibe | Examples |
@@ -40,8 +31,7 @@ whole word.
 
 - Common endings: .io, .ai, .co, .do, .so, .to, .is, .it, .me, .us, .sh, .ly, .in, .at,
   .be, .de.
-- Good: `launch.ai`, `snap.chat` (the .chat TLD exists), `gath.er` only if .er were
-  registrable.
+- Good: `launch.ai`, `snap.chat` (the .chat TLD exists).
 - Bad: splits that break the word, such as `real.iz` for "realize", or hacks on TLDs
   that do not exist or that restrict registration to residents.
 - Check the exact hack domain with `check-domain.sh hack.tld`.

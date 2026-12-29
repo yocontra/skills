@@ -1,7 +1,7 @@
 ---
 name: prep-1on1
 effort: medium
-description: Prep an upcoming 1:1 with one named person — direct report, peer, your manager, skip-level, exec — or every 1:1 on tomorrow's calendar. Talking points from their PRs and issues (downward), or your own activity drafted into decisions, asks and heads-ups (upward). One conversation, not a team digest.
+description: Use to prep an upcoming 1:1 with one named person — direct report, peer, manager, skip-level, exec — or every 1:1 on tomorrow's calendar. Talking points from their PRs and issues (downward), or the user's own activity drafted into decisions, asks and heads-ups (upward). One conversation, not a team digest.
 user-invocable: true
 ---
 
@@ -47,6 +47,8 @@ Read the ones for the detected direction, after Step 1.
 
 Load the `humanizer` skill, when it is installed, before generating prose; every talking point
 and packet section goes through it.
+
+Needs `gh` (`brew install gh`), authenticated (`gh auth status`).
 
 ## Procedure
 
@@ -109,9 +111,9 @@ Find the most recent strictly-past 1:1 with this person in the calendar
 comparison are in [data-pulls.md](references/data-pulls.md)). Count only
 meetings the target accepted, with ≤ 3 humans; skip team syncs.
 
-`WINDOW_START` = that meeting's date. Fallbacks, in order: extend to 90
-then 180 days → default to 14 days ago (also the default with no
-calendar tool) and flag the window as artificial.
+`WINDOW_START` = that meeting's date. With no match in the 180-day
+scan, or no calendar tool, default to 14 days ago and flag the window as
+artificial.
 
 ### Step 3: Pull artifacts in parallel
 
@@ -174,13 +176,8 @@ framing, never onboarding prompts.
 **Upward.** Draft the sections in [upward.md](references/upward.md) from
 your own activity and carry-over, marking with `TODO:` what only you can
 supply. Every bullet implies an action or is tagged FYI, naming the
-thing, the people, and what changes; trim sections by altitude:
-
-| Direction | Sections |
-|-----------|----------|
-| `upward:1` | all six |
-| `upward:2` | drop Personal/Growth unless the user raises it |
-| `upward:3+` | Decisions, Asks, FYI only; ≤ 5 bullets total |
+thing, the people, and what changes; trim sections by altitude per the
+table in [upward.md](references/upward.md).
 
 The open questions go in one batch after the packet (Step 6); do not hold
 the packet for answers.

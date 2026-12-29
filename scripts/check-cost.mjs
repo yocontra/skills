@@ -178,6 +178,14 @@ function localMdLinks(body, fromDir) {
     if (/^[a-z][a-z0-9+.-]*:/i.test(target)) continue // absolute URL
     out.add(path.resolve(fromDir, target))
   }
+  // Upstream OpenSpec text names its references in code spans, not links. Those
+  // files are unmodified copies, so there, and only there, count such a span.
+  if (fromDir.startsWith(path.join(ROOT, 'plugins', 'openspec', 'skills', 'openspec', 'references'))) {
+    for (const m of body.matchAll(/`(references\/[\w./-]+\.md)`/g)) {
+      const target = path.resolve(fromDir, m[1])
+      if (existsSync(target)) out.add(target)
+    }
+  }
   return out
 }
 
@@ -253,8 +261,10 @@ for (const file of skillFiles()) {
 
   // Rule 5. Scan the body and every reference file the skill ships — the model
   // pays for an anti-pattern wherever it reads it.
+  // OpenSpec's references are unmodified upstream copies, so only its own body counts.
+  const upstream = rel.startsWith(path.join('plugins', 'openspec') + path.sep)
   const hits = []
-  for (const target of [file, ...refs]) {
+  for (const target of upstream ? [file] : [file, ...refs]) {
     const text = target === file ? body : readFileSync(target, 'utf8')
     for (const [re, why] of ANTIPATTERNS) {
       for (const m of text.matchAll(re)) {

@@ -1,17 +1,25 @@
 # GitHub MCP Server Reference
 
-Companion to `graphql.md`. The official [`github/github-mcp-server`](https://github.com/github/github-mcp-server) exposes GitHub (github.com or GitHub Enterprise) as MCP tools.
+Companion to [graphql.md](graphql.md). The official [`github/github-mcp-server`](https://github.com/github/github-mcp-server) exposes GitHub (github.com or GitHub Enterprise) as MCP tools.
 
 **Detect availability:** if tools named `mcp__github__*` are listed in your environment, the server is wired up. If not, install and configure it (next section).
 
-**Why this and not `@modelcontextprotocol/server-github` (npm)?** The npm package hardcodes `https://api.github.com` and is deprecated. The official Go server supports `GITHUB_HOST` for GitHub Enterprise.
+## Contents
+
+- Installation
+- Configuration
+- Authentication
+- Toolsets
+- Available Tools (default toolset)
+- Quick Recipes
+- Troubleshooting
+- Endpoints Not Exposed by the MCP
+- Old patterns
 
 ## Installation
 
-Two options:
-
-- **Remote server (github.com only):** GitHub hosts it at `https://api.githubcopilot.com/mcp/`. `claude mcp add --transport http github https://api.githubcopilot.com/mcp/ -H "Authorization: Bearer $(gh auth token)"` — run it yourself in a terminal so the token stays out of the agent's context.
-- **Local binary:** download a release from <https://github.com/github/github-mcp-server/releases>, `go install github.com/github/github-mcp-server/cmd/github-mcp-server@latest`, or run the Docker image `ghcr.io/github/github-mcp-server`.
+- **Remote server (default for github.com, the only host it serves):** GitHub hosts it at `https://api.githubcopilot.com/mcp/`. `claude mcp add --transport http github https://api.githubcopilot.com/mcp/ -H "Authorization: Bearer $(gh auth token)"` — run it yourself in a terminal so the token stays out of the agent's context.
+- **Local binary (GitHub Enterprise, or when you need the flags below):** download a release from <https://github.com/github/github-mcp-server/releases>, `go install github.com/github/github-mcp-server/cmd/github-mcp-server@latest`, or run the Docker image `ghcr.io/github/github-mcp-server`.
 
 The console command is `github-mcp-server stdio`.
 
@@ -79,7 +87,7 @@ Add `workflow` for the `actions` toolset, `gist` for `gists`, etc. `gh auth refr
 
 ## Toolsets
 
-The `--toolsets` flag (or `GITHUB_TOOLSETS` env) controls which tool groups load. Default is `context,repos,issues,pull_requests,users`; `copilot` is opt-in.
+The `--toolsets` flag (or `GITHUB_TOOLSETS` env) controls which tool groups load. The names below are the server's own, as `--tools` takes them; call each one as `mcp__github__<name>`.
 
 | Toolset | What it covers |
 |---|---|
@@ -170,39 +178,41 @@ github-mcp-server stdio --toolsets context,repos
 
 ## Quick Recipes
 
+If a call rejects an argument, the tool's own input schema is right and the recipe is stale.
+
 **Confirm token + host wired up**:
 ```
-get_me() → returns {login, name, email, ...}
+mcp__github__get_me() → returns {login, name, email, ...}
 ```
 
 **Read a file from octo-org/octo-repo**:
 ```
-get_file_contents(owner="octo-org", repo="octo-repo", path="README.md")
+mcp__github__get_file_contents(owner="octo-org", repo="octo-repo", path="README.md")
 ```
 
 **List the repo root**:
 ```
-get_file_contents(owner="octo-org", repo="octo-repo", path="/")
+mcp__github__get_file_contents(owner="octo-org", repo="octo-repo", path="/")
 ```
 
 **Find recent open PRs**:
 ```
-list_pull_requests(owner="octo-org", repo="octo-repo", state="open", perPage=10)
+mcp__github__list_pull_requests(owner="octo-org", repo="octo-repo", state="open", perPage=10)
 ```
 
 **Search code across the host**:
 ```
-search_code(query="GITHUB_HOST language:python org:octo-org")
+mcp__github__search_code(query="GITHUB_HOST language:python org:octo-org")
 ```
 
 **Read a PR with diff + comments**:
 ```
-pull_request_read(owner="octo-org", repo="octo-repo", pullNumber=1387, read_type="all")
+mcp__github__pull_request_read(owner="octo-org", repo="octo-repo", pullNumber=1387, read_type="all")
 ```
 
 **Approve a PR**:
 ```
-pull_request_review_write(owner=..., repo=..., pullNumber=N, event="APPROVE", body="LGTM")
+mcp__github__pull_request_review_write(owner="octo-org", repo="octo-repo", pullNumber=1387, event="APPROVE", body="LGTM")
 ```
 
 ## Troubleshooting
@@ -218,4 +228,8 @@ pull_request_review_write(owner=..., repo=..., pullNumber=N, event="APPROVE", bo
 
 ## Endpoints Not Exposed by the MCP
 
-The MCP covers the most common GitHub API surface. For anything not listed above (raw GraphQL, admin endpoints, audit log, `gh api repos/...` one-offs), drop to the `gh` CLI — it shares the same auth and host. See `graphql.md` in this skill for GraphQL recipes.
+The MCP covers the most common GitHub API surface. For anything not listed above (raw GraphQL, admin endpoints, audit log, `gh api repos/...` one-offs), drop to the `gh` CLI — it shares the same auth and host. See [graphql.md](graphql.md) for GraphQL recipes.
+
+## Old patterns
+
+The npm package `@modelcontextprotocol/server-github` is deprecated and hardcodes `https://api.github.com`, so it cannot reach GitHub Enterprise. Replace it with the server above.

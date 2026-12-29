@@ -2,6 +2,19 @@
 
 The output is chat-friendly Markdown (Slack, Teams, or similar). Concise enough to skim in 30 seconds before a team meeting or 1:1s. Sections only appear if they have content (except Project pulse, which always shows when projects are configured — that's the lead).
 
+## Contents
+
+- Section order (top to bottom)
+- Header
+- Project pulse
+- Active incidents
+- Stuck PRs
+- Overdue issues
+- Service health
+- On-call right now
+- Footer
+- Tone and style
+
 ## Section order (top to bottom)
 
 1. Header
@@ -55,7 +68,7 @@ Most urgent first. Omit the whole section if empty.
 ```
 🟡 *Stuck PRs* (<active count>, plus <ancient count> ancient)
 
-_5–90 days, oldest-first:_
+_Up to 90 days, oldest-first:_
 - @<login>: <title> — open <N>d, <state> (<link>)
 
 _>90 days (likely abandoned — close or revive):_

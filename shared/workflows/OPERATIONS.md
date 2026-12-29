@@ -1,6 +1,19 @@
 # Workflow Operations Runbook
 
-For an agent that just launched a Workflow tool call and now needs to inspect, debug, resume, or kill it. Every section is a recipe — copy the snippet, set `WF`, go.
+For an agent that just launched a Workflow tool call and now needs to inspect, debug, resume, or kill it. Every section is a recipe — copy the snippet, set `WF`, go. The snippets need `jq` (`brew install jq`).
+
+## Contents
+
+- Locate a run
+- Count agents in flight
+- Identify what each agent is doing
+- Tail an agent without nuking your context
+- See structured results so far (cheapest visibility)
+- Wait for completion vs non-blocking peek
+- Resume after editing the script
+- Kill a stuck run
+- Clean up after a run
+- Per-workflow specifics
 
 ## Locate a run
 
@@ -11,7 +24,7 @@ The Workflow launch result returns `runId` (e.g. `wf_abc123`) and a transcript d
 ls -td ~/.claude/projects/*/*/subagents/workflows/wf_*/ | head -5
 
 # Pin it for the rest of this session.
-WF=~/.claude/projects/<encoded-cwd>/<sessionId>/subagents/workflows/wf_<runId>
+WF=~/.claude/projects/<encoded-cwd>/<sessionId>/subagents/workflows/<runId>   # runId already starts with wf_
 ls "$WF"   # journal.jsonl and agent-<id>.jsonl files
 ```
 
@@ -27,7 +40,7 @@ echo "started=$started done=$done in_flight=$((started-done))"
 
 ## Identify what each agent is doing
 
-The journal carries no `label` or `phase` field — just `agentId` + content-addressed `key`. To recover labels, peek into the per-agent transcript.
+The journal carries no `label` or `phase` field — just `agentId` + content-addressed `key`. To recover labels, peek into the per-agent transcript; that is the only way unless the workflow script writes its own progress file.
 
 ```bash
 # First ~200 chars of the agent's user prompt — usually contains the workflow-assigned label.
@@ -40,8 +53,6 @@ done
 # Most-recently-active agents (likely still running):
 ls -lt "$WF"/agent-*.jsonl | head
 ```
-
-GAP: there is no journal-level label/phase. The workaround above is the only way without modifying the workflow script to write its own progress file.
 
 ## Tail an agent without nuking your context
 

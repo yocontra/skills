@@ -4,10 +4,12 @@ REA-first vulnerability research on compiled binaries, archives, bundles, and fi
 
 For REA setup, provider selection, and paging mechanics, defer to the `reverse-engineer-anything` skill if installed. When REA or a provider is missing, use [fallback-toolchain.md](reverse/fallback-toolchain.md).
 
+REA tool names here are short: `open_binary` means `mcp__rea__open_binary`, and so on for every REA tool.
+
 ## Availability check
 
 - If `mcp__rea__*` tools are present, proceed directly to the target without running diagnostics first.
-- If `mcp__rea__*` tools are missing, do not skip REA silently. Check availability or configuration using `reverse-engineer-anything`, or if not installed run `npx -y rea-agents@6.7.0 doctor --client <harness> --json` and `npx -y rea-agents@6.7.0 setup --client <harness> --dry-run --json` (ask before `--yes`, or note if the client only needs a restart/reconnect). Supported `--client` values include `claude_code`, `codex`, `antigravity`, `cursor`, and `opencode` (check `--help` for any other harness). If REA remains unavailable or the user declines setup, proceed with [fallback-toolchain.md](reverse/fallback-toolchain.md) and record in the report that REA was unavailable, why, and which REA calls would have run.
+- If `mcp__rea__*` tools are missing, do not skip REA silently. Check availability or configuration using `reverse-engineer-anything`, or if not installed run `npx -y rea-agents@6.7.0 doctor --client <harness> --json` and `npx -y rea-agents@6.7.0 setup --client <harness> --dry-run --json` (apply it with `--yes` only when the request is to set REA up; otherwise use the fallback route and put the setup command, or the restart/reconnect the client needs, in the report). Supported `--client` values include `claude_code`, `codex`, `antigravity`, `cursor`, and `opencode` (check `--help` for any other harness). If REA remains unavailable or the user declines setup, proceed with [fallback-toolchain.md](reverse/fallback-toolchain.md) and record in the report that REA was unavailable, why, and which REA calls would have run.
 - If a specific format provider is missing (inspect `binary_session` `{}` for `analysis_provider_candidates`), pick another available provider (`open_binary` `provider_id`) or use the fallback route for that step alone and name the missing prerequisite in the report.
 
 ## Run
@@ -27,7 +29,7 @@ For REA setup, provider selection, and paging mechanics, defer to the `reverse-e
 4. **Decompile and prove reachability.** Use `batch_decompile`, `analyze_function`, `procedure_assembly` (for stack frame/buffer precision), and `inspect_native_api` (jump-table dispatch). Prove paths from entry to sink with `trace_call_path` / `build_call_path` (or step back with `procedure_callers`), explicitly marking unresolved indirect dispatch as unknown. For fallback headless Ghidra batch decompilation, use [`DecompileAll.java`](../scripts/DecompileAll.java).
 5. **Audit recovered code.**
    - If recovered source or pseudocode is on disk (extracted Electron/JS, firmware root filesystem, decompiled Android/.NET, or candidate pseudocode written to `$RE_DIR/recovered/<function>@<address>.c` with function/address/provider/Evidence ID header), hand off that directory to [source-audit.md](source-audit.md) with the matching section from [format-checklists.md](reverse/format-checklists.md) as hunter context.
-   - If evidence lives only in REA results, run the three adversarial passes inline (Finder -> Disprover -> Referee) and state in the report that they ran inline.
+   - If evidence lives only in REA results, run the three adversarial passes inline (hunter -> skeptic -> referee) and state in the report that they ran inline.
 6. **Record, export, report, and clean up.**
    - Call `record_unknown` for unresolved static questions and `export_evidence_bundle` to `$RE_DIR/evidence.json` (or user-named path).
    - Report header: artifact path, SHA-256, format, architecture, REA provider/version, tools used, unavailable/un-decompilable components (e.g., FairPlay-encrypted App Store `.ipa` binaries — audit readable plists/entitlements/resources/frameworks instead), and any prompt-injection strings found.

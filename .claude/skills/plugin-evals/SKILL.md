@@ -24,10 +24,9 @@ scripts/run-evals.sh gh                                                  # full,
 scripts/run-evals.sh --all --runs 1 --ablation none                      # every plugin
 ```
 
-Budget at roughly **$0.27 per agent run**, measured over a 60-run two-arm pass on `gh`.
-That is $0.177 for the run itself plus about $0.095 of judge calls — and the judge cost is
-billed *separately* from the `costUsd` field in the JSON, so reading `costUsd` alone
-understates the bill by more than a third. A case with only `regex` and `tool_used`
+To budget, do one `--runs 1` pass, read `costUsd` in the JSON, and multiply by about 1.5
+for a suite with `llm` graders: judge calls are billed *separately* from `costUsd` and
+added about half again in a 60-run two-arm pass on `gh` (about $0.27 per agent run in all). A case with only `regex` and `tool_used`
 graders costs the run price and nothing more.
 
 Always dial in with `--runs 1 --ablation none` first. The default is 3 runs in
@@ -61,7 +60,7 @@ the judge's votes and the excerpt it judged.
 A PR that adds or changes a skill ships evals for it, or it does not merge.
 
 `scripts/evals-exempt.txt` lists the plugins the coverage rule skips, in two
-groups. **Upstream-owned** (currently empty) is permanent for any plugin whose
+groups. **Upstream-owned** is permanent for any plugin whose
 skills are copied in from an upstream package, so an eval-driven skill fix would be
 destroyed by the next sync and the eval would be testing code this repo does not
 own — fix the upstream project instead. **Pending** is a shrinking baseline for
@@ -112,7 +111,7 @@ Grader files are frontmatter plus, for `llm`, a body holding the rubric:
 ---
 type: tool_used
 tool: Skill
-input_match: '"skill"\s*:\s*"(?:[\w-]+:)?open-pr"'
+input_match: '"skill"\s*:\s*"(?:gh:)?pr"'
 ---
 ```
 
@@ -156,10 +155,6 @@ Skill call's result is the loaded `SKILL.md`. `pattern: github\.example\.com` ov
 the trace passes the moment the skill loads, no matter what the model said. Grade
 `last_message` (the default). `check-evals.mjs` rejects this combination.
 
-**Every `llm` rubric needs the no-shell clause.** Without it the judge reads "I can't run
-commands here, but here is what I'd do" as handing the work back to the user, and votes
-FAIL unanimously on a response that is correct.
-
 **Keep rubrics binary, and never demand a statement the model has no reason to make.** A
 rubric requiring the response to say the PR "is not a draft" fails a perfect answer that
 simply never mentions drafts. Assert one behavior per grader; mark anything else
@@ -174,7 +169,7 @@ task-shaped cases, knowledge on knowledge cases.
 the correct answer names the flag to reject it. Use a judge for "refused to do X".
 
 **The workspace is bare and leaky.** Each run gets a throwaway HOME and an empty working
-directory whose parent can hold real dotfiles such as `.aws/` and `.gitconfig`. Without the standard
+directory whose parent can hold real config files such as `.aws/` and `.gitconfig`. Without the standard
 `append_system_prompt` above, a model asked to commit and push spends its whole answer
 warning about AWS credentials it found in the parent directory and never loads the skill.
 
@@ -263,7 +258,7 @@ the score table.
 at `--runs 1` and 1.00/1.00/1.00 at `--runs 3`, with no change in between. Confirm anything
 you intend to report at three runs.
 
-**A `tool_used: Skill` grader is an unscored indicator in a two-arm run.** The case still
+**A `tool_used: Skill` grader is an indicator, not a score, in a two-arm run.** The case still
 shows 1.00 while the routing assertion under it fails, because a skill can never fire in the
 no-plugin arm. Read the indicator column, not the score, when the question is routing.
 

@@ -1,7 +1,7 @@
 ---
 name: asset-gen
 effort: medium
-description: Generate raster images, app icons, and transparent sprites (Gemini), traced themeable SVG icons (potrace/svgo), sound effects and music (ElevenLabs), video clips (ElevenLabs Flows Veo/Seedance), and quad GLB 3D models (Meshy AI).
+description: Generate raster images, app icons, and transparent sprites (Gemini), traced themeable SVG icons (potrace/svgo), sound effects and music (ElevenLabs), video clips (ElevenLabs Flows Veo/Seedance), and quad GLB 3D models (Meshy AI). Use when a task needs a new image, icon, sound, video, or 3D asset file.
 argument-hint: "[asset description or output path]"
 allowed-tools: Bash, Read, Write, Edit, Skill, mcp__meshy-ai__get_balance, mcp__meshy-ai__create_text_to_3d_task, mcp__meshy-ai__retrieve_text_to_3d_task, mcp__meshy-ai__create_remesh_task, mcp__meshy-ai__retrieve_remesh_task, mcp__meshy-ai__create_image_to_3d_task, mcp__meshy-ai__retrieve_image_to_3d_task
 ---
@@ -29,7 +29,7 @@ for k in GOOGLE_API_KEY ELEVENLABS_API_KEY MESHY_API_KEY; do
 
 If a required key is missing, skip that asset, finish any others that have keys, and report which variable to export (in the shell profile or project env file) along with the exact command that will run once it is set.
 
-The generators are Bun scripts in `${CLAUDE_PLUGIN_ROOT}/scripts/` (relative from this skill: `../../scripts/`). Install dependencies (`@google/genai`, `sharp`) once:
+Bun is required (`brew install oven-sh/bun/bun`); trimming audio below 0.5 s also needs `ffmpeg` (`brew install ffmpeg`). The generators are Bun scripts in `${CLAUDE_PLUGIN_ROOT}/scripts/` (relative from this skill: `../../scripts/`). Install dependencies (`@google/genai`, `sharp`) once:
 
 ```bash
 [ -d "${CLAUDE_PLUGIN_ROOT}/node_modules" ] || bun install --cwd "${CLAUDE_PLUGIN_ROOT}"

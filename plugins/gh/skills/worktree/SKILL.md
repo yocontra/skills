@@ -8,10 +8,11 @@ $ARGUMENTS
 
 # Git worktrees for multi-agent work
 
-Requires `git twig` 0.3.0 or newer (`git twig --version`). Twig creates ordinary linked
+Requires `git twig` 0.3.0 or newer (`git twig --version`; install with
+`brew install leostera/git-twig/git-twig`). Twig creates ordinary linked
 worktrees, so use ordinary Git commands inside them. Native copy-on-write needs macOS/APFS
-or a reflink-enabled Linux filesystem; every other request delegates to `git worktree`
-and still works, just at full disk cost.
+or a reflink-enabled Linux filesystem; elsewhere twig delegates to `git worktree`, which
+still works, just at full disk cost.
 
 ## The layout you hand back
 
@@ -50,10 +51,10 @@ git fetch origin "$base"
 git twig new -b <branch> .claude/worktrees/<name> HEAD
 ```
 
-Twig's copy-on-write path applies when the commit you name is the source checkout's current
-`HEAD`, which is why the command above uses `HEAD`. If the base you need is not that commit,
-pass it instead (for example `origin/$base`): twig delegates to `git worktree` and the
-checkout costs full disk, but it is correct. Do not move the user's checkout to make the fast
+Twig's copy-on-write path always applies when the commit you name is the source checkout's
+current `HEAD`, which is why the command above uses `HEAD`. If the base you need is not that
+commit, pass it instead (for example `origin/$base`): the result is correct, but before twig
+0.5.0 the checkout costs full disk; from 0.5.0 twig can still clone the files that match. Do not move the user's checkout to make the fast
 path apply.
 
 ```bash
@@ -183,19 +184,10 @@ worktree.
 **After agents finish**: merge their branches into the feature branch, run the full test suite
 on the result, then work the exit checklist above for each worktree and branch you created.
 
-## Quick reference
+## Other twig commands
 
 ```bash
-git twig new -b <branch> .claude/worktrees/<name> HEAD    # create (CoW at HEAD)
-git twig new --detach .claude/worktrees/<name> HEAD       # detached
-git twig list [--porcelain]                        # list
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/worktree.py" audit   # strays, orphans, stale registrations
-git -C <path> status --porcelain                   # clean before removing
-git twig remove <path>                             # remove one you made
-git twig prune [--dry-run] [--verbose]             # clear stale registrations
 git twig lock <path> --reason "<why>"              # protect a registration
-git twig unlock <path>                             # release a lock you added
-git twig move <path> <new-path>                    # move; repairs the registration
 git twig repair [<path>...]                        # after manual moves
 git worktree prune -v                              # identical registration cleanup
 ```

@@ -13,6 +13,19 @@ Use a GitHub App when you want a stable bot identity that authors PRs and commit
 
 Inside GitHub Actions, the job's `GITHUB_TOKEN` is already available; pass it as `GH_TOKEN` and skip both flows.
 
+## Contents
+
+- Agent rule: the token must never enter your context
+- PAT authentication
+  - Gotcha: `GH_TOKEN` blocks `gh auth login --with-token`
+  - Multiple hosts
+- GitHub App authentication
+  - Registering the App (one-time per host)
+  - Mint an installation token
+  - Verify
+  - Token lifetime
+  - Common pitfalls
+
 ## Agent rule: the token must never enter your context
 
 Pipe a token straight into `gh auth login --with-token` or export it from a file — it must never land in a tool result. Echoing a token, printing it with `gh auth token`, or writing it to a file you then `cat` leaks it into the conversation log, where it stays.
@@ -129,5 +142,4 @@ Installation tokens expire 1 hour after mint. If a long-running job gets a 401 m
 - **Wrong API base in the exchange URL.** github.com uses `https://api.github.com`; GHES uses `https://<host>/api/v3`. An App registered on one host cannot install on another.
 - **App not installed on the target org/repo.** A registered App with no installation has no `installation_id`. The `/access_tokens` endpoint will 404.
 - **Insufficient permissions.** The App's permissions are set at registration. A 403 from an API call usually means the App is missing the matching permission.
-- **`GH_TOKEN` shadowing.** `gh auth login --with-token` refuses to persist if `GH_TOKEN`/`GH_ENTERPRISE_TOKEN` is set. `unset` both first.
 - **Clock skew.** The JWT `iat` is backdated 60s and `exp` is 10 minutes ahead. If the host clock is far off, GitHub rejects the JWT — fix NTP rather than widening the window.

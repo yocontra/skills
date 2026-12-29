@@ -15,7 +15,7 @@ again afterwards to check whether the change moved the numbers.
 
 Run the script and read only its output. Do not open, `cat`, or `head` the raw `.jsonl`
 transcripts: they reach tens of MB each, and the script already streams and aggregates
-them. The script is read-only and creates no files, so there is nothing to clean up.
+them. The script needs only `python3`, is read-only, and creates no files, so there is nothing to clean up.
 
 ## Run
 
@@ -33,9 +33,9 @@ python3 "$S" --project="$PWD" --since 2026-10-01 --until 2026-10-03
 - `--since` / `--until`: inclusive local dates. Default is all history, which is slow
   on big projects, so pass a range.
 - `--rates in=5,cache_write=6.25,cache_write_1h=10,cache_read=0.5,out=25`: USD per
-  million tokens. Defaults are Opus list prices. If the sessions mostly ran another
-  model, pass its list prices (see the `claude-api` skill or the public pricing page)
-  and say which rates you used.
+  million tokens. Defaults are the Opus list prices stored in the script, which can go stale. Compare
+  them with the `claude-api` skill or the public pricing page, pass `--rates` if they
+  differ or the sessions mostly ran another model, and say which rates you used.
 - `--top N` rows per table (default 10). `--json` for machine output.
 
 The text report is about 40 lines. Quote its tables; do not re-derive them.

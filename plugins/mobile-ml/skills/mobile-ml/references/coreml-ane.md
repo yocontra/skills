@@ -1,5 +1,16 @@
 # Core ML and Apple Neural Engine (ANE)
 
+## Contents
+
+- ANE mental model and hard limits
+- Conversion and deployment targets
+- Compute units and workload routing
+- Compression (`coremltools.optimize.coreml`)
+- Split einsum attention
+- Stateful KV-cache models (iOS 18+)
+- Profiling (`MLComputePlan`, Instruments, RSS)
+- Apple Foundation Models (iOS 26+)
+
 ## ANE mental model and hard limits
 
 The ANE is a convolution engine operating internally on `[1, C, 1, S]` (batch, channels, 1, spatial).
@@ -13,7 +24,7 @@ The ANE is a convolution engine operating internally on `[1, C, 1, S]` (batch, c
 ## Conversion and deployment targets
 
 - **`torch.jit.trace` + `ct.convert`** is the stable path with full op coverage; keep `.mlpackage` as the source artifact.
-- **`torch.export`** auto-infers shapes and supports `torch.export.Dim()`, but op coverage is still growing — fall back to `torch.jit.trace` if an op fails. (`coremltools` 9.0 is tested up to PyTorch 2.7 and expands `torch.export` coverage over 8.x.)
+- **`torch.export`** auto-infers shapes and supports `torch.export.Dim()`, but covers fewer ops: fall back to `torch.jit.trace` if an op fails. `coremltools` 9.0 is tested up to PyTorch 2.7; for other releases, check the release notes.
 - **No ONNX frontend:** `coremltools` dropped ONNX in 6.0. Convert from PyTorch/TF/MIL, or use ONNX Runtime with the Core ML execution provider.
 - **Shapes:** use fixed shapes (`ct.TensorType(shape=(...))`) for ANE, `ct.EnumeratedShapes` when a few fixed sizes are needed, and `ct.RangeDim` only for GPU/CPU targets (flexible shapes often prevent ANE execution).
 - **Compile:** `xcrun coremlcompiler compile model.mlpackage output_dir/`. The compiled `.mlmodelc` is tied to the compilation host's macOS version; keep `.mlpackage` and recompile after OS updates.

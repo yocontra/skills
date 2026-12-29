@@ -1,6 +1,6 @@
 ---
 name: exhaustive
-description: "Sweep every item in a fixed enumerable set (files, endpoints, rows, configs) with 100% coverage and a count-in/count-out proof. No sampling. For bug, perf, docs, or security hunts use /audit:bugs, /audit:performance, /audit:docs, or /security:security."
+description: "Sweep every item in a fixed enumerable set (files, endpoints, rows, configs) with 100% coverage and a count-in/count-out proof. No sampling. Use when every item must be checked. For bug, perf, docs, or security hunts use /audit:bugs, /audit:performance, /audit:docs, or /security:security."
 effort: high
 ---
 
@@ -30,7 +30,7 @@ Start with one line: "Using exhaustive search to sweep <the search space>."
 | 500–5,000 | Same, in waves. Consider a coarse pass that marks areas of interest, then a fine pass over everything. |
 | 5,000+ | Say in the launch note: "Search space is large (N items). This needs many agent waves and significant time." Then launch on the full set without waiting. Reduce the scope only when the user asked for a smaller scope, and list exactly what was excluded. |
 
-Never skip an item silently. Any reduction in scope needs the user's request and goes into the report.
+Never skip an item silently. Any reduction in scope needs the user's request and goes into the report. When in doubt about an item, check it again: a false negative costs more than a repeated check.
 
 ## Budget and cost
 
@@ -60,7 +60,7 @@ Workflow({
 })
 ```
 
-If `${CLAUDE_PLUGIN_ROOT}` does not expand inside `scriptPath`, resolve it with `echo "${CLAUDE_PLUGIN_ROOT}"` and pass the literal path. Print the returned coverage report. If it says INCOMPLETE, put that first, and do not claim full coverage.
+If `${CLAUDE_PLUGIN_ROOT}` does not expand inside `scriptPath`, resolve it with `echo "${CLAUDE_PLUGIN_ROOT}"` and pass the literal path. When a run stalls, fails, or must be resumed, use the recipes in [OPERATIONS.md](../../shared/OPERATIONS.md). Print the returned coverage report. If it says INCOMPLETE, put that first, and do not claim full coverage.
 
 **Prose path** (no `Workflow` tool):
 
@@ -83,10 +83,3 @@ Use the partition list as the checklist, and mark each partition off as its agen
 - [ ] No sweep or verifier agent is still running. On abort, stop the workflow run or the remaining agents with `TaskStop`.
 - [ ] Remove the temp dir by its literal path (for example `rm -rf /tmp/exhaustive.xxxxxx`) if you made one; shell variables do not survive between calls. The sweep creates no other files. Sweep agents are read-only.
 - [ ] The report is printed.
-
-## Rules
-
-1. **Never sample.** If the sweep takes 10 waves, it takes 10 waves.
-2. **Never reduce scope silently.** Reduce only on the user's request, and document every exclusion.
-3. **Count in, count out**, proved by set difference on the returned ids, not by agents saying they are done.
-4. **When in doubt, re-check.** A false negative costs more than a repeated check.

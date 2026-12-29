@@ -4,7 +4,12 @@ Companion to [`monitor-pr`](../SKILL.md). Variants (replies, bulk reply-and-reso
 [`gh/references/graphql.md`](../../gh/references/graphql.md).
 
 Reviewers and bots post in three places. Read all three, merge them newest first, and write the
-result to a file for the fix agent rather than into your own context.
+result to a file for the fix agent rather than into your own context. Make the directory first, reuse
+its literal path in later Bash calls, and remove it when the loop ends:
+
+```bash
+dir=$(mktemp -d "${TMPDIR:-/tmp}/gh-feedback.XXXXXX"); echo "$dir"
+```
 
 ## 1. Inline review threads (unresolved only)
 
@@ -49,8 +54,6 @@ gh api --paginate "repos/OWNER/REPO/issues/N/comments?per_page=100" \
            | map(select((.body // "") | test("^(build|pipeline|ci)\\b[^\\n]*\\b(passed|failed|succeeded|cancell?ed)\\b|^:white_check_mark:|^:heavy_multiplication_x:"; "i") | not))
            | map({id, user: .user.login, created_at, body})' > "$dir/comments.json"
 ```
-
-Make `$dir` with `mktemp -d "${TMPDIR:-/tmp}/gh-feedback.XXXXXX"` and remove it when the loop ends.
 
 ## Handling
 

@@ -15,7 +15,8 @@
 #   - the PR is merged or closed                             exit 3
 #   - --timeout elapses (default 6900 s, under the 2 h       exit 4
 #     background limit) — re-run to keep watching
-#   - gh keeps failing (10 polls in a row)                   exit 5
+#   - gh keeps failing (10 polls in a row), or gh, jq or     exit 5
+#     perl is missing
 #   - bad arguments                                          exit 64
 #
 # Run it with run_in_background and wait for the notification; it replaces
@@ -23,7 +24,11 @@
 # here is a shell loop and costs no model turns.
 set -uo pipefail
 
-usage() { sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 64; }
+for tool in gh jq perl; do
+  command -v "$tool" >/dev/null || { echo "pr-watch: $tool is not on PATH; install it (brew install $tool)" >&2; exit 5; }
+done
+
+usage() { sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 64; }
 need() { [ -n "${2:-}" ] || { echo "pr-watch: $1 needs a value" >&2; usage; }; }
 
 PR=""
@@ -132,7 +137,7 @@ while :; do
   fi
   if [ -z "$CHECKS" ] || [ -z "$FB_JSON" ] || ! echo "$FB_JSON" | jq -e '.data.repository.pullRequest' >/dev/null 2>&1; then
     GH_FAILS=$((GH_FAILS + 1))
-    [ "$GH_FAILS" -ge 10 ] && { say "error gh failed 10 polls in a row"; finish error 5; }
+    [ "$GH_FAILS" -ge 10 ] && { say "error gh failed 10 polls in a row; run \`gh auth status\`, then re-run"; finish error 5; }
     sleep "$INTERVAL"; continue
   fi
   GH_FAILS=0

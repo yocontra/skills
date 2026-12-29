@@ -42,7 +42,7 @@ Stuck PRs are surfaced as **project blockers**, not per-person scoreboard items.
 
 **Two age buckets** — a 7-year-old PR is not "stuck", it's abandoned:
 
-- **Active stuck** (5–90 days since `updatedAt`): real blockers worth surfacing weekly. Sort oldest-first.
+- **Active stuck** (matches a rule above, ≤ 90 days since `updatedAt`): real blockers worth surfacing weekly. Sort oldest-first.
 - **Ancient** (> 90 days): cleanup candidates. Render as a count plus ≤ 5 examples; don't pollute the active list.
 
 Tune the 90-day threshold in `team-pulse.json` under `stuck_pr_ancient_days` if a team's cadence differs.
@@ -87,7 +87,7 @@ A service is *unhealthy* if any of these hold:
 
 Cross-cutting urgent signal. Any open incident touching team-owned services appears, regardless of severity. Severity ordering: SEV1/P0 > SEV2/P1 > SEV3/P2 > P3.
 
-## Things explicitly NOT flagged
+## Things not flagged
 
 - **PRs in draft state** — drafts are not "stuck."
 - **Issues in a verify / QA state** assigned back to the reporter — that's the workflow rebound after a fix, not the reporter's work item. Use the original fixer (from issue history or the linked PR) for any attribution.

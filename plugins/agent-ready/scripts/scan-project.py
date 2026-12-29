@@ -218,7 +218,7 @@ def git_info(root):
                     ],
                     env=clean_env,
                     stderr=subprocess.DEVNULL,
-                    timeout=3,
+                    timeout=3,  # local metadata reads; longer means a hung mount
                 )
                 .decode()
                 .strip()
@@ -626,7 +626,8 @@ def _grep_siblings(root, have_rg):
         ).stdout.splitlines()
     except subprocess.TimeoutExpired:
         print(
-            "scan-project: sibling grep timed out at 60s; evidence is incomplete",
+            "scan-project: sibling grep timed out at 60s; sibling_paths is empty, not clean. "
+            "Mark sibling rows UNKNOWN, or rescan a subdirectory",
             file=sys.stderr,
         )
         return []
@@ -665,7 +666,8 @@ def grep_evidence(root):
         # grep -r is markedly slower than ripgrep and risks the 60s timeout on a
         # large tree; warn so a truncated evidence set is not read as "clean".
         print(
-            "scan-project: ripgrep (rg) not found; falling back to slower grep -r",
+            "scan-project: ripgrep (rg) not found; falling back to slower grep -r "
+            "(install: brew install ripgrep, or the distro package)",
             file=sys.stderr,
         )
     cmd = _evidence_cmd(have_rg, with_filename=False)
@@ -679,7 +681,8 @@ def grep_evidence(root):
         ).stdout.splitlines()
     except subprocess.TimeoutExpired:
         print(
-            "scan-project: evidence grep timed out at 60s; evidence counts are incomplete",
+            "scan-project: evidence grep timed out at 60s; service_hosts is empty, not clean. "
+            "Mark service rows UNKNOWN, or rescan a subdirectory",
             file=sys.stderr,
         )
         lines = []
@@ -906,7 +909,10 @@ def main():
     r = pathlib.Path(root)
 
     if not r.exists():
-        print(f"ERROR: {root} does not exist", file=sys.stderr)
+        print(
+            f"ERROR: {root} does not exist; pass the project root as the first argument",
+            file=sys.stderr,
+        )
         sys.exit(2)
 
     manifests = scan_manifests(root)
@@ -938,7 +944,8 @@ def main():
         "lint_config": {
             "biome": (r / "biome.json").exists(),
             "ruff": (r / "ruff.toml").exists(),
-            "eslint": glob_count(r, ".eslintrc*") > 0,
+            "eslint": glob_count(r, ".eslintrc*") > 0
+            or glob_count(r, "eslint.config.*") > 0,
             "prettier": glob_count(r, "prettier.config.*") > 0,
             "editorconfig": (r / ".editorconfig").exists(),
         },

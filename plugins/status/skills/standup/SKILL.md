@@ -1,7 +1,7 @@
 ---
 name: standup
 effort: medium
-description: Daily standup for Slack — your commits, PRs, issues, and meetings since the last standup, across every repo you touched, from git, GitHub, and an optional calendar.
+description: Daily standup for Slack — the user's commits, PRs, issues, and meetings since the last standup, across every repo they touched, from git, GitHub, and an optional calendar. Use for "write my standup" or "what did I do yesterday?".
 user-invocable: true
 ---
 
@@ -108,4 +108,4 @@ Keep this list current. A text-only turn with an item still open is a progress r
 
 ## Prerequisites
 
-`gh` authenticated for the host (`gh auth status`). A calendar is optional: any calendar MCP server or CLI works (on macOS, `icalBuddy`). If a command is blocked by permissions or a sandbox, report the blocked command so the user can allow it rather than changing settings yourself.
+`gh` and `jq` (`brew install gh jq`), with `gh` authenticated for the host (`gh auth status`). A calendar is optional: any calendar MCP server or CLI works (on macOS, `icalBuddy`, from `brew install ical-buddy`). If a command is blocked by permissions or a sandbox, report the blocked command so the user can allow it rather than changing settings yourself.
