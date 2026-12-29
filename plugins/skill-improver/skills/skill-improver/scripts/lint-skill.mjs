@@ -2,9 +2,11 @@
 /**
  * lint-skill.mjs — static checks for one SKILL.md, a skill directory, or a plugin.
  *
- * Usage: node lint-skill.mjs <SKILL.md | skill dir | plugin dir> [--desc-max N] [--body-max N]
+ * Usage: node lint-skill.mjs <SKILL.md | skill dir | plugin dir> [--desc-max N] [--body-max N] [--vendored DIR]
  *   --desc-max  description budget in characters (default 350, it is billed every session)
  *   --body-max  body budget in lines (default 500, the documented SKILL.md limit)
+ *   --vendored  directory of references copied unmodified from upstream: their wording
+ *               and how they name each other are not checked
  *
  * Prints one line per finding (`path: RULE message`) and a summary. Exit 1 when
  * any finding is an error. No dependencies, so it runs in any repo.
@@ -26,9 +28,15 @@ const flag = (name, dflt) => {
 }
 const DESC_MAX = flag('--desc-max', 350)
 const BODY_MAX = flag('--body-max', 500)
+const vendoredAt = args.indexOf('--vendored')
+const VENDORED = vendoredAt < 0 ? null : path.resolve(args[vendoredAt + 1] ?? '')
+if (VENDORED && (!args[vendoredAt + 1] || !existsSync(VENDORED))) {
+  console.error('--vendored needs an existing directory, e.g. --vendored path/to/references')
+  process.exit(2)
+}
 const target = args.find((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--'))
 if (!target) {
-  console.error('usage: lint-skill.mjs <SKILL.md | skill dir | plugin dir> [--desc-max N] [--body-max N]')
+  console.error('usage: lint-skill.mjs <SKILL.md | skill dir | plugin dir> [--desc-max N] [--body-max N] [--vendored DIR]')
   process.exit(2)
 }
 if (!existsSync(target)) {
@@ -161,7 +169,8 @@ for (const file of files) {
   const lines = body.split(/\r?\n/).length
   if (lines > BODY_MAX) add(rel, 'BODY', `${lines} lines (budget ${BODY_MAX}) — move lookup material to references/`)
 
-  const refs = mdFiles(dir, file)
+  const vendored = (f) => VENDORED && path.resolve(f).startsWith(VENDORED + path.sep)
+  const refs = mdFiles(dir, file).filter((f) => !vendored(f))
   const reached = new Set()
   const queue = [...links(body, dir)]
   while (queue.length) {

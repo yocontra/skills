@@ -96,13 +96,14 @@ local linters = new Mapping<String, Step> {
   // Behavior tests for plugin- and skill-level helper scripts (test_*.py).
   ["plugin-script-tests"] = repoCheck(
     Regex(#"^plugins/[^/]+/(skills/[^/]+/)?scripts/"#),
-    #"for t in plugins/*/scripts/test_*.py plugins/*/skills/*/scripts/test_*.py; do python3 "$t" || exit 1; done"#
+    #"for t in plugins/*/scripts/test_*.py plugins/*/skills/*/scripts/test_*.py; do env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_PREFIX python3 "$t" || exit 1; done"#
   )
 
   // Behavior tests for portable Bun plugin scripts (*.test.ts).
   ["bun-script-tests"] = repoCheck(
     Regex(#"^plugins/[^/]+/(skills/[^/]+/)?scripts/"#),
-    #"bun test --timeout 30000 plugins/*/scripts/*.test.ts"#
+    // A hook in a linked worktree exports GIT_DIR; a test's `git init` would rewrite the main repo's config.
+    #"env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_PREFIX bun test --timeout 30000 plugins/*/scripts/*.test.ts"#
   )
 
   // Cross-harness skill flattener tests.

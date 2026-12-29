@@ -171,24 +171,21 @@ class FlattenSkillsTest(unittest.TestCase):
 
             # Run lint-skill.mjs across all flattened skills (verifies frontmatter, length, links).
             lint = subprocess.run(
-                ["node", str(LINT_SKILL), str(skills_out)],
+                [
+                    "node",
+                    str(LINT_SKILL),
+                    str(skills_out),
+                    "--vendored",
+                    str(skills_out / "openspec" / "references"),
+                ],
                 capture_output=True,
                 text=True,
             )
-            # OpenSpec's references are unmodified upstream copies: their wording is
-            # not ours to fix, and they name files in code spans, not links. Every
-            # other finding in that skill still counts.
-            errors = [
-                line
-                for line in lint.stdout.splitlines()
-                if line.startswith("ERROR")
-                and not re.search(
-                    r"/openspec/SKILL\.md: (ANTIPATTERN|UNREACHABLE) references/", line
-                )
-            ]
-            self.assertIn(lint.returncode, (0, 1), lint.stderr)
-            self.assertIn("skill(s)", lint.stdout, lint.stderr)
-            self.assertEqual(errors, [], "lint-skill.mjs failed")
+            self.assertEqual(
+                lint.returncode,
+                0,
+                f"lint-skill.mjs failed:\n{lint.stdout}\n{lint.stderr}",
+            )
 
     def test_plugins_subset_and_uninstall(self):
         with tempfile.TemporaryDirectory() as tmp:

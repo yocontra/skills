@@ -37,7 +37,7 @@ jobs:
       - name: Eval quality audit
         run: node scripts/audit-evals.mjs
       - name: Skill lint
-        run: node plugins/skill-improver/skills/skill-improver/scripts/lint-skill.mjs plugins
+        run: node plugins/skill-improver/skills/skill-improver/scripts/lint-skill.mjs plugins --vendored plugins/openspec/skills/openspec/references
       - name: Flatten for non-Claude harnesses
         run: python3 scripts/flatten-skills.py --out "$RUNNER_TEMP/agent-skills"
       - name: Workflow prompt copies match prompts/*.md
@@ -46,6 +46,8 @@ jobs:
         run: node --test plugins/*/workflows/*/__tests__/*.test.mjs
       - name: Plugin hook tests
         run: node --test plugins/*/hooks/__tests__/*.test.mjs
+      - name: Install ffmpeg for the audio and video script tests
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Bun plugin script tests
         run: bun test --timeout 30000 plugins/*/scripts/*.test.ts
       - name: Setup CLI tests
