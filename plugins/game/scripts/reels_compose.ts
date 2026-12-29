@@ -1004,9 +1004,19 @@ function buildHtml(
   if (fontFileName) fontFaces.push(`@font-face { font-family: "Brand"; src: url("${fontFileName}"); font-display: block; }`);
   if (captionFontFileName) fontFaces.push(`@font-face { font-family: "CaptionFont"; src: url("${captionFontFileName}"); font-display: block; }`);
   const fontCss = fontFaces.join("\n      ");
-  const sansStack = `-apple-system, "SF Pro Display", "Helvetica Neue", sans-serif`;
+  const sansStack = `"Avenir Next", "Helvetica Neue", Arial, sans-serif`;
   const captionStack = captionFontFileName ? `"CaptionFont", ${sansStack}` : sansStack;
   const titleStack = fontFileName ? `"Brand", ${sansStack}` : sansStack;
+  const outlineShadow = (radiusPx: number, color: string, extra = ""): string => {
+    const pts: string[] = [];
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const x = Math.round(Math.cos(a) * radiusPx * 10) / 10;
+      const y = Math.round(Math.sin(a) * radiusPx * 10) / 10;
+      pts.push(`${x}px ${y}px 0 ${color}`);
+    }
+    return extra ? `${pts.join(", ")}, ${extra}` : pts.join(", ");
+  };
 
   const bgEls: string[] = [];
   const stageEls: string[] = [];
@@ -1241,7 +1251,7 @@ function buildHtml(
       const stampGlow = style === "fail" ? "rgba(239,68,68,0.65)" : style === "danger" ? "rgba(249,115,22,0.6)" : style === "win" ? "rgba(16,185,129,0.6)" : "rgba(251,191,36,0.6)";
       const sy = clamp(o.y ?? (safeFrame ? 730 : 640), SAFE.top + 40, SAFE.bottom - 140);
       hudEls.push(
-        `<div id="${id}" class="clip ov-stamp" data-start="${fixed(start)}" data-duration="${fixed(dur)}" data-track-index="56" data-layout-allow-overlap="true" data-layout-allow-occlusion="true" style="top:${Math.round(sy)}px;color:${color};text-shadow:0 8px 0 rgba(0,0,0,0.92),0 0 42px ${stampGlow}">${escapeHtml(o.text)}</div>`,
+        `<div id="${id}" class="clip ov-stamp" data-start="${fixed(start)}" data-duration="${fixed(dur)}" data-track-index="56" data-layout-allow-overlap="true" data-layout-allow-occlusion="true" style="top:${Math.round(sy)}px;color:${color};text-shadow:${outlineShadow(4, "#000000", `0 10px 0 rgba(0,0,0,0.92), 0 0 42px ${stampGlow}`)}">${escapeHtml(o.text)}</div>`,
       );
       tl.push(`tl.fromTo("#${id}", { scale: 0.25, opacity: 0, rotation: -14 }, { scale: 1.0, opacity: 1, rotation: -6, duration: 0.24, ease: "back.out(2.2)" }, ${fixed(start)});`);
       tl.push(`tl.to("#${id}", { scale: 0.9, opacity: 0, duration: 0.16, ease: "power2.in" }, ${fixed(Math.max(start + 0.18, start + dur - 0.16))});`);
@@ -1360,8 +1370,9 @@ function buildHtml(
     const peakScale = c.scale ?? 1.08;
     const color = c.color ?? "#fde047";
     const bgStyle = c.bg ? `background:${c.bg};padding:6px 18px;border-radius:999px;border:2px solid rgba(255,255,255,0.28);box-shadow:0 8px 22px rgba(0,0,0,0.52);` : "";
+    const pillCls = c.bg ? " ov-callout-pill" : "";
     hudEls.push(
-      `<div id="${id}" class="clip ov-callout" data-start="${fixed(start)}" data-duration="${fixed(dur)}" data-track-index="55" data-layout-allow-overlap="true" data-layout-allow-occlusion="true" style="left:${Math.round(cx)}px;top:${Math.round(cy)}px;color:${color};${bgStyle}">${escapeHtml(c.text)}</div>`,
+      `<div id="${id}" class="clip ov-callout${pillCls}" data-start="${fixed(start)}" data-duration="${fixed(dur)}" data-track-index="55" data-layout-allow-overlap="true" data-layout-allow-occlusion="true" style="left:${Math.round(cx)}px;top:${Math.round(cy)}px;color:${color};${bgStyle}">${escapeHtml(c.text)}</div>`,
     );
     const holdDur = Math.max(0.1, dur - 0.34);
     tl.push(`tl.fromTo("#${id}", { scale: 0.45, opacity: 0, y: 0 }, { scale: ${peakScale}, opacity: 1, y: -${Math.round(rise * 0.35)}, duration: 0.18, ease: "back.out(2.2)" }, ${fixed(start)});`);
@@ -1607,7 +1618,7 @@ function buildHtml(
         font-size: 34px; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
         box-shadow: inset 0 3px 0 rgba(255,255,255,0.42), inset 0 -4px 0 rgba(0,0,0,0.28), 0 10px 28px rgba(0,0,0,0.65); }
       .ov-stamp { position: absolute; left: ${stampLeft}px; width: ${stampWidth}px; z-index: 56; text-align: center; white-space: nowrap;
-        font-family: ${sansStack}; font-size: 92px; font-weight: 900; letter-spacing: 0.03em; text-transform: uppercase; -webkit-text-stroke: 4px rgba(0,0,0,0.88); }
+        font-family: ${sansStack}; font-size: 92px; font-weight: 900; font-synthesis: none; letter-spacing: 0.03em; text-transform: uppercase; }
       .ov-beacon { position: absolute; z-index: 48; pointer-events: none; }
       .beacon-core { position: absolute; inset: 0; border-radius: 999px; border: 5px solid var(--accent); opacity: 0.92; }
       .beacon-ring { position: absolute; inset: 0; border-radius: 999px; border: 5px solid var(--accent); opacity: 0; }
@@ -1622,9 +1633,9 @@ function buildHtml(
       .dock-cost { padding: 3px 14px; border-radius: 999px; background: rgba(0,0,0,0.72); border: 1.5px solid #fbbf24;
         font-family: ${sansStack}; font-size: 22px; font-weight: 900; color: #fde047; letter-spacing: 0.03em; white-space: nowrap; }
       .ov-callout { position: absolute; z-index: 55; pointer-events: none; white-space: nowrap; transform-origin: 50% 50%;
-        font-family: ${sansStack}; font-size: 52px; font-weight: 900; letter-spacing: 0.02em;
-        -webkit-text-stroke: 3px rgba(0,0,0,0.92); paint-order: stroke fill;
-        text-shadow: 0 6px 16px rgba(0,0,0,0.94), 0 0 24px rgba(0,0,0,0.68); }
+        font-family: ${sansStack}; font-size: 52px; font-weight: 900; font-synthesis: none; letter-spacing: 0.02em;
+        text-shadow: ${outlineShadow(3, "#000000", "0 6px 16px rgba(0,0,0,0.92)")}; }
+      .ov-callout-pill { text-shadow: none; }
       .ov-meter { position: absolute; left: ${meterLeft}px; width: ${meterWidth}px; z-index: 55; }
       .meter-label { display: inline-block; padding: 4px 16px; border-radius: 999px; background: rgba(8,10,18,0.72); border: 1.5px solid rgba(255,255,255,0.22);
         font-size: 26px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; text-shadow: 0 2px 8px rgba(0,0,0,0.9); }
@@ -1648,8 +1659,8 @@ function buildHtml(
         font-family: ${sansStack}; font-size: 24px; font-weight: 900; letter-spacing: 0.03em; color: #fff; white-space: nowrap; }
       .vo-sub { position: absolute; left: 112px; width: 780px; z-index: 57; text-align: center; text-wrap: balance;
         font-family: ${captionStack}; font-weight: ${captionFontFileName ? 700 : 800}; font-synthesis: none; line-height: 1.14; }
-      .vo-sub-clean { font-size: 52px; letter-spacing: -0.01em; -webkit-text-stroke: 2.5px rgba(0,0,0,0.9); paint-order: stroke fill;
-        text-shadow: 0 5px 18px rgba(0,0,0,0.95), 0 1px 5px rgba(0,0,0,0.98); }
+      .vo-sub-clean { font-size: 52px; letter-spacing: -0.01em;
+        text-shadow: ${outlineShadow(2.5, "#000000", "0 5px 18px rgba(0,0,0,0.94)")}; }
       .vo-sub-pill { padding: 14px 28px; border-radius: 26px; background: rgba(8,10,18,0.74); border: 2px solid rgba(255,255,255,0.18);
         font-size: 46px; text-shadow: 0 2px 10px rgba(0,0,0,0.85); box-shadow: 0 12px 30px rgba(0,0,0,0.58); }
       .hl { color: var(--accent); }

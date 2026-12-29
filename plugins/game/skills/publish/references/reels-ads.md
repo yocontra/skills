@@ -99,7 +99,9 @@ Top mobile studios rarely record an untouched production build hoping for a luck
     pops so a muted stranger reads every cause and effect on a phone.
   - **Deterministic `?adScene=` states:** let capture scripts jump straight to tense
     openings, clean fails, stacked endgame waves, or chain clears with zero idle stalls
-    and locked `60`/`30 fps` rendering.
+    and locked `60`/`30 fps` rendering. **`?adMode=1` may tune camera framing,
+    lighting, and HUD cleanliness only** — never add fake gameplay cheats (such as
+    making a bell calm every guest when the real game does not).
 - **Capture native `>= 1080 px` footage (`20–24 Mbps`).**
   - **Web / WebGPU / three.js:** if a build clamps `devicePixelRatio`, launch
     `chrome-headless-shell` at **`1440×2560 @ dpr=1`** (`24 Mbps` VP9) for tight
@@ -208,7 +210,11 @@ Key v2 compositor primitives:
   - Pair your exact shipped **`endWordmark`** (real logo PNG/SVG, never plain text fallback) on the
     end-card with a crisp, readable **`captionFont`** for subtitles. `reels_compose.ts` sets
     `font-synthesis: none` and uses weight `400` on `font` / `700` on `captionFont` so
-    single-weight display fonts never smear with faux-bold.
+    single-weight display fonts never smear with faux-bold. Do **not** use
+    `-webkit-text-stroke` on video overlays — Chromium strokes overlapping internal
+    contours inside variable/system fonts (cutting seams through letters like `A`).
+    `reels_compose.ts` uses `"Avenir Next"` plus a 12-angle outer-only `text-shadow`
+    ring (and `text-shadow: none` on filled pill callouts).
 - **Full-bleed `1080×1920` default:** keep real gameplay full-bleed edge-to-edge and
   place only HUD, pills, stamps, subtitles, and end-card elements inside
   **`x: 65..940 px`, `y: 270..1248 px`**. Use `safeFrame: true` (rounded `856×856`

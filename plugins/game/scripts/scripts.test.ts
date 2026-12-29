@@ -915,8 +915,10 @@ describe("reels_compose.ts", () => {
     expect(html).toContain("Available on iPhone and Android");
     expect(html).toContain("font-size: 84px; font-weight: 800; font-synthesis: none; line-height: 1.08;");
     expect(html).toContain("text-wrap: balance;");
-    expect(html).toContain('font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif; font-size: 84px;');
-    expect(html).toContain('font-family: "Brand", -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif; font-size: 128px;');
+    expect(html).toContain('font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif; font-size: 84px;');
+    expect(html).toContain('font-family: "Brand", "Avenir Next", "Helvetica Neue", Arial, sans-serif; font-size: 128px;');
+    expect(html).not.toContain("-webkit-text-stroke");
+    expect(html).toContain(".ov-callout-pill { text-shadow: none; }");
     expect(html).toContain("let size = 84;");
     expect(html).toContain("while (size > 52");
     expect(html).toContain('id="end-cta"');
@@ -1052,7 +1054,8 @@ describe("reels_compose.ts", () => {
     expect(html).toContain("Google Play");
     expect(html).toContain('id="cta-sheen"');
     expect(html).toContain("vo-sub-clean");
-    expect(html).toContain("paint-order: stroke fill;");
+    expect(html).not.toContain("paint-order: stroke fill;");
+    expect(html).not.toContain("-webkit-text-stroke");
     expect(html).toContain("Try Now");
     expect(html).toContain('tl.fromTo("#s1", { y: 1920, opacity: 1 }');
 
