@@ -80,3 +80,19 @@ Heat is sustained CPU, GPU, radio, or NPU load, not memory. Profile on real hard
 
 Report before and after percentiles and hitches, hardware, resolution as rendered, what
 each change saved, and any visible difference.
+
+## Three.js / WebGL Retina 2× notes
+
+When tuning Three.js / WebGL scenes at native Retina 2×:
+
+- Use `EffectComposer({ multisampling: 0 })` alongside `N8AOPostPass`; MSAA depth-buffer
+  stalls can drop Retina 2× frame rates sharply (down to `~15 FPS`).
+- Place `ToneMappingEffect` **before** `SMAAEffect(HIGH, COLOR)` + `FXAAEffect` so AA
+  operates on final display contrast and eliminates `1 px` metallic/trim shimmer.
+- Avoid toggling `PointLight.visible` or adding/removing lights at runtime (triggers
+  shader compilation). Keep a fixed always-visible pool (`intensity = 0` when unused) and
+  reassign lights to the nearest anchors.
+- Throttle `shadowMap.needsUpdate` to `30 Hz` (`autoUpdate = false`), disable `castShadow`
+  on distant skinned actors (`> 14–18 m`), stagger distant `AnimationMixer` updates
+  (`1×`/`3×`/`6×` stride by actor index), share static `CanvasTexture`s for standby
+  screens, and scale `PlaneGeometry` UVs proportionally on procedurally resized rooms.

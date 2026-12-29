@@ -117,6 +117,11 @@ separate garment drape from volumetric tissue response and couple them reciproca
 - **Runtime IK and ragdoll blending.** Add lightweight foot placement IK on stairs/slopes,
   look-at IK for NPC eyes/heads, hand IK for weapon grips, and smooth animation-to-ragdoll
   blending on knockouts (clamping angular velocity so limbs do not explode).
+- **Generated rig constants and culling.** Export exact Blender-measured anchors (seat
+  offsets, desk/prop heights, baked walk/sprint speeds) into a generated constants module
+  so seated hands land on props and feet do not skate. Set `frustumCulled = false` on
+  skinned meshes whose bone root sits away from the visible mesh (for example, at a chair
+  origin) so characters do not pop out at frame edges.
 
 The clip is not the result; the character under a player's control is. Check starts, stops,
 turns, slopes, stairs, interrupted actions, and blends between clips. Response comes

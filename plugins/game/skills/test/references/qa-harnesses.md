@@ -25,7 +25,7 @@ your architecture relies on it.
 
 | Engine / target | Headless run & capture | Real-device frame-time capture -> `frame_times.ts` | Common pitfall |
 |---|---|---|---|
-| **Web / 3D / 2D** | Playwright with GPU flags + deterministic clock; offline loopback test for service-worker bundles | Performance trace / `requestAnimationFrame` deltas exported as JSON `[ms, ...]` | Software rasterizers stall WebGPU; dark moody rooms can trip naive black-frame luminance checks (measure lit world regions) |
+| **Web / 3D / 2D** | Playwright with GPU flags, `--mute-audio`, and a TTS-disable guard (for example `?notts=1`); deterministic clock; offline loopback test for service-worker bundles | Performance trace / `requestAnimationFrame` deltas exported as JSON `[ms, ...]` | Software rasterizers stall WebGPU; omitting `--mute-audio` + TTS guard blasts WebAudio/`speechSynthesis` during CI; dark moody rooms can trip naive black-frame luminance checks (measure lit world regions) |
 | **Unity** | `-batchmode -nographics -runTests` for rules; scripted Play-mode capture for visuals | Android GPU Inspector / Perfetto / Xcode Instruments / Unity Profiler CSV | IL2CPP code stripping removes reflection-only types only in release builds — smoke-test IL2CPP before shipping |
 | **Godot** | `godot --headless --script <runner>` for logic/bots; Vulkan/GLES3 capture for visuals | Frame-time JSON export from runtime overlay or Android `SurfaceFlinger` | Test GLES3 compatibility renderer on budget Android devices, not only Vulkan desktop |
 | **Android (any engine)** | Physical phones over USB or wireless `adb -s <serial>`, or emulator with host GPU / `-gpu lavapipe` (Mesa Vulkan) and `-no-snapshot` cold boot | `adb shell dumpsys SurfaceFlinger --latency <layer>` (filter pending `INT64_MAX` rows); `dumpsys thermalservice` and `dumpsys battery` for real thermals | SwiftShader stalls Vulkan swap buffers; long-running emulators stall dev bundle downloads |
@@ -69,3 +69,14 @@ Linux `tc netem`, macOS Network Link Conditioner, or a local proxy):
   matches to catch silent desyncs early.
 - Run **multi-bot room/server load tests** to measure CPU tick headroom, memory curve,
   and egress bandwidth per concurrent player before launching paid traffic.
+
+## 5. Geometry overlap and entity-cardinality stress checks
+
+- **Renderer-free 3D overlap / Z-fighting test:** check procedural walls, lintels, trims,
+  and doorways for positive 3D volume intersection
+  (`ox > 1e-4 && oy > 1e-4 && oz > 1e-4`) across layout sizes — catches procedural
+  Z-fighting in under `100 ms` before rendering a single frame.
+- **Entity cardinality and live rebuilds:** test `0`, `1`, and `100+` dynamic entities in
+  one space. Linear 1D room growth can break camera `far`, fog, lighting, and walk paths;
+  verify 2D grid scaling, proportional UVs and lighting anchors, and actor collision safety
+  across live world rebuilds.

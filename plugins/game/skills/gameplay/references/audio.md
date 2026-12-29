@@ -68,6 +68,11 @@ For seamless loops, render three cycles and slice the middle so reverb tails wra
   on `AUDIOFOCUS_LOSS`, calls, and Bluetooth disconnects.
 - **Web Audio:** unlock the `AudioContext` on the first user gesture, handle `suspended`
   state after tab switches, and expose separate Music, SFX, and VO sliders in settings.
+  Route output through a master `DynamicsCompressorNode` with a conservative gain ceiling
+  (`<= 0.35`) and wall occlusion (low-pass + gain drop) so overlapping chatter or SFX
+  never clip or bleed through walls. For browser neural TTS, note that Kokoro ONNX `q8`
+  on WebGPU can sound choppy — prefer `webgpu` `fp32` or a `wasm` `q8` fallback with
+  clamped PCM and `4 ms` fade edges.
 - **Ads & pause:** mute and pause game audio around full-screen ad `show()` calls and
   restore it cleanly after dismissal or failure.
 

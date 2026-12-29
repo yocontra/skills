@@ -23,7 +23,10 @@ spreads to the set.
   arch, the back of an awning. Step sideways; near parts should slide across far ones.
 - Everything rests on, hangs from, or joins something. Decide what supports each part and
   check contact in code as well as by eye, because a render hides small gaps. A bounding
-  box test only says "probably touching" for tilted or curved parts.
+  box test only says "probably touching" for tilted or curved parts. For procedural trims,
+  prevent Z-fighting by staggering X vs. Z baseboard and rail thickness/height by
+  `2–4 mm`, keeping ceiling T-bars inset from walls, and offsetting wall signs at least
+  `15–25 mm` from the wall surface.
 - Bevel edges to suit the material and the size of the thing. Cut stone, planed timber,
   and rolled steel do not share one radius.
 - Vary by purpose. A bakery and a warehouse differ because of what they do, not because
