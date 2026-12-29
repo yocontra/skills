@@ -96,3 +96,7 @@ When tuning Three.js / WebGL scenes at native Retina 2×:
   on distant skinned actors (`> 14–18 m`), stagger distant `AnimationMixer` updates
   (`1×`/`3×`/`6×` stride by actor index), share static `CanvasTexture`s for standby
   screens, and scale `PlaneGeometry` UVs proportionally on procedurally resized rooms.
+- Extract repeated GLB sub-meshes (desks, chairs, props) into `InstancedMesh` with
+  dirty-checked transform updates, and swap distant actors (`> 18 m` or wide overviews)
+  to a coarse multi-mesh instanced LOD (for example, `100` seated actors in one room
+  dropped from `2,164–3,379` draws / `25–28 FPS` to `944–1,052` draws / `53.5–60 FPS`).
