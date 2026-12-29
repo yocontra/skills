@@ -194,8 +194,10 @@ Key v2 compositor primitives:
   - **Trim leading/trailing silence** on generated TTS clips (`ffmpeg silenceremove` at
     `-42 dB`) before setting `atSec` in `voiceovers` so narration lands on the exact
     beat without dead pauses or overlaps.
-  - Pair your exact brand **`font` / `endWordmark`** (matching shipped casing) on the
-    end-card with a crisp, readable **`captionFont`** for subtitles.
+  - Pair your exact shipped **`endWordmark`** (real logo PNG/SVG, never plain text fallback) on the
+    end-card with a crisp, readable **`captionFont`** for subtitles. `reels_compose.ts` sets
+    `font-synthesis: none` and uses weight `400` on `font` / `700` on `captionFont` so
+    single-weight display fonts never smear with faux-bold.
 - **Full-bleed `1080×1920` default:** keep real gameplay full-bleed edge-to-edge and
   place only HUD, pills, stamps, subtitles, and end-card elements inside
   **`x: 65..940 px`, `y: 270..1248 px`**. Use `safeFrame: true` (rounded `856×856`
@@ -251,10 +253,10 @@ Key v2 compositor primitives:
   specular radial bloom plus `#stage-wrap` zoom-dissolve into the end-card — avoid
   solid opaque flat colored flash walls, which read as washed-out or corrupted frames
   at `2.5 FPS`; `"crossfade"` optional) over a bright blurred live backdrop, outer-flank
-  glow particles (clear of title and tagline text), a rotating glow ring, a floating
-  swaying icon, auto-shrinking brand title (`font` matching the app's **real locale
-  and exact brand casing** — never pick an arbitrary or wrong-locale font file from
-  `fonts/`, or supply **`endWordmark`** with the exact SVG/PNG logo art), one
+  glow particles (clear of title and tagline text), a rotating glow ring, a floating swaying icon, your real shipped **`endWordmark`** logo (`max-height: 190px`,
+  `max-width: 94%` inside the shifted `590 px` title band — always pass the real SVG/PNG logo
+  art rather than plain text fallback; if using text fallback, pass `font` matching the app's
+  **real locale and exact brand casing** with `font-synthesis: none`), one
   short human line (`endLine`),
   a continuously pulsing sheen `ctaText` pill (`"Play Free"`) ringed by an expanding
   **`#cta-ring`** ripple (`immediateRender: false`), an optional off-text animated CTA

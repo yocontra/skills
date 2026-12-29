@@ -1579,7 +1579,7 @@ function buildHtml(
       :root { --accent: ${accent}; }
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: ${W}px; height: ${H}px; overflow: hidden; background: #000; }
-      body { color: #fff; -webkit-font-smoothing: antialiased; font-family: ${sansStack}; }
+      body { color: #fff; -webkit-font-smoothing: antialiased; font-synthesis: none; font-family: ${sansStack}; }
       #bg-stage { position: absolute; inset: 0; width: ${W}px; height: ${H}px; z-index: 0; overflow: hidden; }
       .bg-video { position: absolute; inset: 0; width: ${W}px; height: ${H}px; object-fit: cover; }
       #stage-wrap { position: absolute; inset: 0; width: ${W}px; height: ${H}px; z-index: 2; transform-origin: ${wrapOrigin}; will-change: transform; }
@@ -1598,11 +1598,11 @@ function buildHtml(
         background: linear-gradient(180deg, rgba(4,6,8,0.82) 0px, rgba(4,6,8,0.52) 290px, rgba(4,6,8,0.14) 500px, rgba(4,6,8,0) 640px); }
       .vignette-flash { position: absolute; inset: 0; z-index: 46; pointer-events: none; opacity: 0; }
       .caption { position: absolute; left: ${SAFE.left + 15}px; width: ${SAFE_W - 30}px; top: ${SAFE.top + 20}px; z-index: 50; text-align: center; text-wrap: balance;
-        font-family: ${captionStack}; font-size: 84px; font-weight: 800; line-height: 1.08; letter-spacing: -0.015em;
+        font-family: ${captionStack}; font-size: 84px; font-weight: ${captionFontFileName ? 700 : 800}; font-synthesis: none; line-height: 1.08; letter-spacing: -0.015em;
         text-shadow: 0 4px 18px rgba(0,0,0,0.92), 0 1px 4px rgba(0,0,0,0.95), 0 0 28px ${glow}; }
       .ov-header { position: absolute; left: ${SAFE.left + 20}px; width: ${SAFE_W - 40}px; top: ${SAFE.top + 14}px; z-index: 53;
         padding: 14px 30px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.22); text-align: center; text-wrap: balance;
-        font-family: ${captionStack}; font-size: 42px; font-weight: 800; line-height: 1.15; box-shadow: 0 10px 30px rgba(0,0,0,0.55); }
+        font-family: ${captionStack}; font-size: 42px; font-weight: ${captionFontFileName ? 700 : 800}; font-synthesis: none; line-height: 1.15; box-shadow: 0 10px 30px rgba(0,0,0,0.55); }
       .ov-pill { position: absolute; z-index: 54; padding: 11px 30px; border-radius: 999px; border: 2.5px solid rgba(255,255,255,0.45);
         font-size: 34px; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
         box-shadow: inset 0 3px 0 rgba(255,255,255,0.42), inset 0 -4px 0 rgba(0,0,0,0.28), 0 10px 28px rgba(0,0,0,0.65); }
@@ -1642,12 +1642,12 @@ function buildHtml(
         background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.68) 50%, rgba(255,255,255,0) 100%); pointer-events: none; z-index: 4; }
       .rc-badge { padding: 7px 24px; border-radius: 999px; font-size: 26px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
       .rc-img { width: 340px; height: 340px; border-radius: 24px; object-fit: cover; border: 3px solid rgba(255,255,255,0.28); box-shadow: 0 12px 30px rgba(0,0,0,0.65); }
-      .rc-title { font-family: ${titleStack}; font-size: 54px; font-weight: 900; line-height: 1.05; color: #fff; text-shadow: 0 4px 16px rgba(0,0,0,0.85); }
+      .rc-title { font-family: ${titleStack}; font-size: 54px; font-weight: ${fontFileName ? 400 : 900}; font-synthesis: none; line-height: 1.05; color: #fff; text-shadow: 0 4px 16px rgba(0,0,0,0.85); }
       .rc-sub { font-family: ${sansStack}; font-size: 28px; font-weight: 700; color: rgba(255,255,255,0.82); }
       .rc-stat { margin-top: 4px; padding: 10px 24px; border-radius: 999px; border: 2px solid var(--accent); background: rgba(0,0,0,0.58);
         font-family: ${sansStack}; font-size: 24px; font-weight: 900; letter-spacing: 0.03em; color: #fff; white-space: nowrap; }
       .vo-sub { position: absolute; left: 112px; width: 780px; z-index: 57; text-align: center; text-wrap: balance;
-        font-family: ${captionStack}; font-weight: 800; line-height: 1.14; }
+        font-family: ${captionStack}; font-weight: ${captionFontFileName ? 700 : 800}; font-synthesis: none; line-height: 1.14; }
       .vo-sub-clean { font-size: 52px; letter-spacing: -0.01em; -webkit-text-stroke: 2.5px rgba(0,0,0,0.9); paint-order: stroke fill;
         text-shadow: 0 5px 18px rgba(0,0,0,0.95), 0 1px 5px rgba(0,0,0,0.98); }
       .vo-sub-pill { padding: 14px 28px; border-radius: 26px; background: rgba(8,10,18,0.74); border: 2px solid rgba(255,255,255,0.18);
@@ -1658,17 +1658,17 @@ function buildHtml(
         background: radial-gradient(960px 1180px at 50% 36%, ${bgTop} 0%, ${bgMid} 62%, rgba(0,0,0,0.92) 100%); }
       #end-particles { position: absolute; inset: 0; z-index: 72; pointer-events: none; overflow: hidden; }
       .end-particle { position: absolute; border-radius: 999px; pointer-events: none; }
-      #end-halo { position: absolute; z-index: 72; left: ${Math.round(FULL_CENTER - 280)}px; top: 220px; width: 560px; height: 560px; border-radius: 999px;
+      #end-halo { position: absolute; z-index: 72; left: ${Math.round(FULL_CENTER - 280)}px; top: ${endWordmarkFileName ? 175 : 220}px; width: 560px; height: 560px; border-radius: 999px;
         background: radial-gradient(circle, ${glow} 0%, rgba(0,0,0,0) 70%); pointer-events: none; }
-      #end-ring { position: absolute; z-index: 72; left: ${Math.round(FULL_CENTER - 148)}px; top: 352px; width: 296px; height: 296px; border-radius: 68px;
+      #end-ring { position: absolute; z-index: 72; left: ${Math.round(FULL_CENTER - 148)}px; top: ${endWordmarkFileName ? 307 : 352}px; width: 296px; height: 296px; border-radius: 68px;
         background: conic-gradient(from 0deg, ${accent}, rgba(255,255,255,0.0), ${accent}, rgba(255,255,255,0.0));
         filter: blur(18px); opacity: 0; pointer-events: none; }
-      #end-icon { position: absolute; z-index: 74; left: ${Math.round(FULL_CENTER - 110)}px; top: 390px; width: 220px; height: 220px; border-radius: 50px;
+      #end-icon { position: absolute; z-index: 74; left: ${Math.round(FULL_CENTER - 110)}px; top: ${endWordmarkFileName ? 345 : 390}px; width: 220px; height: 220px; border-radius: 50px;
         background: url("icon.png") center / cover; box-shadow: 0 0 110px ${glow}; }
-      #end-title { position: absolute; z-index: 75; left: 140px; width: ${W - 280}px; top: 645px; height: 135px;
+      #end-title { position: absolute; z-index: 75; left: 140px; width: ${W - 280}px; top: ${endWordmarkFileName ? 590 : 645}px; height: ${endWordmarkFileName ? 195 : 135}px;
         display: flex; align-items: center; justify-content: center; text-align: center; white-space: nowrap;
-        font-family: ${titleStack}; font-size: 128px; line-height: 1; color: ${wordmarkColor}; letter-spacing: 0.02em; text-shadow: 0 0 38px ${glow}; }
-      #end-line { position: absolute; z-index: 76; left: 140px; width: ${W - 280}px; top: 800px; text-align: center;
+        font-family: ${titleStack}; font-size: 128px; font-weight: ${fontFileName ? 400 : 900}; font-synthesis: none; line-height: 1; color: ${wordmarkColor}; letter-spacing: 0.02em; text-shadow: 0 0 38px ${glow}; }
+      #end-line { position: absolute; z-index: 76; left: 140px; width: ${W - 280}px; top: ${endWordmarkFileName ? 805 : 800}px; text-align: center;
         font-family: ${sansStack}; font-size: 42px; font-weight: 700; line-height: 1.2; color: #f3f4f6; }
       #cta-ring { position: absolute; z-index: 76; left: ${Math.round(FULL_CENTER - 210)}px; width: 420px; top: 896px; height: 92px; border-radius: 999px;
         border: 5px solid #ffffff; box-shadow: 0 0 38px ${glow}, 0 0 14px ${accent}; pointer-events: none; opacity: 0; }
@@ -1713,7 +1713,7 @@ function buildHtml(
       <div id="end-halo" class="clip" data-start="${fixed(endFrom)}" data-duration="${fixed(endDur)}" data-track-index="72" data-layout-allow-overlap="true"></div>
       <div id="end-ring" class="clip" data-start="${fixed(endFrom)}" data-duration="${fixed(endDur)}" data-track-index="72" data-layout-allow-overlap="true"></div>
       <div id="end-icon" class="clip" data-start="${fixed(endFrom)}" data-duration="${fixed(endDur)}" data-track-index="74"></div>
-      <div id="end-title" class="clip" data-start="${fixed(endFrom)}" data-duration="${fixed(endDur)}" data-track-index="75">${endWordmarkFileName ? `<img src="${endWordmarkFileName}" alt="${escapeHtml(manifest.title)}" style="max-width:100%;max-height:132px;object-fit:contain;filter:drop-shadow(0 0 28px ${glow});" />` : escapeHtml(manifest.title)}</div>
+      <div id="end-title" class="clip" data-start="${fixed(endFrom)}" data-duration="${fixed(endDur)}" data-track-index="75">${endWordmarkFileName ? `<img src="${endWordmarkFileName}" alt="${escapeHtml(manifest.title)}" style="max-width:94%;max-height:190px;object-fit:contain;filter:drop-shadow(0 8px 26px rgba(0,0,0,0.65)) drop-shadow(0 0 28px ${glow});" />` : escapeHtml(manifest.title)}</div>
       ${endLineEl}
       ${ctaRingEl}
       ${endCtaEl}
@@ -1739,7 +1739,7 @@ function buildHtml(
         }
       }
       const et = document.getElementById("end-title");
-      if (et) {
+      if (et && !et.querySelector("img")) {
         let es = 128;
         while (es > 60 && et.scrollWidth > et.clientWidth + 1) {
           es -= 4;

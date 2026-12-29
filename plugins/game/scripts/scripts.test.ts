@@ -913,7 +913,7 @@ describe("reels_compose.ts", () => {
     expect(html).toContain('window.__timelines["main"]');
     expect(html).toContain('<span class="hl">everything.</span>');
     expect(html).toContain("Available on iPhone and Android");
-    expect(html).toContain("font-size: 84px; font-weight: 800; line-height: 1.08;");
+    expect(html).toContain("font-size: 84px; font-weight: 800; font-synthesis: none; line-height: 1.08;");
     expect(html).toContain("text-wrap: balance;");
     expect(html).toContain('font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif; font-size: 84px;');
     expect(html).toContain('font-family: "Brand", -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif; font-size: 128px;');
@@ -937,6 +937,7 @@ describe("reels_compose.ts", () => {
     expect(ok2.exitCode).toBe(0);
     const html2 = readFileSync(JSON.parse(ok2.stdout).html, "utf8");
     expect(html2).toContain('font-family: "CaptionFont"');
+    expect(html2).toContain("font-size: 84px; font-weight: 700; font-synthesis: none; line-height: 1.08;");
     expect(html2).toContain('font-family: "Brand"');
   });
 
