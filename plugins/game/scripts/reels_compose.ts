@@ -694,6 +694,22 @@ function validateManifest(manifest: Manifest, baseDir: string, skipProbe: boolea
   }
 
   const totalShotsDur = manifest.shots.reduce((s, sh) => s + (Number.isFinite(sh.dur) ? sh.dur : 0), 0);
+  if (!manifest.captionFont && ((manifest.subtitles?.length ?? 0) > 0 || (manifest.overlays?.length ?? 0) > 0)) {
+    warnings.push(
+      "captionFont is unset; subtitles/overlays will fall back to generic system sans instead of a shipped game font",
+    );
+  }
+  if (
+    totalShotsDur >= 6.0 &&
+    (manifest.voiceovers?.length ?? 0) === 0 &&
+    (manifest.subtitles?.length ?? 0) === 0 &&
+    (manifest.overlays?.length ?? 0) === 0 &&
+    (manifest.touches?.length ?? 0) === 0
+  ) {
+    warnings.push(
+      "gameplay has no voiceover, subtitles, overlays, or touch indicators — bare raw gameplay rarely converts on paid feeds",
+    );
+  }
   const estTotalDur = totalShotsDur + (manifest.endCardDur ?? 2.5);
   if (estTotalDur < 8.0 || estTotalDur > 15.0) {
     warnings.push(

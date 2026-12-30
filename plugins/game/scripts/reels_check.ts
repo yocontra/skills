@@ -184,6 +184,25 @@ function measureFrame1Luma(filePath: string): { mean: number; std: number } {
   return { mean, std: Math.sqrt(sq / pixels.length) };
 }
 
+function measureGameplayDupRatio(filePath: string, vDur: number, fps: number | null): number | null {
+  if (!fps || fps <= 0 || !Number.isFinite(vDur) || vDur <= 1.5) return null;
+  const gpDur = Math.max(1.0, vDur - 2.5);
+  const expectedFrames = Math.round(gpDur * fps);
+  if (expectedFrames < 15) return null;
+  const proc = Bun.spawnSync(
+    [
+      "ffmpeg", "-nostdin", "-v", "info", "-t", gpDur.toFixed(3),
+      "-i", filePath, "-vf", "scale=360:-2,mpdecimate,showinfo", "-f", "null", "-",
+    ],
+    { stdout: "pipe", stderr: "pipe" },
+  );
+  if (proc.exitCode !== 0) return null;
+  const matches = proc.stderr.toString().match(/pts_time:/g);
+  const kept = matches ? matches.length : 0;
+  if (kept <= 0) return null;
+  return Math.round(Math.max(0, Math.min(1, (expectedFrames - kept) / expectedFrames)) * 1000) / 1000;
+}
+
 function measureLoudness(filePath: string): number | null {
   const proc = Bun.spawnSync(
     ["ffmpeg", "-nostdin", "-i", filePath, "-af", "ebur128=framelog=quiet", "-f", "null", "-"],
@@ -588,6 +607,15 @@ function main(): number {
       warnings.push(`video body has ${motion.staticSec.toFixed(1)}s of near-static frames (avoid slow slideshows or static images)`);
     }
 
+    const gameplayDupRatio = measureGameplayDupRatio(args.video, vDur, fps);
+    if (gameplayDupRatio !== null) {
+      if (gameplayDupRatio > 0.25) {
+        errors.push(`gameplay has ${(gameplayDupRatio * 100).toFixed(1)}% duplicate frames (choppy capture; use deterministic CFR stepping instead of CDP screencast or wall-clock screenshot loops)`);
+      } else if (gameplayDupRatio > 0.12) {
+        warnings.push(`gameplay has ${(gameplayDupRatio * 100).toFixed(1)}% duplicate frames (check for capture stutter; target <= 5% on active gameplay)`);
+      }
+    }
+
     if (vDur < args.minSec || vDur > args.maxSec) {
       errors.push(`duration ${vDur.toFixed(2)}s outside allowed range [${args.minSec}s, ${args.maxSec}s]`);
     } else if (vDur < 8.0 || vDur > 15.0) {
@@ -644,6 +672,7 @@ function main(): number {
       maxKeyframeGapSec: maxKeyframeGapSec !== null ? Math.round(maxKeyframeGapSec * 1000) / 1000 : null,
       staticSec: motion?.staticSec ?? null,
       maxStaticRunSec: motion?.maxStaticRunSec ?? null,
+      gameplayDupRatio,
       durationSec: Math.round(vDur * 1000) / 1000,
       audioDurationSec: aDur !== null ? Math.round(aDur * 1000) / 1000 : null,
       avDeltaSec: avDelta !== null ? Math.round(avDelta * 10000) / 10000 : null,

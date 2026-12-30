@@ -39,14 +39,21 @@ Do not open a video editor until you know **why a stranger would tap Install rig
      (*aim and match*, *tap to calm guests*, *freeze and shatter the swarm*, *capture a
      creature in the real world*).
    - `honestClaim`: the promise the first 5 minutes of the shipped game actually delivers.
-3. **Hard honesty gate.** Audit the actual app source and screens first to list the
-   real player loop and signature meta/retention feature (for example, core camera or
-   match loop → progression reward → home-base/meta screen) before writing the
-   brief. If you cannot capture the game's actual core mechanic right now (for example,
-   only standalone CGI cutscenes exist while real gameplay lives in a simulator or
-   device build), **stop and capture real gameplay first**. Never invent fake mechanics
-   over unrelated cutscenes, and never omit the game's best/signature feature;
-   misleading creatives trigger Day-0 churn and tank `ROAS`.
+3. **Hard honesty gate — stem from the app (zero invented UI, fonts, or gameplay).**
+   Before writing the brief or opening a video editor, inventory the actual app repo:
+   - Real shipped font files (`*.ttf` / `*.otf`) for display headings and captions.
+   - Real UI components (HUD bars, detail sheets, rarity badges, cards).
+   - Real playable web/WebView scenes or builds (`dist/`, `*-scene.html`, simulator or
+     device build) so you capture the app itself instead of recreating it in fake HTML
+     or 2D canvas.
+   - Real audio directory (music tracks and SFX files).
+   List the real player loop and signature meta/retention feature (for example, core
+   camera or match loop → progression reward → home-base/meta screen). If you cannot
+   capture the game's actual core mechanic right now (for example, only standalone CGI
+   cutscenes exist while real gameplay lives in a simulator or device build), **stop
+   and capture real gameplay first**. Never invent fake mechanics, fake HUD pills, or
+   fake scenes when the real app exists, and never omit the game's best/signature
+   feature; misleading creatives trigger Day-0 churn and tank `ROAS`.
 
 ## 2. Five proven studio archetypes (avoid one-size-fits-all)
 
@@ -101,12 +108,17 @@ adjectives. The anchored start frame already locks in palette, art direction, an
 
 Top mobile studios rarely record an untouched production build hoping for a lucky take.
 
-- **Real game first (UI, lighting, audio, mechanics):** capture the **shipped game's
-  own lighting, real in-game UI, real audio assets, and real core loop** first. Never
-  replace superior in-game UI with fake HTML overlay pills or docks, never distort
-  lighting away from the actual game, never substitute synthetic foley when the repo
-  has real game SFX and music, and never fixate on a narrow gimmick that misrepresents
-  how the game actually plays.
+- **Real game first (UI, lighting, audio, fonts, mechanics):** capture the **shipped
+  game's own lighting, real in-game UI, real shipped fonts, real audio assets, and
+  real core loop** first. Never replace superior in-game UI with fake HTML overlay
+  pills or docks, never fall back to generic system sans (`SF Pro` / `Inter`) when the
+  game ships its own fonts, never distort lighting away from the actual game, never
+  substitute synthetic foley when the repo has real game SFX and music, and never
+  fixate on a narrow gimmick that misrepresents how the game actually plays. Removing
+  fake HTML HUD does **not** mean shipping bare, silent raw gameplay — layer a real
+  install hook, expressive voiceover (`tts_generate.ts`), game-font subtitles in open
+  space (`hudAvoidY`), tactile agency (`touches` / camera punches), and the shipped
+  brand end card over authentic gameplay.
 - **Build an optional `?adMode=1` / promo-capture harness** in the game when you plan to
   ship repeated creative waves (strictly gated behind `?adMode=1` or a dev/ledger flag so
   normal player builds remain untouched). Use `?adMode=1` strictly to jump cleanly to
@@ -155,10 +167,20 @@ Top mobile studios rarely record an untouched production build hoping for a luck
     `COEP: require-corp`, pass `--enable-unsafe-webgpu --use-angle=metal` (omit
     `--enable-features=Vulkan` on macOS Metal), and avoid blind `Escape` presses that
     open pause menus.
-  - **Avoid variable-rate CDP JPEG screencast stitching.** Concatenating jittery
-    screencast snapshots produces visible gameplay stutter. Capture **smooth CFR
-    `30`/`60 fps` video** (Playwright `recordVideo` or locked-step exact `30 fps` frame
-    stepping) and confirm smooth motion across consecutive frames visually.
+  - **Deterministic CFR `30`/`60 fps` capture only (ban choppy screencasts and
+    wall-clock screenshot loops).** Never stitch variable-rate CDP
+    `Page.startScreencast` snapshots, and never run `waitForTimeout(33)` +
+    `page.screenshot()` against a live real-time `requestAnimationFrame` clock
+    (screenshot I/O takes `100–250 ms` of wall time, causing Three.js and WASM loops
+    to jump and stutter between frames). Use one of two deterministic patterns:
+    1. *Engine fixed-step clock* (for example the Exact engine's `clock("held")` + `advance(2)` +
+       `draw(0)` + `barrier()` per `30 fps` frame, or Unity `Time.captureFramerate = 30`).
+    2. *Browser virtual-clock shim* (`page.addInitScript` wrapping `performance.now`,
+       `Date.now`, and `requestAnimationFrame` once assets load so
+       `window.__stepFrame(1000 / 30)` advances simulation time by exact `33.333 ms`
+       before every PNG/JPEG frame capture with zero wall-clock drift).
+    Check unique non-duplicate frames across every continuous action shot before
+    composing (`>= 95%` unique frames; `reels_check.ts` reports `gameplayDupRatio`).
   - **Trim Chromium startup frames:** Playwright `recordVideo` often emits 1–3 flat
     mid-gray frames at `0.0–0.2 s`. Trim `-ss 0.25` to `-ss 0.35` when converting
     every captured shot and visually inspect frame `0.0 s` plus every shot-cut boundary
@@ -254,11 +276,14 @@ Key compositor primitives and rules (see `reels_compose.ts --help` for full sche
   in-game bar so `reels_compose.ts` warns on collisions automatically (along with
   overlapping `stamp`/`subtitle`/`meter` phrases or cuts outside `8–15 s`). Use
   `safeFrame: true` **only** as a fallback for landscape-only captures.
-- **Typography & brand lockup:** pass your shipped **`endWordmark`** (real logo
-  SVG/PNG, never plain text fallback) paired with a crisp **`captionFont`**. Never use
+- **Typography & brand lockup:** pass both your shipped **`font`** (display face) and
+  shipped **`captionFont`** (body/subtitle face) from the game repo, plus your shipped
+  **`endWordmark`** (real logo SVG/PNG, never plain text fallback). Never use
   `-webkit-text-stroke` on video overlays (Chromium draws seams across internal glyph
   contours); `reels_compose.ts` renders outer-only shadow rings with
-  `font-synthesis: none`.
+  `font-synthesis: none`. `reels_compose.ts` warns when `captionFont` is omitted on a
+  manifest with subtitles or overlays, or when `>= 6 s` of gameplay has no voiceover,
+  subtitles, overlays, or touch indicators.
 - **Overlays (`header`, `pill`, `stamp`, `meter`, `beacons`, `dock`, `callouts`,
   `rewardCard`):** optional persistent hook pill, floating badges, elastic `FAIL!`/`WIN!`
   stamps, danger/progress meters, pulsing world-space target beacons, bottom card trays,

@@ -349,7 +349,7 @@ describe.skipIf(!hasFfmpeg)("reels_check.ts", () => {
   };
 
   test("valid reel passes and writes safe-zone contact sheet", () => {
-    const video = makeVideo("good.mp4", { norm: true });
+    const video = makeVideo("good.mp4", { norm: true, videoSrc: "testsrc2" });
     const sheet = path.join(tmpDir, "sheet.png");
     const res = runCmd(["bun", "run", path.join(HERE, "reels_check.ts"), video, "--sheet", sheet, "--json"]);
     expect(res.exitCode).toBe(0);
@@ -1741,9 +1741,28 @@ describe("reels_compose.ts & reels_check.ts extended coverage", () => {
     const report = JSON.parse(res.stdout);
     const warns = report.warnings.join(" | ");
     expect(warns).toContain("hudAvoidY");
+    expect(warns).toContain("captionFont is unset");
     expect(warns).toContain("outside the 8-15s Reels target");
     const html = readFileSync(report.html, "utf8");
     expect(html).toContain("beacon");
+  });
+
+  test("warns on bare raw gameplay without VO, subtitles, overlays, or touches", () => {
+    const icon = writeTmp("bare-icon.png", "png");
+    const clip = writeTmp("bare-clip.mp4", "mp4");
+    const mPath = writeTmp(
+      "bare-manifest.json",
+      JSON.stringify({
+        title: "Bare",
+        icon,
+        shots: [{ src: clip, dur: 9.0 }],
+      }),
+    );
+    const work = path.join(tmpDir, "hf-bare");
+    const res = runCmd(["bun", "run", path.join(HERE, "reels_compose.ts"), mPath, "--work-dir", work, "--dry-run", "--json"]);
+    expect(res.exitCode).toBe(0);
+    const report = JSON.parse(res.stdout);
+    expect(report.warnings.join(" | ")).toContain("bare raw gameplay");
   });
 
   test("reels_check.ts honors --min-sec, --max-sec, --no-loudness, and flags frozen spans", () => {
@@ -1753,7 +1772,7 @@ describe("reels_compose.ts & reels_check.ts extended coverage", () => {
       "-f", "lavfi", "-i", "testsrc2=size=1080x1920:rate=30:duration=0.5",
       "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
       "-vf", "tpad=stop_mode=clone:stop_duration=4.5",
-      "-shortest", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-g", "30",
+      "-shortest", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-g", "30",
       "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
       "-c:a", "aac", "-movflags", "+faststart", frozen,
     ]);
@@ -1769,7 +1788,9 @@ describe("reels_compose.ts & reels_check.ts extended coverage", () => {
     expect(msg).toMatch(/duration|outside allowed range/i);
     expect(msg).toMatch(/static|frozen/i);
     expect(msg).not.toMatch(/LUFS|loudness/i);
-  });
+    expect(typeof parsed.gameplayDupRatio).toBe("number");
+    expect(parsed.gameplayDupRatio).toBeGreaterThan(0.25);
+  }, 60000);
 });
 
 describe("asc_downloads_ingest.ts", () => {
