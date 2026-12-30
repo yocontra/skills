@@ -13,7 +13,7 @@ the job. Read the current README for setup.
 | WebGL/WebGPU 3D browser engines | [PlayCanvas](https://github.com/playcanvas/engine) and [Babylon.js](https://github.com/BabylonJS/Babylon.js) | Full PBR rendering and audio pipelines |
 | Rust 2D/3D engine | [Bevy](https://github.com/bevyengine/bevy) | Data-driven ECS architecture |
 | Drive the Godot editor | [godot-mcp](https://github.com/Coding-Solo/godot-mcp) | Projects, scenes, and node debugging from an agent |
-| Fast 2D/3D physics | [Rapier](https://github.com/dimforge/rapier) | Rust/WASM vehicles, ragdolls, deterministic collisions |
+| Fast 2D/3D physics | [Rapier](https://github.com/dimforge/rapier) and `Box3D` | Rust/WASM vehicles, ragdolls, deterministic collisions |
 | Drive the Unity editor | [unity-mcp](https://github.com/CoplayDev/unity-mcp) | Scenes, assets, scripts, play mode |
 | Unreal itself | [Unreal 5.9 low-spec fork](https://github.com/call-me-sensei-app/unreal-engine) | The default for Unreal games: agent editor, cheap phones, test tools. See [the Unreal page](../skills/create/references/unreal.md) |
 | Exact Android and TV | [Exact Android & TV guide](../skills/create/references/exact.md) | API 30+ config, `host.android.television`, ARM splits, and GLES 3.1 shader/fallback path |
@@ -23,6 +23,7 @@ the job. Read the current README for setup.
 | Engine-specific skills | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Godot, Unity, Unreal, Phaser, three.js, and more |
 | Gameplay checks | [gamedev-craft](https://github.com/ndragun92/gamedev-craft) | 20 skills and 60 playtest questions; start from [systems](../skills/gameplay/references/systems.md) |
 | A whole studio process | [Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) | Heavy; start with its light path |
+| Unreal AAA slice playbook | [stahura/game-dev-skills](https://github.com/stahura/game-dev-skills) | Creative-director oversight + staged Unreal vertical-slice playbook |
 | Desktop app for agent-built games | [genex-desktop](https://github.com/genex-games/genex-desktop) | Unreal, Unity, Godot, Roblox, three.js |
 | Fixes for typical detail faults | [game-model-detail](https://github.com/starwakelabs-sketch/game-model-detail) | Ready prompts for streets and props, in Chinese |
 | Grown PBR materials | [Matsynth](https://github.com/xirtus/Matsynth) | Command line; makes normal texture sets, any size and seed, and fits presets to scans |
@@ -74,4 +75,5 @@ For images, sound, video, or 3D models from a hosted service, use `/asset-gen:as
 | Accessibility checklist | [`Game Accessibility Guidelines`](https://gameaccessibilityguidelines.com) | Practical tiered checklist across motor, vision, hearing, and cognition |
 | Browser retro synth & free `SFX` | [`BeepBox`](https://www.beepbox.co) and [`Freesound`](https://freesound.org) | Instant browser synth music; large `SFX` archive (check per-clip license) |
 | Talks and postmortems | [`GDC Vault` free](https://www.gdcvault.com/free) | Free conference talks, postmortems, and technical breakdowns |
+| Indie trailer pipeline | [`Polden Workshop`](https://workshop.polden.gg/en/) | Three-stage trailer guide: research, story/script, `Textomatic`, and capture checklists |
 | Steam market intelligence | [`SteamDB`](https://steamdb.info), [`Gamalytic`](https://gamalytic.com), and [`How To Market A Game`](https://howtomarketagame.com) | Player/price history, revenue estimates, and indie `GTM` playbooks |

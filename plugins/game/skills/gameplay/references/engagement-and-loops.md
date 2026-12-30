@@ -96,4 +96,7 @@ fake scarcity timers.
 
 Use asynchronous competition (same-tier circles, leaderboards, ghost replays), moments
 worth clipping, and mutual referral rewards gated on the invited friend reaching real
-gameplay progress (with a per-referrer cap) so referrals bring real players.
+gameplay progress (with a per-referrer cap) so referrals bring real players. For ghost
+replays, replay the player's own best run as a non-colliding translucent ghost with a
+live time gap — it stays far more motivating than showing only an unreachable world
+record.

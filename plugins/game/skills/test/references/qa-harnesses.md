@@ -80,3 +80,7 @@ Linux `tc netem`, macOS Network Link Conditioner, or a local proxy):
   one space. Linear 1D room growth can break camera `far`, fog, lighting, and walk paths;
   verify 2D grid scaling, proportional UVs and lighting anchors, and actor collision safety
   across live world rebuilds.
+- **Headless Linux CI stability:** set `ALSOFT_DRIVERS=null` when running OpenAL/SDL
+  builds on machines without audio hardware, and cap concurrent browser test suites (for
+  example, `2` at a time) so parallel launches do not starve first-tap or screenshot
+  timeouts.

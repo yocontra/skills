@@ -64,14 +64,17 @@ like. Fill the gaps yourself in the game's existing style.
 Study references of the real thing, not only of other games. Look for what you would have
 got wrong: how thick it is, what holds it up, where it is dirty, how it moves. Get at
 least one real dimension and work in real units, because wrong scale survives every later
-pass.
+pass. Keep one canonical style anchor for any concept views rather than chaining drafts
+(which drifts), and visually audit downloaded `PBR` scan sheets before baking.
 
 ## Rough, end to end, first
 
 Get one playable or viewable slice working all the way through before any part is refined.
 Settle proportion and composition in plain gray; they are cheap to change there and
 expensive later. Then prove the hardest few seconds at final quality, and spread that
-standard to the rest.
+standard to the rest. Lock one flagship opening shot at target quality (material and
+lighting bar) before expanding the surrounding zone, rather than burning hours on tiny
+tweaks once the shot holds.
 
 ## Look, fix, look again
 
@@ -85,8 +88,11 @@ This is most of the job. Each round:
 - If it is interactive, play it as a player would, including the clumsy ways.
 - Name the single worst thing and fix its cause. "Is it good?" always gets a yes; "what
   is worst?" gets work done.
-- Save fixed camera spots and shoot before and after from the same one. A big upgrade should
-  be obvious side by side on a phone screen; if you have to point at it, keep going.
+- Save fixed camera spots and shoot before and after from the same one. Compare lighting
+  passes at **fixed exposure** so auto-exposure does not hide flat or blown-out areas,
+  and fix architectural ceilings instead of tweaking knobs on placeholder geometry or
+  flat materials. A big upgrade should be obvious side by side on a phone screen; if you
+  have to point at it, keep going.
 - Keep the change only if the same view is better and the frame budget still holds.
 
 If something is still wrong after 2–3 tweaks, throw it out and rebuild it another way or

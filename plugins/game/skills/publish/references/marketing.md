@@ -13,6 +13,7 @@ deep keyword matrices, US cross-localization, CRO, and `aso_lint.ts`, see [aso.m
 - [Instagram Reels, TikTok, and Meta paid creative](#instagram-reels-tiktok-and-meta-paid-creative)
 - [Paid user acquisition](#paid-user-acquisition)
 - [ASO and store experiments](#aso-and-store-experiments)
+- [Game trailers (Steam, YouTube, launch)](#game-trailers-steam-youtube-launch)
 - [Interactive playable ads (HTML5 MRAID)](#interactive-playable-ads-html5-mraid)
 
 ## Instagram Reels, TikTok, and Meta paid creative
@@ -105,6 +106,32 @@ terms that install cheaply and churn on Day 0.
 - **Scripted localized capture.** Automate screenshots and previews for every store locale
   via deep links, `testID`s, clean demo accounts, and public-player mode; replace each
   store slot cleanly rather than appending duplicates.
+
+## Game trailers (Steam, YouTube, launch)
+
+Adapted from [`Polden` Workshop](https://workshop.polden.gg/en/), a strong trailer is
+**a story about the game, told in images** — answering what kind of game it is, what you
+do with your hands, and what playing it feels like. Build the story before hitting
+record:
+
+1. **Research:** write a compact Game Brief (positioning, audience, desired feeling,
+   core loop). List raw hooks and bucket them by category (world, mechanics, characters,
+   conflict, intrigue, choice, wow, co-op) to spot missing gameplay verbs; filter every
+   hook through the **genre experience**; document a Tech overview of what the build can
+   capture.
+2. **Narrative (cheap on paper):** base story logic on the core loop. Shape rhythm with
+   **Contrast** (opposite states colliding), **Tension & Release**, and **Escalation**
+   (denser game experience, not merely faster cuts — cut on spoken rhythm or alliteration
+   when voiced). Write a 1–2 sentence **Game experience** (verbs and feelings, no feature
+   lists), pick an explicit **Concept** lens (cinematic, mock-documentary, dev diary,
+   ironic TV spot), draft an outline + script with stills, and have a separate reviewer
+   tear it apart before capturing.
+3. **Production (four levels in order — Material → Narrative → Form → Experiments):**
+   assemble a **`Textomatic`** first (timed text cards + music + scratch VO) to test pacing
+   before capture. Capture against a coverage checklist (wide, close action, win, fail,
+   reactions, UI on/off). Cut `Draft 2` -> pickup shots -> `Draft 3` -> final VO/SFX
+   (for co-op, real player chatter or hybrid staged dialogue) -> localized and multi-aspect
+   exports (`16:9`, `1:1`, `9:16`).
 
 ## Interactive playable ads (HTML5 MRAID)
 

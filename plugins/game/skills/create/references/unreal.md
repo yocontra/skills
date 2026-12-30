@@ -20,7 +20,9 @@ Blueprint, and editor workflow and adds three things that matter here:
 Read its `README.md` and `AGENTS.md` first; they are current and this page is not. It builds
 from source, with its own pinned compiler toolchain, so plan for about 100 GB of disk and a
 long first build. Pin the commit that the project uses, script the setup, and share one
-engine checkout between projects.
+engine checkout between projects. If the repo sits on slower storage, mirror active
+cooks and packaging to a local `NVMe` SSD checkout (keeping repo paths intact) to cut
+cook/package loops to roughly one minute.
 
 Its skills are in `Engine/Extras/AgentTools/Skills/`. Read the one that fits the job:
 

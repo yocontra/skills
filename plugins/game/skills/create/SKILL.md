@@ -115,6 +115,13 @@ guards (adapted from Richard `Lemarchand`'s *A Playful Production Process*):
 - **Separate `Feature Lock` from `Content Lock`.** Stop adding new mechanics at Feature
   Lock before scaling levels and art, and stop adding new content at Content Lock so
   bug triage and polish finish on a calm curve instead of crunch.
+- **Builder vs. Creative Director split.** Pair the building agent with a separate
+  director/reviewer on a steady cadence (`~8–10 min`) to break low-bar prototype
+  anchoring and pull the builder out of tiny detail loops.
+- **Disjoint specialists + one engine integrator.** Give asset specialists separate
+  folders and CPU preview renders (avoiding GPU/build contention), keep one sole
+  integrator owning engine assembly and playtests, and explicitly relay asset-contract
+  updates to active specialists.
 
 ## Hand over
 

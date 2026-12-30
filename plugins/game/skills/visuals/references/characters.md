@@ -122,6 +122,10 @@ separate garment drape from volumetric tissue response and couple them reciproca
   so seated hands land on props and feet do not skate. Set `frustumCulled = false` on
   skinned meshes whose bone root sits away from the visible mesh (for example, at a chair
   origin) so characters do not pop out at frame edges.
+- **First-person arm and wrist IK.** Split first-person arms by bone weights to keep the
+  original rig and skinning; solve backward from the grip (**wrist** locks the grip pose
+  -> **elbow** keeps natural bend -> **shoulder** shifts to adjust reach) and roll the
+  forearm bone with the hand so twist spreads smoothly without wrist pinching.
 
 The clip is not the result; the character under a player's control is. Check starts, stops,
 turns, slopes, stairs, interrupted actions, and blends between clips. Response comes

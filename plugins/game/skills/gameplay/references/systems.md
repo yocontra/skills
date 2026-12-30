@@ -12,6 +12,7 @@ numbers here are places to start; measure and change them.
 - [Playing together](#playing-together)
 - [Hints and warnings](#hints-and-warnings)
 - [Teach, test, twist](#teach-test-twist)
+- [Core mechanical levers (pick the few that fit)](#core-mechanical-levers-pick-the-few-that-fit)
 - [Deeper checks](#deeper-checks)
 
 ## Movement
@@ -123,6 +124,29 @@ Build each mechanic in three quick beats:
 2. **Test the skill:** add one clear constraint (height, spacing, or timing).
 3. **Twist one rule:** change a single variable at a time (never controls and obstacles
    together) so failures remain self-explanatory.
+
+## Core mechanical levers (pick the few that fit)
+
+Small structural rules often carry more replay value than extra content:
+
+- **Press your luck:** grow an at-risk pot with each success, keep a manual bank button
+  always open, and make losing wipe the at-risk pot. Avoid auto-banking, which removes
+  the decision.
+- **One resource, two uses:** feed both survival and offense from one scarce gauge
+  earned by active play (not passive waiting) so players rarely afford both.
+- **Perfect timing windows (`80–120 ms`):** nest a high-payoff perfect window inside a
+  forgiving normal window with a clear audio-visual cue so novices still succeed while
+  skilled players chase mastery.
+- **Pick one of three + tag-driven synergy:** offer three behavior-changing upgrades
+  (never three of the same type), tag items so combinations multiply instead of only
+  adding, and allow a few playful power spikes instead of flattening every build.
+- **Hard counters and mixed groups:** build a clear three-way counter loop and spawn
+  mixed squads so no single tactic solves every fight.
+- **Power spikes and closing space:** reward sustained pressure with brief countdown
+  role-reversals (rare enough to stay special), and use announced stepped safe-zone
+  shrinks when matches need convergence.
+- **Systems that collide:** write global rules (for example, fire burns grass, wind
+  spreads fire) instead of one-off scripts, and leave fair clever player solutions in.
 
 ## Deeper checks
 

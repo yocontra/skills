@@ -37,6 +37,15 @@ clear goals, visual cues, sightlines, moving actors, and audio/music cues) inste
 invisible walls or nagging popups so players feel autonomous while reading the intended
 path. Avoid flat empty arenas, blind drops, and stages with a single dominant solution.
 
+- **Hidden shortcuts and teased-early tools:** leave subtle visual clues for skill-based
+  shortcuts worth sharing (avoid hiding them so deeply nobody finds them), and tease
+  unreachable areas early before granting a movement tool that stays fun everywhere
+  (not a single-door key).
+- **Uninterrupted walkthroughs and geometry-derived maps:** test full on-foot traversal
+  across stairs, doorways, and bridges (teleport tests miss snags), and generate
+  in-world maps or clearance grids directly from real level geometry so navigation never
+  drifts.
+
 ## 3. Data-driven schemas and asset fingerprinting
 
 Keep level definitions in structured data (`JSON`, `YAML`, or engine data assets) rather

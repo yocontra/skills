@@ -24,6 +24,8 @@ Objects that ignore each other look fake however good each one is.
 - Feet leave prints when they land, and not before. Cloth, hair, and loose things feel the
   same wind, with gusts.
 - Breaking has a cause, a crack that spreads, pieces with thickness, and debris that stays.
+  For physical or `voxel` rigid-body destruction (for example, `Box3D` with custom solvers),
+  budget solver cost and active debris counts early so frame rates stay smooth.
 - A big event reaches everything: the ground shakes, dust lifts, light flickers, the hero
   braces, and the sound arrives with it.
 
@@ -41,6 +43,17 @@ An offline render, for example Blender's Cycles, suits a trailer or key art. Bui
 from a script so that one change does not mean starting again. Work with low samples, then
 finish with high samples and denoising, and look for denoiser smears in motion. Never pass
 off a render as gameplay on a store page.
+
+For **code-driven motion and offline renders**, expose a stateless `renderAt(t)` frame
+function driven by one `timing.json` shared with audio (so frame `N` rendered alone
+equals frame `N` rendered after `N - 1`). Review beats as stills first (plus a
+three-lighting comparison on one frame) and steer with concrete numbers instead of
+adjectives (spring damping: `~0.3` jelly, `~0.5` mascot, `~0.6` toy, `~0.7` logo, `1.0`
+text; main subject `>= 25%` of frame width; automated overlap checks after every edit).
+Draft fast at low sub-samples or short slices, then apply sub-frame motion blur (`~16×`
+accumulation) on the final pass. For the full three-stage indie trailer pipeline
+([`Polden` Workshop](https://workshop.polden.gg/en/)), see
+[marketing](../../publish/references/marketing.md#game-trailers-steam-youtube-launch).
 
 ## Before anyone sees it
 
