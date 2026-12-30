@@ -34,7 +34,7 @@ adapt pipelines, budgets, and scripts to the game and use stronger methods when 
 
 - [ASO](references/aso.md): keyword research, Apple `30/30/100` & US cross-localization, locale-code map, Google Play metadata, experiments, and `aso_lint.ts`.
 - [ASO copywriting](references/aso-copywriting.md): voice, Title/Subtitle/Promo/Description/Notes/IAP copy craft, pixel-truth captions, and Play/Apple compliance.
-- [ASO assets and icons](references/aso-assets.md): logos, `wordmarks`, splash screens, `60×60 pt` icons (dark/tinted, adaptive/mono), captioned screenshots, headers, feature graphics, and event art.
+- [ASO assets and icons](references/aso-assets.md): logos, `wordmarks`, splash screens, `60×60 pt` icons (dark/tinted, adaptive/mono), captioned screenshots, headers, feature graphics, event art, and `aso_pack_check.ts`.
 - [Game and store i18n](../create/references/i18n.md): typed `LocaleProfile` registry, split catalogs, incremental AI translation, and CI parity gates.
 
 ### 4. Release engineering and compliance

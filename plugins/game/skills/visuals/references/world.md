@@ -34,6 +34,10 @@ spreads to the set.
   still belongs together.
 - Keep the player's path clear and the collision smooth, even where the visible surface
   is rough.
+- **Lived-in 3-tier set dressing:** for realistic interiors and props, pair primary
+  furniture with functional clutter (cables, outlets, vents, switches, mugs, trays) and
+  micro wear (edge scuffs, dust, contact shadows) — see
+  [photorealism](photorealism.md).
 
 ## Near to far
 

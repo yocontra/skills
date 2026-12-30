@@ -57,8 +57,15 @@ then score it with `flywheel_eval.ts`:
 ```bash
 bun run ${CLAUDE_PLUGIN_ROOT}/scripts/reconcile_snapshot.ts --bundle raw-exports.json \
   --out snapshot.json --json
+# Or pull read-only metrics directly from Meta, PostHog, and RevenueCat APIs:
+bun run ${CLAUDE_PLUGIN_ROOT}/scripts/reconcile_snapshot.ts --live portfolio.json \
+  --days 14 --out snapshot.json --json
 bun run ${CLAUDE_PLUGIN_ROOT}/scripts/flywheel_eval.ts snapshot.json --json
 ```
+
+`--live` honors `META_ACCESS_TOKEN`, `POSTHOG_PERSONAL_API_KEY`, `POSTHOG_HOST` /
+`POSTHOG_API_HOST`, and `REVENUECAT_API_KEY` (missing keys degrade cleanly to warnings;
+add `--offline` to validate config and merge `overrides` without network calls).
 
 Each entry supports: `name`, `spend`, `impressions`, `views3s`, `thruplays`, `clicks`,
 `installs` (paid attributed), `totalInstalls` (optional), `d1Retention`, `d7Retention`,

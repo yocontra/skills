@@ -128,6 +128,9 @@ players. Combine three signals so Meta iOS traffic stays measurable:
      returns DateTime strings like `2026-10-28 00:00:00.000000`). Because ClickHouse
      read-after-write dedup is best-effort only, **collapse duplicates in every query
      with `max(downloads)` per `(report_date, bucket dimensions)` before `sum()`**.
+   - Run the bundled zero-dependency Bun ingest script directly (or schedule it on a
+     daily GitHub Actions cron):
+     `bun run ${CLAUDE_PLUGIN_ROOT}/scripts/asc_downloads_ingest.ts --app-id <id> --project-id <id> --dry-run`
 
 ## Leg 4 — Client boot buffering, PostHog, RevenueCat, AdMob, and postbacks
 

@@ -1,5 +1,10 @@
 # Making the asset
 
+> **Photorealism check:** for realistic hero props, weapons, or organic furniture, start
+> from scanned/photogrammetry or sculpted meshes (`Poly Haven`, `Quixel` `Megascans`,
+> image-to-3D + re-topology) rather than coding silhouettes from `bpy` primitives — see
+> [photorealism](photorealism.md).
+
 - **Blockout.** The big shapes at true size, next to a person-sized box. The silhouette from
   the play camera has to work before you go on.
 - **Build it like the real thing.** Separate parts where the real object has separate parts.

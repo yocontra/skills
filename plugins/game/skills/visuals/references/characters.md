@@ -94,7 +94,9 @@ cannot tell which one helped.
 ## Up close
 
 - Skin needs light that softens under the surface, pores in the roughness, and color that
-  changes over nose, ears, and lips.
+  changes over nose, ears, and lips. For close-up photorealism, avoid legacy
+  scalar-roughness research packs (`Rocketbox`, painted hair, stripped morphs) — see
+  [photorealism](photorealism.md).
 - Eyes are wet, sit in shadow under the lid, and catch a light. Dead eyes are usually a
   missing highlight or a stare that never moves.
 - Hair is masses first, then strands at the edge. Cards need sorting that holds in motion.
@@ -111,6 +113,10 @@ cannot tell which one helped.
 - A one-frame hitch hides at play speed and still feels wrong. Look at frame-to-frame
   rotation, then fix that window only. Do not blur a real impact away.
 - Eyes lead, then head, then body.
+- **Avoid `sin(t)` math base locomotion for realism.** Start human walk, run, and sit
+  loops from real motion capture or trained motion models (`opengame-gcd`, `Mixamo`, `HY-Motion`,
+  `Gait Motion`), keeping procedural IK strictly as a thin grounding/grip layer (see
+  [photorealism](photorealism.md)).
 
 ## In the game
 

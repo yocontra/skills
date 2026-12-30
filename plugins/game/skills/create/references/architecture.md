@@ -83,6 +83,16 @@ rollback/turn-based details, see [multiplayer](multiplayer.md).
   frames to prevent traversal hitches), and **floating-origin rebasing** (shifting the
   world origin when the camera drifts kilometers away to avoid `float32` vertex/physics
   jitter).
+- **Prove a `200 m × 200 m` open-world slice before scaling `100×`:** a huge map alone is
+  not an open world. Build one small village, one forest zone, one hidden
+  interior/cave, ~`5` autonomous `NPC` characters, `3` interconnected quests, a day/night cycle, and
+  **persistent chunk/world-state delta saves** first — verify that leaving and returning
+  preserves every opened door, moved item, and NPC state before expanding the world.
+- **Engine open-world stacks & tooling:** pair Unreal `World Partition` + `PCG` + `HLOD`
+  + `Data Layers`; Unity scene streaming + terrain/roads/foliage; Godot chunk streaming
+  + `GridMap`/`MeshLibrary`; or Three.js cell streaming + `InstancedMesh` + compressed
+  `GLB`/LOD/collision pipelines. Add world-map discovery markers and a lightweight
+  grid-snap map editor (layers, patrol paths) early.
 - **Automated asset-import validation:** catch asset bloat before late bundle audits —
   check triangle/bone/material-slot budgets, power-of-two textures, color-space tags
   (linear masks vs sRGB albedo), channel packing, and orphaned unused assets in CI.

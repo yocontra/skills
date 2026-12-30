@@ -1680,3 +1680,239 @@ describe("service_check.ts", () => {
     expect(parsed.rows.some((r: { key: string; cells: Record<string, { status: string }> }) => r.key === "browser_revenuecat" && r.cells.Demo.status === "BROWSER")).toBe(true);
   });
 });
+
+describe("tts_generate.ts --analyze", () => {
+  test("flags flat sine tone as monotoneRisk true and varied pitch sweep as false", () => {
+    const flatMp3 = path.join(tmpDir, "flat.mp3");
+    const variedMp3 = path.join(tmpDir, "varied.mp3");
+    const mkFlat = runCmd([
+      "ffmpeg", "-y", "-loglevel", "error",
+      "-f", "lavfi", "-i", "sine=frequency=180:duration=2.0",
+      "-c:a", "libmp3lame", "-b:a", "128k", flatMp3,
+    ]);
+    expect(mkFlat.exitCode).toBe(0);
+
+    const flatRes = runCmd(["bun", "run", path.join(HERE, "tts_generate.ts"), "--analyze", flatMp3, "--json"]);
+    expect(flatRes.exitCode).toBe(0);
+    const flat = JSON.parse(flatRes.stdout);
+    expect(flat.prosody.voicedFrames).toBeGreaterThan(10);
+    expect(flat.prosody.pitchStdSt).toBeLessThan(0.5);
+    expect(flat.prosody.monotoneRisk).toBe(true);
+
+    // Alternating low/high vocal-range pitch sweep simulates lively pitch variation
+    const mkVaried = runCmd([
+      "ffmpeg", "-y", "-loglevel", "error",
+      "-f", "lavfi", "-i", "aevalsrc=0.5*sin(2*PI*(190+75*sin(2*PI*1.6*t))*t):s=16000:d=2.4",
+      "-c:a", "libmp3lame", "-b:a", "128k", variedMp3,
+    ]);
+    expect(mkVaried.exitCode).toBe(0);
+
+    const variedRes = runCmd(["bun", "run", path.join(HERE, "tts_generate.ts"), "--analyze", variedMp3, "--json"]);
+    expect(variedRes.exitCode).toBe(0);
+    const varied = JSON.parse(variedRes.stdout);
+    expect(varied.prosody.pitchStdSt).toBeGreaterThanOrEqual(1.5);
+    expect(varied.prosody.monotoneRisk).toBe(false);
+  });
+});
+
+describe("reels_compose.ts & reels_check.ts extended coverage", () => {
+  test("warns on hudAvoidY overlap, stamp/subtitle collision, and duration bounds; supports beacons", () => {
+    const icon = writeTmp("ext-icon.png", "png");
+    const clip = writeTmp("ext-clip.mp4", "mp4");
+    const vo = writeTmp("ext-vo.wav", "wav");
+    const music = writeTmp("ext-music.wav", "wav");
+    const mPath = writeTmp(
+      "ext-manifest.json",
+      JSON.stringify({
+        title: "Beacon",
+        icon,
+        hudAvoidY: [[300, 420]],
+        voiceovers: [{ file: vo, atSec: 0.2 }],
+        music: { file: music, gainDb: -14 },
+        beacons: [{ atSec: 0.4, dur: 1.5, x: 500, y: 760, color: "#38bdf8", radiusPx: 90, pillar: true }],
+        shots: [{ src: clip, dur: 3.0 }],
+        overlays: [{ kind: "stamp", text: "GO!", style: "win", atSec: 0.5, dur: 1.2 }],
+        subtitles: [{ startSec: 0.6, endSec: 2.0, text: "Tap fast!", y: 360 }],
+      }),
+    );
+    const work = path.join(tmpDir, "hf-ext");
+    const res = runCmd(["bun", "run", path.join(HERE, "reels_compose.ts"), mPath, "--work-dir", work, "--dry-run", "--json"]);
+    expect(res.exitCode).toBe(0);
+    const report = JSON.parse(res.stdout);
+    const warns = report.warnings.join(" | ");
+    expect(warns).toContain("hudAvoidY");
+    expect(warns).toContain("outside the 8-15s Reels target");
+    const html = readFileSync(report.html, "utf8");
+    expect(html).toContain("beacon");
+  });
+
+  test("reels_check.ts honors --min-sec, --max-sec, --no-loudness, and flags frozen spans", () => {
+    const frozen = path.join(tmpDir, "frozen.mp4");
+    const mk = runCmd([
+      "ffmpeg", "-y", "-loglevel", "error",
+      "-f", "lavfi", "-i", "testsrc2=size=1080x1920:rate=30:duration=0.5",
+      "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
+      "-vf", "tpad=stop_mode=clone:stop_duration=4.5",
+      "-shortest", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-g", "30",
+      "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+      "-c:a", "aac", "-movflags", "+faststart", frozen,
+    ]);
+    expect(mk.exitCode).toBe(0);
+
+    const res = runCmd([
+      "bun", "run", path.join(HERE, "reels_check.ts"), frozen,
+      "--min-sec", "6", "--max-sec", "10", "--no-loudness", "--json",
+    ]);
+    expect(res.exitCode).toBe(1);
+    const parsed = JSON.parse(res.stdout);
+    const msg = [...parsed.errors, ...parsed.warnings].join(" | ");
+    expect(msg).toMatch(/duration|outside allowed range/i);
+    expect(msg).toMatch(/static|frozen/i);
+    expect(msg).not.toMatch(/LUFS|loudness/i);
+  });
+});
+
+describe("asc_downloads_ingest.ts", () => {
+  test("pure helpers settle dates, prioritize ONGOING, dedup instances, and filter First-time downloads", async () => {
+    const mod = await import("./asc_downloads_ingest.ts");
+    expect(mod.settledBefore(new Date("2026-12-30T12:00:00Z"), 3)).toBe("2026-12-28");
+    expect(mod.toReportDate("2026-10-28 00:00:00.000000")).toBe("2026-10-28");
+
+    const tsv = "Date\tDownload Type\tSource Type\tPage Type\tTerritory\tDevice\tCounts\n2026-12-20\tFirst-time download\tApp Store search\tProduct page\tUS\tiPhone\t10\n2026-12-20\tRedownload\tApp Store search\tProduct page\tUS\tiPhone\t99\n2026-12-20\tFirst-time download\tApp Store search\tProduct page\tUS\tiPhone\t5\n";
+    const parsed = mod.parseSegment(tsv);
+    expect(parsed).toHaveLength(3);
+
+    const dedup = mod.newestRowsPerDate([
+      { processingDate: "2026-12-21", rows: [{ Date: "2026-12-20", Counts: "3", "Download Type": "First-time download" }] },
+      { processingDate: "2026-12-22", rows: [{ Date: "2026-12-20", Counts: "7", "Download Type": "First-time download" }] },
+    ]);
+    expect(dedup).toHaveLength(1);
+    expect(dedup[0].Counts).toBe("7");
+
+    const merged = mod.mergeRequestRows([
+      [{ Date: "2026-12-20", Counts: "10", "Download Type": "First-time download" }],
+      [{ Date: "2026-12-20", Counts: "99", "Download Type": "First-time download" }, { Date: "2026-12-19", Counts: "4", "Download Type": "First-time download" }],
+    ]);
+    expect(merged).toHaveLength(2);
+    expect(merged.find((r) => r.Date === "2026-12-20")?.Counts).toBe("10");
+
+    const agg = mod.aggregateRows(mod.DOWNLOAD_REPORTS[0], parsed);
+    expect(agg).toHaveLength(1);
+    expect(agg[0].downloads).toBe(15);
+
+    const events = mod.toEvents("app_downloads_total_reported", agg);
+    expect(events[0].distinct_id).toBe("asc-analytics");
+    expect(events[0].properties.$process_person_profile).toBe(false);
+    expect(events[0].properties.platform).toBe("ios");
+    expect(events[0].properties.downloads).toBe(15);
+
+    const help = runCmd(["bun", "run", path.join(HERE, "asc_downloads_ingest.ts"), "--help"]);
+    expect(help.exitCode).toBe(0);
+    const bad = runCmd(["bun", "run", path.join(HERE, "asc_downloads_ingest.ts"), "--app-id", "123"]);
+    expect(bad.exitCode).toBe(2);
+  });
+});
+
+describe("aso_pack_check.ts", () => {
+  function writeStubPng(rel: string, width: number, height: number, colorType: number, fillByte = 1) {
+    const sig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(width, 0);
+    ihdr.writeUInt32BE(height, 4);
+    ihdr[8] = 8; // bit depth
+    ihdr[9] = colorType; // 2 = RGB, 6 = RGBA
+    const chunk = pngChunk("IHDR", ihdr);
+    const iend = pngChunk("IEND", new Uint8Array([fillByte]));
+    const full = path.join(tmpDir, rel);
+    mkdirSync(path.dirname(full), { recursive: true });
+    writeFileSync(full, Buffer.concat([sig, chunk, iend]));
+    return full;
+  }
+
+  test("validates exact dimensions, forbids alpha on iOS icon/feature/Play phone, and reports md5 duplicates", () => {
+    const dir = path.join(tmpDir, "aso-good");
+    writeStubPng("aso-good/ios-icon.png", 1024, 1024, 2, 1);
+    writeStubPng("aso-good/play-icon.png", 512, 512, 2, 2);
+    writeStubPng("aso-good/feature-graphic.png", 1024, 500, 2, 3);
+    writeStubPng("aso-good/iphone-6.9-1.png", 1320, 2868, 2, 4);
+    writeStubPng("aso-good/play-phone-1.png", 1080, 1920, 2, 5);
+    const ok = runCmd(["bun", "run", path.join(HERE, "aso_pack_check.ts"), "--dir", dir, "--json"]);
+    expect(ok.exitCode).toBe(0);
+    const okParsed = JSON.parse(ok.stdout);
+    expect(okParsed.errors).toHaveLength(0);
+    expect(okParsed.assets).toHaveLength(5);
+    expect(okParsed.assets[0].md5).toMatch(/^md5:[a-f0-9]{32}$/);
+
+    const badDir = path.join(tmpDir, "aso-bad");
+    writeStubPng("aso-bad/ios-icon.png", 1024, 1024, 6, 9); // RGBA alpha forbidden
+    writeStubPng("aso-bad/feature-graphic.png", 1024, 500, 6, 8); // RGBA alpha forbidden
+    writeStubPng("aso-bad/play-phone-1.png", 1000, 1920, 2, 7); // wrong width
+    writeStubPng("aso-bad/play-phone-2.png", 1000, 1920, 2, 7); // duplicate md5
+    const bad = runCmd(["bun", "run", path.join(HERE, "aso_pack_check.ts"), "--dir", badDir, "--json"]);
+    expect(bad.exitCode).toBe(1);
+    const badParsed = JSON.parse(bad.stdout);
+    expect(badParsed.errors.join(" ")).toContain("alpha channel");
+    expect(badParsed.errors.join(" ")).toContain("expected 1080x1920");
+    expect(badParsed.duplicates).toHaveLength(1);
+  });
+});
+
+describe("reconcile_snapshot.ts --live", () => {
+  test("fetches mocked Meta, PostHog, and RevenueCat data and honors --offline", async () => {
+    const mod = await import("./reconcile_snapshot.ts");
+    const cfg = {
+      games: [
+        {
+          name: "LiveGame",
+          cohortAgeDays: 14,
+          metaAdAccountId: "12345",
+          posthogProjectId: "99",
+          revenueCatProjectId: "rc1",
+          overrides: { adMobReport: { totalRevenue: 20 } },
+        },
+      ],
+    };
+
+    const offline = await mod.fetchLiveBundle(cfg, { offline: true });
+    expect(offline.warnings).toHaveLength(0);
+    expect(offline.games[0].meta?.spend).toBeUndefined();
+
+    let phCalls = 0;
+    const live = await mod.fetchLiveBundle(cfg, {
+      days: 14,
+      env: { META_ACCESS_TOKEN: "m_tok", POSTHOG_PERSONAL_API_KEY: "p_tok", POSTHOG_HOST: "https://eu.posthog.com", REVENUECAT_API_KEY: "r_tok" },
+      fetchImpl: async (input) => {
+        const url = String(input);
+        if (url.includes("graph.facebook.com")) {
+          return Response.json({
+            data: [{
+              spend: "120",
+              impressions: "10000",
+              clicks: "200",
+              actions: [{ action_type: "video_view", value: "3500" }, { action_type: "mobile_app_install", value: "80" }],
+              video_thruplay_watched_actions: [{ action_type: "video_view", value: "900" }],
+            }],
+          });
+        }
+        if (url.includes("eu.posthog.com")) {
+          phCalls++;
+          if (phCalls === 1) return Response.json({ results: [[18]] }); // ILRD (10% drift vs 20)
+          if (phCalls === 2) return Response.json({ results: [[150]] }); // ASC downloads
+          return Response.json({ results: [[0.42, 0.16]] }); // D1, D7
+        }
+        if (url.includes("api.revenuecat.com")) {
+          return Response.json({ metrics: [{ id: "revenue", value: 180 }] });
+        }
+        return new Response("nf", { status: 404 });
+      },
+    });
+    const reconciled = mod.reconcileGames(live.games, live.warnings);
+    expect(reconciled.games[0].spend).toBe(120);
+    expect(reconciled.games[0].installs).toBe(80);
+    expect(reconciled.games[0].adRevenue).toBe(18);
+    expect(reconciled.games[0].grossIapRevenue).toBe(180);
+    expect(reconciled.games[0].d1Retention).toBe(0.42);
+    expect(reconciled.games[0].d7Retention).toBe(0.16);
+    expect(reconciled.games[0].totalInstalls).toBe(150);
+  });
+});

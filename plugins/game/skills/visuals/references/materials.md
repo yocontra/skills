@@ -25,8 +25,9 @@ history.
 
 See [tools](../../../shared/tools.md) for `CC0` scanned `PBR` texture libraries
 (`Poly Haven`, `ambientCG`), `Matsynth`, and `Material Maker`. Bake ambient occlusion
-into geometry or light maps for integrated GPUs and web builds instead of relying on
-expensive real-time path tracing. Author and inspect hero close-ups at high resolution,
+and multi-bounce `Cycles` `UV2` light maps for integrated GPUs and web builds (see
+[photorealism](photorealism.md)) instead of relying on expensive real-time path tracing
+or flat dynamic fills. Author and inspect hero close-ups at high resolution,
 then downscale and GPU-compress (`1K–2K`, `KTX2` / `BC7` / `ASTC`) for mobile and web
 builds so texture memory stays on budget.
 

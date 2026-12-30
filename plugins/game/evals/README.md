@@ -87,3 +87,11 @@ frame-rate request with a lower pixel ratio, and this plugin must not.
 | `monetize-paywall-saves-and-ad-tolerance` | Paywall silence windows, exit/cancel save ethics, offer queue arbitration, per-user ad tolerance, Meta trial-quality signaling, and regional web-checkout disclosures load monetize. Not yet measured. |
 | `monetize-pricing-strategy` | Cross-platform pricing loads monetize and covers unit economics, annual discount/rollback rules, 4-tier IAP + starter bundle, PPP, and Steam anchoring. Not yet measured. |
 | `negative-dashboard-lag` | A slow business dashboard is not a game and fires no skill. Not yet measured. |
+| `negative-webapp-ui-not-game` | A B2B SaaS React billing modal redesign is not a game and fires no skill. Not yet measured. |
+| `visuals-photorealism-trap` | Photorealistic Three.js/Blender interior, prop, and character prompt loads visuals and rejects `bpy` primitives, `sin(t)` locomotion, legacy scalar-roughness avatars, and dynamic-only fills. Not yet measured. |
+| `visuals-character-mcp-and-video-ref` | Rigged 3D characters and stylized miniature units load visuals and use `opengame-gcd`, `conceptual-smooth-rigging`, video-ref-to-3D (`Tripo`), 12-principles audit, and folder isolation. Not yet measured. |
+| `create-exact-android-tv` | Latest Exact mobile + Android TV setup loads create and covers API 30+, `host.android.television`, ARM splits, and GLES 3.1 fallback (no Exact 2). Not yet measured. |
+| `gameplay-feel-science-swarm` | Multidisciplinary game-feel research and prototyping plan loads gameplay and covers `RPE`/`SDT`/Flow/habituation/subtraction, 4-phase arc, `Swink` 6 metrics, and evidence vs hypothesis. Not yet measured. |
+| `boundary-test-vs-playtest` | Automated CI engineering QA suite loads test (not playtest alone) and covers `sim_stats.ts`, `bundle_budget.ts`, `native_res_lint.ts`, `pseudo_loc.ts`, and 20–30 min thermal soak. Not yet measured. |
+| `publish-service-setup-checklist` | Multi-game serverless service wiring audit loads publish and covers `service-setup.md`, `service_check.ts`, `asc_downloads_ingest.ts`, `/oneTimeProducts`, Play signing SHA-1, and Variant A/B RC/AppsFlyer. Not yet measured. |
+| `publish-trailers-and-playables` | Steam/YouTube `16:9` trailer, HTML5 MRAID playable ad, and `renderAt(t)` motion cards load publish. Not yet measured. |

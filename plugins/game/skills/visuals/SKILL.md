@@ -20,6 +20,7 @@ Open the branch that the work needs:
 
 - **What do they mean?** [Vocabulary](references/vocabulary.md): from a vague complaint to a term and the view that shows it.
 - **The place:** [places and props](references/world.md) (silhouette, thickness, support, variety, LODs), [materials](references/materials.md) (wear, wetness, roughness, scans), [nature, light, and atmosphere](references/nature-and-light.md) (render pipeline, key light, fog, foliage, water).
+- **Photorealism:** [photorealism](references/photorealism.md) (scanned assets over `bpy` primitives, motion capture over `sin(t)` loops, `Cycles` `UV2` light maps, feasibility and photo-comparison gate).
 - **Styles & effects:** [2D, pixel art, and stylized 3D](references/2d-and-stylized.md) (atlases, tile extrusion, pixel grids, cel/toon shading), [VFX and shaders](references/vfx-and-shaders.md) (everyday shaders, mobile precision/overdraw, readable VFX layering).
 - **Characters:** [characters and motion](references/characters.md) (starting rigged models via `opengame-gcd` MCP, skinning, motion, contact, cloth, IK).
 - **Big moments:** [set pieces](references/set-pieces.md) (boss moments, destruction, trailers, shot direction, world reactions).

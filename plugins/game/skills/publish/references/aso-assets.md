@@ -242,6 +242,15 @@ crops, zero-score/debug UI, letterbox bars, or mismatched feature-graphic art.
 
 ## Asset Library deduplication and clean uploads
 
+- Validate dimensions, alpha rules, Play byte caps, slot counts, and duplicate `md5:`
+  hashes before uploading (and optionally render `60×60` icon and `600 px` screenshot
+  review strips via `ffmpeg`):
+
+```bash
+bun run ${CLAUDE_PLUGIN_ROOT}/scripts/aso_pack_check.ts --dir ./store-assets \
+  --icon-sheet /tmp/icons_60.png --strip-sheet /tmp/shots_600.png --json
+```
+
 - Tag every App Store upload with its content hash (`md5:`) in the Asset Library name.
   Apple retains reviewed media permanently; matching `md5:` lets scripts reuse identical
   assets across locales, `CPP`s, and In-App Events without re-uploading bytes.

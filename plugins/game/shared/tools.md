@@ -21,6 +21,8 @@ the job. Read the current README for setup.
 | Drive Blender | [mcp-for-blender](https://github.com/ahujasid/mcp-for-blender), or the `bpy` package with no window | Runs any Python in Blender, so work on a copy. `bpy` suits long builds you can rebuild from text |
 | Blender know-how | [Blender for agents](../skills/visuals/references/blender.md), then [blender-skills](https://github.com/arjun988/blender-skills) | 95 specialist skills; read one file at a time |
 | Engine-specific skills | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Godot, Unity, Unreal, Phaser, three.js, and more |
+| Open-world & genre blueprints | [`Game-Dev-Agentic-Skills`](https://github.com/thedivergentai/Game-Dev-Agentic-Skills) and [`scenario-labs/skills`](https://github.com/scenario-labs/skills) | Godot 4 / Bevy open-world, quests, nav, PCG; Unity/Unreal world building |
+| Web 3D assets & world maps | [`web-3d-asset-pipeline`](https://github.com/openai/plugins/blob/main/plugins/game-studio/skills/web-3d-asset-pipeline/SKILL.md) and [`open-game-skills`](https://github.com/jammyfu/open-game-skills) | `GLB` compression, LODs, and collisions for web 3D; world-map exploration design |
 | Gameplay checks | [gamedev-craft](https://github.com/ndragun92/gamedev-craft) | 20 skills and 60 playtest questions; start from [systems](../skills/gameplay/references/systems.md) |
 | A whole studio process | [Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) | Heavy; start with its light path |
 | Unreal AAA slice playbook | [stahura/game-dev-skills](https://github.com/stahura/game-dev-skills) | Creative-director oversight + staged Unreal vertical-slice playbook |

@@ -61,7 +61,7 @@ details — including games with no backend server — see
 - [ ] **GitHub CI vars/secrets:** `gh variable list` and `gh secret list` match your studio reference game name for name (keep secret values out of logs and repos).
 - [ ] **ASC record & locales:** app record created, bundle ID locked, all target locales populated, capabilities and Game Center drafts configured.
 - [ ] **ASC `analyticsReportRequests`:** call `POST /v1/analyticsReportRequests` (`ONGOING`) once per app (plus `ONE_TIME_SNAPSHOT`) on day one, and verify live status per app. Without `ONGOING`, Apple stops delivering daily download reports to PostHog.
-- [ ] **Daily ASC Downloads Ingest workflow:** copy/enable a scheduled workflow (example project-repo script: `scripts/analytics/ingest-asc-downloads.ts` on a daily GitHub Actions cron) so Apple `First-time download` rows land in PostHog automatically.
+- [ ] **Daily ASC Downloads Ingest workflow:** schedule the bundled portable script (`bun run ${CLAUDE_PLUGIN_ROOT}/scripts/asc_downloads_ingest.ts --app-id <id> --project-id <id> --dry-run` to test, then run daily on GitHub Actions cron) so Apple `First-time download` rows land in PostHog automatically.
 - [ ] **ASC Custom Product Page (`meta-ios`):** created with zero search keywords, current copy, populated locales (audit for empty languages), and complete screenshots.
 - [ ] **Play record & App Content:** app record created, package ID locked, locales populated, App Content forms filled, website link set.
 - [ ] **RevenueCat offerings & icons:** app created, separate icon uploaded, Apple keys attached, ASC Server Notifications V2 configured for prod and sandbox, default offering returns active products.
