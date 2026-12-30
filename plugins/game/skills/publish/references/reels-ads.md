@@ -62,8 +62,10 @@ archetype that exposes your game's core thrill without relying on walls of text:
 | **5. High-Craft `2–3.5 s` Cinematic Hook → Gameplay Cut** | `10–15 s` | One real-frame-anchored Kling, Seedance, Veo 3.1, or Runway `.mp4` establishing shot (`2–3.5 s` max inside the paid cut) that hard-cuts straight into continuous real gameplay with visible control | Mid-core, action, boss-driven games |
 
 *Keep paid Reels, Shorts, and TikTok cuts strictly within **`8–15 s` (`15 s` max)** —
-pick the exact length that fits the story beat without padding dead air. Trim any
-optional AI cinematic hook to **`2–3.5 s`** max before cutting into real gameplay.*
+use **`14–15 s`** whenever a game has both an exciting core loop AND a signature
+meta/base-building payoff rather than cutting its best feature to hit `10 s`. Always
+pick the **funnest, most kinetic** playable beat, and trim any optional AI cinematic
+hook to **`2–3.5 s`** max before cutting into real gameplay.*
 
 *Raw generator clip caps (`.mp4` only, anchored to real engine start/end frames —
 pick the strongest current version available; never ask video models to invent HUD, UI,
@@ -99,9 +101,17 @@ adjectives. The anchored start frame already locks in palette, art direction, an
 
 Top mobile studios rarely record an untouched production build hoping for a lucky take.
 
+- **Real game first (UI, lighting, audio, mechanics):** capture the **shipped game's
+  own lighting, real in-game UI, real audio assets, and real core loop** first. Never
+  replace superior in-game UI with fake HTML overlay pills or docks, never distort
+  lighting away from the actual game, never substitute synthetic foley when the repo
+  has real game SFX and music, and never fixate on a narrow gimmick that misrepresents
+  how the game actually plays.
 - **Build an optional `?adMode=1` / promo-capture harness** in the game when you plan to
   ship repeated creative waves (strictly gated behind `?adMode=1` or a dev/ledger flag so
-  normal player builds remain untouched). Always check active peer agents and make engine
+  normal player builds remain untouched). Use `?adMode=1` strictly to jump cleanly to
+  the funnest real scene without degrading lighting parity, stripping good real UI, or
+  faking mechanics. Always check active peer agents and make engine
   edits inside an isolated worktree (for example `.claude/worktrees/ad-capture`), never
   inside a shared release checkout:
   - **Safe-box full-bleed `9:16` marketing camera (world vs. UI):** keep the live
@@ -145,6 +155,10 @@ Top mobile studios rarely record an untouched production build hoping for a luck
     `COEP: require-corp`, pass `--enable-unsafe-webgpu --use-angle=metal` (omit
     `--enable-features=Vulkan` on macOS Metal), and avoid blind `Escape` presses that
     open pause menus.
+  - **Avoid variable-rate CDP JPEG screencast stitching.** Concatenating jittery
+    screencast snapshots produces visible gameplay stutter. Capture **smooth CFR
+    `30`/`60 fps` video** (Playwright `recordVideo` or locked-step exact `30 fps` frame
+    stepping) and confirm smooth motion across consecutive frames visually.
   - **Trim Chromium startup frames:** Playwright `recordVideo` often emits 1–3 flat
     mid-gray frames at `0.0–0.2 s`. Trim `-ss 0.25` to `-ss 0.35` when converting
     every captured shot and visually inspect frame `0.0 s` plus every shot-cut boundary
@@ -165,9 +179,11 @@ Top mobile studios rarely record an untouched production build hoping for a luck
 
 Audio carries a huge share of thumb-stop and watch time:
 
-- **Frame-locked foley beats wallpaper loops.** Layer crisp close-mic sounds right on
-  the interaction frame: tap clicks, rising combo chimes, heavy shatter/impact hits,
-  heartbeat pulses under rising danger, and a clear buzzer on `FAIL!`.
+- **Real game audio first; frame-locked foley beats wallpaper loops.** Pull real SFX
+  and music directly from the game repository whenever they exist — real game sounds
+  almost always beat synthetic replacements and preserve authenticity. Layer crisp
+  close-mic impacts right on the interaction frame (taps, rising combo chimes, heavy
+  hits, danger pulses, and a clear buzzer on `FAIL!`).
 - **Voiceover generation (`tts_generate.ts`):** generate expressive spoken narration
   with zero external dependencies using Vertex AI Gemini TTS (`gemini-3.1-flash-tts-preview`),
   the Gemini API, or ElevenLabs:
@@ -185,14 +201,17 @@ bun run ${CLAUDE_PLUGIN_ROOT}/scripts/tts_generate.ts --analyze vo.mp3 --json
   custom SFX (`generate-sound-effect.ts`), and optional `2–3.5 s` trimmed AI opening
   hooks (`generate-video.ts --aspect 9:16 --resolution 1080p`) from the
   `/asset-gen:asset-gen` plugin scripts.
-- **Zero-monotone voiceover:** pick lively voices (`Puck`, `Zephyr`, `Fenrir`,
-  `Aoede`) and direct an explicit emotional arc across lines (for example: intrigued →
-  urgent → amazed → inviting). `tts_generate.ts` supplies an expressive default
-  direction, rejects flat/deadpan prompts (`monotone`, `deadpan`, `robotic`, `flat
-  delivery`, `emotionless`), and reports `prosody` (`pitchStdSt`, `pitchRangeSt`,
-  `energyStdDb`, `monotoneRisk`). Require **`prosody.monotoneRisk === false`** (aim
-  for `pitchStdSt >= 1.5` semitones) and **audition every generated VO clip** before
-  composing — regenerate any flat take immediately.
+- **Zero-monotone VO & brand pronunciation check:** pick lively voices (`Puck`,
+  `Zephyr`, `Fenrir`, `Aoede`) and direct an explicit emotional arc across lines (for
+  example: intrigued → urgent → amazed → inviting). For coined or portmanteau titles,
+  pass explicit phonetic guidance in `--direction` (or phonetic respelling in `--text`
+  — for example, short for *apparition* as `"APP-uh-rish"`). `tts_generate.ts` supplies
+  an expressive default direction, rejects flat/deadpan prompts (`monotone`, `deadpan`,
+  `robotic`, `flat delivery`, `emotionless`), and reports `prosody` (`pitchStdSt`,
+  `pitchRangeSt`, `energyStdDb`, `monotoneRisk`). Require **`prosody.monotoneRisk ===
+  false`** (aim for `pitchStdSt >= 1.5` semitones) and **audition every generated VO
+  clip** (including brand pronunciation!) before composing — regenerate any flat or
+  mispronounced take immediately.
 - **Voiceover mix (`voiceovers`):** keep spoken lines conversational and concise.
   `reels_compose.ts` automatically ducks the music bed under the voiceover using
   compression and normalizes the final master to **`-14 LUFS`**.
