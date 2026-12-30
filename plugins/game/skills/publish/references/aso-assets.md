@@ -163,10 +163,11 @@ device size rebuilds cleanly from the real app.
   never repeat the same stationary board with only a minor zoom change. Keep internal
   planning names (`Core Fantasy`, `Signature Mechanic`) out of badges; use only
   player-facing callouts (`BOSS BATTLES`, `PLAY OFFLINE`).
-- **Keep copy compliant and pixel-true.** Avoid ranking claims (`Best`, `#1`, `Free`)
-  or hard calls to action (`Play now`) in Google Play screenshots, video, or short
-  descriptions, and verify every headline word against the visible pixels in that shot
-  (see [ASO copywriting](aso-copywriting.md)).
+- **Keep copy compliant and pixel-true.** Play strictly bans ranking claims (`Best`,
+  `#1`), pricing (`Free`, `Sale`), and promotional text in titles, icons, and graphics
+  (keeping `Free` and hard CTAs like `Play now` out of short descriptions is a
+  conservative `aso_lint.ts` quality guard). Verify every headline word against the
+  visible pixels in that shot (see [ASO copywriting](aso-copywriting.md)).
 
 ### Staging rules (evergreen, clean, varied)
 

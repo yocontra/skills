@@ -6,8 +6,13 @@ Adjust budgets, wave lengths, and thresholds to match your genre CPI and cohort 
 Once `CAC < Net LTV` on mature attributed cohorts, scale systematically.
 
 For creative production and safe-zone QA, see [cinematic Reels ads](reels-ads.md). For
-Apple Ads and Google App Campaigns structure, see [marketing](marketing.md). For
-end-to-end attribution wiring, see [attribution wiring](../../monetize/references/attribution-wiring.md).
+trailers, playables, and code-driven motion, see
+[trailers and playables](trailers-and-playables.md). For end-to-end attribution wiring,
+see [attribution wiring](../../monetize/references/attribution-wiring.md).
+
+**Retention beats install price.** Judge every campaign, country, and keyword on D1/D7
+retention and payers — never raw CPI or install count. Pause misleading tool or utility
+terms that install cheaply and churn on Day 0.
 
 ## 1. Creative isolation at `$10/day` per game
 
@@ -53,17 +58,45 @@ signal ad networks bid on:
   ROAS stays above `1.0`. Abrupt `5×` jumps reset learning and spike CPI.
 - **Early bleed guard:** flag or pause any ad set that spends `>= 3×` target CPI with
   zero installs, or runs `> 1.5×` target CPI past `1,500+` impressions.
-- **Creative fatigue:** refresh `2–3` new hooks when frequency rises and IPM drops
-  `25%+` from peak.
+- **Creative fatigue:** refresh `2–3` new hooks every `1–2` weeks or whenever frequency
+  rises and IPM drops `25%+` from peak.
 - **Owner spend boundary:** agents generate paused campaign drafts (`status=PAUSED`) and
   anomaly recommendations; flipping live campaigns on or raising live daily budgets
   requires owner confirmation or pre-approved caps.
-- **Apple Ads Platform API v1:** `api.ads.apple.com/v1` replaces Campaign Management
-  current Apple Ads API version (verify live Apple deprecation notices). Pass
+
+## 4. Apple Ads (App Store search)
+
+- **Structure by intent:**
+  - **Brand Exact:** defend your game's name cheaply.
+  - **Category Exact:** group by player intent and pair each group with a matching Custom
+    Product Page (`CPP`; at most one active `CPP` ad alongside the default per group).
+  - **Discovery:** separate broad keywords from a low-bid **Search Match Only** ad group
+    that carries every exact keyword as an exact negative.
+- **Bid math and cadence:** set each ad group's `CPA` cap to target cost per install `T`,
+  and each keyword's max tap bid to `T × tap-to-install rate`. Tune twice weekly: pause
+  after 10+ taps above `1.5×T` or `3×T` spent with zero installs; promote Discovery search
+  terms with 2+ installs at `<= T` to Exact and add them as exact negatives in Discovery.
+- **Hold budgets.** Low impressions at target bids is expected; never raise a daily budget
+  just to chase volume.
+- **Apple Ads Platform API v1:** `api.ads.apple.com/v1` replaces the legacy Campaign
+  Management v5 API (verify live Apple deprecation notices). Pass
   `X-AP-Context: adAccountId=<id>`, use top-level resources and `POST .../query` lists,
   and remember reports default to UTC (pass `ORTZ` for account timezone).
 
-## 4. Optional guard helper (`ua_guard.ts`)
+## 5. Google App Campaigns (Play, AdMob, YouTube, Search)
+
+- **Target Presence, not interest.** Set location targeting to people physically in the
+  country so cohorts match Apple storefronts.
+- **Supply full creative.** Provide 5 headlines, 5 descriptions, a `1200×628` landscape
+  graphic, and `9:16` portrait video cuts (which run across AdMob rewarded/interstitial
+  slots and YouTube Shorts).
+- **Bid on a Day-0 proxy event.** Once conversions flow, switch from install-volume bidding
+  to in-app action bidding on a Day-0 event after onboarding that strongly predicts D1
+  return (see [measurement](../../monetize/references/measurement.md)). Ignore automated
+  "50× target CPI" budget-raise suggestions until cohort retention matches your organic
+  baseline.
+
+## 6. Optional guard helper (`ua_guard.ts`)
 
 `ua_guard.ts` is an optional helper to validate campaign drafts before uploading and
 scan live insights for runaway spend or fatigue:

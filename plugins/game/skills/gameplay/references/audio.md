@@ -57,12 +57,6 @@ For seamless loops, render three cycles and slice the middle so reverb tails wra
   a mobile build.
 - **Deterministic foley:** procedural offline synthesis scripts (seeded PRNG → WAV/OGG)
   keep SFX reproducible across machines and easy to re-render when tuning.
-- **Impact sync, space, and clarity:** trigger impact SFX on the contact frame or `+1`
-  frame after (never early), pairing a low weight layer with a sharp high contact
-  transient. Route scene SFX through a shared room reverb so objects sit in the same
-  space, carve `200–400 Hz` (`~3 dB`) on pads so hits and VO cut through, wrap
-  overflowing reverb tails back to frame `0` for seamless loops, and inspect a
-  spectrogram when working headless.
 
 ## 4. Platform audio-session and interrupt pitfalls
 
@@ -74,11 +68,10 @@ For seamless loops, render three cycles and slice the middle so reverb tails wra
   on `AUDIOFOCUS_LOSS`, calls, and Bluetooth disconnects.
 - **Web Audio:** unlock the `AudioContext` on the first user gesture, handle `suspended`
   state after tab switches, and expose separate Music, SFX, and VO sliders in settings.
-  Route output through a master `DynamicsCompressorNode` with a conservative gain ceiling
-  (`<= 0.35`) and wall occlusion (low-pass + gain drop) so overlapping chatter or SFX
-  never clip or bleed through walls. For browser neural TTS, note that Kokoro ONNX `q8`
-  on WebGPU can sound choppy — prefer `webgpu` `fp32` or a `wasm` `q8` fallback with
-  clamped PCM and `4 ms` fade edges.
+  Route output through a master `DynamicsCompressorNode` / limiter aligned with your
+  headroom target (`-2.0` to `-1.0 dBTP` ceiling) and apply wall occlusion (low-pass +
+  gain drop) so overlapping SFX or voice lines never clip or bleed through walls. (For
+  browser neural TTS tips such as Kokoro ONNX, see [tools](../../../shared/tools.md).)
 - **Ads & pause:** mute and pause game audio around full-screen ad `show()` calls and
   restore it cleanly after dismissal or failure.
 

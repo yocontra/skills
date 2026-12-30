@@ -78,4 +78,4 @@ Pick the simplest architecture that reads as smart and fun:
   rest beats — avoid rubber-banding that transparently cheats away player mastery. For
   ethical `DDA` allowlists, dynamic solvability guards, and disclosed-bot transparency
   (excluding bots from meta balance stats), see
-  [adaptive difficulty and fair play](adaptive-difficulty-and-reengagement.md).
+  [fair play and DDA](fair-play-and-dda.md).

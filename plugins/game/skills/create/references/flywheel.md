@@ -69,8 +69,8 @@ Reels, retention, and cohort revenue readouts.
 | Days | Stage | Output | Skill |
 |---|---|---|---|
 | **1–2** | Idea & prototype | Plain-shape playable core loop; kill within 48 hours if nobody wants another go | `/game:gameplay` |
-| **3–5** | AAA vertical slice & wiring | Hero look, sound/haptics, hybrid monetization, and bot/device/native-res tests | `/game:visuals`, `/game:monetize`, `/game:test` |
-| **6–7** | Store, ASO & Reels ads | Localized icons/screenshots ([aso-assets.md](../../publish/references/aso-assets.md)), verified ASO metadata (`aso_lint.ts`), store upload, and `6–10` verified Reels ad variants (`reels_check.ts`) | `/game:publish` |
+| **3–5** | AAA vertical slice & wiring | Hero look, sound/haptics, hybrid monetization, bot/device/native-res tests, and blind AI playtest | `/game:visuals`, `/game:monetize`, `/game:test`, `/game:playtest` |
+| **6–7** | Store, ASO & Reels ads | Localized icons/screenshots ([aso-assets.md](../../publish/references/aso-assets.md)), verified ASO metadata (`aso_lint.ts`), store upload, and `6–10` verified Reels variants (`reels_check.ts`) deployed in `2–3`-hook `$10/day` waves | `/game:publish` |
 | **Weeks 2–4** | Live test & evaluation | `$10/day` per game on Reels ads while experimenting and refining (roughly `$70–$300` over 1–4 weeks), routed to keyword-free iOS `CPP` + Android Play Referrer; weekly API reconciliation via `flywheel_eval.ts` | `/game:monetize` |
 
 A newer personal Google Play account has a 14-day closed test requirement, and account
@@ -86,8 +86,8 @@ active games side by side.
 | Gate | Window / sample | Pass bar | Fail action |
 |---|---|---|---|
 | **Gate 0: Fun** | Day 2 (plain shapes) | Real choice, crisp response, tester wants another go | Drop or pivot before spending time on art |
-| **Gate 1: Marketability** | First `$70–$140` spend (`$10/day` for `1–2` weeks) | Hook Rate `>= 30%`, Hold Rate `>= 20%`, healthy IPM, CPI inside genre ceiling | Run 1 fresh hook batch (`3–5` new `0–3 s` openings); kill paid UA after 2 failing batches |
-| **Gate 2: Retention & stability** | `200–500+` installs (Days 4–10) | `D1 >= 35–40%` (`< 30%` fail), `D7 >= 12–15%+`, crash-free `>= 99.5%` | Fix crashes/FTUE once if CPI is strong; otherwise kill paid UA |
+| **Gate 1: Marketability** | First `$100` spend (`$10/day` for `~10` days, `>= 50` installs; `flywheel_eval.ts` default `--min-spend 100 --min-installs 50`) | Hook `>= 25%` (target `>= 30%`), Hold `>= 18%` (target `>= 20%`), healthy IPM, CPI inside genre ceiling | Run 1 fresh hook batch (`2–3` new `0–3 s` openings per `$10/day` wave per `ua_guard.ts`); kill paid UA after 2 failing batches |
+| **Gate 2: Retention & stability** | `>= 50` installs (`>= 150` to `SCALE` per `--scale-installs 150`) | `D1 >= 35%` (`< 25%` kill), `D7 >= 12%` (`< 8%` + `ROAS < 0.5` kill), crash-free `>= 99.5%` | Fix crashes/FTUE once if CPI is strong; otherwise pause paid UA |
 | **Gate 3: Unit economics** | D7–D30 cohort | `Net LTV > Paid CAC` (`ROAS >= 1.0`, payback `<= D30`), net of fees, refunds, and variable costs | See winner, near-miss, and loser playbooks below |
 
 ## Doubling down on winners (`Net LTV > CAC`)
@@ -101,8 +101,8 @@ unverified `D180` projections), consider ramping spend up:
    App Campaign; keep iOS routed through dedicated `CPP`s matched to each winning angle.
 2. **Step budgets gradually.** Raise daily spend `+20–30%` every `3–4` days while marginal
    ROAS stays above `1.0`. Avoid abrupt `5×` jumps that reset ad-set learning.
-3. **Refresh creative before fatigue.** Ship `5–10` fresh `0–3 s` hooks every `1–2` weeks
-   when frequency rises and IPM drops `25%+` from peak.
+3. **Refresh creative before fatigue.** Produce `5–10` fresh `0–3 s` hooks and deploy
+   `2–3` per `$10/day` wave every `1–2` weeks or whenever IPM drops `25%+` from peak.
 4. **Expand acquisition channels.** Add Apple Ads (Brand, Category Exact + `CPP`,
    Discovery) and Google App Campaigns (Presence targeting + Day-0 proxy bidding).
 5. **Compound ASO and monetization.** Run `PPO` and Play Store Listing Experiments on
@@ -111,7 +111,7 @@ unverified `D180` projections), consider ramping spend up:
 
 ## Near-misses and losers
 
-- **Near-miss (strong `D1`/`D7`, `ROAS 0.60–0.95`):** run one focused sprint on pricing,
+- **Near-miss (`0.50 <= ROAS < 1.0`, healthy `D1`/`D7`):** run one focused sprint on pricing,
   paywall placement, rewarded-ad pacing, or ASO conversion rate, then re-evaluate.
 - **Loser:** pause paid spend promptly, write a 3-line post-mortem (hook, retention,
   monetization lesson), leave the store listing live if crash-free and maintenance-free,

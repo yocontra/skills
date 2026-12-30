@@ -21,15 +21,19 @@ Expose two minimal hooks in dev/QA builds (and strip/guard them out of productio
 Confirm cross-platform determinism by comparing replay state hashes across targets when
 your architecture relies on it.
 
-## 2. Engine capture and profiling playbooks
+## 2. Headless runners and CI capture notes
 
-| Engine / target | Headless run & capture | Real-device frame-time capture -> `frame_times.ts` | Common pitfall |
-|---|---|---|---|
-| **Web / 3D / 2D** | Playwright with GPU flags, `--mute-audio`, and a TTS-disable guard (for example `?notts=1`); deterministic clock; offline loopback test for service-worker bundles | Performance trace / `requestAnimationFrame` deltas exported as JSON `[ms, ...]` | Software rasterizers stall WebGPU; omitting `--mute-audio` + TTS guard blasts WebAudio/`speechSynthesis` during CI; dark moody rooms can trip naive black-frame luminance checks (measure lit world regions) |
-| **Unity** | `-batchmode -nographics -runTests` for rules; scripted Play-mode capture for visuals | Android GPU Inspector / Perfetto / Xcode Instruments / Unity Profiler CSV | IL2CPP code stripping removes reflection-only types only in release builds — smoke-test IL2CPP before shipping |
-| **Godot** | `godot --headless --script <runner>` for logic/bots; Vulkan/GLES3 capture for visuals | Frame-time JSON export from runtime overlay or Android `SurfaceFlinger` | Test GLES3 compatibility renderer on budget Android devices, not only Vulkan desktop |
-| **Android (any engine)** | Physical phones over USB or wireless `adb -s <serial>`, or emulator with host GPU / `-gpu lavapipe` (Mesa Vulkan) and `-no-snapshot` cold boot | `adb shell dumpsys SurfaceFlinger --latency <layer>` (filter pending `INT64_MAX` rows); `dumpsys thermalservice` and `dumpsys battery` for real thermals | SwiftShader stalls Vulkan swap buffers; long-running emulators stall dev bundle downloads |
-| **iOS (any engine)** | Actual hardware iPhone via **Xcode Device Hub** + `xcrun devicectl` + Xcode MCP (`DeviceInteraction*`), or headless `simctl boot` simulators per screen size | Xcode Instruments Core Animation / Metal frame timestamps and `MetricKit` (real device only) | Simulators hide Jetsam RAM limits and thermals; Device Hub swallows scripted `idb` simulator taps while open |
+Use [agent playtest drivers](../../playtest/references/agent-playtest-drivers.md) for the
+full interactive per-engine playbooks (Web Playwright/`CDP`, physical iPhone via **Xcode
+Device Hub** + `xcrun devicectl`, iOS Simulator `simctl`/`idb`, Android `adb`, Unreal
+`-AgentEditor`, Unity, and Godot). For automated CI runs and frame-time profiling:
+
+| Target | Headless CI / rules command | CI pitfall |
+|---|---|---|
+| **Web / 3D / 2D** | Playwright with GPU flags, `--mute-audio`, and a TTS-disable guard (e.g. `?notts=1`); loopback offline test for service-worker bundles | Omitting `--mute-audio` + TTS guard blasts WebAudio/`speechSynthesis`; dark scenes trip naive black-frame checks (measure lit world regions) |
+| **Unity** | `-batchmode -nographics -runTests` | IL2CPP strips reflection-only types only in release builds — smoke-test IL2CPP before shipping |
+| **Godot** | `godot --headless --script <runner>` | Test GLES3 compatibility on budget Android, not only Vulkan desktop |
+| **Android / iOS** | `adb -s <serial>` (`SurfaceFlinger --latency`, `dumpsys thermalservice`) or `simctl` / Device Hub (`MetricKit`, Instruments) | Simulators hide Jetsam RAM limits and thermals; Device Hub swallows `idb` simulator taps while open |
 
 ## 3. Automated bot and balance simulations
 
@@ -77,7 +81,7 @@ Linux `tc netem`, macOS Network Link Conditioner, or a local proxy):
   (`ox > 1e-4 && oy > 1e-4 && oz > 1e-4`) across layout sizes — catches procedural
   Z-fighting in under `100 ms` before rendering a single frame.
 - **Entity cardinality and live rebuilds:** test `0`, `1`, and `100+` dynamic entities in
-  one space. Linear 1D room growth can break camera `far`, fog, lighting, and walk paths;
+  one space. Linear 1D level growth can break camera `far`, fog, lighting, and walk paths;
   verify 2D grid scaling, proportional UVs and lighting anchors, and actor collision safety
   across live world rebuilds.
 - **Headless Linux CI stability:** set `ALSOFT_DRIVERS=null` when running OpenAL/SDL

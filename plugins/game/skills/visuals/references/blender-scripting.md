@@ -12,14 +12,14 @@
   number.
 
 Say which Blender version you target. Operator and node names change between releases, so
-look at the installed version when a call fails instead of guessing. In Blender 5.2+,
-check these shifts instead of pasting 4.x snippets:
+check the installed version when a call fails instead of pasting older snippets. Common
+5.x shifts to verify include:
 
-- Slotted action channelbags with `animation_data.action_slot` replace removed
+- Slotted action channelbags with `animation_data.action_slot` replacing removed
   `action.fcurves.new`.
-- `BLENDER_EEVEE` replaces `BLENDER_EEVEE_NEXT`.
-- Principled BSDF sockets use `Emission Color` and `Specular IOR Level`.
-- `scene.compositing_node_group` replaces `scene.node_tree`.
+- `BLENDER_EEVEE` replacing `BLENDER_EEVEE_NEXT` (5.0+).
+- Principled BSDF sockets `Emission Color` and `Specular IOR Level`.
+- `scene.compositing_node_group` replacing `scene.node_tree`.
 
 ## Sizes before geometry
 

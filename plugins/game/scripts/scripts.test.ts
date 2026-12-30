@@ -567,7 +567,15 @@ describe("posthog_dashboards.ts", () => {
     expect(allSql).toContain("first_day_wave_two");
     expect(allSql).toContain("session_runway_empty");
     expect(allSql).toContain("closes_within_60s_of_runway");
+    expect(allSql).toContain("install_attribution_received");
     expect(allSql).toContain("install_attribution_recorded");
+    expect(allSql).toContain("'ad_revenue', 'ad_revenue_paid'");
+    expect(allSql).toContain("'purchase', 'purchase_completed', 'trial_started'");
+    for (const d of data.dashboards as Array<{ insights: Array<{ query: string }> }>) {
+      for (const ins of d.insights) {
+        expect(ins.query).toContain("timestamp <= now()");
+      }
+    }
   });
 
   test("rejects unsafe event name", () => {
@@ -584,10 +592,15 @@ describe("posthog_dashboards.ts", () => {
     expect(individual.length).toBe(5);
   });
 
-  test("apply dry-run passes and missing key fails", () => {
-    const dry = runCmd(["bun", "run", path.join(HERE, "posthog_dashboards.ts"), "--apply", "--project-id", "123", "--dry-run"]);
+  test("apply dry-run honors POSTHOG_HOST and missing key fails", () => {
+    const dry = runCmd(
+      ["bun", "run", path.join(HERE, "posthog_dashboards.ts"), "--apply", "--project-id", "123", "--dry-run"],
+      { ...process.env, POSTHOG_HOST: "https://eu.posthog.com" },
+    );
     expect(dry.exitCode).toBe(0);
-    expect(JSON.parse(dry.stdout).dryRun).toBe(true);
+    const dryJson = JSON.parse(dry.stdout);
+    expect(dryJson.dryRun).toBe(true);
+    expect(dryJson.target).toBe("https://eu.posthog.com/api/projects/123");
     const env = { ...process.env };
     delete env.POSTHOG_PERSONAL_API_KEY;
     const missing = runCmd(["bun", "run", path.join(HERE, "posthog_dashboards.ts"), "--apply", "--project-id", "123"], env);
@@ -1539,6 +1552,7 @@ describe("service_check.ts", () => {
             ["install_attribution_received", 5],
             ["first_play", 20],
             ["ad_revenue", 12],
+            ["ad_load_failed", 2],
             ["purchase", 1],
             ["app_downloads_total_reported", 30],
           ],

@@ -160,11 +160,13 @@ players. Combine three signals so Meta iOS traffic stays measurable:
   - *Variant B (consent-minimized / direct):* set `$appsflyerId` to `null` in RevenueCat
     on purpose and keep RevenueCat's AppsFlyer integration **disabled** so no purchase
     is counted twice.
-- **AdMob `ILRD` forwarding.** Send every ad lifecycle event (`loaded`, `displayed`,
-  `clicked`/`opened`, `failed_to_load`, `revenue`) to RevenueCat and/or PostHog with
-  distinct `placement` names, Google's `impressionId`, `revenueMicros`, `currency`,
-  `precision`, and `networkName` so ad revenue stays separated by slot and attributable
-  per cohort.
+- **AdMob `ILRD` forwarding.** Send canonical ad events (`ad_revenue` on `PAID`,
+  `ad_load_failed` on load errors, plus `loaded`/`displayed`/`clicked`) to RevenueCat
+  and/or PostHog with distinct `placement` names, Google's `impressionId`,
+  `revenueMicros`, `currency`, `precision`, and `networkName` so ad revenue stays
+  separated by slot and attributable per cohort. (Legacy aliases such as
+  `ad_revenue_paid` are accepted by `posthog_dashboards.ts`, but standardize new games on
+  the canonical names.)
 - **Explicit ad-network postback mapping.** Sending events to AppsFlyer alone does
   not deliver them to Meta or Google. Open the AppsFlyer -> Meta and AppsFlyer -> Google
   integration pages via harness browser (pause only at login/2FA), map each event, save,

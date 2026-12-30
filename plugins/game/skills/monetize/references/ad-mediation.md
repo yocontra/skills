@@ -27,7 +27,7 @@ touch gameplay code.
 - **`SKAdNetworkItems` parity.** Every mediated network requires its own
   `SKAdNetworkItems` entries in `Info.plist` (typically `45–50+` IDs for a multi-network
   stack). Regenerate the list whenever you add or bump an adapter, and verify presence in
-  release preflight (`bun run ${CLAUDE_PLUGIN_ROOT}/scripts/release_preflight.ts`).
+  release preflight (`bun run ${CLAUDE_PLUGIN_ROOT}/scripts/release_preflight.ts ./release-preflight.json`).
 - **`app-ads.txt` parity.** Merge every active demand partner's authorized seller lines
   into your hosted `app-ads.txt` before flipping mediation live. Missing lines quietly
   depress fill and eCPM.
@@ -59,7 +59,7 @@ detect mediation regressions:
 - `placement` (for example, `rewarded_revive`, `rewarded_double_coins`, `interstitial_level_end`)
 - `network` (the winning demand source reported by the SDK)
 - `precision` (`exact`, `estimated`, `publisher_provided`, or `unknown`)
-- `value_usd` and `currency` (exact revenue per impression rather than averaged eCPM)
+- `revenueMicros`, `currency`, and `impressionId` (exact revenue per impression rather than averaged eCPM)
 
 Track **`imp/DAU`**, **`ARPDAU`**, and **eCPM per placement** right beside D1/D7
 retention in PostHog. If a new interstitial frequency cap raises `imp/DAU` while D1 or D7

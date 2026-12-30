@@ -6,12 +6,13 @@ search terms compounds organic installs over time. Store character limits and lo
 codes below are external platform facts (confirm current docs before shipping); keyword
 strategy, experiments, and scripts are guidance to adapt per game.
 
-For ad creative and paid UA, see [reels-ads.md](reels-ads.md) and
-[marketing.md](marketing.md). For store copy craft, release notes, and pixel-truth
-captions, see [ASO copywriting](aso-copywriting.md). For crafting high-converting
-icons, logos, splash screens, captioned screenshots, headers, feature graphics, and event
-art, see [ASO assets and icons](aso-assets.md). For
-the game and store translation system, see
+For ad creative and paid UA, see [reels-ads.md](reels-ads.md),
+[paid UA ops](paid-ua-ops.md), and [trailers and playables](trailers-and-playables.md).
+This page owns **keywords, indexing, experiments, and `aso_lint.ts`**; for store copy
+craft, release notes, and pixel-truth captions, see [ASO copywriting](aso-copywriting.md).
+For visual specs, icons, logos, splash screens, captioned screenshots, headers, feature
+graphics, and `md5:` Asset Library deduplication, see
+[ASO assets and icons](aso-assets.md). For the game and store translation system, see
 [game and store i18n](../../create/references/i18n.md).
 
 ## Contents
@@ -232,5 +233,6 @@ US cross-localization, skips `zh-Hans`/`zh-Hant` shared Hanzi collisions, warns 
 than hard-failing) on `"app"`, reports both `chars` and `bytes` on keyword overflows,
 validates Apple `30/30/100/170` and Android `30/80/4000/500` limits, catches bad locale
 codes (`ja-JP` on iOS, `zh-Hans` on Play, `ar` instead of `ar-SA` on iOS), checks
-`fr-CA` misuse, Play-banned `shortDescription` claims, em dashes, untranslated copy
-(honoring `keywordOnly: true`), and description keyword stuffing.
+`fr-CA` misuse, strict `shortDescription` claim guards (recommended quality check
+alongside Play policy on titles/icons/graphics), em dashes, untranslated copy (honoring
+`keywordOnly: true`), and description keyword stuffing.

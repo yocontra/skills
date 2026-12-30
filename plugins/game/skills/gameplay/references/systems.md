@@ -63,11 +63,11 @@ numbers here are places to start; measure and change them.
   that mercy charge from a tiny heal.
 - **Delayed health bars.** Drop the solid fill immediately on damage; hold a pale
   damage strip across rapid hits so combos read as one burst before easing down.
-- **Attack slots and offscreen attacks.** Cap simultaneous attackers (for example, `2`
-  active while others circle, flank, or block exits) and release the slot immediately on
-  attack end, interrupt, or death. Give offscreen threats a directional sound and edge
-  warning, and reposition hidden enemies if the player turns away so camera-spinning
-  cannot freeze combat.
+- **Attack slots and offscreen attacks.** Cap simultaneous attackers (see
+  [genres and AI](genres-and-ai.md#2-enemy-and-npc-ai-craft)) and release slots
+  immediately on attack end, interrupt, or death. Give offscreen threats a directional
+  sound and edge warning, and reposition hidden enemies if the player turns away so
+  camera-spinning cannot freeze combat.
 - Check that a player who dodged can reach the opening in time. Find the longest wait with
   nothing to decide.
 - Teach a boss rule somewhere safe before it can kill.
@@ -98,16 +98,14 @@ numbers here are places to start; measure and change them.
   always misses one.
 - Every scripted wait can finish, be skipped, or time out, and each ends with the player in
   control. Test a skip, a fall, and a quit at each step.
-- Write a save next to the old one, check it, then switch. Keep the last good copy, convert old
-  versions on a copy, and never start a new game over a damaged save without saying so.
+- Write saves atomically with backups and schema migrations; see
+  [architecture](../../create/references/architecture.md#4-crash-safe-saves-and-cloud-sync).
 
 ## Playing together
 
-- One side decides each outcome. Number the inputs so that none is lost or used twice.
-- Judge a dodge by what that player saw, within a limit.
-- Keep a seat for someone who drops, tied to an identity and not to a name. Ignore their old
-  connection. Give each reward once, even if the message arrives twice.
-- Test a drop before and after a reward, during a loading screen, and when the host leaves.
+For authority, reconnection, duplicate-message safety, and lobby tiering, see
+[multiplayer](../../create/references/multiplayer.md). Test a drop before and after a
+reward, during a loading screen, and when the host leaves.
 
 ## Hints and warnings
 
@@ -118,12 +116,8 @@ numbers here are places to start; measure and change them.
 
 ## Teach, test, twist
 
-Build each mechanic in three quick beats:
-
-1. **Teach safely:** let the player try the move with a safe floor or low penalty first.
-2. **Test the skill:** add one clear constraint (height, spacing, or timing).
-3. **Twist one rule:** change a single variable at a time (never controls and obstacles
-   together) so failures remain self-explanatory.
+Introduce one variable at a time (safe teach → clean test → single twist → combine);
+see [level design](level-design.md#2-teach-test-twist-combine).
 
 ## Core mechanical levers (pick the few that fit)
 

@@ -79,5 +79,7 @@ Vulkan 1.1 is unavailable. Track upstream progress in
 3. Inspect each release APK or AAB with `bundletool dump manifest` or `apkanalyzer` to
    confirm selected ARM splits, GLES and Vulkan `<uses-feature>` flags, and TV-only
    Leanback.
-4. Measure 30 seconds of real presentation frame times on device (confirm scene raster
-   size matches the panel and rolling 1-second minimum stays at or above 30 fps).
+4. Measure 30 seconds of real presentation frame times on device: confirm scene raster
+   size matches the panel and aim for the `60 fps` default in
+   [the bar](../../../shared/bar.md) (rolling 1-second minimum `>= 30 fps` only as an
+   explicit legacy API 30 / GLES 3.1 hardware floor override).

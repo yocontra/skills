@@ -75,11 +75,11 @@ with `cohortAgeDays < 7` and no `projectedLtvMultiplier` return `HOLD_NEED_DATA`
 
 | Verdict | Condition | Next action |
 |---|---|---|
-| `SCALE` | `Net LTV > Paid CAC` (`ROAS >= 1.0`), `D1 >= 35%`, `D7 >= 12%`, `crashFree >= 99.5%`, `>= 200` installs | Graduate winning Reels into Meta Advantage+ App Campaigns, expand to Apple Ads / Google, raise budget `+20–30%` every `3–4` days while marginal ROAS holds |
-| `ITERATE_MONETIZE` | Healthy retention (`D1 >= 35%`, `D7 >= 12%`) and hook, `0.5 <= ROAS < 1.0` | Run one focused pricing, paywall, rewarded-ad, or ASO CRO sprint before scaling or killing |
+| `SCALE` | `Net LTV > Paid CAC` (`ROAS >= 1.0`), `D1 >= 35%`, `D7 >= 12%`, `crashFree >= 99.5%`, `>= 150` installs (`--scale-installs 150`) | Graduate winning Reels into Meta Advantage+ App Campaigns, expand to Apple Ads / Google, raise budget `+20–30%` every `3–4` days while marginal ROAS holds |
+| `ITERATE_MONETIZE` | Healthy retention (`D1 >= 35%`, `D7 >= 12%`), Hook `>= 25%`, Hold `>= 18%`, `0.5 <= ROAS < 1.0` | Run one focused pricing, paywall, rewarded-ad, or ASO CRO sprint before scaling or killing |
 | `ITERATE_GAME` | `crashFree < 99.5%`, `D1 < 35%`, or `D7 < 12%` | Fix crashes/FTUE/core pacing first; pause scaling spend until retention crosses threshold |
-| `ITERATE_CREATIVE` | `Hook Rate < 25%` or `Hold Rate < 18%` with `< 2` creative batches tested | Test a fresh batch of `3–5` opening hooks before judging the game itself |
-| `HOLD_NEED_DATA` | `< $100` spend (`< 10` days at `$10/day`) or `< 100` installs | Keep the `$10/day` test running (unless crashing or failing early hook checks) until sample matures |
+| `ITERATE_CREATIVE` | `Hook Rate < 25%` or `Hold Rate < 18%` with `< 2` creative batches tested | Test a fresh batch of `2–3` opening hooks per `$10/day` wave (target `>= 30%` Hook / `>= 20%` Hold) before judging the game itself |
+| `HOLD_NEED_DATA` | `< $100` spend (`--min-spend 100`, ~`10` days at `$10/day`) or `< 50` installs (`--min-installs 50`) | Keep the `$10/day` test running (unless crashing or failing early hook checks) until sample matures |
 | `KILL` | `>= 2` failed creative batches with broken CPI/`ROAS < 0.35`, or `D1 < 25%`, or `ROAS < 0.5` with `D7 < 8%` | Pause paid spend, write a 3-line post-mortem, leave stable organic listing live, move budget to next game |
 
 ## Automation and owner spend boundary

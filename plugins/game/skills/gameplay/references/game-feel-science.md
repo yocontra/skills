@@ -13,9 +13,9 @@ combat, forgiveness, and retry rules, see [systems that hold up](systems.md).
 
 - [1. Multidisciplinary research foundation (8 domains)](#1-multidisciplinary-research-foundation-8-domains)
 - [2. The 4-phase interaction arc (`Anticipation → Execution → Feedback → Aftermath`)](#2-the-4-phase-interaction-arc-anticipation-execution-feedback-aftermath)
-- [2.5 Six Metrics triage and response curves (`Swink`)](#25-six-metrics-triage-and-response-curves-swink)
-- [3. Scientific evidence vs. creative hypotheses](#3-scientific-evidence-vs-creative-hypotheses)
-- [4. Game-feel research and prototyping swarm protocol](#4-game-feel-research-and-prototyping-swarm-protocol)
+- [3. Six Metrics triage and response curves (`Swink`)](#3-six-metrics-triage-and-response-curves-swink)
+- [4. Scientific evidence vs. creative hypotheses](#4-scientific-evidence-vs-creative-hypotheses)
+- [5. Game-feel research and prototyping swarm protocol](#5-game-feel-research-and-prototyping-swarm-protocol)
 
 ## 1. Multidisciplinary research foundation (8 domains)
 
@@ -25,7 +25,7 @@ combat, forgiveness, and retry rules, see [systems that hold up](systems.md).
 | **1. Dopamine, anticipation, and `RPE`** | Schultz et al. (1997, *Science*); Berridge & Robinson ("wanting" vs. "liking"); Knutson (`MID` task, `NAcc` anticipation); Koepp et al. (1998, *Nature*, human striatal dopamine during play); see also Salimpoor (2011) & Ferreri (2019) in [audio-haptic feel and reward](audio-haptic-feel-and-reward.md). | Dopamine tracks **Reward Prediction Error (`RPE`)** and *incentive salience* ("wanting"), spiking during anticipation and surprise rather than flat repetition. Separate anticipation pull from genuine hedonic payoff ("liking"). |
 | **2. Intrinsic motivation & curiosity** | Ryan, Rigby, & Przybylski (2006, *Motivation and Emotion*, `SDT` & `PENS`); Loewenstein (1994, Information-Gap Theory); Nicole Lazzaro (*Four Keys to Fun*: Hard/*fiero*, Easy, Serious, People). | Sustained joy comes from **Autonomy**, **Competence**, and **Relatedness** — not grind loops. Prime curiosity by revealing just enough context to frame a missing answer. |
 | **3. Flow, challenge & mastery** | Csikszentmihalyi (*Flow*); Jenova Chen (2006 MFA thesis, *Flow in Games*); Sweetser & Wyeth (2005, *GameFlow*). | Keep skill and challenge in a dynamic band with clear immediate goals, unambiguous feedback, and distinct choices that reward mastery rather than mere stat inflation. |
-| **4. Psychoacoustics & expectation** | David Huron (2006, *Sweet Anticipation*, `ITPRA` cycle); Altinsoy (2006 PhD, cross-modal window); Spence (transient crispness). | Sound shapes emotion across Imagination, Tension, Prediction, Reaction, and Appraisal. Fuse attack transients with tactile peaks within **`< 20 ms`** so eyes, ears, and hands read one physical event. |
+| **4. Psychoacoustics & expectation** | See [audio-haptic feel and reward](audio-haptic-feel-and-reward.md#1-research-foundation-papers-and-phd-theses) (Huron `ITPRA`, Altinsoy `< 20 ms`, Spence crispness). | Fuse attack transients with tactile peaks within **`< 20 ms`** so eyes, ears, and hands read one physical event. |
 | **5. Game feel & "juice"** | Steve Swink (*Game Feel*, 2008); Jonasson & Purho (*Juice It or Lose It*, 2012); Jan Willem Nijman / Vlambeer (*The Art of Screenshake*, GDC 2013); Hicks, Gerling, & Dickinson (*Good Game Feel*, `DiGRA`/`CHI`). | Cascading audiovisual feedback boosts perceived competence and effectance, but research shows unguided juice is a **double-edged sword** that can blur clarity and degrade performance. |
 | **6. Visual perception & temporal dynamics** | Human motor control (`< 100 ms` input-to-photon agency vs. `150–250 ms` choice reaction); Masahiro Sakurai (hitstop & anticipation); Maddy Thorson (*Celeste* forgiveness mechanics). | Respond visually on the first possible frame. Use brief wind-ups, impact freeze frames (`hit stop`), and forgiveness windows (`coyote time`, buffers, corner nudges) to bridge biological latency. |
 | **7. Emotional pacing & subtraction** | Michael Booth / Valve (*Left 4 Dead* AI Director, GDC 2009: Build Up → Sustain Peak → Peak Fade → Relax); Fumito Ueda (*Design by Subtraction*); Loewenstein (1994). | Peak intensity means nothing without contrast and recovery valleys. Stripping away clutter, `HUD`, or competing noise often produces a stronger emotional peak than adding more effects. |
@@ -55,7 +55,7 @@ Before piling on more stimuli, test the opposite move:
   `HUD` text interrupts emotion, or silence before a decisive hit would punch harder than
   another layer of shake and sparks.
 
-## 2.5 Six Metrics triage and response curves (`Swink`)
+## 3. Six Metrics triage and response curves (`Swink`)
 
 Before piling on particles or shake when controls feel dead, diagnose the weakest of
 Steve `Swink`'s six game-feel levers: **(1) Input** (signal granularity and device feel),
@@ -75,7 +75,7 @@ avatar size, speed, and obstacle spacing), **(4) Polish** (AV/haptic emphasis),
 - **Metaphor-physics alignment:** stylized metaphors forgive snappy non-Newtonian turns
   and mid-air reversal; photorealistic weight makes identical tuning feel cheap.
 
-## 3. Scientific evidence vs. creative hypotheses
+## 4. Scientific evidence vs. creative hypotheses
 
 Never blur peer-reviewed findings with taste:
 
@@ -86,7 +86,7 @@ Never blur peer-reviewed findings with taste:
   gap, camera pull, or harmonic scale elevates *this* game's mood and identity. Test
   hypotheses in real gameplay rather than arguing from theory alone.
 
-## 4. Game-feel research and prototyping swarm protocol
+## 5. Game-feel research and prototyping swarm protocol
 
 When tasked with a deep, multidisciplinary overhaul of how a game feels:
 

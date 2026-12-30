@@ -120,8 +120,8 @@ Capture real UI overlaid on gameplay across all critical conditions:
 1. **Brightest, darkest, and busiest scenes** in the game at real viewing distance.
 2. **Widest and narrowest aspect ratios** (plus tablet/foldable states if supported).
 3. **`pseudo_loc.ts` long-string pass** and maximum accessibility text scale.
-4. **All supported inputs:** touch targets `>= 44–48 pt` with thumb reach, and visible
-   controller focus traversal + return.
+4. **All supported inputs:** touch targets `>= 44×44 pt` (iOS) / `48×48 dp` (Android)
+   with thumb reach, and visible controller focus traversal + return.
 
 For a full UI overhaul, pass captures side by side with the chosen `opengame-gui`
 reference set to a fresh blind critic subagent and ask for the top 5 clarity, hierarchy,

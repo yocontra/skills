@@ -50,11 +50,11 @@ Every other paywall opens only when the player taps a paid offer or locked featu
 - **Preselect annual when trial-eligible** (otherwise monthly with trial, then annual).
   Compute per-month cost, savings percentage, and struck-through price from live store
   prices at runtime; never hardcode currencies or discounts.
-- **Show a plain trial timeline** and mandatory disclosures (working **Terms of Use /
-  EULA**, **Privacy Policy**, **Restore Purchases**, and `"auto-renews until
-  cancelled"` text) right on the paywall screen. On Google Play, explicitly state that
-  Play asks for a payment method and charges nothing during the trial. Never put a free
-  trial behind a toggle switch (Guideline `3.1.2` rejection — use separate plan cards).
+- **Show a plain trial timeline** and mandatory disclosures (Terms, Privacy, Restore,
+  `"auto-renews until cancelled"`, no free-trial toggle — see
+  [paywall design and experiments](paywall-design-and-experiments.md#1-on-screen-anatomy-and-guideline-312-rules)).
+  On Google Play, explicitly state that Play asks for a payment method and charges
+  nothing during the trial.
 - **No trial left:** show the same screen without the trial timeline and with a plain
   subscribe button.
 - **Send a trial-ending reminder** about 2 days before billing (daytime window, once per
@@ -69,33 +69,26 @@ Every other paywall opens only when the player taps a paid offer or locked featu
 - **Payment-problem banner.** When a renewal enters billing retry or grace, surface a
   sticky, dismissible-per-occurrence banner linking straight to the store's subscription
   management screen.
-- **Cancel reason without bribes.** When a first-period paid subscriber disables renewal,
-  optionally send one quiet in-app inbox note (no push, once per account) with one-tap
-  reasons and no discount or guilt offer. Never send it for trial cancels, billing failures,
-  or refunds.
-- **Weekly stipends beat packs.** Granting recurring soft currency (weekly rather than
-  monthly) gives subscribers a reason to return each week and can beat packs per dollar.
-  Grant the first stipend on trial conversion or paid purchase, never during a free trial.
+- **Cancel reason without bribes:** see
+  [paywall saves and offer queues](paywall-saves-and-queues.md#2-checkout-exit-cancel-and-give-up-save-flows).
+- **Weekly stipends:** grant recurring soft currency on trial conversion or paid
+  purchase, never during a free trial (see [pricing](pricing.md#subscription-pricing-mobile-and-live-service)).
 
 ## IAP packs and starter bundle
 
-- **Four clean tiers.** Show about 4 packs (for example, `$0.99`, `$4.99`, `$19.99`,
-  `$49.99`) with monotonically increasing bonus per dollar. Leave retired SKUs active in
-  store offerings so older installed builds never break.
+- **Tiers and starter bundle:** keep ~4 monotonic packs and a never-paid starter
+  bundle (`$0.99–$2.99`, `72 h` server window; see
+  [pricing](pricing.md#iap-packs-and-bundles)). Surface the starter bundle in top-up
+  prompts when it covers the shortfall.
 - **Shared catalog, never SKU parsing.** Map fulfillment amounts from one shared product
   catalog, never by reading digits out of legacy product IDs.
-- **One-time starter bundle.** Offer a high-value `$0.99` starter bundle only to never-paid
-  non-subscribers, with a real time window (for example, 72 hours from first impression)
-  enforced once per account on the server. Surface it in top-up prompts when it covers the
-  shortfall.
 - **Store ID differences.** Google Play reports subscriptions as `productId:basePlanId`;
   the App Store reports the bare `productId`. Normalize on the base ID.
-- **Price changes and offer codes.** On price updates, explicitly set App Store
-  `preserveCurrentPrice` and Google Play `basePlans:migratePrices` so existing
-  subscribers land in the intended cohort. Apple one-time-use offer codes accept
-  `500–25,000` per batch (`10–10,000` sandbox), `1M` per app per quarter, custom
-  redemption cap `25,000`; `/values` returns **`text/csv` only**
-  (`Accept: application/json` returns `406`).
+- **Price changes and offer codes.** Set App Store `preserveCurrentPrice` and Play
+  `basePlans:migratePrices` intentionally (see [pricing](pricing.md#subscription-pricing-mobile-and-live-service)).
+  Apple one-time-use offer codes accept `500–25,000` per batch (`10–10,000` sandbox),
+  `1M` per app per quarter, custom redemption cap `25,000`; `/values` returns
+  **`text/csv` only** (`Accept: application/json` returns `406`).
 - **Google Play billing parity notes.** Play tracks offer eligibility **per offer**
   (vs. iOS per subscription group), supports pre-paid plans, sees higher involuntary
   failures on carrier/UPI/Boleto rails, and has no native off-app Win-Back surface
@@ -117,11 +110,11 @@ Every other paywall opens only when the player taps a paid offer or locked featu
   owns it, forward the verbatim `{ "signedPayload": "..." }` JSON (never decode,
   re-encode, or edit it) with a short timeout (`~5 s`) and swallowed errors so Apple's
   HTTP response is unaffected.
-- **Consumption API & refund diagnostics.** Respond to Apple `CONSUMPTION_REQUEST`
-  webhooks via `sendConsumptionInformation` **within `12` hours** *only* if
-  `customerConsented: true` (informs Apple, not a veto). Watch refund rates by channel
-  and region: `1.5–2×` baseline means audit the ad creative; `> 2×` means pause the
-  channel.
+- **Consumption API & refund diagnostics:** handle Apple `12 h` `CONSUMPTION_REQUEST`
+  and Play `24 h` `orders.reviewrefund` responses per
+  [live-ops and incidents](../../publish/references/live-ops-and-incidents.md#4-portfolio-support-refund-defense-and-sunsetting).
+  Watch refund rates by channel and region: `1.5–2×` baseline means audit the ad
+  creative; `> 2×` means pause the channel.
 - **Out-of-order webhooks.** Notifications arrive late, twice, and out of order. Re-read
   current store state before revoking access.
 - **Atomic refunds and reversals.** Handle refund webhooks in a single database transaction:

@@ -27,7 +27,8 @@ Web portals optimize ruthlessly for **first-click bounce**:
   Stream or lazy-load levels, music, high-res textures, and extra biomes after the
   player enters gameplay; prefer compressed meshes (`meshopt`/Draco), `KTX2`/`WebP`
   textures, and `Opus`/`OGG` audio. Target fast time-to-playable on mid-tier laptops
-  and phones.
+  and phones. Check size and licenses together with:
+  `bun run ${CLAUDE_PLUGIN_ROOT}/scripts/asset_license_audit.ts ./dist --web-portal-mb 25 --strict --json`.
 - **Common SDK lifecycle hooks:** portals such as Poki and CrazyGames expect clean
   calls around play and ad states (exact names differ per SDK):
   - Loading finished (`gameLoadingFinished` / ready signal).

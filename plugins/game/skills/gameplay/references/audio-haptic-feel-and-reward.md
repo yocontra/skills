@@ -40,13 +40,16 @@ APIs, see [input and haptics](../../create/references/input-and-haptics.md).
 
 Build key impact and reward cues from three focused layers:
 
-1. **Attack transient (`0–15 ms`):** crisp `2–6 kHz` click, tap, or crack with leading
-   silence trimmed to **`<= 15 ms`** so contact lands on the exact visual frame.
+1. **Attack transient (`0–15 ms`):** crisp `2–6 kHz` click, tap, or crack triggered on
+   the contact frame or `+1` frame after (never early), with leading silence trimmed to
+   **`<= 15 ms`**.
 2. **Body (`120–900 Hz` + optional `45–80 Hz` sub-thump):** tonal weight matching object
    material (woody marimba, glass bell, stone clack, brass ring). Keep sub-thumps short
-   (`50–120 ms`) so mixes never turn muddy.
+   (`50–120 ms`) and carve `200–400 Hz` (`~3 dB`) on sustained pads so hits and VO cut
+   through without mud.
 3. **Consonant tail (`150–600 ms`):** clean harmonic resolution using pure intervals
-   (major 3rd, perfect 5th, or octave) for wins and progress, letting the tail breathe.
+   (major 3rd, perfect 5th, or octave) for wins and progress, routed through one shared
+   room reverb so scene sounds sit in the same space.
 
 ### Anticipation -> Breath -> Resolution arc
 
@@ -114,16 +117,10 @@ and envelope shape:
 
 ### Platform adaptation, anti-numbness, and accessibility
 
-- **iOS (Core Haptics `.ahap`):** pair `HapticTransient` events for crisp attack peaks
-  with `HapticContinuous` curves for swells and decaying tails; restart engines cleanly
-  after moving to the background or calls.
-- **Android (`VibrationEffect.Composition`):** detect actuator capability at runtime.
-  Linear resonant actuators (LRA) render `PRIMITIVE_TICK` / `PRIMITIVE_CLICK` sharply;
-  cheap budget ERM motors buzz sluggishly — shorten or drop minor `ui_tick` pulses on ERM
-  hardware so phones do not feel noisy or cheap.
-- **Controllers (DualSense / Switch / Xbox):** route sharp pops to high-band actuators /
-  HD Rumble and heavy impacts to low-band motors; add a global adaptive-trigger intensity
-  toggle to avoid hand fatigue.
+For per-platform haptic APIs (iOS Core Haptics, Android `VibrationEffect` LRA vs. ERM,
+DualSense triggers, Switch/Xbox motors), see
+[input and haptics](../../create/references/input-and-haptics.md#4-platform-haptic-apis).
+
 - **Rate-limit rapid bursts:** cap haptic triggers at **`<= 8–10` per second**. Coalesce
   rapid coin showers or particle hits into crisp rhythmic pulses so skin receptors never
   numb out.

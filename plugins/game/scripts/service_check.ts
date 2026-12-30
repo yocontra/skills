@@ -18,7 +18,7 @@
  * Optional env vars (missing creds degrade cleanly to SKIP):
  *   ASC_KEY_ID, ASC_ISSUER_ID, ASC_PRIVATE_KEY or ASC_PRIVATE_KEY_PATH
  *   GOOGLE_PLAY_ACCESS_TOKEN or GOOGLE_PLAY_SA_JSON (JSON string or file path)
- *   POSTHOG_PERSONAL_API_KEY, POSTHOG_HOST (default: https://us.posthog.com)
+ *   POSTHOG_PERSONAL_API_KEY, POSTHOG_HOST (fallback: POSTHOG_API_HOST; default: https://us.posthog.com)
  *
  * Exit: 0 no FAILs, 1 one or more FAILs, 2 bad input.
  */
@@ -76,6 +76,7 @@ export const DEFAULT_POSTHOG_EVENTS = [
   "install_attribution_received",
   "first_play",
   "ad_revenue",
+  "ad_load_failed",
   "purchase",
   "app_downloads_total_reported",
 ];
@@ -308,7 +309,7 @@ export async function runServiceChecks(
   }
 
   const posthogKey = !offline ? env.POSTHOG_PERSONAL_API_KEY ?? null : null;
-  const posthogHost = (env.POSTHOG_HOST ?? "https://us.posthog.com").replace(/\/+$/, "");
+  const posthogHost = (env.POSTHOG_HOST ?? env.POSTHOG_API_HOST ?? "https://us.posthog.com").replace(/\/+$/, "");
 
   for (const game of games) {
     const baseUrl = game.domain

@@ -5,8 +5,7 @@ never from guilt, fake scarcity, or punishing a day off.
 
 ## First 90 seconds vs. next 90 minutes
 
-Great graphics win the first 90 seconds; a real loop wins the next 90 minutes (see
-[@jasteinerman](https://x.com/jasteinerman/status/2137911043787468819)):
+Great graphics win the first 90 seconds; a real loop wins the next 90 minutes:
 
 - **"Remove rewards" litmus test:** strip away rewards and progression. If nobody wants
   to repeat the core verb for 5 minutes, fix the verb before adding more art. If they
@@ -72,31 +71,29 @@ synergies, unusual encounters). Bound bad-luck droughts with explicit pity or fa
 rules. Show the real odds before any random purchase, never rig near-misses, and never
 fake scarcity timers.
 
-## Push re-engagement that earns its slot
+## Content anti-repetition pacing
 
-- **Measure lift, not open rate.** Open rate counts players who would have returned
-  anyway. Measure incremental app opens within ~2 hours against an unpushed baseline
-  window and rank push types by lift. Retire fixed-clock broadcast bells that produce
-  opens with zero lift.
-- **Daily budget and priority.** Cap re-engagement pushes (for example, at most 2 per
-  24 h), ranked by lift. Exempt player-expected appointment alerts (ready rewards,
-  direct social replies) so generic nudges never crowd them out.
-- **Local quiet hours.** Clamp re-engagement sends to daytime hours (for example,
-  09:00–21:00 user-local) and defer out-of-window rows instead of dropping them. Fall back
-  from timezone to approximate location when GPS permission is denied.
-- **New-player reserve and feature gating.** Reserve the first ~3 days of push budget for
-  the core onboarding loop, and never push about a secondary feature (such as a home base
-  or crafting queue) to a player who has never opened it.
-- **True reach and clean send logs.** Split OS `authorized` (visible banners) from iOS
-  `provisional` (silent Notification Center delivery) and `denied`. Clear dead tokens
-  from delivery receipts. Log sends in an append-only table rather than a mutable inbox
-  table whose rows vanish when engaged players dismiss them.
+Repeated challenges, music tracks, cosmetics, or arena modifiers kill novelty fast:
 
-## Social pull without forced multiplayer
+- **Sliding-window deduplication:** store the last `10–20` served items and exclude them
+  from immediate redraws.
+- **Category diversity quotas:** avoid dealing three identical mechanics, biomes, or
+  reward types in a row; cap consecutive repeats at `1` (or `2` for core staples).
+- **Recency penalty weights:** decay selection weight for recently seen items, resetting
+  cleanly once the pool finishes.
+- **Measure fatigue:** track `repeat_skip_rate`, early exits on consecutive similar
+  stages, and session-length drop-off vs. fresh-variety cohorts.
+
+For push re-engagement, lapsed return flows, opt-out win-back, and pre-widget priming,
+see [churn and retention saves](churn-and-retention-saves.md).
+
+## Social pull and privacy-safe invites
 
 Use asynchronous competition (same-tier circles, leaderboards, ghost replays), moments
 worth clipping, and mutual referral rewards gated on the invited friend reaching real
 gameplay progress (with a per-referrer cap) so referrals bring real players. For ghost
 replays, replay the player's own best run as a non-colliding translucent ghost with a
 live time gap — it stays far more motivating than showing only an unreachable world
-record.
+record. For friend-invite prompts, prefer share links, room codes, platform friend
+graphs, and recent teammates over address-book uploads; hide already-invited, declined,
+blocked, or installed contacts; and require an explicit tap for every invite.

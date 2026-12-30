@@ -72,20 +72,9 @@ Reloading a level or retrying a run is where leaks accumulate fastest.
 
 Pick the model before building gameplay systems — retrofitting multiplayer later is close
 to a rewrite. Default to offline / single-player whenever possible so server COGS stay
-zero; when live rooms fit `<= 32` players or tile-based lobbies, run Cloudflare Workers
-+ SQLite Durable Objects (with optional Wasm physics). See [multiplayer](multiplayer.md)
-for the full tier table, Durable Objects pitfalls, and MMO guidance.
-
-- **Turn-based / async social:** server-authoritative REST/RPC with idempotent action IDs
-  and optimistic local previews.
-- **Small real-time lobbies (`<= 32` players) or tile worlds:** one SQLite Durable Object
-  per room/tile with lazy startup, Wasm physics when needed, and zero idle cost.
-- **Fast co-op or 1v1 action:** rollback netcode with deterministic fixed-step simulation
-  and input delay tuning.
-- **Large competitive / MMO (`> 32` concurrent):** regional dedicated servers with spatial
-  sharding, interest management, client prediction, and snapshot interpolation.
-- **Offline-first fallback:** handle flaky mobile connections gracefully (queued retries,
-  clear `reconnecting` phase, no lost rewards).
+zero; for live rooms up to `32` players or tile-based lobbies, use Cloudflare Workers +
+SQLite Durable Objects (with optional Wasm physics); for MMO scale (`> 32` concurrent) or
+rollback/turn-based details, see [multiplayer](multiplayer.md).
 
 ## 6. World streaming, asset validation, and modding
 

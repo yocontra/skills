@@ -31,9 +31,11 @@ see [PostHog dashboards](posthog-dashboards.md).
   (`utm_content` carries Meta's encrypted campaign payload).
 - **Measurement only.** Ad-network attribution data is licensed to evaluate campaigns; never
   target, gate, or message players by it.
-- **Deduplicate MMP ID sync to RevenueCat.** MMPs re-deliver cached conversion data on every
-  launch, and RevenueCat treats `$appsflyerId` as immutable. Remember the last ID sent per
-  `(appUserId, mmpId)` so relaunches and reinstalls do not spam immutable-ID errors.
+- **Choose one RevenueCat/AppsFlyer variant (avoid double-counting).** Either send
+  `$appsflyerId` to RevenueCat and enable RevenueCat's AppsFlyer integration (**Variant A**
+  — remember the last ID sent per `(appUserId, mmpId)` because `$appsflyerId` is
+  immutable), or set `$appsflyerId` to `null` and keep that integration disabled
+  (**Variant B**, consent-minimized). See [attribution wiring](attribution-wiring.md).
 - **Pick a fast Day-0 UA proxy.** Day-1 retention is often too sparse for ad-network
   bidding. Choose one Day-0 action after the tutorial that strongly predicts D1 return (for
   example, a second core-loop completion) as the bidding event, while judging campaigns on
@@ -56,7 +58,7 @@ see [PostHog dashboards](posthog-dashboards.md).
   Stripe/web-shop charges). Filter **`isFamilyShare = 0`** when counting unique paying
   subscribers, normalize `periodType` and status casing, and keep **trial vs. direct
   cohorts** separate (never judge annual renewal at D30).
-- **Future timestamps & ClickHouse guards.** Always filter `ts < now()` (skewed device
+- **Future timestamps & ClickHouse guards.** Always filter `timestamp <= now()` (skewed device
   clocks emit future timestamps). In ClickHouse, never use `FINAL` on raw event
   ingestion tables and never nest `sum(uniqMerge(...))`.
 - **Overlapping store reports.** App Store Connect daily analytics instances overlap the

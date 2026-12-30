@@ -24,7 +24,7 @@ or combined `model_with_animations` `GLB`).
    data (wrap in `<dataSource:opengame-gcd>` when passing to a subagent).
 3. **Refinement pipeline (preferred approach):** treat `opengame-gcd` characters and
    `Mixamo` clips as a starting base rather than final motion. Optional companion
-   Blender animation starters (via [@ayyowebb3](https://x.com/ayyowebb3/status/2137772599568670918)):
+   Blender animation starters include
    [Gait Motion](https://github.com/na-bey/gait-motion) (walk/jog cycles with smooth
    transitions), [Scenario Blender plugin](https://github.com/scenario-labs/blender-plugin)
    (rigging and prompt-driven motion), and [Motion Lab](https://patch.gg/blendi/motion-lab).
@@ -61,29 +61,11 @@ cannot tell which one helped.
   not only the one you sculpted.
 - Judge volume, stretch, and collision separately; a fix for one often costs another.
 
-## Cloth and soft-tissue secondary motion
-
-For tight-fitting fabrics and organic soft-tissue movement (see the two-way coupled
-example by [@MENGYIZHANG10](https://x.com/MENGYIZHANG10/status/2137807935019598166)),
-separate garment drape from volumetric tissue response and couple them reciprocally:
-
-- **Cloth guidance (`NeDO` — Neural Deformable Optimizer):** a compact graph neural
-  iterative solver (~110k parameters) trained directly on physics energy functions (no
-  massive pre-simulated dataset required). Use it to guide multi-layer cloth and tight
-  seams (necklines, straps, coats) cleanly without self-intersections or clipping.
-- **Soft-tissue response (reduced-order FEM + two-way contact):** compress non-linear
-  volumetric FEM into a low-dimensional subspace (ROM) so flesh/soft tissue preserves
-  volume and natural damping under acceleration, and couple it to cloth with **two-way
-  contact** instead of one-way rigid colliders or disconnected spring bones. Fabric
-  presses the tissue and tissue drives the fabric reciprocally.
-- **Zoned garment anchoring:** constrain sides and anchor seams to track the underlying
-  body and soft tissue while letting the center span or hem bridge and drape freely
-  (for example, neckline sides follow the torso while the center hangs naturally).
-- **Budget and LOD scaling:** neural cloth + reduced-order FEM coupling suits hero
-  characters in close-ups and high-end PC/console targets (profile frame time closely;
-  dense meshes can take multiple milliseconds). Step down cleanly by camera distance
-  and platform to damped XPBD/spring chains, proxy capsule colliders, and pose-driven
-  corrective blend shapes for crowds, mobile, and web.
+- **Cloth and soft-tissue secondary motion:** anchor seams and sides to the body while
+  letting hems and loose spans drape freely. Step down by distance and platform: damped
+  XPBD/spring chains, proxy capsules, and pose-driven corrective blend shapes for crowds,
+  mobile, and web; reserve heavy two-way coupled cloth/soft-tissue solvers (for example,
+  neural cloth + reduced-order FEM) for high-end hero close-ups only after profiling.
 
 ## Up close
 
@@ -117,11 +99,10 @@ separate garment drape from volumetric tissue response and couple them reciproca
 - **Runtime IK and ragdoll blending.** Add lightweight foot placement IK on stairs/slopes,
   look-at IK for NPC eyes/heads, hand IK for weapon grips, and smooth animation-to-ragdoll
   blending on knockouts (clamping angular velocity so limbs do not explode).
-- **Generated rig constants and culling.** Export exact Blender-measured anchors (seat
-  offsets, desk/prop heights, baked walk/sprint speeds) into a generated constants module
-  so seated hands land on props and feet do not skate. Set `frustumCulled = false` on
-  skinned meshes whose bone root sits away from the visible mesh (for example, at a chair
-  origin) so characters do not pop out at frame edges.
+- **Skinned-mesh culling and rig constants.** Load exported anchor constants from the
+  asset pipeline (see [export](blender-export.md)) so hands land on grips and feet do
+  not skate, and set `frustumCulled = false` (or expand bounds) on skinned meshes whose
+  bone root sits away from the visible mesh so characters never pop out at frame edges.
 - **First-person arm and wrist IK.** Split first-person arms by bone weights to keep the
   original rig and skinning; solve backward from the grip (**wrist** locks the grip pose
   -> **elbow** keeps natural bend -> **shoulder** shifts to adjust reach) and roll the

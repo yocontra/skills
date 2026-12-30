@@ -28,13 +28,15 @@ when available.
 - [Attribution wiring](references/attribution-wiring.md): end-to-end Meta/Google/Apple Ad -> Store (`CPP` / Play Referrer AES-256-GCM) -> PostHog / RevenueCat / AdMob `ILRD` + postbacks (including serverless games).
 - [Service map and checklist](../publish/references/service-setup.md): cross-service wiring checklist, live read-back proof, and read-only multi-game audit script (`service_check.ts`).
 - [PostHog dashboards](references/posthog-dashboards.md): 5 standard dashboards for D1/D3/D7 retention, FTUE bounce, churn, paywall/ad funnels, and tracking health (`posthog_dashboards.ts`).
-- [Unit economics eval](references/unit-economics-eval.md): reconciling Meta, AdMob, RevenueCat, store reports, and PostHog for LTV vs CAC and Kill/Scale verdicts (`flywheel_eval.ts`).
+- [Unit economics eval](references/unit-economics-eval.md): reconciling Meta, AdMob, RevenueCat, store reports, and PostHog for LTV vs CAC and Kill/Scale verdicts (`reconcile_snapshot.ts`, `flywheel_eval.ts`).
 
-For engagement loops and push re-engagement, see
-[engagement and feedback loops](../gameplay/references/engagement-and-loops.md) in
-`/game:gameplay`. For Instagram Reels creative, ASO, and paid user acquisition (Meta,
-Apple Ads, Google App Campaigns), see [marketing](../publish/references/marketing.md) in
-`/game:publish`.
+For engagement loops and churn saves, see
+[engagement and feedback loops](../gameplay/references/engagement-and-loops.md) and
+[churn and retention saves](../gameplay/references/churn-and-retention-saves.md) in
+`/game:gameplay`. For Instagram Reels creative and ASO, see
+[Reels ads](../publish/references/reels-ads.md) and [ASO](../publish/references/aso.md);
+for Meta, Apple Ads, and Google App Campaigns operations, see
+[paid UA ops](../publish/references/paid-ua-ops.md) in `/game:publish`.
 
 ## Pick a model that fits the loop
 
@@ -79,3 +81,10 @@ name the biggest leak and go and fix it with the skill that owns it.
 Report the model and why, what was wired, which purchase, restore, refund, and consent
 paths you ran in a sandbox and which you did not, and the numbers to watch with their
 current values, or "not yet known".
+
+## Next step
+
+When `ROAS >= 1.0` and retention holds, graduate winning creatives in
+[paid UA ops](../publish/references/paid-ua-ops.md). When `D1`/`D7` lags, return to
+[gameplay](../gameplay/SKILL.md) before increasing spend; when Hook/Hold lags, iterate
+creative in [Reels ads](../publish/references/reels-ads.md).

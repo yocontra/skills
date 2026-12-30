@@ -13,11 +13,10 @@ An asset is finished when it looks right in the engine, not in Blender.
 - **Constraints, drivers, and simulation.** Bake motion to bones or shape keys, or simulate
   it in the engine.
 - **Lights and the view transform.** Match the look in the engine; do not expect it to match.
-- **Screen UVs and measured constants.** Blender GLB screen UVs place `v = 0` at the top,
-  so WebGL `CanvasTexture` screens render upside down unless you set `flipY = false`.
-  Export Blender-measured spatial constants (seat-to-keyboard offsets, surface heights,
-  baked walk/sprint speeds) into a generated module so runtime code stays in sync with
-  the rig.
+- **Screen UVs and measured constants.** GLB screen UVs can place `v = 0` at the top, so
+  WebGL `CanvasTexture` screens render upside down unless you set `flipY = false`. Export
+  rig-measured spatial constants (grip/seat offsets, surface heights, baked movement
+  speeds) into a generated module so runtime code stays in sync with the source rig.
 
 ## Prepare
 

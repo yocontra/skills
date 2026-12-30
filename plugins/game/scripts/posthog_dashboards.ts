@@ -91,6 +91,7 @@ FROM (
   FROM events
   WHERE event = 'app_downloads_total_reported'
     AND timestamp >= now() - INTERVAL 30 DAY
+    AND timestamp <= now()
   GROUP BY report_date, source_type, page_type, territory, device
 )
 GROUP BY report_date, source_type
@@ -104,6 +105,7 @@ ORDER BY report_date DESC, first_time_downloads DESC`,
   uniq(distinct_id) AS dau
 FROM events
 WHERE timestamp >= now() - INTERVAL 30 DAY
+  AND timestamp <= now()
   AND event IN (${clientEvents})
   AND ${extFilter}
   AND person.created_at IS NOT NULL
@@ -121,6 +123,7 @@ ORDER BY day DESC`,
     coalesce(nullIf(any(toString(person.properties.media_source)), ''), 'unattributed') AS media_source
   FROM events
   WHERE timestamp >= now() - INTERVAL 35 DAY
+    AND timestamp <= now()
     AND event IN (${clientEvents})
     AND ${extFilter}
     AND person.created_at IS NOT NULL
@@ -132,6 +135,7 @@ activity AS (
     toDate(timestamp) AS active_day
   FROM events
   WHERE timestamp >= now() - INTERVAL 35 DAY
+    AND timestamp <= now()
     AND event IN (${clientEvents})
     AND ${extFilter}
 )
@@ -154,9 +158,10 @@ ORDER BY users DESC`,
   toDate(timestamp) AS day,
   uniqIf(distinct_id, event = '${proxy}') AS proxy_users,
   uniqIf(distinct_id, event = '${onboarding}') AS onboarded_users,
-  round(sumIf(toFloat(properties.revenueMicros) / 1000000.0, event = 'ad_revenue_paid'), 4) AS ad_ilrd_usd
+  round(sumIf(toFloat(properties.revenueMicros) / 1000000.0, event IN ('ad_revenue', 'ad_revenue_paid')), 4) AS ad_ilrd_usd
 FROM events
 WHERE timestamp >= now() - INTERVAL 30 DAY
+  AND timestamp <= now()
   AND ${extFilter}
 GROUP BY day
 ORDER BY day DESC`,
@@ -181,6 +186,7 @@ ORDER BY day DESC`,
   uniqIf(distinct_id, event = '${proxy}') AS proxy_done
 FROM events
 WHERE timestamp >= now() - INTERVAL 14 DAY
+  AND timestamp <= now()
   AND ${extFilter}
 GROUP BY platform, app_version
 ORDER BY opened DESC`,
@@ -195,6 +201,7 @@ ORDER BY opened DESC`,
     countIf(event = 'Application Opened' AND toDate(timestamp) = toDate(person.created_at)) AS d0_sessions
   FROM events
   WHERE timestamp >= now() - INTERVAL 30 DAY
+    AND timestamp <= now()
     AND event IN (${clientEvents})
     AND ${extFilter}
     AND person.created_at IS NOT NULL
@@ -205,6 +212,7 @@ d1 AS (
   SELECT DISTINCT distinct_id, toDate(timestamp) AS active_day
   FROM events
   WHERE timestamp >= now() - INTERVAL 30 DAY
+    AND timestamp <= now()
     AND event IN (${clientEvents})
     AND ${extFilter}
 )
@@ -235,6 +243,7 @@ ORDER BY d0_bucket`,
   countIf(event = 'app_backgrounded' AND toInt(properties.dots_lit) > 0) AS closes_with_dots_lit
 FROM events
 WHERE timestamp >= now() - INTERVAL 14 DAY
+  AND timestamp <= now()
   AND ${extFilter}
 GROUP BY day
 ORDER BY day DESC`,
@@ -251,6 +260,7 @@ ORDER BY day DESC`,
   arrayStringConcat(arrayDistinct(groupArrayIf(toString(properties.skip_reason), event = 'push_skipped')), ',') AS skip_reasons
 FROM events
 WHERE timestamp >= now() - INTERVAL 14 DAY
+  AND timestamp <= now()
   AND event IN ('push_sent', 'notification_opened', 'push_skipped')
   AND ${extFilter}
 GROUP BY notification_type
@@ -272,6 +282,7 @@ ORDER BY sent DESC`,
   countIf(event = '${core}') AS core_actions
 FROM events
 WHERE toDate(timestamp) = toDate(now() - INTERVAL 1 DAY)
+  AND timestamp <= now()
   AND ${extFilter}
   AND person.created_at IS NOT NULL
 GROUP BY distinct_id
@@ -294,11 +305,12 @@ LIMIT 500`,
   coalesce(nullIf(toString(properties.trigger), ''), 'unknown') AS trigger,
   countIf(event = 'paywall_shown') AS shown,
   countIf(event = 'purchase_started') AS started,
-  countIf(event IN ('purchase_completed', 'trial_started')) AS converted,
-  round(100.0 * countIf(event IN ('purchase_completed', 'trial_started')) / greatest(countIf(event = 'paywall_shown'), 1), 2) AS conv_pct
+  countIf(event IN ('purchase', 'purchase_completed', 'trial_started')) AS converted,
+  round(100.0 * countIf(event IN ('purchase', 'purchase_completed', 'trial_started')) / greatest(countIf(event = 'paywall_shown'), 1), 2) AS conv_pct
 FROM events
 WHERE timestamp >= now() - INTERVAL 30 DAY
-  AND event IN ('paywall_shown', 'purchase_started', 'purchase_completed', 'trial_started')
+  AND timestamp <= now()
+  AND event IN ('paywall_shown', 'purchase_started', 'purchase', 'purchase_completed', 'trial_started')
   AND ${extFilter}
 GROUP BY trigger
 ORDER BY shown DESC`,
@@ -311,11 +323,12 @@ ORDER BY shown DESC`,
   countIf(event = 'ad_offered') AS offered,
   countIf(event = 'ad_shown') AS shown,
   countIf(event = 'ad_completed') AS completed,
-  round(sumIf(toFloat(properties.revenueMicros) / 1000000.0, event = 'ad_revenue_paid'), 4) AS revenue_usd,
-  round(1000.0 * sumIf(toFloat(properties.revenueMicros) / 1000000.0, event = 'ad_revenue_paid') / greatest(countIf(event = 'ad_shown'), 1), 2) AS ecpm_usd
+  round(sumIf(toFloat(properties.revenueMicros) / 1000000.0, event IN ('ad_revenue', 'ad_revenue_paid')), 4) AS revenue_usd,
+  round(1000.0 * sumIf(toFloat(properties.revenueMicros) / 1000000.0, event IN ('ad_revenue', 'ad_revenue_paid')) / greatest(countIf(event = 'ad_shown'), 1), 2) AS ecpm_usd
 FROM events
 WHERE timestamp >= now() - INTERVAL 30 DAY
-  AND event IN ('ad_offered', 'ad_shown', 'ad_completed', 'ad_revenue_paid')
+  AND timestamp <= now()
+  AND event IN ('ad_offered', 'ad_shown', 'ad_completed', 'ad_revenue', 'ad_revenue_paid')
   AND ${extFilter}
 GROUP BY placement
 ORDER BY shown DESC`,
@@ -330,7 +343,7 @@ ORDER BY shown DESC`,
       insights: [
         {
           name: "Attribution Source & Decryption Health",
-          description: "Verifies install_attribution_recorded flow, decryption success, and media_source mix.",
+          description: "Verifies install_attribution_received (or legacy install_attribution_recorded) flow, decryption success, and media_source mix.",
           query: `SELECT
   toString(properties.source) AS source,
   coalesce(nullIf(toString(properties.media_source), ''), 'unattributed') AS media_source,
@@ -338,8 +351,9 @@ ORDER BY shown DESC`,
   countIf(toString(properties.decrypted) = 'true') AS decrypted_rows,
   countIf(toString(properties.has_ad_id) = 'true') AS with_ad_id
 FROM events
-WHERE event = 'install_attribution_recorded'
+WHERE event IN ('install_attribution_received', 'install_attribution_recorded')
   AND timestamp >= now() - INTERVAL 30 DAY
+  AND timestamp <= now()
 GROUP BY source, media_source
 ORDER BY rows DESC`,
         },
@@ -354,6 +368,7 @@ ORDER BY rows DESC`,
   countIf(event = '$exception') AS exceptions
 FROM events
 WHERE timestamp >= now() - INTERVAL 14 DAY
+  AND timestamp <= now()
   AND event IN ('Application Installed', 'Application Opened', '$exception')
   AND ${extFilter}
 GROUP BY app_version, platform
@@ -369,7 +384,7 @@ function parseArgs(argv: string[]): Options {
     mode: "json",
     emitDir: null,
     projectId: null,
-    host: process.env.POSTHOG_API_HOST || "https://us.posthog.com",
+    host: process.env.POSTHOG_HOST || process.env.POSTHOG_API_HOST || "https://us.posthog.com",
     dryRun: false,
     game: "Game",
     coreEvent: "level_completed",

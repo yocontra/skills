@@ -68,8 +68,10 @@ still covers variable server or AI costs in every region.
 
 Treat these as starting checks, not guarantees:
 
-- **Retention (mobile):** D1 `> 40%` strong (`< 30%` fix the core loop first), D7 `> 20%`
-  strong (`< 15%` fix return loops), D30 `> 10%` strong; `DAU/MAU > 25%` signals habit.
+- **Retention (mobile strong genre targets):** D1 `> 40%` strong (`< 30%` fix the core
+  loop first), D7 `> 20%` strong (`< 15%` fix return loops), D30 `> 10%` strong;
+  `DAU/MAU > 25%` signals habit. (For the minimum flywheel `SCALE` floors — `D1 >= 35%`,
+  `D7 >= 12%` — see [unit economics eval](unit-economics-eval.md).)
 - **Conversion:** `3%–5%+` free-to-paid or subscriber on strong mobile loops;
   trial-to-paid `> 40%`.
 - **Unit viability:** track `LTV = (conversion × ARPPU) + ad LTV` against `CAC` per

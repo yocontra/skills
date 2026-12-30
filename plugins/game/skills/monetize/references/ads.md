@@ -63,10 +63,11 @@ Rewarded ads are player-chosen and carry the best retention profile when framed 
 
 ## Ad revenue reporting
 
-Forward impression-level revenue data (such as AdMob `PAID` events: `revenueMicros`,
-`currency`, `precision`, `network`, `impressionId`, and `placement`) to analytics,
-attribution, or RevenueCat. Wrap every reporter call in error handling so a telemetry bug
-never interrupts the ad flow or blocks returning to the game.
+Forward impression-level revenue data (`ad_revenue`, such as AdMob `PAID` events:
+`revenueMicros`, `currency`, `precision`, `network`, `impressionId`, and `placement`)
+to analytics, attribution, or RevenueCat. Log load failures as `ad_load_failed`. Wrap
+every reporter call in error handling so a telemetry bug never interrupts the ad flow
+or blocks returning to the game.
 
 ## Consent and tracking order
 
@@ -114,7 +115,7 @@ market you ship.
 - **Hard firewall from gameplay state:** never feed `eCPM`, `ILRD`, ad-fill status,
   ad-completion streaks, or revive-accept rates into difficulty, enemy stats, piece
   deals, or RNG (see
-  [adaptive difficulty and fair play](../../gameplay/references/adaptive-difficulty-and-reengagement.md)).
+  [fair play and DDA](../../gameplay/references/fair-play-and-dda.md)).
 - **Skip unprofitable interstitials:** when an interstitial returns an `eCPM` below your
   retention-break-even floor, suppress it — protecting `D1/D7` retention often beats
   fractions of a cent.

@@ -56,8 +56,9 @@ For research-backed `< 20 ms` audio-tactile binding, intensity/sharpness envelop
 anti-numbness burst limits, and ethical reward rules, see
 [audio-haptic feel and reward](../../gameplay/references/audio-haptic-feel-and-reward.md).
 
-Keep haptics behind one semantic table (`tick`, `thud`, `buzz`, `swell`, `success`) with
-per-platform backends and graceful no-op fallback:
+Keep haptics behind one semantic table (`ui_tick`, `hit_confirm`, `heavy_impact`,
+`charge_swell`, `combo_tick`, `reward_bloom`, `error_thump`) with per-platform backends
+and graceful no-op fallback:
 
 | Platform | API / hardware | Practical note |
 |---|---|---|

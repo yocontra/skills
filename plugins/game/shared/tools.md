@@ -13,9 +13,9 @@ the job. Read the current README for setup.
 | WebGL/WebGPU 3D browser engines | [PlayCanvas](https://github.com/playcanvas/engine) and [Babylon.js](https://github.com/BabylonJS/Babylon.js) | Full PBR rendering and audio pipelines |
 | Rust 2D/3D engine | [Bevy](https://github.com/bevyengine/bevy) | Data-driven ECS architecture |
 | Drive the Godot editor | [godot-mcp](https://github.com/Coding-Solo/godot-mcp) | Projects, scenes, and node debugging from an agent |
-| Fast 2D/3D physics | [Rapier](https://github.com/dimforge/rapier) and `Box3D` | Rust/WASM vehicles, ragdolls, deterministic collisions |
+| Fast 2D/3D physics | [Rapier](https://github.com/dimforge/rapier) and Erin `Catto`'s Box3D | Rust/WASM vehicles, ragdolls, deterministic collisions (or custom rigid-body/voxel solvers) |
 | Drive the Unity editor | [unity-mcp](https://github.com/CoplayDev/unity-mcp) | Scenes, assets, scripts, play mode |
-| Unreal itself | [Unreal 5.9 low-spec fork](https://github.com/call-me-sensei-app/unreal-engine) | The default for Unreal games: agent editor, cheap phones, test tools. See [the Unreal page](../skills/create/references/unreal.md) |
+| Unreal itself | [Unreal 5.9 low-spec fork](https://github.com/call-me-sensei-app/unreal-engine) | Recommended default for agent-driven Unreal and budget phones (stock Unreal works when console or binary plugins require it); see [the Unreal page](../skills/create/references/unreal.md) |
 | Exact Android and TV | [Exact Android & TV guide](../skills/create/references/exact.md) | API 30+ config, `host.android.television`, ARM splits, and GLES 3.1 shader/fallback path |
 | Drive the Unreal editor | [EngineWire](https://github.com/ChiR24/Unreal_mcp) | Levels, Blueprints, materials, effects |
 | Drive Blender | [mcp-for-blender](https://github.com/ahujasid/mcp-for-blender), or the `bpy` package with no window | Runs any Python in Blender, so work on a copy. `bpy` suits long builds you can rebuild from text |
@@ -46,7 +46,7 @@ the job. Read the current README for setup.
 | Game UI reference | [OpenGame Game UI Database](https://opengame.io/gui) | Bundled here as the `opengame-gui` MCP server |
 | Music | [ACE-Step](https://github.com/ACE-Music/ACE-Step-1.5) | Runs locally, on a Mac too |
 | Retro sound effects | [jsfxr](https://github.com/chr15m/jsfxr) | JavaScript, instant |
-| Voice | [Kokoro](https://github.com/hexgrad/kokoro) | Small and fast |
+| Voice | [Kokoro](https://github.com/hexgrad/kokoro) | Small and fast; on browser ONNX, prefer `webgpu` `fp32` or `wasm` `q8` fallback with clamped PCM and `4 ms` fade edges (`q8` on WebGPU can sound choppy) |
 | Reels, trailer, and changelog cuts | [HyperFrames](https://github.com/heygen-com/hyperframes) and [Remotion](https://www.remotion.dev) | Code-driven HTML or React video composition for `9:16` Reels ads and variants |
 | AI cinematic hook clips | Kling, Seedance, Veo 3.1 (via `/asset-gen:asset-gen` or fal.ai) | Start/end-frame anchored `4–15 s` cinema shots paired with real gameplay |
 | Meta Reels upload and insights | [Meta Marketing API](https://developers.facebook.com/docs/marketing-apis) | Paused Reels test ad sets and Hook/Hold/IPM/spend insights |

@@ -19,7 +19,7 @@ consistent:
   normal camera height and aspect ratio (check both portrait and landscape if shipped).
 - Touch margin: keep interactive targets clear of screen edges, notches, and thumbs.
 
-## 2. Teach -> test -> twist -> combine
+## 2. Teach, test, twist, combine
 
 Every compact game (`15–30` stages or structured wave chapters) stays fresh by layering
 one mechanic at a time:
@@ -80,4 +80,4 @@ bun run ${CLAUDE_PLUGIN_ROOT}/scripts/level_validate.ts levels.json --json
 It validates required fields, checks BFS reachability from `spawn` to `goal`, flags
 unexpected difficulty spikes or drops, and emits per-level SHA-256 fingerprints. For
 endless or deal-based generators, also enforce dynamic hand solvability and fair `DDA`
-boundaries in [adaptive difficulty and fair play](adaptive-difficulty-and-reengagement.md).
+boundaries in [fair play and DDA](fair-play-and-dda.md).

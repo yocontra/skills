@@ -1,8 +1,10 @@
-# Unreal: use the low-spec fork
+# Unreal: low-spec agent fork (recommended default)
 
-For an Unreal game, start from
+For an Unreal game, consider starting from
 [call-me-sensei-app/unreal-engine](https://github.com/call-me-sensei-app/unreal-engine), a
-maintained fork of Unreal 5.9, and not from the stock engine. It keeps the normal C++,
+maintained fork of Unreal 5.9, when you want agent-driven editor playtests and budget
+Android profiles. Stock Unreal remains the right choice when a console partner, binary
+plugin, or existing team build farm requires it. The fork keeps the normal C++,
 Blueprint, and editor workflow and adds three things that matter here:
 
 - **Agents can drive it.** `-AgentEditor` opens one light viewport with no editor panels.

@@ -13,7 +13,8 @@ that break the first one, several of them without telling you.
   editor viewport, a debug build, or a software renderer gives numbers about something
   else; for a browser, confirm the GPU name.
 - Capture frame intervals over real play, then judge them:
-  `bun run ${CLAUDE_PLUGIN_ROOT}/scripts/frame_times.ts <capture> --fps 60`. It reads
+  `bun run ${CLAUDE_PLUGIN_ROOT}/scripts/frame_times.ts <capture> --fps 60`
+  (optional: `--column NAME`, `--process NAME`, `--warmup SECONDS`, `--json`). It reads
   PresentMon, the Unreal CSV profiler, or a plain list of milliseconds such as
   `requestAnimationFrame` deltas.
 - With sync on, a frame at the cap hides how much room is left. Use GPU and CPU time per
@@ -96,7 +97,7 @@ When tuning Three.js / WebGL scenes at native Retina 2×:
   on distant skinned actors (`> 14–18 m`), stagger distant `AnimationMixer` updates
   (`1×`/`3×`/`6×` stride by actor index), share static `CanvasTexture`s for standby
   screens, and scale `PlaneGeometry` UVs proportionally on procedurally resized rooms.
-- Extract repeated GLB sub-meshes (desks, chairs, props) into `InstancedMesh` with
+- Extract repeated GLB sub-meshes (furniture, foliage, repeated props) into `InstancedMesh` with
   dirty-checked transform updates, and swap distant actors (`> 18 m` or wide overviews)
-  to a coarse multi-mesh instanced LOD (for example, `100` seated actors in one room
-  dropped from `2,164–3,379` draws / `25–28 FPS` to `944–1,052` draws / `53.5–60 FPS`).
+  to a coarse multi-mesh instanced LOD (for example, `100` instanced actors in one scene
+  can halve draw calls from `2,164–3,379` / `25–28 FPS` to `944–1,052` / `53.5–60 FPS`).

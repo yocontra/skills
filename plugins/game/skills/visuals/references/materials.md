@@ -21,28 +21,14 @@ history.
 - **Check the plumbing.** Color space, normal direction, channel packing, and compression
   cause many "bad material" reports.
 
-## 60 FPS AAA look on iGPU and web
-
-You do not need heavy real-time path tracing for grounded surfaces (see
-[@maxt3chno](https://x.com/maxt3chno/status/2137917203424911518)):
-
-- **Escape toy-like default shaders:** author PBR materials with intentional roughness
-  variation, micro-scratches, edge wear, and dirt buildup in crevices.
-- **Bake AO instead of melting integrated GPUs:** bake ambient occlusion directly into geometry or
-  light maps, then pair it with HDR environment lighting and cheap contact shadows.
-
 ## Where to get them
 
-- **[Poly Haven](https://polyhaven.com) (first stop for `4K`/`8K` `CC0` `PBR`):**
-  `100%` `CC0` scanned `PBR` texture sets up to `4K` and `8K` (complete `albedo`,
-  `normal`, `roughness`, `AO`, and `displacement` maps, plus `HDRI` skies). No login or
-  attribution required; pull directly via `https://api.polyhaven.com` or
-  `mcp-for-blender` (`search_polyhaven_assets` / `download_polyhaven_asset`).
-- **[ambientCG](https://ambientcg.com):** companion `CC0` library with `1K–8K` `PBR`
-  material sets (bark, moss, terrain, stone).
-- **Ship-budget discipline:** author and inspect hero close-ups at `4K`, then downscale
-  and GPU-compress (`1K–2K`, `KTX2` / `BC7` / `ASTC`) for mobile and web builds so
-  texture memory stays on budget.
+See [tools](../../../shared/tools.md) for `CC0` scanned `PBR` texture libraries
+(`Poly Haven`, `ambientCG`), `Matsynth`, and `Material Maker`. Bake ambient occlusion
+into geometry or light maps for integrated GPUs and web builds instead of relying on
+expensive real-time path tracing. Author and inspect hero close-ups at high resolution,
+then downscale and GPU-compress (`1K–2K`, `KTX2` / `BC7` / `ASTC`) for mobile and web
+builds so texture memory stays on budget.
 
 Scans are the quickest route to real, but look for a light direction baked in and match
 their color to your set. Generated and grown materials give endless variation in little

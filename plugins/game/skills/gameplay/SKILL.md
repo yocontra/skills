@@ -67,17 +67,12 @@ People come back to a game that respects them and always leaves something almost
 
 Pull comes from mastery, curiosity, and anticipation. Do not get it from guilt, fake
 timers, hidden odds, or punishing a day off. Players leave over those, and stores and
-regulators act on them. For nested loops, positive/negative feedback balance, streaks,
-session runway, and lift-measured push re-engagement, see
-[engagement, feedback loops, and retention](references/engagement-and-loops.md). For
-detecting bounce/churn moments and offering honest saves (empty runway, Day-0 FTUE,
-close-loss lifelines, lapse-episode pushes, daily watchdog), see
-[churn and retention saves](references/churn-and-retention-saves.md). For ethical
-adaptive difficulty, solvability guards, and disclosed bots, see
-[adaptive difficulty and fair play](references/adaptive-difficulty-and-reengagement.md).
-For multi-week lapsed return flows, push opt-out win-back, pre-widget priming,
-anti-repetition pacing, invite ranking, and rules vs. ML, see
-[lifecycle surfaces and pacing](references/lifecycle-surfaces-and-pacing.md).
+regulators act on them. For nested loops, economy balance, streaks, session runway, anti-repetition pacing, and
+async social/referrals, see [engagement and loops](references/engagement-and-loops.md).
+For bounce/churn saves, reconciled push policy, lapsed return flows, opt-out win-back,
+and pre-widget priming, see [churn and retention saves](references/churn-and-retention-saves.md).
+For ethical adaptive difficulty, solvability guards, and disclosed bots, see
+[fair play and DDA](references/fair-play-and-dda.md).
 
 ## Feel
 
@@ -116,55 +111,44 @@ foldables are in [phones and foldables](../visuals/references/mobile.md).
 
 ## Sound and haptics
 
-- The action the player repeats most deserves the most care. Its sound has to please the
-  thousandth time: short, soft at the edges, slightly varied in pitch and sample.
-- Let sound carry progress. A rising pitch over a streak, a chord that resolves on the
-  win, and layers that join the music as tension grows all make success audible.
-- Layer impacts with a low body (under 80 Hz) plus a short high click peaking on or one
-  frame after visual contact, never before. Trim leading silence (often 80–120 ms) from
-  stock clips.
-- Line up the transient, the visual contact, and the haptic peak. A few tens of
-  milliseconds apart reads as mush. Preload short sounds and prepare the haptic engine.
-  When you cannot hear the build directly, export a spectrogram image to check onset
-  alignment against contact frames.
-- Haptics are a language. Give each meaning its own texture (tick, thud, buzz, swell), use
-  them sparingly, and stay silent when nothing happened. Design for the hardware: phone
-  actuators, controller rumble, and trigger motors feel nothing alike, and a TV remote has
-  none.
-- Mix so that threats and feedback cut through, duck the music 8–10 dB on major hits with
-  a short recovery (~0.2 s) through one shared room reverb, and let silence work. For
-  seamless audio loops, render three cycles and slice the middle so reverb tails wrap
-  cleanly. Limit how many copies of a sound can play at once, muffle what is behind a
-  wall, and match the platform's loudness target.
-- Send every cue through one table that maps an event to its sound, haptic, and priority, so
-  that a small tick never masks a warning or a win. See
-  [audio-haptic feel and reward](references/audio-haptic-feel-and-reward.md) for the
-  research-backed synthesis, combo scale, `< 20 ms` binding, and haptic vocabulary rules.
+- The action the player repeats most deserves the most care: short, soft at the edges,
+  and varied slightly in pitch and sample so it pleases the thousandth time.
+- Let sound carry progress (rising streak pitch, resolving win chord, tension layers) and
+  align audio transient, visual contact, and haptic peak tightly (`< 20 ms`). Preload
+  short sounds and pre-warm the haptic engine.
+- Keep every cue in one semantic table (`ui_tick`, `hit_confirm`, `heavy_impact`,
+  `charge_swell`, `combo_tick`, `reward_bloom`, `error_thump`) with priority so a tick
+  never masks a warning or a win. See
+  [audio-haptic feel and reward](references/audio-haptic-feel-and-reward.md) for SFX
+  layering, mix ducking, reverb, `< 20 ms` sync, and ethical reward rules, and
+  [audio engineering](references/audio.md) for bus graphs, loudness targets, codecs, and
+  OS session recovery.
 - Respect the mute switch and other apps' audio. Give shake, flash, haptics, music, and
   effects their own controls, and never make any of them the only signal.
 
-## Systems
+## References
 
-For movement, fights, rewards, retry and saves, co-op, and hints, see
-[systems that hold up](references/systems.md). Read it when you build one of these, or when
-play breaks at an edge. For narrative/dialogue, PCG/roguelites, puzzle, strategy/sim/RPG,
-and enemy AI craft, see [genres and AI](references/genres-and-ai.md). For cross-platform
-input layers, deadzones, glyphs, and haptics, see
-[input and haptics](../create/references/input-and-haptics.md). For level metrics, pacing
-curves, and reachability validation (`level_validate.ts`), see
-[level design](references/level-design.md). For mixer buses, loudness/peak targets, codec
-budgets, OS session recovery, and `audio_lint.ts`, see
-[audio engineering](references/audio.md). For dopamine-aligned SFX synthesis,
-synchronized `< 20 ms` haptics, and anti-fatigue recipes, see
-[audio-haptic feel and reward](references/audio-haptic-feel-and-reward.md). For
-multidisciplinary game-feel science (`RPE`, `SDT`, Flow, habituation, subtraction) and
-the feel-prototyping swarm workflow, see
-[game-feel science and prototyping](references/game-feel-science.md). For clear,
-concise, engaging in-game copy, formatted and humanized numbers, tooltips, buttons, and
-FTUE hints, see [in-game copywriting](references/game-copywriting.md).
+- [Systems that hold up](references/systems.md): movement, fights, rewards, retry, saves, and core mechanical levers.
+- [Genres and AI](references/genres-and-ai.md): narrative, PCG/roguelites, puzzle, strategy/sim/RPG, and enemy AI craft.
+- [Level design](references/level-design.md): metrics, pacing curves, reachability, and `level_validate.ts`.
+- [Engagement and loops](references/engagement-and-loops.md): nested loops, sinks/faucets, streaks, anti-repetition pacing, and social/ghost replay.
+- [Churn and retention saves](references/churn-and-retention-saves.md): bounce detection, reconciled push policy, lapsed return flows, opt-out win-back, and widgets.
+- [Fair play and DDA](references/fair-play-and-dda.md): ethical adaptive difficulty, solvability invariants, and disclosed bots.
+- [Audio engineering](references/audio.md): bus graph, loudness/peak targets, codecs, OS recovery, and `audio_lint.ts`.
+- [Audio-haptic feel and reward](references/audio-haptic-feel-and-reward.md): research-backed SFX synthesis, combo scales, `< 20 ms` binding, and haptic vocabulary.
+- [Game-feel science](references/game-feel-science.md): `RPE`, `SDT`, Flow, habituation, subtraction, `Swink` triage, and feel-prototyping swarm.
+- [In-game copywriting](references/game-copywriting.md): concise UI copy, formatted/humanized numbers, tooltips, buttons, and FTUE hints.
+- [Input and haptics](../create/references/input-and-haptics.md): cross-platform action layers, deadzones, glyphs, and platform haptic APIs.
 
 Tune with live values and change one at a time. Keep motion independent of frame rate, or
 the feel will change on every machine.
 
 Report the verdict first, then the evidence, what you changed, and what to put in front of
 real players.
+
+## Next step
+
+Once the plain-shape core loop pulls players back for another go, move to
+[visuals](../visuals/SKILL.md) for the vertical slice, [monetize](../monetize/SKILL.md)
+for economy/SDK wiring, then [test](../test/SKILL.md) and
+[playtest](../playtest/SKILL.md) before shipping.

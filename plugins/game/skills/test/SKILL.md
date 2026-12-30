@@ -14,17 +14,16 @@ does it work, does it run well, and is it fun?
 
 [The bar](../../shared/bar.md) holds the fixed outcomes. Everything else here is guidance
 and starting defaults — adapt harnesses, budgets, and scripts to the game and use
-stronger methods when available. For frame rate, stutter, or blur, go to
-[performance](references/performance.md); [native resolution by engine](references/native-resolution.md)
-lists the settings that quietly lower it. For RAM ceilings, asset compression, and the
-`800 MB` budget (`bundle_budget.ts`), see [memory and size](references/memory-and-size.md).
-For headless Web/Unity/Godot capture, device profiling, and bot simulations
-(`sim_stats.ts`), see [QA harnesses](references/qa-harnesses.md). For human playtesting
-protocols, visual LQA / pseudo-localization (`pseudo_loc.ts`), and console cert edge
-cases (XR/TRC/Lotcheck), see
-[playtesting, LQA, and cert](references/playtesting-lqa-and-cert.md).
-For spawning autonomous AI agents to play a build blind and report structured feedback,
-see [playtest](../playtest/SKILL.md).
+stronger methods when available. Use `test` for the engineering QA suite (unit tests,
+bots, perf/size/native-res, LQA, cert, and human playtests); use
+[playtest](../playtest/SKILL.md) for autonomous blind AI Pass 1 → Pass 2 runs.
+
+- [Performance](references/performance.md): frame rate, stutter, thermal soak, and `frame_times.ts`.
+- [Native resolution by engine](references/native-resolution.md): settings that silently lower DPI, plus `native_res_lint.ts`.
+- [Memory and size](references/memory-and-size.md): RAM ceilings, asset compression, and the `800 MB` budget (`bundle_budget.ts`).
+- [QA harnesses](references/qa-harnesses.md): deterministic hooks, headless runners, balance bots (`sim_stats.ts`), and network chaos.
+- [Playtesting, LQA, and cert](references/playtesting-lqa-and-cert.md): human playtest protocols, pseudo-localization (`pseudo_loc.ts`), and console cert edge cases (XR/TRC/Lotcheck).
+- [Agent playtest](../playtest/SKILL.md): spawn blind AI agents using `frame_times.ts`, `flicker.ts`, and `native_res_lint.ts`.
 
 ## Does it work?
 
@@ -78,3 +77,9 @@ captures.
 
 Report what passed on which hardware and build, what failed and was fixed, what was not
 tested, and a plain answer: ship, or not yet and why.
+
+## Next step
+
+When the build passes automated checks and looks crisp, run a blind AI pass with
+[playtest](../playtest/SKILL.md) (if not already done), then prepare store pages,
+services, and launch assets in [publish](../publish/SKILL.md).

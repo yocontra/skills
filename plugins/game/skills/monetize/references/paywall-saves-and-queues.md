@@ -6,7 +6,9 @@ Google rules and stay transparent with players.
 
 For subscription mechanics, refunds, and D2C web shops, see [money](money.md). For
 economy balance and starter bundles, see
-[game economy and offers](game-economy-and-offers.md).
+[game economy and offers](game-economy-and-offers.md). For non-monetization bounce
+saves, lapsed return gifts, and push policy, see
+[churn and retention saves](../../gameplay/references/churn-and-retention-saves.md).
 
 ## 1. Silence-window and cooldown matrix
 
@@ -20,7 +22,7 @@ store-backed ledger so surfaces never step on each other:
 | Purchase completed or restored | Permanent for removed ads; `>= 14 d` for add-on offers | Celebrate first, never pitch add-ons immediately |
 | Refund / billing grace error | Suppress promotional offers until resolved | Show plain billing-fix notice only |
 | Frustrating loss / quit rage | `>= 1` clean win or next session | Never ambush a tilted player with a pitch |
-| Daily auto-prompt ceiling | Max `1` unsolicited offer per session (`<= 2/day`) | Voluntary store/button taps never count |
+| Daily auto-prompt ceiling | Max `1` unsolicited offer per session (`<= 2/day` across **all** `OfferQueue` modals) | Voluntary store/button taps never count |
 
 When credits, energy, or hints hit zero, show a single clear choice (earn free via play
 or rewarded ad, wait, or buy) rather than opening a full-screen subscription pitch.

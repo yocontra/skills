@@ -20,7 +20,9 @@ For deeper performance profiling and native resolution checks, see
 ## 1. Web builds (Playwright / `CDP`)
 
 Drive the served production or preview build (not only a bare unit test) in a real
-Chromium browser with GPU acceleration enabled when available.
+Chromium browser with GPU acceleration enabled when available. Pass `--mute-audio` and
+a TTS-disable guard (for example `?notts=1`) in automated runs so WebAudio or
+`speechSynthesis` never stalls or blasts CI hosts.
 
 - **Inputs:** send real mouse moves, clicks, wheel events, keyboard `keydown`/`keyup`
   holds (not instant synthetic callbacks), and touch taps/swipes via Playwright touchscreen
@@ -138,9 +140,10 @@ Run these bundled scripts against your captures and project before finalizing Pa
 ```bash
 # 1. Judge frame pacing (exits 0 in budget, 1 over budget)
 bun run ${CLAUDE_PLUGIN_ROOT}/scripts/frame_times.ts ./playtest-out/frames.json --fps 60 --json
+# Optional: --column NAME, --process NAME, --warmup SECONDS
 
 # 2. Catch flicker, Z-fighting, and LOD pops in consecutive steady-step PNG frames
-bun run ${CLAUDE_PLUGIN_ROOT}/scripts/flicker.ts ./playtest-out/seq/ --out ./playtest-out/flicker
+bun run ${CLAUDE_PLUGIN_ROOT}/scripts/flicker.ts ./playtest-out/seq/ --out ./playtest-out/flicker --threshold 12
 
 # 3. Scan source/config for below-native resolution settings (text only — also check runtime)
 bun run ${CLAUDE_PLUGIN_ROOT}/scripts/native_res_lint.ts <project_dir> --json

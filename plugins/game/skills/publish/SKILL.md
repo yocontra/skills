@@ -16,27 +16,44 @@ periods, and reviews. Start every clock you can on day one, then build during th
 limits are external constraints). Everything else here is guidance and starting defaults —
 adapt pipelines, budgets, and scripts to the game and use stronger methods when available.
 
+### 1. Accounts, services, and legal
+
+- [Service map and checklist](references/service-setup.md): cross-service dependencies, API/browser/owner-only gates, live read-back proof, end-to-end chain, and `service_check.ts`.
+- [Browser automation ladder](references/browser-automation.md): API/CLI first, harness browser control for no-API consoles (Play, ASC, AdMob, Meta, AppsFlyer, Steamworks), and strict owner-only gates.
+- [Legal and IP](references/legal-and-ip.md): font/music/OSS licenses, AI disclosures, provenance (`asset_license_audit.ts`), and tax hygiene.
+- [Global distribution and regional rules](references/territories.md): worldwide availability, automatic store licensing gates, and regulated markets (China, Korea, Vietnam, EU, Germany, Japan).
+
+### 2. Platform targets
+
 - [Phones and TV](references/phones-and-tv.md): App Store, Apple TV, Mac, Google Play, Google TV.
 - [Steam and Xbox](references/steam-and-xbox.md): PC, PlayStation, Switch, Epic, subscription catalogs, and consoles.
 - [Steam GTM](references/steam-gtm.md): wishlists, tags, capsule CRO, demos, Next Fest, discounts, and bundles.
 - [Web game portals](references/web-portals.md): Poki, CrazyGames, YouTube Playables, Discord Activities, itch.io, and `< 25 MB` initial loads.
-- [Community and creators](references/community-and-creators.md): streamability, creator seeding, press kits, organic short-form, and Discord ops.
-- [Legal and IP](references/legal-and-ip.md): font/music/OSS licenses, AI disclosures, provenance (`asset_license_audit.ts`), and tax hygiene.
-- [Global distribution and regional rules](references/territories.md): worldwide availability, automatic store licensing gates, and regulated markets (China, Korea, Vietnam, EU, Germany, Japan).
-- [Launch](references/launch.md): the store page, the audience, launch week, and updates.
-- [Release engineering](references/release-engineering.md): CI/CD, signing, iOS/Android/R8 pitfalls, OTA gates, crash symbols, and `release_preflight.ts`.
-- [Service map and checklist](references/service-setup.md): cross-service dependencies, API/browser/owner-only gates, live read-back proof, end-to-end chain, and `service_check.ts`.
-- [Browser automation ladder](references/browser-automation.md): API/CLI first, harness browser control for no-API consoles (Play, ASC, AdMob, Meta, AppsFlyer, Steamworks), and strict owner-only gates.
-- [Store compliance and rejections](references/store-compliance-and-rejections.md): multi-game 4.3(a) differentiation, 4-SDK privacy matrix, account deletion, and rejection playbook.
-- [Live-ops and incidents](references/live-ops-and-incidents.md): Android Vitals, kill switches, live-ops cadence, review watchdog (`store_reviews_watch.ts`), refund defense, and sunsetting.
-- [Mobile game UA Reels ads](references/reels-ads.md): thesis-first UA archetypes, tactile motion compositing (`reels_compose.ts`), safe-zone QA (`reels_check.ts`), Blind UA Critic loop, and Meta Advantage+ diagnostics.
-- [Ad copywriting](references/ad-copywriting.md): Reels/TikTok/Shorts/UAC post copy, truncation windows, `5×5` matrix, policy checks, and Blind Scroll Critic.
-- [Paid UA operations](references/paid-ua-ops.md): `$10/day` creative isolation, SKAN 4.0 schema, Meta AEM, and `ua_guard.ts`.
+
+### 3. Store page, ASO, and localization
+
 - [ASO](references/aso.md): keyword research, Apple `30/30/100` & US cross-localization, locale-code map, Google Play metadata, experiments, and `aso_lint.ts`.
 - [ASO copywriting](references/aso-copywriting.md): voice, Title/Subtitle/Promo/Description/Notes/IAP copy craft, pixel-truth captions, and Play/Apple compliance.
 - [ASO assets and icons](references/aso-assets.md): logos, `wordmarks`, splash screens, `60×60 pt` icons (dark/tinted, adaptive/mono), captioned screenshots, headers, feature graphics, and event art.
 - [Game and store i18n](../create/references/i18n.md): typed `LocaleProfile` registry, split catalogs, incremental AI translation, and CI parity gates.
-- [Marketing, Reels, and UA](references/marketing.md): Reels specs, zero-ATT Meta `CPP` attribution, Apple Ads, and Google App Campaigns.
+
+### 4. Release engineering and compliance
+
+- [Release engineering](references/release-engineering.md): CI/CD, signing, iOS/Android/R8 pitfalls, OTA gates, crash symbols, and `release_preflight.ts`.
+- [Store compliance and rejections](references/store-compliance-and-rejections.md): multi-game 4.3(a) differentiation, 4-SDK privacy matrix, account deletion, and rejection playbook.
+
+### 5. Creative, community, and paid UA
+
+- [Mobile game UA Reels ads](references/reels-ads.md): thesis-first UA archetypes, expressive voiceover (`tts_generate.ts`), motion compositing (`reels_compose.ts`), safe-zone QA (`reels_check.ts`), Blind UA Critic loop, and Meta Advantage+ diagnostics.
+- [Trailers, playables, and motion](references/trailers-and-playables.md): `Polden` Workshop 3-stage indie trailers, HTML5 MRAID interactive playables, and `renderAt(t)` motion rules.
+- [Ad copywriting](references/ad-copywriting.md): Reels/TikTok/Shorts/UAC post copy, truncation windows, `5×5` matrix, policy checks, and Blind Scroll Critic.
+- [Paid UA operations](references/paid-ua-ops.md): `$10/day` creative isolation, zero-ATT Meta `CPP`, Apple Ads, Google App Campaigns, SKAN 4.0 schema, Meta AEM, and `ua_guard.ts`.
+- [Community and creators](references/community-and-creators.md): streamability, creator seeding, press kits, organic short-form, and Discord ops.
+
+### 6. Launch week and post-launch
+
+- [Launch](references/launch.md): the store page, the audience, launch week, and updates.
+- [Live-ops and incidents](references/live-ops-and-incidents.md): Android Vitals, kill switches, live-ops cadence, review watchdog (`store_reviews_watch.ts`), refund defense, and sunsetting.
 
 Store rules, fees, and SDK requirements change several times a year — check the live
 store documentation via web or browser before relying on any date, size, or fee.
@@ -53,7 +70,8 @@ store documentation via web or browser before relying on any date, size, or fee.
    test track weeks before launch. This finds the signing, capability, and packaging
    faults while they are cheap.
 5. **The release build.** Test what the store installs, with live store settings, on real
-   devices. Then promote that exact build; do not build again.
+   devices (see [test](../test/SKILL.md) and [playtest](../playtest/SKILL.md)). Then
+   promote that exact build; do not build again.
 6. **Review, then release.** Hold the release for a day when people are around to fix things.
 
 Begin with the store that has the best chance for this game and the least porting. Add

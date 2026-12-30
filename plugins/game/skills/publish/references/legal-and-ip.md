@@ -60,6 +60,7 @@ missing provenance logs:
 
 ```bash
 bun run ${CLAUDE_PLUGIN_ROOT}/scripts/asset_license_audit.ts ./my-game --json
+# Add --web-portal-mb 25 --strict to fail on payload bloat or warnings for web portals
 ```
 
 ## 4. Pre-submission legal and tax hygiene

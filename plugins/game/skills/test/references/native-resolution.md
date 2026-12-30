@@ -2,7 +2,15 @@
 
 Names change between versions, so confirm against the running build: the render target
 should equal the physical pixels of the window. A menu, a saved user setting, a device
-profile, or a quality preset can override a correct project file.
+profile, or a quality preset can override a correct project file. Scan source and config
+files early with:
+
+```bash
+bun run ${CLAUDE_PLUGIN_ROOT}/scripts/native_res_lint.ts <project_dir> --json
+```
+
+The lint is text-only — also confirm the live backing-store size against display pixels
+in the running build.
 
 ## Web
 

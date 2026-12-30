@@ -7,9 +7,11 @@ gets the click, and the first ten minutes do the rest.
 
 - The icon or capsule has to say what kind of game this is at thumbnail size. Test it among
   its neighbors, not alone.
-- The first screenshot and the first three seconds of the trailer show play at its best. No
-  logos, no slow fade. Capture at native resolution from the real build, and direct it as a
-  [set piece](../../visuals/references/set-pieces.md).
+- The first screenshot and opening **`3–5` seconds** of the trailer (prefer frame-1
+  motion with real gameplay within `3` seconds) show play at its best — no logos, no slow
+  fade. Capture at native resolution from the real build, and direct it as a
+  [set piece](../../visuals/references/set-pieces.md) (see
+  [trailers and playables](trailers-and-playables.md)).
 - The first line says what you do in the game and why it is different. Use the words that
   players search for.
 - Localize the page before the game. It is cheap and shows where demand is.
@@ -21,9 +23,9 @@ gets the click, and the first ten minutes do the rest.
 ## The audience
 
 - Choose the few places where players of this kind of game already are, and show moments
-  that work without explanation. Be a person there, not an advert. For Instagram Reels
-  creative specs, ASO experiments, and Apple/Google/Meta paid UA, see
-  [marketing, Reels, and UA](marketing.md).
+  that work without explanation. Be a person there, not an advert. For `9:16` Reels
+  creative, see [Reels ads](reels-ads.md); for Apple Ads, Google App Campaigns, and
+  `$10/day` Meta operations, see [paid UA ops](paid-ua-ops.md).
 - Wishlists, pre-orders, and testers are the forecast. If the page gets visits and no
   wishlists, change the page or the hook before you spend on traffic.
 - Give creators and press a build, clips, and a one-page kit well before the date.

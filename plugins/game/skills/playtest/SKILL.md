@@ -15,7 +15,9 @@ evidence-backed feedback — not a code review pretending to be a playtest.
 [The bar](../../shared/bar.md) holds the fixed outcomes (native resolution, smooth frames,
 mobile size, touch and foldables, and real evidence). Everything else here is guidance and
 starting defaults — adapt harnesses, budgets, and focus areas to the game and use stronger
-methods when available.
+methods when available. Use `playtest` for autonomous blind AI Pass 1 → Pass 2 runs; use
+[test](../test/SKILL.md) for the engineering QA suite (unit tests, bots, perf/size/native-res,
+LQA, cert, and human playtests).
 
 - For driving the game across Web, iOS, Android, Unreal, Unity, and Godot, see
   [agent playtest drivers](references/agent-playtest-drivers.md).
@@ -116,3 +118,9 @@ or newcomer vs genre veteran).
 - Return the completed report following
   [playtest rubric and report](references/playtest-rubric-and-report.md): executive verdict,
   5-axis `1–10` scorecard, findings table, top-5 fixes, and untested gaps.
+
+## Next step
+
+Fix `P0`/`P1` findings (route visual/material issues to [visuals](../visuals/SKILL.md)
+and feel/balance issues to [gameplay](../gameplay/SKILL.md)), re-run targeted checks in
+[test](../test/SKILL.md), then move to [publish](../publish/SKILL.md).

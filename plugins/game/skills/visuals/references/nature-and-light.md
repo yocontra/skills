@@ -23,7 +23,8 @@ Judge them in motion and in the background, where nobody has checked.
 - Bounce light can be baked, from probes, or live. Choose by what moves, then hunt for
   light leaks in corners, under doors, and indoors at noon.
 - Set exposure and tone mapping early and leave them alone. Grade last, and lightly. Bloom,
-  grain, lens dirt, and depth of field hide weak work and rarely fix it.
+  grain, lens dirt, and depth of field hide weak work and rarely fix it; keep depth of
+  field and motion blur optional (with an off switch) so gameplay stays readable.
 - Fix hero or brand color drift in the **material**, never by tinting the key light (that
   shifts the whole scene). Before committing to a look, compare three lighting setups side
   by side on one beat frame.
@@ -74,19 +75,11 @@ Give each effect a cause in the scene and an amount.
 
 ### Where to get trees and foliage (and when to generate)
 
-- **Photorealistic `CC0` hero trees, shrubs, and ground cover:**
-  [Poly Haven](https://polyhaven.com) (`110+` scanned nature models plus `4K` `PBR`
-  bark/foliage maps via `api.polyhaven.com`; decimate or add `LOD`s before instancing
-  across forests).
-- **AAA realistic forests (commercial license):** [Fab](https://www.fab.com) (`Quixel`
-  `Megascans` trees and vegetation; review Fab Standard / engine terms — not `CC0`).
-- **Stylized, low-poly, and mobile `CC0` packs:** [`Quaternius`](https://quaternius.com)
-  and `Kenney` (`CC0`, lightweight across web, mobile, Godot, Unity, and Unreal).
-- **Procedural tree generation (infinite variety, custom silhouettes):** use rule-based
-  botanical growth (`Weber-Penn` algorithm) for recognizable species presets via
-  [`ez-tree`](https://www.eztree.dev) (`three.js`/`GLB`), Blender Geometry Nodes, or
-  `SpeedTree`; use **Space Colonization** (`Runions` et al.) for organic gnarled trees,
-  roots, vines, and obstacle-aware crowns growing toward open light.
+See [tools](../../../shared/tools.md) for current libraries (`Poly Haven`, `Fab`
+`Megascans`, `Quaternius`, `Kenney`) and procedural tree generators (`ez-tree`, Blender
+Geometry Nodes, `SpeedTree`). Match asset choice to target platform: high-res scans for
+hero PC/console shots (decimate or add LODs for instancing), lightweight CC0 packs for
+mobile/web, and Space Colonization or Weber-Penn growth for custom silhouettes.
 
 ### Cutting-edge real-time foliage rendering and wind
 

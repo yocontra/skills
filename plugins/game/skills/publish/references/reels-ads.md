@@ -5,10 +5,11 @@ Every winning performance creative shares three traits: **one clear install thes
 **unmistakable real gameplay with visible player agency**, and **frame-tight visual and
 audio polish** inside platform safe zones.
 
-For Apple Ads, Google App Campaigns, and zero-ATT Meta `CPP` attribution, see
-[marketing, Reels, and UA](marketing.md). For the post text, headlines, and scroll hooks
-that ship beside the video, see [ad copywriting](ad-copywriting.md). For store page
-conversion and keywords, see [ASO](aso.md).
+For Apple Ads, Google App Campaigns, and `$10/day` Meta operations, see
+[paid UA ops](paid-ua-ops.md). For `16:9` trailers and HTML5 MRAID playables, see
+[trailers and playables](trailers-and-playables.md). For the post text, headlines, and
+scroll hooks that ship beside the video, see [ad copywriting](ad-copywriting.md). For
+store page conversion and keywords, see [ASO](aso.md).
 
 ## Contents
 
@@ -17,7 +18,7 @@ conversion and keywords, see [ASO](aso.md).
 - [3. Common failure modes to avoid](#3-common-failure-modes-to-avoid)
 - [4. Stage marketing-fidelity gameplay (`?adMode=1` and synced taps)](#4-stage-marketing-fidelity-gameplay-admode1-and-synced-taps)
 - [5. Tactile ASMR foley and voiceover audio](#5-tactile-asmr-foley-and-voiceover-audio)
-- [6. Compose with HyperFrames (`reels_compose.ts` v2.7) and run `reels_check.ts`](#6-compose-with-hyperframes-reelscomposets-v27-and-run-reelscheckts)
+- [6. Compose with HyperFrames (`reels_compose.ts`) and run `reels_check.ts`](#6-compose-with-hyperframes-reelscomposets-and-run-reelscheckts)
 - [7. Mandatory agentic creative loop (Blind UA Critic Gate)](#7-mandatory-agentic-creative-loop-blind-ua-critic-gate)
 - [8. Modular creative testing matrix and Meta Advantage+ diagnostics](#8-modular-creative-testing-matrix-and-meta-advantage-diagnostics)
 
@@ -35,12 +36,12 @@ Do not open a video editor until you know **why a stranger would tap Install rig
    - `thesis`: one sentence explaining the psychological pull (*why* someone installs).
    - `archetype`: which proven studio format carries that thesis (Section 2).
    - `coreVerb`: the single physical action a muted viewer understands in 2 seconds
-     (*aim and match*, *tap to calm guests*, *freeze and shatter the swarm*, *catch a
-     ghost on your street*).
+     (*aim and match*, *tap to calm guests*, *freeze and shatter the swarm*, *capture a
+     creature in the real world*).
    - `honestClaim`: the promise the first 5 minutes of the shipped game actually delivers.
 3. **Hard honesty gate.** Audit the actual app source and screens first to list the
-   real player loop and signature meta/retention feature (for example, camera photo →
-   mini-game → ghost appears in photo → Sanctuary base-building) before writing the
+   real player loop and signature meta/retention feature (for example, core camera or
+   match loop → progression reward → home-base/meta screen) before writing the
    brief. If you cannot capture the game's actual core mechanic right now (for example,
    only standalone CGI cutscenes exist while real gameplay lives in a simulator or
    device build), **stop and capture real gameplay first**. Never invent fake mechanics
@@ -58,20 +59,21 @@ archetype that exposes your game's core thrill without relying on walls of text:
 | **2. Honest Fail / Rage-Gap → Redemption** | `10–15 s` | Winnable setup → finger hesitates and makes an obvious blunder → red vignette + elastic `FAIL!` stamp + shake + buzzer → whip-cut into the real winning combo | Puzzle, shooter, match, tower defense |
 | **3. Zero-to-God-Mode Progression Contrast** | `10–15 s` | Live **split-screen** (`WAVE 1` vs `WAVE 20` / `LV. 1` vs `LV. 50`) OR **2-act whip-cut** from weak overwhelmed start to screen-filling build + ability tap | Survivor-like, tower defense, RPG, idle |
 | **4. Native UGC / Solo-Dev Voiceover** | `10–15 s` *(up to `20 s` organic Spark)* | One continuous conversational voiceover (`voiceovers` + ducked music + lower-safe `subtitles`) over real gameplay or phone-in-hand footage | Location/AR games, story games, indie launches |
-| **5. High-Craft `3 s` Cinematic Hook → Gameplay Cut** | `10–15 s` | One real-frame-anchored Kling, Seedance, Veo 3.1, or Runway `.mp4` establishing shot (`<= 3.5 s`) that hard-cuts straight into continuous real gameplay with visible control | Mid-core, action, boss-driven games |
+| **5. High-Craft `2–3.5 s` Cinematic Hook → Gameplay Cut** | `10–15 s` | One real-frame-anchored Kling, Seedance, Veo 3.1, or Runway `.mp4` establishing shot (`2–3.5 s` max inside the paid cut) that hard-cuts straight into continuous real gameplay with visible control | Mid-core, action, boss-driven games |
 
 *Keep paid Reels, Shorts, and TikTok cuts strictly within **`8–15 s` (`15 s` max)** —
-pick the exact length that fits the story beat without padding dead air.*
+pick the exact length that fits the story beat without padding dead air. Trim any
+optional AI cinematic hook to **`2–3.5 s`** max before cutting into real gameplay.*
 
-*Optional AI cinematic hook models (`.mp4` only, anchored to real engine start/end
-frames — pick the strongest current version available; never ask video models to invent
-HUD, UI, text, or logos):*
+*Raw generator clip caps (`.mp4` only, anchored to real engine start/end frames —
+pick the strongest current version available; never ask video models to invent HUD, UI,
+text, or logos; trim the rendered clip to `2–3.5 s` inside the final paid cut):*
 
-| Shot type | Model family (examples) | Strength |
+| Shot type | Model family (examples) | Strength / raw clip cap |
 |---|---|---|
 | Start-to-end combat or transition | Kling (Motion Control) | Holds character identity and heavy physics between explicit start/end frames |
-| Multi-reference action hook (`5–15 s`) | ByteDance Seedance | Keeps hero, props, and world coherent via `@image`/`@motion` references |
-| Hero establishing shot (`4–8 s`) | Google Veo | Crisp lighting and native synchronized audio via `generate-video.ts --aspect 9:16 --resolution 1080p` |
+| Multi-reference action hook | ByteDance Seedance | Raw clips `5–15 s`; keeps hero, props, and world coherent via `@image`/`@motion` references |
+| Hero establishing shot | Google Veo | Raw clips `4–8 s`; crisp lighting and native audio via `/asset-gen:asset-gen` (`generate-video.ts --aspect 9:16 --resolution 1080p`) |
 | Kinetic camera whip or VFX bridge | Runway Gen | Fast orbital tracks, zooms, and stylized transitions into real gameplay |
 
 Prompt video models for **camera move, subject action, timing, and physics**, not style
@@ -174,11 +176,15 @@ Audio carries a huge share of thumb-stop and watch time:
 bun run ${CLAUDE_PLUGIN_ROOT}/scripts/tts_generate.ts --out vo.mp3 \
   --voice Puck --direction "Energetic gamer, brisk natural pace" \
   --text "Watch this chain reaction clear the whole board!" --json
+# Optional: --provider auto|vertex|gemini|elevenlabs, --model MODEL, --dry-run
+# Audit an existing clip's pitch/energy spread without generating:
+bun run ${CLAUDE_PLUGIN_ROOT}/scripts/tts_generate.ts --analyze vo.mp3 --json
 ```
 
   Pair voiceover with genre-matched instrumental music (`generate-music.ts`), punchy
-  custom SFX (`generate-sound-effect.ts`), and optional `4 s` real-frame cinematic
-  opening hooks (`generate-video.ts --aspect 9:16 --resolution 1080p`).
+  custom SFX (`generate-sound-effect.ts`), and optional `2–3.5 s` trimmed AI opening
+  hooks (`generate-video.ts --aspect 9:16 --resolution 1080p`) from the
+  `/asset-gen:asset-gen` plugin scripts.
 - **Zero-monotone voiceover:** pick lively voices (`Puck`, `Zephyr`, `Fenrir`,
   `Aoede`) and direct an explicit emotional arc across lines (for example: intrigued →
   urgent → amazed → inviting). `tts_generate.ts` supplies an expressive default
@@ -187,14 +193,14 @@ bun run ${CLAUDE_PLUGIN_ROOT}/scripts/tts_generate.ts --out vo.mp3 \
   `energyStdDb`, `monotoneRisk`). Require **`prosody.monotoneRisk === false`** (aim
   for `pitchStdSt >= 1.5` semitones) and **audition every generated VO clip** before
   composing — regenerate any flat take immediately.
-- **Voiceover mix (`voiceover`):** keep spoken lines conversational and concise.
+- **Voiceover mix (`voiceovers`):** keep spoken lines conversational and concise.
   `reels_compose.ts` automatically ducks the music bed under the voiceover using
   compression and normalizes the final master to **`-14 LUFS`**.
 - **Muted-first visual clarity.** Even with great audio, most feed impressions start
   muted. Every beat must still read visually from cursor action, danger meters, stamps,
   and silhouettes.
 
-## 6. Compose with HyperFrames (`reels_compose.ts` v2.7) and run `reels_check.ts`
+## 6. Compose with HyperFrames (`reels_compose.ts`) and run `reels_check.ts`
 
 Use **`reels_compose.ts`** (built on `bunx --bun hyperframes@0.9.33` + GSAP with
 `CI=1` so headless macOS renders skip Spotlight `mdfind` desktop checks; Remotion or
@@ -204,133 +210,61 @@ encoding contract):
 ```bash
 bun run ${CLAUDE_PLUGIN_ROOT}/scripts/reels_compose.ts manifest.json \
   --out out_reel_1080x1920.mp4 --quality high --json
+# Optional: --work-dir DIR, --dry-run (validate manifest & print layout checks)
 ```
 
-Key v2 compositor primitives:
+Key compositor primitives and rules (see `reels_compose.ts --help` for full schema):
 
-- **Creative brief (`brief`):** `{ thesis, archetype, coreVerb }` — keeps every edit
-  choice accountable (warns on formulaic 3+ faded caption montages with no agency).
-- **Crisp modern cuts (`enter`):** defaults to `"cut"`, plus `"whip-left"`,
-  `"whip-up"`, `"zoom-punch"`, and optional `"crossfade"`.
-- **Live split-screen (`split`):** `direction: "vertical" | "horizontal"` with
-  independent edge-to-edge panes, crops, divider bar, and safe-zone pills (`WAVE 1` vs
-  `FULL BUILD`).
-- **Camera moves and screen shakes (`cameraMoves`, `shakes`):** punch-zooms, smooth
-  pans, and damped impact shakes on `#stage-wrap`.
-- **Tactile touch indicator (`cursorStyle`, `touches`):** defaults to a high-contrast
-  double-ring mobile `"touch-dot"` disc (avoiding cheap desktop glove cursors; optional
-  sleek translucent `"hand"` SVG) rendered outside `#stage-wrap` at true `z-index: 60`
-  above clickable pills and overlays, with press compression, smooth drag paths,
-  sustained pulsing **`action: "hold"`** rings, expanding tap ripples, and automatic
-  idle hide so it never sits parked over empty space. Measure target `(x, y)` pixels
-  directly on rendered `1080×1920` frames and keep `#stage-wrap` static (no
-  `cameraMoves` drift) during `action: "hold"` so reticles stay locked dead-center.
-- **Single-take zero-splice rule:** for puzzle, match, or chain-reaction games, record
-  every gameplay beat in **one continuous, unbroken physics take**. Never splice
-  mismatched captures mid-combo — even one flipped piece color between frames kills
-  blind-viewer trust immediately.
-- **Layout & copy collision lint:** `validateManifest()` warns automatically when a
-  `stamp` overlaps vertically with a concurrent `subtitle` (`< 180 px` apart), when a
-  `subtitle` collides vertically with a concurrent `meter` (`< 140 px` apart), when a
-  `subtitle` enters a declared **`hudAvoidY: [[yMin, yMax], ...]`** band (protecting
-  in-game health, score, or patience bars), when a `subtitle` repeats an overlapping
-  `meter.label` phrase (`"HOLD TO SEAL"` + `"Hold to seal!"`), or when estimated total
-  duration falls outside **`8–15 s` (`15 s` max)**. Show each cue once in clean frame
-  space.
-- **HUD-free vertical zoning playbook (`x: 65..940 px`, `y: 270..1248 px`):**
-  - Keep top pills and danger/HP meters in `y: 270–395`, primary gameplay and tap
-    targets in `y: 400–1100`, and place **subtitles** (`subtitleStyle: "pill"` over
-    busy scenes; clamped internally to `y: 282–1138`) in open frame space with zero
-    HUD/bar overlap.
-  - Declare **`hudAvoidY: [[yMin, yMax], ...]`** for every in-game health, patience,
-    or score bar so `validateManifest()` flags collisions automatically.
-  - **Trim leading/trailing silence** on generated TTS clips (`ffmpeg silenceremove` at
-    `-42 dB`) before setting `atSec` in `voiceovers` so narration lands on the exact
-    beat without dead pauses or overlaps.
-  - Pair your exact shipped **`endWordmark`** (real logo PNG/SVG, never plain text fallback) on the
-    end-card with a crisp, readable **`captionFont`** for subtitles. `reels_compose.ts` sets
-    `font-synthesis: none` and uses weight `400` on `font` / `700` on `captionFont` so
-    single-weight display fonts never smear with faux-bold. Do **not** use
-    `-webkit-text-stroke` on video overlays — Chromium strokes overlapping internal
-    contours inside variable/system fonts (cutting seams through letters like `A`).
-    `reels_compose.ts` uses `"Avenir Next"` plus a 12-angle outer-only `text-shadow`
-    ring (and `text-shadow: none` on filled pill callouts).
-- **Full-bleed `1080×1920` default:** keep real gameplay full-bleed edge-to-edge and
-  place only HUD, pills, stamps, subtitles, and end-card elements inside
-  **`x: 65..940 px`, `y: 270..1248 px`**. Use `safeFrame: true` (rounded `856×856`
-  card over a blurred live backdrop) **only as an opt-in fallback for landscape-only
-  captures** that cannot render native `9:16`; boxing portrait gameplay into a square
-  over blurred void wastes over half the screen and looks like a screen-record
-  re-upload.
-- **Diegetic motion overlays (`overlays`):**
-  - `header`: one optional persistent top hook pill inside the safe zone.
-  - `pill`: floating badge (`WAVE 1`, `FULL BUILD`, `COMBO 4×`).
-  - `stamp`: auto-shrinking elastic `FAIL!` / `WIN!` / `BREACHED!` / `CALMED!` pop
-    inside `x: 112..892` with optional red or gold vignette flash and automatic camera
-    shake.
-  - `meter`: animated progress or danger bar (`100% → 15%`, green → red) inside
-    `x: 96..816` (`124 px` inside `SAFE.right = 940`, `264 px` clear of the `1080 px`
-    right frame edge for TikTok's right rail).
-- **World-space target beacons (`beacons`):** `{ atSec, dur, x, y, color, radiusPx,
-  pillar }` for pulsing build-pad rings or vertical light pillars isolating a hero
-  target on busy maps and arenas.
-- **Mobile card / ability dock (`dock`):** `{ atSec, dur, y, cards: [{ label, cost,
-  color, activeAtSec, spentAtSec }] }` for beveled bottom card trays showing what the
-  player drags or activates.
-- **World-space pop callouts (`callouts` & `calloutStyle`):** `{ atSec, dur, x, y, text, color, bg,
-  risePx, scale }` for crisp floating gameplay feedback (`+100`, `x3 COMBO!`, `-40g`,
-  `FROZEN!`). Set top-level **`calloutStyle: "display"`** to render borderless (non-pill)
-  callouts in your manifest's display `font` (`font-weight: 400`, `font-synthesis: none`)
-  so fantasy and Victorian games stay typographically unified with their end card.
-- **Collectible reward card (`rewardCard`):** `{ atSec, dur, image, badge, title,
-  subtitle, stat, accent }` for post-capture or post-level payoff cards with a spinning
-  rarity aura, diagonal `#rc-sheen` foil sweep, portrait, title, and wide reward pill
-  (eliminating dead chest-closing or post-win empty tails).
-- **Audio strategy (pure ASMR vs. voiceover):** for fast arcade, puzzle, or tower
-  defense ads, prefer **crisp escalating ASMR foley plus driving music** (with `0–2`
-  short natural reactions max) over breathless multi-line AI play-by-play TTS. When
-  using voiceover, pass expressive notes via `tts_generate.ts --direction "..."`, route
-  clips through **`voiceovers` + `music` + `sfx`** (never a quiet pre-mixed master
-  track) so `reels_compose.ts` normalizes every VO clip individually via
-  `volumedetect` mean RMS + `alimiter` to **`-15.5 dB`** (avoiding FFmpeg's `< 3 s`
-  single-pass `loudnorm` silence bug), sets static `music.gainDb` to **`-14 dB`** by
-  default, and applies `sidechaincompress`
-  (`threshold=0.015:ratio=8:attack=12:release=260`) under speech. End
-  with a spoken brand CTA on the end-card cut, and match on-screen subtitles verbatim.
-  Master the mix against an objective **`250 ms` RMS envelope**: keep gameplay
-  continuous (`>= -24 dB` RMS, zero silence holes), lock the **loudest RMS peak** to
-  the gameplay climax, and pull the end-card **`-4` to `-6 dB` below** the climax peak
-  (`-14 LUFS`, `<= -1.0 dBTP`).
-- **AI video hook discipline (`veo-3.1`):** opening with a prettier CGI or live-action
-  cutscene that clashes with top-down or 2D gameplay drops blind UA scores by
-  `~1.0–1.6` points due to bait-and-switch discontinuity and missing `0–3 s` player
-  verb. Keep `0–3 s` grounded in real gameplay unless art direction, palette, and
-  mascot match 1:1. When generating vertical Veo hooks, never write `"9:16"` or
-  `"phone"` inside the prompt text (pass `aspectRatio: "9:16"` and an explicit
-  `negativePrompt` blocking bezels, frames, text, and watermarks). **Icon-anchored
-  `2–3 s` hooks** (padding the exact shipping `icon.png` into a matching `9:16`
-  gradient backdrop as the Veo `start` frame, then cutting via `"zoom-punch"` into
-  unbroken gameplay) bridge app-icon identity directly to live combat and eliminate
-  end-card style shock.
-- **Slick live CTA end-card:** defaults to **`endTransition: "flash"`** (pure-white
-  specular radial bloom plus `#stage-wrap` zoom-dissolve into the end-card — avoid
-  solid opaque flat colored flash walls, which read as washed-out or corrupted frames
-  at `2.5 FPS`; `"crossfade"` optional) over a bright blurred live backdrop, outer-flank
-  glow particles (clear of title and tagline text), a rotating glow ring, a floating swaying icon, your real shipped **`endWordmark`** logo (`max-height: 190px`,
-  `max-width: 94%` inside the shifted `590 px` title band — always pass the real SVG/PNG logo
-  art rather than plain text fallback; if using text fallback, pass `font` matching the app's
-  **real locale and exact brand casing** with `font-synthesis: none`), one
-  short human line (`endLine`),
-  a continuously pulsing sheen `ctaText` pill (`"Play Free"`) ringed by an expanding
-  **`#cta-ring`** ripple (`immediateRender: false`), an optional off-text animated CTA
-  tap cue (`endCtaTap: true`, off by default — lands on the **right flank** of the pill
-  so centered CTA copy stays 100% readable throughout the ripple), and authentic
-  two-line store lockups (`storeBadges`: `"both"`, `"ios"`, `"android"`, or `"none"`)
-  all inside **`x: 65..940 px`, `y: 270..1248 px`** (clearing Meta's top 14%, bottom
-  35%, left 6%, and TikTok's right `140 px` rail). Avoid repeating `"Free"` across
-  adjacent lines (pair `"Available on iPhone and Android"` with `"Play Free"`).
+- **Creative brief (`brief`):** `{ thesis, archetype, coreVerb }` — warns on formulaic
+  3+ faded caption montages with no agency.
+- **Crisp cuts, split-screen, and camera moves (`enter`, `split`, `cameraMoves`,
+  `shakes`):** defaults to `"cut"`, plus `"whip-left"`, `"whip-up"`, `"zoom-punch"`,
+  `"crossfade"`; live split-screen panes with independent crops (`WAVE 1` vs
+  `FULL BUILD`); punch-zooms, pans, and damped impact shakes.
+- **Tactile touch indicator (`cursorStyle`, `touches`):** defaults to a double-ring
+  `"touch-dot"` (optional `"hand"`) with press compression, smooth drags, pulsing
+  `action: "hold"` rings, tap ripples, and auto-idle hide. Measure `(x, y)` directly on
+  rendered `1080×1920` frames and hold the camera static during `"hold"` segments so
+  reticles stay centered.
+- **Single-take zero-splice rule:** record puzzle, match, or chain-reaction beats in
+  **one continuous, unbroken physics take** — never splice mismatched captures mid-combo.
+- **Safe box & vertical zoning (`x: 65..940 px`, `y: 270..1248 px`):** keep the live
+  world full-bleed (`y: 200..1580 px`), park top pills/meters in `y: 270–395`, primary
+  gameplay/taps in `y: 400–1100`, and subtitles (`subtitleStyle: "pill"` over busy
+  scenes) in open frame space. Declare **`hudAvoidY: [[yMin, yMax], ...]`** for every
+  in-game bar so `reels_compose.ts` warns on collisions automatically (along with
+  overlapping `stamp`/`subtitle`/`meter` phrases or cuts outside `8–15 s`). Use
+  `safeFrame: true` **only** as a fallback for landscape-only captures.
+- **Typography & brand lockup:** pass your shipped **`endWordmark`** (real logo
+  SVG/PNG, never plain text fallback) paired with a crisp **`captionFont`**. Never use
+  `-webkit-text-stroke` on video overlays (Chromium draws seams across internal glyph
+  contours); `reels_compose.ts` renders outer-only shadow rings with
+  `font-synthesis: none`.
+- **Overlays (`header`, `pill`, `stamp`, `meter`, `beacons`, `dock`, `callouts`,
+  `rewardCard`):** optional persistent hook pill, floating badges, elastic `FAIL!`/`WIN!`
+  stamps, danger/progress meters, pulsing world-space target beacons, bottom card trays,
+  floating pop callouts (`calloutStyle: "display"` for borderless genre type), and
+  collectible post-win reward cards.
+- **Audio mix (`voiceovers` + `music` + `sfx`):** trim silence (`-42 dB`) on TTS clips
+  before setting `atSec`. `reels_compose.ts` normalizes each VO clip to **`-15.5 dB`**
+  mean RMS, sets music to **`-14 dB`**, and sidechain-ducks music under speech. Target
+  continuous gameplay audio (`>= -24 dB` RMS), loudest peak at the gameplay climax, and
+  end-card `-4` to `-6 dB` below peak (`-14 LUFS`, `<= -1.0 dBTP`). Prefer escalating
+  ASMR foley + driving music over chatty play-by-play TTS on fast arcade/puzzle ads.
+- **AI video hook discipline (`2–3.5 s`):** keep `0–3 s` grounded in real gameplay
+  unless art direction matches 1:1. When generating vertical hooks, omit `"9:16"` and
+  `"phone"` from prompt text (pass `aspectRatio: "9:16"` and a negative prompt blocking
+  bezels/text/watermarks). Icon-anchored `2–3 s` hooks cut via `"zoom-punch"` bridge
+  app-icon identity directly into live play.
+- **Live CTA end-card:** defaults to `endTransition: "flash"` (pure-white bloom +
+  zoom-dissolve into a blurred live backdrop) with floating app icon, shipped
+  `endWordmark`, one short `endLine`, pulsing `ctaText` pill (`"Play Free"`), optional
+  right-flank `endCtaTap: true`, and `storeBadges` (`"both"|"ios"|"android"|"none"`) —
+  all inside **`x: 65..940 px`, `y: 270..1248 px`** (clearing Meta top 14%, bottom 35%,
+  left 6%, and TikTok's right `140 px` rail). Avoid repeating `"Free"` across adjacent
+  lines.
 - **Delivery spec:** `1080×1920`, H.264 `yuv420p`, exact `30 fps`, `-crf 17`, `-g 30`,
-  full TV-range `bt709`, `-video_track_timescale 15360`, `-14 LUFS`, `+faststart`.
+  full TV-range `bt709`, `-14 LUFS`, `+faststart`.
 
 *(Skip `hyperframes preview` in agent sessions; inspect rendered video and sheets.)*
 
@@ -338,7 +272,8 @@ Run technical QA before human or critic review:
 
 ```bash
 bun run ${CLAUDE_PLUGIN_ROOT}/scripts/reels_check.ts out_reel_1080x1920.mp4 \
-  --sheet /tmp/reel_sheet.png --every 1.5 --json
+  --sheet /tmp/reel_sheet.png --every 1.5 --min-sec 8 --max-sec 15 --json
+# Optional: --no-loudness (for silent scratch renders during iteration)
 ```
 
 `reels_check.ts` checks `9:16` framing, resolution, H.264/`yuv420p`, `bt709` tags,

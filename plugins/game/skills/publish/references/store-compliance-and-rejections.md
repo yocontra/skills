@@ -129,10 +129,9 @@ Confirm live Apple, Google, and regional regulations before relying on specific 
 - **Apple `Multiseat` (default-on for eligible subscriptions):** App Store Connect can
   enable multi-seat sharing by default. Explicitly disable or cap it for single-player
   game subscriptions so one purchase does not share unexpectedly.
-- **Google Play chargebacks:** developers absorb order price minus service fee plus
-  chargeback fee. Handle `PendingRefundReviewNotification` real-time notifications by
-  calling `orders.reviewrefund` **within `24` hours** with `obfuscatedAccountId` and
-  usage evidence (**first call wins** — later calls return OK but are ignored).
+- **Google Play chargebacks:** handle `PendingRefundReviewNotification` via
+  `orders.reviewrefund` within `24` hours (first call wins) — see
+  [live-ops and incidents](live-ops-and-incidents.md#4-portfolio-support-refund-defense-and-sunsetting).
 - **Play Billing Library (`PBL`):** track the current required minimum (`PBL 8+` / newer
   major versions) and Play's eligibility-discount disclosure rules in live Play Console
   docs before each update.

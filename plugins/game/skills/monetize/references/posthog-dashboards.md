@@ -28,7 +28,7 @@ bun run ${CLAUDE_PLUGIN_ROOT}/scripts/posthog_dashboards.ts \
 bun run ${CLAUDE_PLUGIN_ROOT}/scripts/posthog_dashboards.ts \
   --apply --project-id 12345 --dry-run
 
-# Create dashboards + insights in PostHog
+# Create dashboards + insights in PostHog (honors POSTHOG_HOST or POSTHOG_API_HOST)
 POSTHOG_PERSONAL_API_KEY=... bun run ${CLAUDE_PLUGIN_ROOT}/scripts/posthog_dashboards.ts \
   --apply --project-id 12345 --host https://us.posthog.com
 ```
@@ -40,8 +40,13 @@ POSTHOG_PERSONAL_API_KEY=... bun run ${CLAUDE_PLUGIN_ROOT}/scripts/posthog_dashb
 | **1. Executive Scorecard** | Is the game healthy and beating CAC? | Settled iOS first-time downloads (`max(downloads)` collapsed), daily active players (DAU), D1/D3/D7 retention, Day-0 proxy rate, payer conversion, net IAP + AdMob ILRD revenue, breakdown by `media_source` / `adset` |
 | **2. FTUE & Onboarding** | Where do Day-0 players bounce? | Step funnel (`Application Installed` -> `Application Opened` -> onboarding complete -> core win -> Day-0 proxy -> Session 2), **Day-0 session count vs D1 return** (1 vs 2 vs 3+ sessions), drop-off by `platform` and `app_version` |
 | **3. Retention & Churn Diagnostics** | Why are players leaving on D1/D3/D7? | Retention cohort curve by `media_source` and `app_version`, **empty-runway bounce monitor** (`session_runway_empty`, `closes_within_60s_of_runway`, `closes_with_dots_lit`), last event before churn, push tap rate by `notification_type`, `push_skipped` by `skip_reason` |
-| **4. Monetization & Conversion** | Are offers and ads converting without hurting retention? | Paywall `shown -> started -> purchased` by `trigger` and `account_day`, trial-to-paid conversion, starter-bundle conversion, rewarded and interstitial ad funnel (`offered -> shown -> completed`), ILRD revenue and eCPM by `placement` |
-| **5. Technical Health & Attribution** | Can we trust the numbers? | Attribution split (`unattributed` vs `restricted` vs decrypted Meta vs Google Ads), `install_attribution_recorded` decryption rate, ghost-install check (`Application Installed` vs identified accounts), client error/crash volume by `app_version` and device |
+| **4. Monetization & Conversion** | Are offers and ads converting without hurting retention? | Paywall `shown -> started -> purchase` by `trigger` and `account_day`, trial-to-paid conversion, starter-bundle conversion, rewarded and interstitial ad funnel (`offered -> shown -> completed`), `ad_revenue` ILRD & eCPM by `placement`, and `ad_load_failed` counts |
+| **5. Technical Health & Attribution** | Can we trust the numbers? | Attribution split (`unattributed` vs `restricted` vs decrypted Meta vs Google Ads), `install_attribution_received` decryption rate, ghost-install check (`Application Installed` vs identified accounts), client error/crash volume by `app_version` and device |
+
+*Canonical event names (`ad_revenue`, `ad_load_failed`, `install_attribution_received`,
+`purchase`) are preferred for new games; `posthog_dashboards.ts` also queries legacy
+aliases (`ad_revenue_paid`, `install_attribution_recorded`, `purchase_completed`,
+`trial_started`) so older titles stay visible.*
 
 ## Key HogQL data-integrity tips
 

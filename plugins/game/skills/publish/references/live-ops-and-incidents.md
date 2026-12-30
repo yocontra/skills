@@ -45,7 +45,8 @@ Avoid waiting days for store review when a mode, ad placement, or event breaks:
 
 Once a game beats `CAC < Net LTV`, invest steady rhythm without bloating scope:
 
-- **Bi-weekly:** refresh `2–3` new Reels opening hooks before creative fatigue hits.
+- **Bi-weekly:** refresh `2–3` new Reels opening hooks every `1–2` weeks or whenever
+  IPM drops `25%+` from peak.
 - **Monthly:** ship one genuine **In-App Event / Play Promotional Content** card
   (`1920×1080` text-free art, submitted `14+` days ahead; never a recurring daily
   feature, which triggers Guideline `2.3.13`).
@@ -69,12 +70,15 @@ Once a game beats `CAC < Net LTV`, invest steady rhythm without bloating scope:
     `"protect this"` praise theme** so updates never break what fans love.
   - Trigger native in-app rating prompts sparingly after delight moments (Apple
     enforces max **`3` prompts per `365` days** per user).
-- **Apple `ConsumptionRequest` refund defense:** when consumables are refunded, respond
-  to App Store Server Notification `CONSUMPTION_REQUEST` webhooks via
+- **Apple `ConsumptionRequest` & Play refund defense:** when consumables are refunded,
+  respond to App Store Server Notification `CONSUMPTION_REQUEST` webhooks via
   `sendConsumptionInformation` **within `12` hours** *only* when `customerConsented:
   true`, with accurate, privacy-respecting usage data (whether content was consumed,
-  delivery status, tenure). On Google Play, answer `PendingRefundReviewNotification`
-  real-time notifications via `orders.reviewrefund` **within `24` hours**.
+  delivery status, tenure). On Google Play, developers absorb order price minus service
+  fee plus chargeback fee; handle `PendingRefundReviewNotification` real-time
+  notifications via `orders.reviewrefund` **within `24` hours** with
+  `obfuscatedAccountId` and usage evidence (**first call wins** — later calls return
+  OK but are ignored).
 - **Compliance hygiene across live titles:** handle GDPR/DSAR data deletions reliably
   across your DB, analytics, and billing provider, and track annual platform SDK/API
   level deadlines (`targetSdkVersion` each August, Xcode minimum each spring).
@@ -91,5 +95,5 @@ rating drops:
 ```bash
 bun run ${CLAUDE_PLUGIN_ROOT}/scripts/store_reviews_watch.ts ./reviews.json --min-rating 4.2 --json
 # Or fetch recent US App Store reviews directly:
-bun run ${CLAUDE_PLUGIN_ROOT}/scripts/store_reviews_watch.ts --app-id 6766318561 --country us --min-rating 4.2 --json
+bun run ${CLAUDE_PLUGIN_ROOT}/scripts/store_reviews_watch.ts --app-id 1234567890 --country us --min-rating 4.2 --json
 ```

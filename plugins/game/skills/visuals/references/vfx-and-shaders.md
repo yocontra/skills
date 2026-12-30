@@ -55,7 +55,7 @@ Give important effects a clear three-beat silhouette:
   spawning hundreds of overlapping sprites.
 - **Physics-tied surfaces:** static maps read as cheap demos. Drive particles, terrain
   deformation, decals, and surface effects directly from actual physics collisions and
-  velocities (see [@maxt3chno](https://x.com/maxt3chno/status/2137917203424911518)).
-- **Camera and post polish:** replace rigid locked cameras with subtle camera inertia,
-  filmic tone mapping, gentle depth of field, and velocity-based motion blur tuned so
-  combat stays crisp on iGPU/web budgets.
+  velocities.
+- **Camera and post polish:** add subtle camera inertia and filmic tone mapping first;
+  treat depth of field and velocity motion blur strictly as optional, genre-dependent
+  accents with an off switch (never as a substitute for strong lighting or readability).

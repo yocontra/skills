@@ -12,8 +12,9 @@
 - Reviewers install through Steam and press Play. Every platform and feature you ticked must
   work, and the game must match its page.
 - Draw the full capsule and library set for each size (header, small, main, vertical,
-  library hero and logo); never crop one image across ratios, because the small capsule is
-  what most people see.
+  library hero and logo); never crop one image across ratios — see
+  [Steam GTM](steam-gtm.md) for capsule CRO, wishlists, tags, demos, Next Fest, and
+  discount/bundle cadence.
 - Wire Steam Input API for native button glyphs (Xbox, DualSense, Switch, Steam Deck) and
   configure Steam Auto-Cloud with explicit per-OS save paths in Steamworks via harness
   browser (read back saved settings; depot uploads stay on SteamCMD).
@@ -21,16 +22,12 @@
   `1280×800`, crisp sleep/wake resume, a good default preset, and no external launcher to
   fight. Test Proton even if you do not ask for a badge, and check that any anti-cheat
   supports it.
-- Next Fest can be entered once per game, before release, with a demo. Save it for when the
-  demo is polished and the page already has followers — see [Steam GTM](steam-gtm.md)
-  for wishlist velocity, tags, capsules, and discount/bundle cadence.
 - PC players expect remappable keys, any aspect ratio, borderless and exclusive windows,
   uncapped frame rates, and settings that do what they say.
 
 ### Steam pre-review rejection checklist
 
-Before pressing **Submit for Review** (see
-[@IndieDevGiulio](https://x.com/IndieDevGiulio/status/2137626726033244482)):
+Before pressing **Submit for Review**:
 
 - At least **5 real gameplay screenshots** (never tag concept art as gameplay).
 - No prices written in the store description.
@@ -52,14 +49,10 @@ Before pressing **Submit for Review** (see
   session (pause only at login/2FA) for what applies to you.
 - The base GDK and its samples are public. Console extensions and their documents are under
   NDA, so keep them out of public repositories and issue trackers.
-- Build core Xbox Requirements (`XR`) in from the slice, since most certification failures
-  are platform behavior rather than gameplay:
-  - suspend and resume (Quick Resume) with audio, timers, and network recovered cleanly;
-  - mid-play controller disconnect pause prompt and clean reconnect;
-  - switched user or profile, signing out cleanly without cross-contaminating saves;
-  - offline and constrained-network recovery;
-  - save storage quota limits and cloud save conflict resolution;
-  - exact Xbox glyphs and platform terminology.
+- Build core Xbox Requirements (`XR`) in from the slice — Quick Resume, controller
+  disconnect, user sign-out, offline recovery, save quotas/cloud conflicts, and exact
+  Xbox glyphs. See the full console cert test matrix (XR/TRC/Lotcheck) in
+  [playtesting, LQA, and cert](../../test/references/playtesting-lqa-and-cert.md).
 - Series S sets the memory and frame budget. Get one real level running on it before you
   commit to the port.
 - The Microsoft Store on PC is a separate and smaller job. Play Anywhere joins the two

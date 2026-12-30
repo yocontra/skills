@@ -18,38 +18,14 @@ mobile size, touch, and evidence. Everything else here is guidance and starting 
 adapt approaches, stacks, and scripts to the game and use stronger methods when available.
 Open the branch that the work needs:
 
-```
-visuals
-├── what do they mean?        references/vocabulary.md
-├── the place
-│   ├── buildings and props   references/world.md
-│   ├── surfaces              references/materials.md
-│   └── trees, water, light   references/nature-and-light.md
-├── who is in it              references/characters.md
-├── the big moments           references/set-pieces.md
-├── what is on the glass
-│   ├── HUD and menus         references/ui.md
-│   └── phones and foldables  references/mobile.md
-├── made in Blender           references/blender.md, with its own tree
-└── what can help             ../../shared/tools.md
-```
-
-- [Vocabulary](references/vocabulary.md): from a vague complaint to a term and the view that shows it.
-- [Places and props](references/world.md): silhouette, thickness, support, variety, LODs.
-- [Materials](references/materials.md): wear, wetness, roughness, scans, grown materials.
-- [2D, pixel art, and stylized 3D](references/2d-and-stylized.md): atlases, tile extrusion, pixel grids, cel/toon shading.
-- [VFX and shaders](references/vfx-and-shaders.md): everyday shaders, mobile precision/overdraw, readable VFX layering.
-- [Nature, light, and atmosphere](references/nature-and-light.md): the render pipeline, key light, fog, foliage, water.
-- [Characters](references/characters.md): starting rigged models (`opengame-gcd` MCP), skinning, motion, contact, cloth, export.
-- [Set pieces](references/set-pieces.md): boss moments, trailers, shot direction, a world that reacts.
-- [Game UI](references/ui.md): HUD and menus, with the OpenGame reference database.
-- [Accessibility](references/accessibility.md): contrast, colorblind cues, flash safety, reduced motion, captions, focus routing, and store labels.
-- [Phones, tablets, and foldables](references/mobile.md): bigger targets, the 800 MB limit, iPhone Duo hinge states.
-- [Blender for agents](references/blender.md): hub for
-  [scripting](references/blender-scripting.md),
-  [modeling](references/blender-modeling.md), and
-  [export](references/blender-export.md) (one hop from here).
-- [Tools](../../shared/tools.md): editors, generators, and asset libraries.
+- **What do they mean?** [Vocabulary](references/vocabulary.md): from a vague complaint to a term and the view that shows it.
+- **The place:** [places and props](references/world.md) (silhouette, thickness, support, variety, LODs), [materials](references/materials.md) (wear, wetness, roughness, scans), [nature, light, and atmosphere](references/nature-and-light.md) (render pipeline, key light, fog, foliage, water).
+- **Styles & effects:** [2D, pixel art, and stylized 3D](references/2d-and-stylized.md) (atlases, tile extrusion, pixel grids, cel/toon shading), [VFX and shaders](references/vfx-and-shaders.md) (everyday shaders, mobile precision/overdraw, readable VFX layering).
+- **Characters:** [characters and motion](references/characters.md) (starting rigged models via `opengame-gcd` MCP, skinning, motion, contact, cloth, IK).
+- **Big moments:** [set pieces](references/set-pieces.md) (boss moments, destruction, trailers, shot direction, world reactions).
+- **On the glass:** [game UI](references/ui.md) (HUD and menus via `opengame-gui` MCP), [accessibility](references/accessibility.md) (contrast, colorblind cues, flash safety, reduced motion, captions, focus routing), [phones, tablets, and foldables](references/mobile.md) (targets, `800 MB` limit, iPhone Duo hinge states).
+- **Made in Blender:** [Blender for agents](references/blender.md) (hub for [scripting](references/blender-scripting.md), [modeling](references/blender-modeling.md), and [export](references/blender-export.md)).
+- **Libraries & tools:** [tools](../../shared/tools.md) (editors, generators, asset libraries).
 
 One known fault needs one branch and one fix. A whole scene, or "make it AAA", gets the
 full loop below.
@@ -102,9 +78,8 @@ final capture.
 ## The first "done" is a draft
 
 For small tasks or single-fault fixes, run a quick inline self-check against the reference
-and brief. For whole-scene or "make it AAA" passes, a fresh critic subagent (unbiased by
-the build context; cheaper than carrying extra full-scene rounds in the parent when kept
-tight) is recommended. Give it the brief, the references, and **blind A/B frames** (old
+and brief. For whole-scene or "make it AAA" passes, a fresh critic subagent (unbiased by the build
+context) is recommended. Give it the brief, the references, and **blind A/B frames** (old
 and new captures unlabeled, so it cannot favor the latest edit). Ask for at most the top 5
 defects in short bullets, worst first, and which frame won. Keep the new version only if
 it wins blind, and cap polish plus critic rounds at 2–3 before reporting remaining
@@ -123,3 +98,11 @@ blockers.
 
 Report what changed with matched before and after frames, the creative calls you made,
 the measured frame times, and plainly what is still weak or could not be checked.
+
+## Next step
+
+Verify native resolution and frame pacing in [test](../test/SKILL.md)
+([native resolution](../test/references/native-resolution.md),
+[performance](../test/references/performance.md)), run a blind player pass with
+[playtest](../playtest/SKILL.md), and capture store assets and trailers in
+[publish](../publish/SKILL.md).

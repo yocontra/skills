@@ -1,28 +1,12 @@
 # Blender for agents
 
 Blender runs from Python, so an agent can build, measure, render, and export without
-touching the window. Open only the branch you need.
+touching the window. Open only the branch you need:
 
-```
-blender
-├── how to work in it          blender-scripting.md
-│   └── live or no window, sizes first, checks in code, renders you look at
-├── making the asset           blender-modeling.md
-│   └── blockout, bevels, topology, UVs, generated variety, sculpt to game mesh
-├── getting it into the game   blender-export.md
-│   └── bake, LODs, collision, format, axes and scale, proof in the engine
-└── what it should look like
-    ├── buildings and props    world.md
-    ├── surfaces               materials.md
-    ├── rigs and motion        characters.md
-    └── trailers and key art   set-pieces.md
-```
-
-- [Working in Blender](blender-scripting.md)
-- [Making the asset](blender-modeling.md)
-- [Getting it into the game](blender-export.md)
-- The craft pages: [places and props](world.md), [materials](materials.md),
-  [characters](characters.md), [set pieces](set-pieces.md)
+- [Working in Blender](blender-scripting.md): live or headless, sizes first, code checks, review renders.
+- [Making the asset](blender-modeling.md): blockout, bevels, topology, UVs, generated variety, sculpt to game mesh.
+- [Getting it into the game](blender-export.md): bake, LODs, collision, format, axes and scale, UV flips, engine proof.
+- Craft guides: [places and props](world.md), [materials](materials.md), [characters](characters.md), [set pieces](set-pieces.md).
 
 ## When you need a specialist
 

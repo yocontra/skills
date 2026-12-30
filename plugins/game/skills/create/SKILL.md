@@ -22,9 +22,9 @@ methods when available. Read [the bar](../../shared/bar.md) before you build.
 
 | Stage | It is done when | Skill |
 |---|---|---|
-| Idea | One sentence says what the player does and why it is fun; one says who will buy it and where they will see it | `/game:gameplay` |
+| Idea | One sentence says what the player does and why it is fun; one says who will buy it and where they will see it | `/game:gameplay`, `/game:monetize` |
 | Prototype | Plain shapes, and someone wants another go | `/game:gameplay` |
-| Slice | A few minutes at final quality, running on the weakest target device | `/game:visuals`, `/game:test` |
+| Slice | A few minutes at final quality, running on the weakest target device, with core monetization and analytics wired | `/game:visuals`, `/game:monetize`, `/game:test` |
 | Production | Content fills the proven loop; every build runs on every platform | all |
 | Test | Strangers finish the first session with no help; frame rate and native resolution hold | `/game:test`, `/game:playtest` |
 | Release | Every store has approved a build that you installed from that store | `/game:publish` |
@@ -43,8 +43,9 @@ fix it.
   pipelines and budgets.
 - **Engine.** Choose by target platforms, the look, and what the team knows. Check that
   each store you want has a real export path, consoles above all. For an existing game,
-  keep its engine. For Unreal, use [the low-spec fork](references/unreal.md): agents can
-  drive it, and it runs on cheap phones. For mobile and TV games on Exact, use the Android
+  keep its engine. For Unreal, consider [the low-spec fork](references/unreal.md) as a
+  strong default when you want agent-driven playtests and budget phone targets (stock
+  Unreal works fine when console certs or binary plugins require it). For mobile and TV games on Exact, use the Android
   [OpenGL ES 3.1 and TV guide](references/exact.md) so older phones and TVs work. Start
   with a minimal proven stack from
   [tools](../../shared/tools.md) (for example, a renderer, real physics such as Rapier,
@@ -115,9 +116,13 @@ guards (adapted from Richard `Lemarchand`'s *A Playful Production Process*):
 - **Separate `Feature Lock` from `Content Lock`.** Stop adding new mechanics at Feature
   Lock before scaling levels and art, and stop adding new content at Content Lock so
   bug triage and polish finish on a calm curve instead of crunch.
+
+### Multi-agent production
+
 - **Builder vs. Creative Director split.** Pair the building agent with a separate
-  director/reviewer on a steady cadence (`~8–10 min`) to break low-bar prototype
-  anchoring and pull the builder out of tiny detail loops.
+  director/reviewer on a steady check-in cadence (for example, `~8–10 min` as a starting
+  point) to break low-bar prototype anchoring and pull the builder out of tiny detail
+  loops.
 - **Disjoint specialists + one engine integrator.** Give asset specialists separate
   folders and CPU preview renders (avoiding GPU/build contention), keep one sole
   integrator owning engine assembly and playtests, and explicitly relay asset-contract
