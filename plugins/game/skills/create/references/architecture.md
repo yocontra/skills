@@ -78,21 +78,39 @@ rollback/turn-based details, see [multiplayer](multiplayer.md).
 
 ## 6. World streaming, asset validation, and modding
 
-- **Large worlds & open scenes:** use additive chunk/zone streaming with HLODs for
+- **Large worlds & open scenes:** use additive chunk/zone streaming with `HLOD`s for
   distant silhouettes, **time-sliced async instantiation** (spreading spawns across
   frames to prevent traversal hitches), and **floating-origin rebasing** (shifting the
-  world origin when the camera drifts kilometers away to avoid `float32` vertex/physics
-  jitter).
-- **Prove a `200 m × 200 m` open-world slice before scaling `100×`:** a huge map alone is
-  not an open world. Build one small village, one forest zone, one hidden
-  interior/cave, ~`5` autonomous `NPC` characters, `3` interconnected quests, a day/night cycle, and
-  **persistent chunk/world-state delta saves** first — verify that leaving and returning
-  preserves every opened door, moved item, and NPC state before expanding the world.
-- **Engine open-world stacks & tooling:** pair Unreal `World Partition` + `PCG` + `HLOD`
-  + `Data Layers`; Unity scene streaming + terrain/roads/foliage; Godot chunk streaming
-  + `GridMap`/`MeshLibrary`; or Three.js cell streaming + `InstancedMesh` + compressed
-  `GLB`/LOD/collision pipelines. Add world-map discovery markers and a lightweight
-  grid-snap map editor (layers, patrol paths) early.
+  world origin when the camera drifts past `~5,000–8,192` units, or enabling
+  double-precision coordinates, to avoid `float32` vertex/physics jitter).
+- **Density & `200 m × 200 m` slice before scaling `100×`:** a huge map alone is not an
+  open world. Place a meaningful Point of Interest (`POI`) within `~30 s` of travel
+  (never stretch empty terrain). First build one small village, one forest zone, one
+  hidden interior/cave, `~5` autonomous `NPC` characters, `3` interconnected quests, a
+  day/night cycle, and **persistent delta saves** — verify that leaving and returning
+  preserves every opened door, moved item, and `NPC` state before expanding the world.
+- **Delta persistence & load-order-independent chunks:** give interactive objects
+  stable semantic IDs (for example `cell:-2:5/door:east`), never instance IDs or
+  sibling-numbered paths. Save only explicit state deltas (binary serialization for
+  high-volume entities), capture on chunk unload, and restore on load. Derive per-cell
+  RNG from `(world_seed, coords, stable_domain_salt)` using floor division so negative
+  coordinates match across adjacent edges; keep collision residency wider than visual
+  culling, build chunk replacements off-tree, and swap atomically with rollback on
+  failure.
+- **Streaming & engine placement tiers:** stream chunks off the main thread and commit
+  on the main thread; partition collision and pathfinding per active chunk (never one
+  giant world mesh or global A*); never move static occlusion meshes at runtime; bake `CSG` out
+  before export. On Unreal, start from the Open World template (`World Partition` +
+  `OFPA` + single runtime grid + `Data Layers` + `HLOD`), place hero assets by hand,
+  pre-bake trees/rocks, and generate only grass-class detail on GPU via partitioned
+  `PCG`. On Unity, lock terrain size and persist `TerrainData` before writing splat
+  maps, erode raw height noise, and route roads with slope-aware A*.
+- **Read-only world map & paused director map editors:** keep world, quest, and travel
+  systems authoritative while the map stores only stable IDs (`region_id`, `marker_id`,
+  `visibility_predicate`, fog revision) with idempotent reveals. Run browser/in-engine
+  map editors in a paused director preview (`production source -> editor document ->
+  isolated draft -> validated export -> reviewed integration`) validating schema,
+  bounds, plane coordinates, and duplicate IDs with zero live save or combat mutations.
 - **Automated asset-import validation:** catch asset bloat before late bundle audits —
   check triangle/bone/material-slot budgets, power-of-two textures, color-space tags
   (linear masks vs sRGB albedo), channel packing, and orphaned unused assets in CI.

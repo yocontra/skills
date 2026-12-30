@@ -19,15 +19,8 @@ the job. Read the current README for setup.
 | Exact Android and TV | [Exact Android & TV guide](../skills/create/references/exact.md) | API 30+ config, `host.android.television`, ARM splits, and GLES 3.1 shader/fallback path |
 | Drive the Unreal editor | [EngineWire](https://github.com/ChiR24/Unreal_mcp) | Levels, Blueprints, materials, effects |
 | Drive Blender | [mcp-for-blender](https://github.com/ahujasid/mcp-for-blender), or the `bpy` package with no window | Runs any Python in Blender, so work on a copy. `bpy` suits long builds you can rebuild from text |
-| Blender know-how | [Blender for agents](../skills/visuals/references/blender.md), then [blender-skills](https://github.com/arjun988/blender-skills) | 95 specialist skills; read one file at a time |
-| Engine-specific skills | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Godot, Unity, Unreal, Phaser, three.js, and more |
-| Open-world & genre blueprints | [`Game-Dev-Agentic-Skills`](https://github.com/thedivergentai/Game-Dev-Agentic-Skills) and [`scenario-labs/skills`](https://github.com/scenario-labs/skills) | Godot 4 / Bevy open-world, quests, nav, PCG; Unity/Unreal world building |
-| Web 3D assets & world maps | [`web-3d-asset-pipeline`](https://github.com/openai/plugins/blob/main/plugins/game-studio/skills/web-3d-asset-pipeline/SKILL.md) and [`open-game-skills`](https://github.com/jammyfu/open-game-skills) | `GLB` compression, LODs, and collisions for web 3D; world-map exploration design |
-| Gameplay checks | [gamedev-craft](https://github.com/ndragun92/gamedev-craft) | 20 skills and 60 playtest questions; start from [systems](../skills/gameplay/references/systems.md) |
-| A whole studio process | [Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) | Heavy; start with its light path |
-| Unreal AAA slice playbook | [stahura/game-dev-skills](https://github.com/stahura/game-dev-skills) | Creative-director oversight + staged Unreal vertical-slice playbook |
+| `GLB` / `glTF` optimization | [glTF Transform](https://gltf-transform.dev) | Prune, deduplicate materials, `Meshopt`/`Draco` geometry, and `KTX2`/`WebP` texture packaging |
 | Desktop app for agent-built games | [genex-desktop](https://github.com/genex-games/genex-desktop) | Unreal, Unity, Godot, Roblox, three.js |
-| Fixes for typical detail faults | [game-model-detail](https://github.com/starwakelabs-sketch/game-model-detail) | Ready prompts for streets and props, in Chinese |
 | Grown PBR materials | [Matsynth](https://github.com/xirtus/Matsynth) | Command line; makes normal texture sets, any size and seed, and fits presets to scans |
 | Node-based materials | [Material Maker](https://github.com/RodZill4/material-maker) | Also paints on models |
 | Scanned `4K`/`8K` `PBR` textures, `HDRI`s, nature models | [Poly Haven](https://polyhaven.com) | `100%` `CC0` textures, skies, props, and trees/foliage via `api.polyhaven.com` or `mcp-for-blender` |
@@ -37,7 +30,7 @@ the job. Read the current README for setup.
 | Text or image to 3D | [Hunyuan3D-2](https://github.com/Tencent-Hunyuan/Hunyuan3D-2) | Textured characters and props |
 | Post-processing for `three.js` | [pmndrs/postprocessing](https://github.com/pmndrs/postprocessing) | Selective bloom, ambient occlusion, filmic tone mapping |
 | GPU particles for `three.js` | [three.quarks](https://github.com/Alchemist0823/three.quarks) | Explosions, sparks, and trails |
-| Stop-motion clay games in `three.js` | [`claymation`](https://github.com/fournarin/claymation) | MIT procedural `SDF` clay kit for `three.js` (`12 fps` stop-motion animation, optional agent skill) for clay games, title loops, and promos |
+| Stop-motion clay games in `three.js` | [`claymation`](https://github.com/fournarin/claymation) | MIT procedural `SDF` clay kit for `three.js` (`12 fps` stop-motion animation) for clay games, title loops, and promos |
 | Web Audio synthesis | [Tone.js](https://github.com/Tonejs/Tone.js) | Code-generated soundtracks, engine audio, adaptive music |
 | Browser playtest and capture | [Playwright](https://github.com/microsoft/playwright) | Headless web-game input and deterministic frame capture |
 | Starting rigged 3D characters and base clips | [OpenGame Game Character Database](https://opengame.io/gcd) | Bundled here as the `opengame-gcd` MCP server (`2,375+` Mixamo-rigged `GLB`/`FBX` models + `168+` animations); refine imported rigs and motion with `conceptual-smooth-rigging` |

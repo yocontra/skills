@@ -30,9 +30,14 @@ An asset is finished when it looks right in the engine, not in Blender.
 
 ## Format
 
-glTF binary suits the web, Godot, and most modern pipelines. FBX is still the safe choice for
-animated characters in Unreal and Unity. USD suits large scenes shared between tools. Use
-one format per project where you can.
+glTF binary (`GLB` / `glTF 2.0`) suits the web, Godot, and most modern pipelines;
+treat it as the runtime contract rather than raw `FBX`, `OBJ`, or uncleaned DCC
+exports. For browser 3D delivery, run **`glTF Transform`** (`prune`, deduplicate
+materials/textures, simplify, `Meshopt` or `Draco` geometry compression, and
+`KTX2`/`BasisU` or `WebP` textures), decide baked vs dynamic lighting before export,
+and fix scale/pivot defects upstream instead of patching them in runtime code. `FBX`
+is still the safe choice for animated characters in Unreal and Unity; `USD` suits
+large scenes shared between tools. Use one format per project where you can.
 
 ## Prove it
 
