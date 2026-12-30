@@ -37,6 +37,30 @@ or combined `model_with_animations` `GLB`).
    redistribute the characters or animations in asset packs, templates, packages, or
    libraries.
 
+### Video-reference to 3D and parallel animation QA
+
+For bespoke non-humanoid creatures or stylized units (for example, painted tabletop
+miniatures), an optional multi-stage pipeline works well alongside Blender refinement:
+
+1. **Reference video first, then 3D mesh:** generate a short motion-reference clip
+   (for example, via a video model such as `Muse` or Veo) before modeling — pull clean
+   hero frames into image-to-3D (`Tripo` or similar), and reuse the clip's timing for
+   both skeletal motion and attached VFX (such as lava or smoke).
+2. **Compare against one golden hero piece:** keep one approved reference folder and
+   one finished benchmark character in the project; review every new unit side by side
+   with that benchmark rather than in isolation.
+3. **Run a 12-principles pass per clip:** audit each exported clip explicitly against
+   the 12 animation principles (anticipation, squash and stretch, timing/spacing, arcs,
+   follow-through, staging, secondary action, weight) — refine weak windows before
+   wiring into the game.
+4. **Isolate parallel asset agents:** when fanning out helpers to build multiple units
+   or factions at once, enforce folder/boundary isolation (for example, compiler or
+   lint allowlists) so scratch preview copies can never accidentally mutate live
+   gameplay rules.
+5. **Card/unit showcase readability:** for collection or unit-builder games, inspect
+   each unit on a themed miniature base with a lively idle loop and one tap-triggered
+   signature/voiced animation beside concise stat tags.
+
 ## Find which layer is wrong
 
 Reproduce the exact frame and camera. Then separate the layers, because each one can look
