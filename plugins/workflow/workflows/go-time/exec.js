@@ -99,6 +99,8 @@ A structured result indicating whether the task is fully implemented:
 - \`done: false\` if anything is incomplete, blocked, or untested.
 - \`summary\` — one short sentence describing what changed (or what blocked you).
 - \`files\` — paths you actually modified.
+- \`test_proof\` — the exact narrow \`test_cmd\` run plus its raw pass/fail summary line (or \`UNTESTED: <reason>\`; never a bare "tests pass" claim).
+- \`constraints\` / \`open_questions\` — discovered constraints or assumptions downstream tasks and reviewers need to know.
 
 If you cannot complete the task cleanly, report \`done: false\` with a concrete reason. Do not claim partial credit. The launcher will treat \`done: false\` as a task failure and may block downstream tasks that depend on yours.
 `

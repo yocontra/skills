@@ -119,6 +119,9 @@ If no issues found, write: NO_ISSUES_FOUND
 > Wrong conditions, off-by-one errors, inverted checks, data flow bugs, type mismatches,
 > incorrect state transitions, missing returns, short-circuit mistakes, wrong variable usage.
 > Trace each changed function's logic paths with normal input, edge cases, concurrent access.
+> Alongside mandatory checks, sample `2–3` extra stress lenses relevant to the diff
+> (empty/zero/max input, encoding/Unicode, partial failure/retry, concurrency/reentrancy,
+> slow downstream) so fixed review habits do not leave static blind spots.
 
 **2. Security** (`security`)
 

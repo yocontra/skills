@@ -80,10 +80,10 @@ short version, in severity order:
 - Unbounded output: commands missing `--limit`, `--json` fields, `head`, or `--tail`.
 - Lookup material inline: move catalogs, enum tables, long templates, and worked examples
   to `references/`, linked from the step that needs them.
-- Fan-out: 4+ parallel agents without a model knob and cost note, fixed fleet size,
-  one-file-per-agent reads, or unbounded agent reports.
-- Missing constraints, output format, loop exit condition, or edge-case handling (empty,
-  huge, or failing input).
+- Fan-out: 4+ parallel agents without a model knob, cost note, and single-agent baseline
+  justification, fixed fleet size, one-file-per-agent reads, or unbounded agent reports.
+- Missing constraints, output format, loop exit condition, outcome-over-proxy done
+  checks, or edge-case handling (empty, huge, or failing input).
 - No `effort:` in frontmatter.
 - Fetched third-party text passed to subagents without data-boundary tags.
 

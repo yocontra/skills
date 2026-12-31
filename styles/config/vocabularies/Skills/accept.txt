@@ -724,6 +724,7 @@ metrics_command
 metricsText
 mgmt
 middleware
+Minimax
 mins
 mip
 mipmaps

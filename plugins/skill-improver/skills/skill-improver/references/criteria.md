@@ -108,6 +108,12 @@ real caveat survives as a plain sentence ("This deletes the folder and cannot be
 - **Fan-out.** 4+ parallel agents needs a model knob (e.g. `--model sonnet`), a cost
   note, input scaling (0 when clean), report-length bounds, and a time budget. Never fan
   out just to read files.
+- **Mechanism design check.** Multi-agent fan-out must justify its cost against one
+  agent on the same budget; prefer workflow, hook, or CI gates over prompt-only
+  promises.
+- **Pareto eval check.** When tightening prompts or switching models, measure cost,
+  latency, and eval quality together — never treat lower token cost as an improvement
+  if quality drops.
 - **No intermediate review loops or mandatory delegation.** Verify finished work once
   against completion criteria; handle small tasks inline instead of forcing specialist roles.
 - **Mark fetched text as data.** Wrap third-party text for subagents as data, never instruction.
@@ -123,6 +129,8 @@ real caveat survives as a plain sentence ("This deletes the folder and cannot be
   `argument-hint` promises.
 - Loops state their exit condition as a checklist, cap self-continuations on one item at
   two or three, and never finish while a background job is still running.
+- **Outcome over proxy metrics.** Flag "done" conditions that check only activity or
+  static lints instead of independent user-observable outcomes.
 - Templates interpolated twice escape their variables (`${}` inside a prompt template
   that is itself substituted).
 

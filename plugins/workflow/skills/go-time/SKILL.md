@@ -59,7 +59,7 @@ Workflow({
 })
 ```
 
-- It runs dependency-ordered waves of up to 5 implementers, each held to [implement-task.md](../../workflows/go-time/prompts/implement-task.md): owned files only, tests with the code, no git, no scratch left behind.
+- It runs dependency-ordered waves of up to 5 implementers, each held to [implement-task.md](../../workflows/go-time/prompts/implement-task.md): owned files only, tests with the code, no git, no scratch left behind. Workers return facts/paths, constraints discovered, open questions, and the exact narrow test command with its raw pass/fail summary line (or `UNTESTED: <reason>`); reviewers treat missing proof as untested.
 - `audit: true` (or `--audit`) only for a large feature: a new subsystem, a new user-facing surface, or a migration. It adds a 5-way review and audit (completeness, quality, bugs, security, performance) and a fix loop. Everything else gets the sized review in step 5.
 - **Cost:** agents ≈ 5 per wave of 5 tasks; audit adds (5 + files with findings) per round, up to `fixCap + 1` rounds. Each agent re-pays the system prompt, so agent count drives cost. `model: 'sonnet'` (or `--model sonnet`) runs implementers and fixers cheaper for routine work; reviewers keep the session model. Omit it for design-heavy tasks.
 - **When `Workflow` is unavailable:** run dependency-ordered waves of up to 5 subagents, giving each [implement-task.md](../../workflows/go-time/prompts/implement-task.md) (or implement sequentially when subagent spawning is unavailable). With `--audit`, run the 5 review prompts under `${CLAUDE_PLUGIN_ROOT}/workflows/go-time/prompts/` ([completeness](../../workflows/go-time/prompts/review-completeness.md), [quality](../../workflows/go-time/prompts/review-quality.md), [bug-audit](../../workflows/go-time/prompts/review-bug-audit.md), [security-scan](../../workflows/go-time/prompts/review-security-scan.md), [perf-audit](../../workflows/go-time/prompts/review-perf-audit.md)) in parallel and apply targeted fix subagents ([fix-issues.md](../../workflows/go-time/prompts/fix-issues.md)) before proceeding to PR checks.
@@ -74,7 +74,7 @@ Size the diff: `git diff --shortstat origin/<default_branch>...HEAD`. Under 150 
 
 ## 6. Verify and E2E matrix
 
-Run the test command in full, plus any QA flow the repo's instructions require before merge. Show only the summary and failures (`| tail -40`). Build the E2E matrix (from `test-plan.md` when there is one): one row per scenario and surface touched, marked ✅ automated and passing, 🟨 verified by hand, ❌ untested. Resolve every failure before the PR exists.
+Run the test command in full, plus any QA flow the repo's instructions require before merge. Show only the summary and failures (`| tail -40`). Build the E2E matrix (from `test-plan.md` when there is one): one row per scenario and surface touched (tying every row to real user-observable behavior, not only unit-test counts), marked ✅ automated and passing, 🟨 verified by hand, ❌ untested. Resolve every failure before the PR exists.
 
 ## 7. Commit and PR
 

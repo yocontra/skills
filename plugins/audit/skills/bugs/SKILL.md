@@ -25,6 +25,7 @@ The shared conventions are in [agent-protocol.md](../../shared/agent-protocol.md
 - **Read, don't grep.** A hunter reads each file in its zone and reasons about behavior. Pattern matching misses the interesting bugs.
 - **No style nits.** This audit finds defects, not formatting preferences.
 - **Honest skeptic, independent referee.** The skeptic cites code or lets the finding survive. The referee trusts neither side's account.
+- **Mixed edge-case probes.** Run mandatory correctness checks plus `2–3` sampled stress lenses (empty/max input, encoding, partial failure/retry, concurrency/reentrancy) per zone, and promote any probe that finds a real bug into the repo's test suite.
 
 ## Run
 

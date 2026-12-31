@@ -83,8 +83,10 @@ Design one small, observable end-to-end loop, as one of these:
 - **Narrow autonomous lane**: one low-risk internal tool or bounded subsystem that agents
   carry through release.
 
-Then state the meta-loop: each recurring agent failure leads to deleting a bad example,
-tightening an API or CI check, or improving a verification tool.
+Then state the meta-loop: promote each recurring agent failure class into a deleted bad
+example, tighter API constraint, CI lint/test, or improved verification tool; if a
+temporary checklist rule is unavoidable, give it a recovery condition so it retires after
+consecutive clean runs.
 
 ## Report
 
