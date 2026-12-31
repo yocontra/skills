@@ -84,7 +84,10 @@ context) is recommended. Give it the brief, the references, and **blind A/B fram
 and new captures unlabeled, so it cannot favor the latest edit). Ask for at most the top 5
 defects in short bullets, worst first, and which frame won. Keep the new version only if
 it wins blind, and cap polish plus critic rounds at 2–3 before reporting remaining
-blockers.
+blockers. Green automated lints (`native_res_lint`, `flicker`, `frame_times`) verify
+plumbing only and must never soften visual grading: require explicit pass/fail verdicts
+on edge aliasing (`MSAA`/`FXAA`/`TAA`), flat emissive or plastic materials and contact
+`AO`, and web-page HUD clutter or debug controls on the live HUD.
 
 ## Finished when
 

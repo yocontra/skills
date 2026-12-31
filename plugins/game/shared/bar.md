@@ -13,7 +13,8 @@ control, so never lower it to gain frame rate and never suggest it.
 - Lower resolution has many names: a clamped device pixel ratio, render scale or screen
   percentage below 100, dynamic resolution, checkerboarding, coarse or foveated shading, a
   smaller canvas or letterbox, an upscaler fed by a smaller image. They all count.
-- Temporal antialiasing at full input resolution is fine: DLAA, FSR Native AA, TSR at 100.
+- Temporal antialiasing at full input resolution is fine: `DLAA`, `FSR` Native AA, `TSR` at 100.
+- Enable active antialiasing on non-pixel-art 3D scenes (`4× MSAA`, native-resolution `TAA`/`DLAA`/`FSR Native AA`, or `FXAA`/`SMAA` fallback) so roof lines, fences, columns, and thin geometry do not stair-step or shimmer.
 - Only bloom, blur, ambient occlusion, and volumetric fog may use smaller buffers, and only
   with no visible halo or blockiness. Everything else is drawn in full. Say which ones do.
 - A game that already renders below native has a defect. Restore native first, then win the
@@ -62,3 +63,5 @@ joystick is the last resort, with two or three buttons at most. The same page an
   rate, a triangle count, or a test that you did not get from a run.
 - Keep the original until the new version is proven. Work on a copy of any `.blend`,
   scene, or asset file that is not in version control.
+- Keep debug controls, test toggles, and placeholder web-page chrome off live player HUD
+  captures.

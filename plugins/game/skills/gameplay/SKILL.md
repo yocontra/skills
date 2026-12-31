@@ -50,6 +50,15 @@ An agent can find dead time, confusion, broken states, and slow response. It can
 fun. Say which of your judgments are measured and which are taste, and name the question
 that needs a human player.
 
+Also run two quick sanity checks during play:
+
+- **Fantasy-native verbs:** name player-facing mechanics and visual cues after the
+  world's fantasy rather than abstract geometry or engine internals (such as frustum
+  cones or raw debug labels).
+- **Anti-spreadsheet economy:** keep core economies to `3–4` punchy, visually legible
+  resources instead of compounding interest calculators, tax brackets, or accounting
+  ledgers (unless financial accounting is the core fantasy).
+
 ## One more go
 
 People come back to a game that respects them and always leaves something almost done.

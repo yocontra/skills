@@ -25,7 +25,7 @@ tools when they fit the job. Read the current README for setup.
 | Fast 2D/3D physics | [Rapier](https://github.com/dimforge/rapier) and Erin `Catto`'s Box3D | Rust/WASM vehicles, ragdolls, deterministic collisions (or custom rigid-body/voxel solvers) |
 | Drive the Unity editor | [unity-mcp](https://github.com/CoplayDev/unity-mcp) | Scenes, assets, scripts, play mode |
 | Unreal itself | [Unreal 5.9 low-spec fork](https://github.com/call-me-sensei-app/unreal-engine) | Recommended default for agent-driven Unreal and budget phones (stock Unreal works when console or binary plugins require it); see [the Unreal page](../skills/create/references/unreal.md) |
-| Exact Android and TV | [Exact Android & TV guide](../skills/create/references/exact.md) | API 30+ config, `host.android.television`, ARM splits, and GLES 3.1 shader/fallback path |
+| Exact cross-platform engine | [Exact Android & TV guide](../skills/create/references/exact.md) | `Rust` + `wgpu` contract-driven web/mobile/TV engine with deterministic hosts, API 30+ Android config, `host.android.television`, ARM splits, and GLES 3.1 shader/fallback path |
 | Drive the Unreal editor | [EngineWire](https://github.com/ChiR24/Unreal_mcp) | Levels, Blueprints, materials, effects |
 | Drive Blender | [mcp-for-blender](https://github.com/ahujasid/mcp-for-blender), or the `bpy` package with no window | Runs any Python in Blender, so work on a copy. `bpy` suits long builds you can rebuild from text |
 | `GLB` / `glTF` optimization | [glTF Transform](https://gltf-transform.dev) | Prune, deduplicate materials, `Meshopt`/`Draco` geometry, and `KTX2`/`WebP` texture packaging |

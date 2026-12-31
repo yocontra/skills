@@ -41,7 +41,14 @@ fix it.
 - **Output mode.** Decide up front whether the work is real-time (for example, 60 fps on
   target hardware) or an offline render (a trailer or key art). The two use different
   pipelines and budgets.
-- **Engine.** Choose by target platforms, the look, and what the team knows. Check that
+- **Web-first fun gate.** When proving fun on Web before shipping mobile or native
+  builds, keep day-one foundations that are expensive to retrofit (`i18n` key extraction,
+  responsive `9:16` and `16:9` HUD layouts, and `< 800 MB` asset budgets) while
+  deferring native packaging, store listings, and billing or ad SDK machinery until Web
+  gameplay is proven fun.
+- **Engine.** First check which engines, SDKs, and reusable studio chassis are actually
+  installed locally before recommending a stack you cannot build or run. Choose by
+  target platforms, the look, and what the team knows. Check that
   each store you want has a real export path, consoles above all. For an existing game,
   keep its engine. For Unreal, consider [the low-spec fork](references/unreal.md) as a
   strong default when you want agent-driven playtests and budget phone targets (stock
@@ -127,6 +134,10 @@ guards (adapted from Richard `Lemarchand`'s *A Playful Production Process*):
   folders and CPU preview renders (avoiding GPU/build contention), keep one sole
   integrator owning engine assembly and playtests, and explicitly relay asset-contract
   updates to active specialists.
+- **Git-tracked design checkpoints.** Commit a versioned `design/gdd.md` (plus refreshed
+  live captures in `docs/screenshots/`) on the default branch whenever mechanics or art
+  direction pivot mid-run, and instruct active workers to re-read it so long-running
+  swarms do not drift on stale briefs.
 
 ## Hand over
 

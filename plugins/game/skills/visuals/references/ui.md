@@ -12,11 +12,24 @@ For contrast, colorblind cues, and focus routing, see
 
 ## Contents
 
+- [Pre-code gate and web-page-slop anti-patterns](#pre-code-gate-and-web-page-slop-anti-patterns)
 - [Look before you draw (`opengame-gui` MCP workflow)](#look-before-you-draw-opengame-gui-mcp-workflow)
 - [Extract UI tokens before writing code](#extract-ui-tokens-before-writing-code)
 - [Screen-type playbooks](#screen-type-playbooks)
 - [Craft, motion, and performance](#craft-motion-and-performance)
 - [Verify in the running game (plus blind UI critic)](#verify-in-the-running-game-plus-blind-ui-critic)
+
+## Pre-code gate and web-page-slop anti-patterns
+
+Complete the `opengame-gui` lookup and token extraction below **before** writing HUD,
+menu, or overlay UI code. Reject these web-page-slop anti-patterns on live gameplay
+HUDs:
+
+- Dark Tailwind or `SaaS` cards laid flat over a 3D scene instead of a game-world frame.
+- Text-only multi-tab docks (`5+` unlabeled text tabs crowding the screen edge).
+- Generic stacked primary-colored web buttons disconnected from the game's art direction.
+- Developer debug controls (such as time-of-day buttons, cheat switches, or telemetry
+  toggles) left visible on the live player HUD.
 
 ## Look before you draw (`opengame-gui` MCP workflow)
 

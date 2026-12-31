@@ -77,6 +77,11 @@ A newer personal Google Play account has a 14-day closed test requirement, and a
 enrollment, legal entities, and trademarks take time — plan to start them well before
 Week 1; see [phones and TV](../../publish/references/phones-and-tv.md).
 
+**Web-first fun gate (optional track):** when validating a game on Web before investing
+in mobile builds, keep `i18n` key extraction, responsive `9:16` and `16:9` layouts, and
+`< 800 MB` asset budgets from day one, while deferring native packaging, store listings,
+and billing or ad archives until Gate 0 (Web fun) passes.
+
 ## Starting kill / iterate / double-down benchmarks
 
 Adapt these benchmarks by genre, price point, and sample size. As an optional helper,

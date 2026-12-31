@@ -86,6 +86,22 @@ interior bounce light or contact grounding in WebGL or mobile renderers.
      paper trays, badges, signage brackets — the real-life hardware that sells scale.
   3. *Micro wear:* edge scuffs, baseboard dirt, subtle dust, and polish where hands sit.
 
+### Exterior and architectural scenes
+
+- **Recessed reflective glass, not glowing quads:** build recessed window openings with
+  frames, mullions, specular sky reflections, and subtle interior depth or parallax —
+  never flat emissive yellow rectangles.
+- **Real-world scale and lot spacing:** work from real-world dimensions (metres or feet)
+  for streets, sidewalks, setbacks, lots, doors, and vehicles so neighborhoods and
+  exteriors do not read as cramped toys.
+- **Cool sky fill against warm sun:** even at golden hour, preserve crisp cool sky fill
+  in shadows so sunlit planes pop cleanly instead of washing the whole frame in dark
+  muddy orange.
+- **Grounded exterior contact AO and terrain breakup:** add soft contact shadows and
+  `AO` under tires, curbs, foundations, fences, and parked props, and break up turf,
+  asphalt, and concrete with multi-scale roughness and macro wear rather than uniform
+  plastic stripes.
+
 ## 2. Feasibility gate by engine and target
 
 Decide honestly *before* building whether photorealism fits the runtime budget and asset
@@ -112,6 +128,16 @@ object (same rough focal length and lighting tier):
 - Reject uniform scalar roughness, plastic skin, painted-on hair, or flat blank walls.
 - Reject missing color bleed, absent contact shadows, or floating furniture/feet.
 - Reject stiff/looping mannequin poses or empty sterile rooms missing tier-2 clutter.
+
+Green automated checks (`native_res_lint`, `flicker`, `frame_times`) verify plumbing
+only and must never soften visual grading. Require explicit pass/fail verdicts on:
+
+1. **Edge aliasing:** active `MSAA`, `FXAA`, or native `TAA` without stair-stepping or
+   shimmer on roof lines, fences, columns, and thin geometry.
+2. **Surface fidelity and grounding:** no flat emissive or plastic surfaces, and clear
+   contact `AO` under feet, tires, curbs, and foundations.
+3. **Live HUD cleanliness:** no web-page HUD clutter or debug controls visible over
+   gameplay.
 
 Hand the unlabeled comparison to a fresh critic pass (see
 [Look, fix, look again](../SKILL.md#look-fix-look-again)) and fix the top structural
