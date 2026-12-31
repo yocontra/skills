@@ -151,6 +151,7 @@ foldables are in [phones and foldables](../visuals/references/mobile.md).
 - [Audio-haptic feel and reward](references/audio-haptic-feel-and-reward.md): research-backed SFX synthesis, combo scales, `< 20 ms` binding, and haptic vocabulary.
 - [Game-feel science](references/game-feel-science.md): `RPE`, `SDT`, Flow, habituation, subtraction, `Swink` triage, and feel-prototyping swarm.
 - [In-game copywriting](references/game-copywriting.md): concise UI copy, formatted/humanized numbers, tooltips, buttons, and FTUE hints.
+- [One-page system design](../create/references/one-page-design.md): system index, branching timelines, state-changing loops, entrance/exit routing, fair attack timing, resource chains, interaction matrices, and cold-read reviews.
 - [Input and haptics](../create/references/input-and-haptics.md): cross-platform action layers, deadzones, glyphs, and platform haptic APIs.
 
 Tune with live values and change one at a time. Keep motion independent of frame rate, or

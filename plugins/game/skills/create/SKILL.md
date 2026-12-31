@@ -121,7 +121,10 @@ guards (adapted from Richard `Lemarchand`'s *A Playful Production Process*):
   mapping levels or beats × mechanics introduced × player goals × pacing. Treat it as a
   scope ceiling: adding a new cell means cutting or swapping an existing one. Rank
   features against the one-sentence core loop and park the bottom half for later —
-  never keep a feature only because an agent already wrote the code.
+  never keep a feature only because an agent already wrote the code. For system-level
+  one-pagers (rule ownership, progression timelines, state-changing loops, routing,
+  resource chains, and interaction matrices), see
+  [one-page system design](references/one-page-design.md).
 - **Separate `Feature Lock` from `Content Lock`.** Stop adding new mechanics at Feature
   Lock before scaling levels and art, and stop adding new content at Content Lock so
   bug triage and polish finish on a calm curve instead of crunch.
