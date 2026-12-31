@@ -123,8 +123,8 @@ mobile/web, and Space Colonization or Weber-Penn growth for custom silhouettes.
 
 - What fails: one wave size, one color at every depth, a hard line at the shore, and
   reflections that show something else.
-- Mix several wave scales and directions, suited to the wind and the size of the water. A
-  pond does not have ocean waves.
+- Mix several wave scales and directions (for example, summed Gerstner waves for open
+  water), suited to the wind and the size of the water. A pond does not have ocean waves.
 - It clears and brightens in the shallows. It mirrors at a low angle and lets you see in
   from above. Broken, stretched reflections look more real than perfect ones.
 - The edge sells it: wet stone, foam where it hits, a waterline, and ripples around what

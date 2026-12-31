@@ -36,8 +36,8 @@ numbers here are places to start; measure and change them.
   step-up must not climb them.
 - A rider moves with the platform and is drawn at the same instant. If only the picture
   jitters, fix the drawing and leave the physics alone.
-- Follow with the camera in a way that gives the same result at every frame rate, and snap
-  it on respawn.
+- Follow with frame-rate-independent camera damping (exponential decay) so movement feels
+  the same at every frame rate, and snap the camera on respawn.
 
 ## Fights
 

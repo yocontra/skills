@@ -13,7 +13,7 @@ come up most.
 | "cheap", the whole game | no image-based light, flat materials, no air or tone mapping | the lit view against albedo alone |
 | "blocky" | silhouette, polygon mesh density, missing bevels | flat gray, then wireframe |
 | "blurry up close" | texel density, mip bias, streaming | a checker texture; the mip view |
-| "copy-paste" | instance variation, tiling, repeated silhouettes | gray buildings against the sky |
+| "copy-paste" | instance variation, tiling, procedural noise, repeated silhouettes | gray buildings against the sky |
 | "sparkles", "crawls" | specular aliasing, thin geometry, shadow shimmer | consecutive frames, not a still |
 | "everything is in focus", "too much blur" | depth of field, focal length | the depth buffer |
 | "stiff", "robotic" | skeletal rig, weight transfer, overlap, easing | the bones alone, at half speed |
@@ -26,3 +26,6 @@ come up most.
 | "things pop in" | LOD transition, streaming, culling bounds | the LOD tint view |
 | "I don't know where to go" | composition, signposting, contrast at the goal | a thumbnail-size frame |
 | "boring" | no decision, no risk, no surprise | the gaps between player choices |
+| "dead", "flat water" | Gerstner waves, planar reflections, Fresnel, depth absorption | the water normal and reflection buffers |
+| "stiff", "frozen world" | GPU instancing, vertex animation (wind and foliage sway) | vertex displacement and instance count |
+| "jerky", "rigid camera" | camera damping (exponential decay), look-ahead | camera target vs. rendered position |
