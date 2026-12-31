@@ -22,8 +22,11 @@ For contrast, colorblind cues, and focus routing, see
 ## Pre-code gate and web-page-slop anti-patterns
 
 Complete the `opengame-gui` lookup and token extraction below **before** writing HUD,
-menu, or overlay UI code. Reject these web-page-slop anti-patterns on live gameplay
-HUDs:
+menu, or overlay UI code. Never let an agent reinvent the visual direction on every
+screen: compare `3–4` concept directions on the hero screen once, pick one, and lock
+shared tokens and reusable parts (`button`, `buttonPrimary`, `buttonDanger`,
+`buttonGhost`, `card`, `slot`, `tab`, `toggle`, `slider`) before building the remaining
+screens. Reject these web-page-slop anti-patterns on live gameplay HUDs:
 
 - Dark Tailwind or `SaaS` cards laid flat over a 3D scene instead of a game-world frame.
 - Text-only multi-tab docks (`5+` unlabeled text tabs crowding the screen edge).
@@ -95,6 +98,31 @@ screen stays cohesive instead of drifting per widget:
 - **Full interactive state table:** specify `idle`, `hover/focus`, `pressed`,
   `selected`, `disabled`, `cooldown`, and `deny` (insufficient currency/locked) up
   front, pairing each state with same-frame motion plus sound/haptic hooks.
+- **Three-tier token hierarchy (`comp → sys → ref`) and engine token files:** keep raw
+  palette and dimension values in `ref.*`, semantic roles in `sys.*`, and reusable
+  widget styles in `comp.*`. Bind screens to `sys` and `comp` tokens only (never raw
+  `ref` literals or value-named tokens such as `gap16` or `250ms`), keep single-screen
+  custom tokens low (`<= 30%`), and export resolved constants once into the target
+  engine format (`CSS` custom properties on web, `USS` variables in Unity, `C++` linear
+  `RGBA` + spring structs in Unreal, `GDScript` constants in Godot) preserving role
+  names.
+- **Motion clip timings by purpose:** standardize reusable clips rather than ad-hoc
+  animations — entrances (`~240 ms` fade/rise/slide/pop, `~280 ms` stamp, `~660 ms` major
+  title settle), exits faster than entrances (`~140 ms`), emphasis (`~210 ms` counter
+  bump/nudge shake, `~310 ms` gain flash, `~420 ms` confirm ring), plus explicit rules
+  for mid-clip interruption and reduced motion.
+- **Screen behavior contract and overflow policy:** specify `initialFocus`,
+  `cancelAction`, one-line input rules (`input → condition → result → sound/notice →
+  focus`), and an explicit text `overflowPolicy` per text node (`wrap`, `ellipsis`,
+  `scroll`, or deliberate `autoShrink` — never fix the height of wrapping text inside a
+  vertical stack). Verify these four commonly missed checks:
+  1. Hover and keyboard/controller focus remain distinct states.
+  2. Value-changing controls declare commit timing (`continuous`, `onRelease`,
+     `perStep`, or `onConfirm`).
+  3. Disabled or locked items specify whether focus can still inspect them to explain
+     the lock.
+  4. Modal cancel or list-item removal restores focus cleanly (`invoker`,
+     `stableItemId`, or `firstItem` — never dropped focus).
 
 ## Screen-type playbooks
 
@@ -153,5 +181,8 @@ Capture real UI overlaid on gameplay across all critical conditions:
 
 For a full UI overhaul, pass captures side by side with the chosen `opengame-gui`
 reference set to a fresh blind critic subagent and ask for the top 5 clarity, hierarchy,
-readability, or web-page-slop defects. Report the captures, the `page` links used, and
-any states or inputs you did not test.
+readability, or web-page-slop defects. Classify defects as must-fix failures
+(`text-break`, `layout-break`, `aesthetic-loss`, `missing-or-malfunction`) vs.
+acceptable engine `tolerance` differences so fix loops do not waste turns chasing
+harmless font-metric variance. Report the captures, the `page` links used, and any
+states or inputs you did not test.
