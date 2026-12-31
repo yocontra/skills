@@ -2,13 +2,22 @@
 
 Check what the project and this session already have before you install anything. Start
 with only the 2–3 tools the game needs (for example, a renderer, physics, and an editor
-bridge) instead of installing the whole table. Every entry below is an example option,
-not a mandate — prefer the project's existing stack or newer, better tools when they fit
-the job. Read the current README for setup.
+bridge) instead of installing the whole table. Prefer composing mature open-source
+libraries over hand-rolling physics, camera damping, procedural layout, or touch
+joysticks from scratch, and check each license before commercial release (avoid
+non-commercial or Prosperity-licensed shader packs unless licensed). Every entry below is
+an example option, not a mandate — prefer the project's existing stack or newer, better
+tools when they fit the job. Read the current README for setup.
 
 | Need | Tool | Good to know |
 |---|---|---|
 | Browser 3D worlds and web games | [three.js](https://github.com/mrdoob/three.js) | 60 fps WebGL/WebGPU scenes in JavaScript |
+| Lightweight 2D web arcade engine | [LittleJS](https://github.com/KilledByAPixel/LittleJS) | MIT WebGL/Canvas engine with physics, particles, and pixel-art helpers |
+| Smooth camera control for `three.js` | [camera-controls](https://github.com/yomotsu/camera-controls) | MIT damped orbit, pan, zoom, and boundary clamping |
+| 3D Gaussian Splatting for `three.js` | [Spark](https://github.com/sparkjsdev/spark) | MIT real-time Gaussian splat renderer for scanned environments |
+| Mobile virtual touch joystick | [`nipplejs`](https://github.com/yoannmoinet/nipplejs) | MIT touch joystick for HTML5 and web-game controls |
+| Constraint-based procedural maps | [WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse) | MIT tile and level generation algorithm reference |
+| Single-file HTML game packaging | [vite-plugin-singlefile](https://github.com/richardtallent/vite-plugin-singlefile) | MIT Vite bundler for web portals and MRAID HTML5 playable ads |
 | 3D scenes and HUDs in React | [React Three Fiber](https://github.com/pmndrs/react-three-fiber) and [Drei](https://github.com/pmndrs/drei) | Cameras, skyboxes, controls, and HUD helpers |
 | WebGL/WebGPU 3D browser engines | [PlayCanvas](https://github.com/playcanvas/engine) and [Babylon.js](https://github.com/BabylonJS/Babylon.js) | Full PBR rendering and audio pipelines |
 | Rust 2D/3D engine | [Bevy](https://github.com/bevyengine/bevy) | Data-driven ECS architecture |
@@ -40,7 +49,7 @@ the job. Read the current README for setup.
 | 2D skeletal animation | [rigby2d](https://github.com/jaisurya-dev-art/rigby2d) | Runtimes for most engines, with an MCP server |
 | Game UI reference | [OpenGame Game UI Database](https://opengame.io/gui) | Bundled here as the `opengame-gui` MCP server |
 | Music | [ACE-Step](https://github.com/ACE-Music/ACE-Step-1.5) | Runs locally, on a Mac too |
-| Retro sound effects | [jsfxr](https://github.com/chr15m/jsfxr) | JavaScript, instant |
+| Retro sound effects | [jsfxr](https://github.com/chr15m/jsfxr) and [ZzFX](https://github.com/KilledByAPixel/ZzFX) | MIT instant procedural JavaScript SFX synthesis |
 | Voice | [Kokoro](https://github.com/hexgrad/kokoro) | Small and fast; on browser ONNX, prefer `webgpu` `fp32` or `wasm` `q8` fallback with clamped PCM and `4 ms` fade edges (`q8` on WebGPU can sound choppy) |
 | Reels, trailer, and changelog cuts | [HyperFrames](https://github.com/heygen-com/hyperframes) and [Remotion](https://www.remotion.dev) | Code-driven HTML or React video composition for `9:16` Reels ads and variants |
 | AI cinematic hook clips | Kling, Seedance, Veo 3.1 (via `/asset-gen:asset-gen` or fal.ai) | Start/end-frame anchored `4–15 s` cinema shots paired with real gameplay |
@@ -52,6 +61,7 @@ the job. Read the current README for setup.
 | Product analytics and flags | [PostHog](https://posthog.com) | Retention cohorts, funnels, and feature flags |
 | Mobile install attribution | [AppsFlyer](https://www.appsflyer.com) | Optional when running paid user acquisition |
 | Cheap small-lobby multiplayer (`<= 32` players) | [Cloudflare Durable Objects](https://developers.cloudflare.com/durable-objects/) and [colyseus-cloudflare](https://github.com/yocontra/colyseus-cloudflare) | Zero-idle per-room or tile-based lobbies with optional Wasm physics; see [multiplayer](../skills/create/references/multiplayer.md) |
+| Serverless P2P casual rooms | [`Trystero`](https://github.com/dmotz/trystero) | MIT WebRTC rooms for casual friend play (no anti-cheat; use Durable Objects for authoritative lobbies) |
 
 For images, sound, video, or 3D models from a hosted service, use `/asset-gen:asset-gen`.
 
