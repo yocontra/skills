@@ -13,6 +13,8 @@ Commit, push, open, refresh descriptions, and rebase branches on github.com and 
 
 In a Graphite-initialized repo (`.graphite_repo_config` in `git rev-parse --git-common-dir`), branches and PRs go through `gt` so stack metadata stays true: use `/graphite:graphite` when installed, not this skill.
 
+In a `git-mq` repo (`.mq.toml` on the target branch), land local queue commits through `git mq submit --wait` (see `/gh:worktree`); `git mq hook install` blocks direct pushes to the target branch.
+
 Detect host, fork layout, base branch, PR template, `CONTRIBUTING` rules, draft habit, and labels with [../gh/references/environment.md](../gh/references/environment.md) rather than assuming `origin` or `main`. If `gh` is not logged in and no browser is available, see [../gh/references/auth.md](../gh/references/auth.md).
 
 Invoking this skill is the go-ahead: proceed without asking for approval except before rewriting remote commits authored by someone else.

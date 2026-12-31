@@ -1,6 +1,6 @@
 ---
 name: worktree
-description: Isolated git worktrees for parallel agents on one repo, created with git twig's copy-on-write — layout, branch planning, disk-cheap creation, and safe removal or pruning of finished worktrees and merged branches. Use when agents clobber each other's edits in one shared checkout, or stale worktrees pile up.
+description: Isolated git worktrees for parallel agents on one repo, using git twig copy-on-write — layout, branch planning, optional git-mq merge queue and pooled worktrees, and safe removal or pruning of finished worktrees and branches. Use when agents clobber edits in a shared checkout, or stale worktrees pile up.
 effort: medium
 ---
 
@@ -183,6 +183,19 @@ worktree.
 
 **After agents finish**: merge their branches into the feature branch, run the full test suite
 on the result, then work the exit checklist above for each worktree and branch you created.
+
+## Local merge queue with git-mq
+
+When several agents land frequent commits onto one target branch, stack dependent worktrees, or want warm build-cache slots with batched verification and automatic bisection, add optional [`git-mq`](references/git-mq.md) on top of `git twig` (`backend = "twig"`, `dir = ".claude/worktrees"`):
+
+```bash
+git mq init                                                    # configure backend = "twig", dir = ".claude/worktrees", gates
+git mq wt new <slug> --owner <agent> --goal "<goal>"           # leased/pooled worktree under .claude/worktrees/
+git mq submit --wait                                           # exit 0: landed; exit 1: <= 2 KB failure card
+git mq sync                                                    # rebase stacked worktrees onto the new tip
+```
+
+See [references/git-mq.md](references/git-mq.md) for install flags, `.mq.toml` setup, hooks, failure recovery (`--replaces`), and `worktree.py audit` compatibility.
 
 ## Other twig commands
 
