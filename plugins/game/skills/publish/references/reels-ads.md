@@ -187,6 +187,37 @@ Top mobile studios rarely record an untouched production build hoping for a luck
     PNG before composing.
   - **iOS / Android native:** capture real simulator or device video with dense
     keyframes (`-r 30 -g 30`) so compositors seek cleanly.
+  - **Unreal Engine deterministic portrait capture (`1080×1920`):**
+    - *macOS viewport height clamp:* windowed `UnrealEditor` cannot exceed display
+      height on macOS. Capture portrait natively with `-RenderOffScreen` and
+      `FSceneViewport::SetFixedViewportSize(1080, 1920)` (or Movie Render Queue / an
+      in-engine shot harness).
+    - *Fixed-step CFR frames (ban wall-clock `ffconcat` screenshot scripts):* lock
+      `FApp::SetUseFixedTimeStep(true)` (for example stepping `1/60 s` and saving every
+      second frame for exact `30 fps` CFR, or `-UseFixedTimeStep -FPS=30 -DUMPMOVIE
+      -MovieFolder=<dir> -MovieFormat=JPG -MovieQuality=95`). Wait for
+      `FAssetCompilingManager::Get().FinishAllCompilation()`,
+      `PipelineStateCache::NumActivePrecacheRequests() == 0`, and texture streaming to
+      settle before capturing frames.
+    - *Real mobile agency and clean HUD:* capture through a deterministic touch-input
+      replay harness (or mobile touch preview) so on-screen prompts match mobile stores
+      and logged thumb coordinates align 1:1 with `reels_compose.ts` `touches`. Watch
+      for desktop builds that still render console/keyboard glyphs or transient
+      objective-swap HUD and story subtitles — hide those before capturing mobile ads.
+    - *Repo hygiene and shader warmup:* route `-UserDir` and `-abslog` into a temp
+      directory so captures never dirty the game checkout. On fresh source builds,
+      budget one-time cold-DDC shader compilation (`~15–20 min`); warm ZenLocal DDC
+      captures drop to `~2–3 min` per shot.
+    - *Mac launcher symlink and source-build hygiene:* `UnrealEditor` derives
+      `ProjectDir` from its physical binary path, so launcher scripts resolving
+      `/Users/Shared/Epic Games/UE_5.x` must use `pwd -P`. Before cloning Unreal from
+      source, verify `>= 120 GiB` free disk, exclude non-host platforms in `Setup.sh`
+      (`--exclude=Win64 ...`), delete `.git/ue-gitdeps` after sync, pass
+      `-LeanDevDebugInfo` (`UE_LEAN_DEV_DEBUG_INFO=1`), and fall back to stock Xcode
+      Clang (`UE_DISABLE_COMPILER_TOOLCHAIN=1 UE_REQUIRE_COMPILER_TOOLCHAIN=0`) when
+      custom toolchains are unavailable.
+    - *Real UE assets first:* pull shipped UMG `.ttf`/`.otf` fonts, `.ogg`/`.wav`
+      audio, and store icon + word-mark straight from the repository.
   - **Log exact player input coordinates (`events.json`).** Record `{ x, y, t, action }`
     for every scripted tap, click, or drag (plus real HUD state deltas such as gold,
     HP, or score), then transform `(x, y)` through your `crop` rectangle into
