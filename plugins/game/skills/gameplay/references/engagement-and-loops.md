@@ -17,6 +17,13 @@ Great graphics win the first 90 seconds; a real loop wins the next 90 minutes:
 - **Design sinks first and make losses useful:** decide what players actually want to
   spend on before tuning faucets (aim for a mild, reachable pinch point), and let
   losses bank partial currency, knowledge, or unlock progress when possible.
+- **Complexity-gated onboarding (`Andersen` et al., 2012, `ACM CHI`, `N > 45,000`):**
+  structured tutorials boost playtime (up to `+29%`) on complex games, while forced
+  tutorials on simple games add no measurable engagement gain. Skip mandatory tutorials
+  whenever players can learn by acting, and avoid the six Day-0 killers: forced sign-up
+  before play, long lore intros, multi-popup text walls, red-dot or currency overload on
+  screen 1, hiding the signature mechanic hours deep, and showing paywalls before players
+  grasp the core loop.
 
 ## Four nested loops
 
@@ -97,3 +104,23 @@ live time gap — it stays far more motivating than showing only an unreachable 
 record. For friend-invite prompts, prefer share links, room codes, platform friend
 graphs, and recent teammates over address-book uploads; hide already-invited, declined,
 blocked, or installed contacts; and require an explicit tap for every invite.
+
+### `STEPPS` organic sharing
+
+Quality raises the floor, while visibility and social proof drive breakout variance
+(`Salganik`, `Dodds`, & `Watts`, 2006, *Science*; `Berger` & `Milkman`). Build `3–4`
+sharing levers straight into gameplay rather than bolting on a generic share
+button:
+
+1. **Social currency:** shareable mastery, clever builds, or custom creations that make
+   players look sharp.
+2. **Triggers:** session pacing anchored to everyday routines (commute, short breaks,
+   couch play).
+3. **High-arousal emotion:** awe, clutch comebacks, or hilarious disasters (mild calm
+   satisfaction rarely gets shared).
+4. **Public (`3 s` clip readability):** spectators immediately grasp the action and
+   stakes with zero explanation.
+5. **Practical value:** discoverable synergies, clever tactics, or hidden tricks
+   veterans want to teach in guides.
+6. **Stories:** emergent unscripted moments and physics or systemic mishaps players
+   naturally clip and retell.

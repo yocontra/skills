@@ -122,6 +122,13 @@ reward, during a loading screen, and when the host leaves.
 Introduce one variable at a time (safe teach → clean test → single twist → combine);
 see [level design](level-design.md#2-teach-test-twist-combine).
 
+- **Wave-power spacing.** After a player earns an upgrade or masters a new skill, let
+  them *feel* that power across a brief challenge window before scaling enemies up —
+  immediate `1:1` enemy scaling erases the sense of growth.
+- **Fair-failure check.** Verify every loss has a readable telegraph, clear cause of
+  death, a concrete player action that would have changed the outcome, instant retry,
+  and new knowledge gained.
+
 ## Core mechanical levers (pick the few that fit)
 
 Small structural rules often carry more replay value than extra content:

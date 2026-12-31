@@ -398,7 +398,7 @@
       "name": "game",
       "description": "Make a cross-platform game from idea to launch in any engine: AAA visual quality, fun gameplay with satisfying sound and haptics, autonomous agent playtesting, testing with smooth frame rates at native resolution, publishing and marketing (IG Reels, ASO, paid UA) across app stores, TV, Steam, and Xbox, and monetization (AdMob, IAP, subscriptions) with analytics. Bundles the OpenGame game UI (opengame-gui) and rigged character (opengame-gcd) MCP servers.",
       "source": "./plugins/game",
-      "version": "1.18.0",
+      "version": "1.18.1",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
