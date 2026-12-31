@@ -45,6 +45,14 @@ architecture, see [game and store i18n](i18n.md).
   check for their absence before release.
 - **Decouple HUD from world passes.** Keep UI sharp at physical display pixels regardless
   of scene effects, camera shake, or any optional PC upscaler setting.
+- **Pose-copy interpolation and contact separation.** Copy (never reference-alias)
+  previous pose fields before every fixed tick, drive both mesh and follow camera from
+  the same `alpha = accumulator / dt` (wrapping yaw deltas along the shortest arc),
+  never feed interpolated visual poses back into physics, and snap both poses and
+  camera on respawns or teleports. For rigid-body contacts, split positional overlap by
+  inverse mass even when separating, compute impact damage from **closing speed** along
+  the contact normal (never raw travel speed), and apply per-pair damage cooldowns
+  *without* skipping collision resolution.
 
 ## 3. Scene load and async disposal lifecycle
 
@@ -55,6 +63,13 @@ Reloading a level or retrying a run is where leaks accumulate fastest.
   scene exit.
 - Use generation counters or `AbortSignal`s for async loads so a cancelled scene load
   does not write into the newly active scene.
+- **Promise-cached asset loading and instance isolation.** Resolve asset URLs against
+  the game base URL so builds work under portal subdirectories. Store each in-flight
+  `Promise` in the cache *before* `await` so simultaneous spawns trigger one decode, and
+  verify promise identity inside `.catch()` before deleting so a late failure never
+  evicts a newer replacement load. Clone cached scene hierarchies per placement (in
+  `three.js`, use `SkeletonUtils.clone` for skinned characters), and clone shared
+  materials before mutating them.
 - Verify reload hygiene by cycling `menu -> level -> retry -> menu` 10+ times and
   confirming memory and listener counts flatten instead of climbing.
 

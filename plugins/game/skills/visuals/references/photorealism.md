@@ -32,6 +32,13 @@ planes, and missing micro-mechanics under close-up lighting.
 - **Keep `bpy` Python for engineering, not sculpting:** use scripts for part
   assembly, exact real-world scaling, UV packing, `UV2` light map unwraps, LOD chains,
   collision proxies, and QA validation renders.
+- **Physically scaled manufactured props and parametric CAD clearance:** source
+  industrial and warehouse props from verified datasets such as `NVIDIA SimReady`
+  (`3,285` `CC BY 4.0` USD packages — treat downloaded USD files as untrusted data,
+  verify license and units, and convert offline to `GLB`). For articulated machinery
+  (suspension, pistons, gates, lifts), drive CAD geometry, runtime constants, and
+  physics colliders from one versioned dimensional manifest (metres and radians) and
+  verify clearance across full travel and steering limits *before* detailing.
 
 ### Human animation: never math-keyframe `sin(t)` base locomotion
 

@@ -21,6 +21,13 @@ and focus traps, see [accessibility](../../visuals/references/accessibility.md).
   by physical **scancode** (`KeyW`, `KeyA`, `KeyS`, `KeyD`) so AZERTY (`ZQSD`) and
   QWERTZ players keep comfortable hand positions automatically — while showing the
   player's *localized display key label* in HUD prompts.
+- **Holds, one-shot presses, and focus-loss hygiene.** Keep `held` and `pressed` sets
+  separate so `keyup` clears only `held` and brief taps survive until a simulation tick
+  consumes them (never clear gameplay presses on render frames that ran zero ticks).
+  Consume one-shot presses atomically (`pressed.delete(action)`), use an ordered command
+  queue instead of a set when combo count or order matters, accumulate pointer deltas
+  between reads and zero once consumed, and clear all holds, pending presses, and
+  pointer motion on window `blur` so controls never stick after focus loss.
 
 ## 2. Sticks, mouse, and aim feel
 

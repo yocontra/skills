@@ -21,6 +21,14 @@ Expose two minimal hooks in dev/QA builds (and strip/guard them out of productio
 Confirm cross-platform determinism by comparing replay state hashes across targets when
 your architecture relies on it.
 
+**Differential replay debugging ("find the first wrong tick").** Record starting state,
+build version, RNG seed, *and* tick-stamped ordered commands (a seed alone misses
+one-tick timing shifts). Compare bulk replay against single-tick stepping at shared
+checkpoints using copied field values (never mutable object references), verify
+emitted simulation events *before* blaming audio or view math (for example, confirm a
+spatial knock event side before tuning stereo pan), and save the smallest failing case
+as a regression test.
+
 ## 2. Headless runners and CI capture notes
 
 Use [agent playtest drivers](../../playtest/references/agent-playtest-drivers.md) for the

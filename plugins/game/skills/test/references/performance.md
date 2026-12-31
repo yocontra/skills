@@ -101,3 +101,11 @@ When tuning Three.js / WebGL scenes at native Retina 2×:
   dirty-checked transform updates, and swap distant actors (`> 18 m` or wide overviews)
   to a coarse multi-mesh instanced LOD (for example, `100` instanced actors in one scene
   can halve draw calls from `2,164–3,379` / `25–28 FPS` to `944–1,052` / `53.5–60 FPS`).
+- **Full-frame `renderer.info` counting:** because `info.autoReset` clears on every
+  `render()`, multi-pass pipelines report only the final fullscreen quad unless you
+  disable `autoReset`, call `info.reset()` before pass 1, read `calls` and `triangles`
+  after the final composite, and restore `autoReset` in `finally`.
+- **Layer-isolated secondary and reflection cameras:** assign unreflected decals,
+  overlays, or light beams to a dedicated layer with `mesh.layers.set(UNREFLECTED_LAYER)`
+  on each drawable child mesh (avoid `layers.enable()`, which leaves layer `0` visible
+  to reflection cameras).

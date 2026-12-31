@@ -22,6 +22,12 @@ Judge them in motion and in the background, where nobody has checked.
 - Everything needs contact: soft occlusion where things meet, and a shadow under each foot.
 - Bounce light can be baked, from probes, or live. Choose by what moves, then hunt for
   light leaks in corners, under doors, and indoors at noon.
+- **Directional irradiance probe volumes for moving actors.** Bake static diffuse direct
+  and indirect light *without* albedo so surface color stays independent. Pair the bake
+  with a `3D` probe grid (`Data3DTexture` on web) encoding dominant direction, strength,
+  tint, and ambient from 6-hemisphere diffuse receivers so moving actors pick up local
+  bounce from sun into shade. For switchable fixtures, bake a linear indirect-only
+  difference pass scaled with the live light so the off-state leaves zero residual glow.
 - Set exposure and tone mapping early and leave them alone. Grade last, and lightly. Bloom,
   grain, lens dirt, and depth of field hide weak work and rarely fix it; keep depth of
   field and motion blur optional (with an off switch) so gameplay stays readable.
@@ -44,6 +50,13 @@ shapes can go from embarrassing to cinematic when the pipeline is right:
 - reflections that match the scene: probes, screen space, planar, or traced
 - depth in the air, then filmic tone mapping
 - temporal antialiasing at full resolution, with light bloom and motion blur last
+
+- **Offscreen target `MSAA` and reflection fidelity.** Canvas antialiasing alone misses
+  offscreen render targets. Query format sample counts (`getInternalformatParameter` in
+  `WebGL2`) before requesting `4×` `MSAA` on color and depth targets — or render at
+  `2×` and down-sample rather than silently dropping mirrors or reflections to half
+  resolution. Keep linear `HDR` targets through compositing and tone-map once at the
+  end.
 
 Treat it as one system and apply it to every object, because one old material beside the
 new ones looks broken. Add the parts one at a time and keep each one only if it earns its
@@ -116,6 +129,12 @@ mobile/web, and Space Colonization or Weber-Penn growth for custom silhouettes.
   from above. Broken, stretched reflections look more real than perfect ones.
 - The edge sells it: wet stone, foam where it hits, a waterline, and ripples around what
   stands in it. Floating things move with it.
+- **Planar reflections and signed-slope ripples.** Mirror camera eye, target, and up
+  across the water plane, clip geometry below the plane, and hide water receivers to
+  prevent feedback. Store foot or impact ripples in a bounded queue and sum **signed
+  wave slopes** before normalizing into `(-slopeX, 1, -slopeZ)` so opposing ripples
+  cancel naturally; suppress sub-pixel shimmer with screen derivatives and fade
+  distortion near shorelines.
 
 ## Fire, smoke, and particles
 

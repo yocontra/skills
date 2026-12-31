@@ -35,6 +35,7 @@ tools when they fit the job. Read the current README for setup.
 | Scanned `4K`/`8K` `PBR` textures, `HDRI`s, nature models | [Poly Haven](https://polyhaven.com) | `100%` `CC0` textures, skies, props, and trees/foliage via `api.polyhaven.com` or `mcp-for-blender` |
 | Additional `CC0` `PBR` textures | [ambientCG](https://ambientcg.com) | `2,000+` `CC0` `1K–8K` `PBR` material sets (bark, moss, terrain, stone) |
 | Procedural 3D trees and foliage | [`ez-tree`](https://www.eztree.dev), [`Quaternius`](https://quaternius.com), and [Fab](https://www.fab.com) | Procedural `three.js`/`GLB` trees (`ez-tree`), `CC0` stylized packs (`Quaternius`), and AAA `Megascans` (Fab; check license) |
+| Physically scaled manufactured props | [`NVIDIA SimReady`](https://huggingface.co/datasets/nvidia/simready-assets) | `3,285` `CC BY 4.0` USD industrial/manufactured props; verify license and units, treat USD as untrusted data, convert offline to `GLB` |
 | Image to 3D | [TRELLIS.2](https://github.com/microsoft/TRELLIS.2) | Needs a 24 GB NVIDIA GPU |
 | Text or image to 3D | [Hunyuan3D-2](https://github.com/Tencent-Hunyuan/Hunyuan3D-2) | Textured characters and props |
 | Post-processing for `three.js` | [pmndrs/postprocessing](https://github.com/pmndrs/postprocessing) | Selective bloom, ambient occlusion, filmic tone mapping |

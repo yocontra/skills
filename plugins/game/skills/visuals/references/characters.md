@@ -117,6 +117,14 @@ cannot tell which one helped.
   loops from real motion capture or trained motion models (`opengame-gcd`, `Mixamo`, `HY-Motion`,
   `Gait Motion`), keeping procedural IK strictly as a thin grounding/grip layer (see
   [photorealism](photorealism.md)).
+- **Biomechanics anchors and static motion checks.** Scale gait by dynamic similarity
+  (`speed / sqrt(g * legLength)`): walking shifts to running near `Froude` `0.45`
+  (`1.75–2.35 m/s`), stance drops from `~62%` walking to `~28–40%` running, and arms
+  hang nearly straight while walking versus `~90°` bent while running. **Never low-pass
+  filter a finished pose** — joint smoothing drags planted feet. Gate procedural or
+  exported locomotion with frame-by-frame checks: planted sole slip `<= 2 mm` steady
+  (`<= 5 mm` transitions), floor sink or float `<= 2 mm`, `headTilt <= 9°`, zero leg
+  clash, zero out-of-range joint bends, and parabolic center-of-mass flight in air.
 
 ## In the game
 
@@ -137,6 +145,19 @@ cannot tell which one helped.
   original rig and skinning; solve backward from the grip (**wrist** locks the grip pose
   -> **elbow** keeps natural bend -> **shoulder** shifts to adjust reach) and roll the
   forearm bone with the hand so twist spreads smoothly without wrist pinching.
+- **Controller weight, phase-matched blends, and interrupted one-shots.** Ramp velocity
+  with real acceleration and braking (`~340–360 ms`, `~140 ms` pivot on sharp reversals)
+  so blends do not slide over instant frame-1 speed. Match gait phase across aligned
+  left/right foot contacts (never copy gait phase into an attack). On every state
+  change, snapshot effective action weights first and hold repeated still-visible
+  one-shots on a paused copy so rapid strikes never snap to bind pose. Split frames
+  crossing weapon contact so hit events fire exactly once.
+- **Two-bone hand/prop contact rigging.** Calibrate grip patches in prop-local space
+  (ray-cast surface point and normal, skinned palm vertex index, prop-local elbow pole),
+  **restore** previous IK overrides before sampling the animation mixer each frame,
+  solve arm IK *after* gait and foot planting, ease weight `0 -> 1 -> 0` while the load
+  stays supported, and measure post-blend `gap`, `penetration`, `slip`, and reach
+  `clamp` in millimetres.
 
 The clip is not the result; the character under a player's control is. Check starts, stops,
 turns, slopes, stairs, interrupted actions, and blends between clips. Response comes

@@ -146,6 +146,12 @@ these techniques keep play smooth across real mobile and home networks:
   or fast projectiles, rewind server hitboxes briefly using a bounded window (for
   example, `<= 150–250 ms`) so high-ping attackers cannot shoot someone far around a
   corner.
+- **Server-spacing timestamp mapping and bounded extrapolation.** Map the first server
+  snapshot timestamp onto the local clock once and reuse that offset (recomputing offset
+  per packet re-introduces burst arrival jitter; reset on reconnect). Interpolate along
+  shortest rotation arcs, ease gap extrapolation toward a hard cap from the **last
+  accepted authoritative pose** (never from the last drawn pose, which compounds drift),
+  and snap across teleports while excluding the jump from animation speed.
 - **Rollback determinism traps.** Avoid non-deterministic `Math.sin`/`cos`/floating-point
   order drift across CPU architectures (or use fixed-point math for lockstep/rollback).
   Suppress duplicate VFX/audio hits during re-simulation ticks so explosions do not
