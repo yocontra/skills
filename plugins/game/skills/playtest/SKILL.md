@@ -53,9 +53,14 @@ pass source code paths, level data, design docs, hint sheets, or known-bug lists
 After Pass 1 observations are locked (do not rewrite Pass 1 claims in hindsight), let the
 agent probe edge cases and inspect targeted source files to diagnose causes:
 
-- **Stress edges:** rapid inputs, pause/resume, audio mute/recover, window resize, phone
-  rotation, foldable hinge transitions, background/foreground, offline/loss of focus,
-  restart/retry spam, and save persistence across reload.
+- **Stress edges (mixed strategies):** keep mandatory core checks fixed (rapid inputs,
+  pause/resume, audio mute/recover, window resize, phone rotation, foldable hinge
+  transitions, background/foreground, offline/loss of focus, restart/retry spam, and
+  save persistence across reload), then randomly sample `2–3` extra probes from a
+  rotating edge-case pool (rapid double-tap during screen transitions, mid-save kill
+  and reload, airplane-mode toggle, locale/`RTL` switch, audio ducking/interruption,
+  low-memory background transitions). Promote any probe that catches a real bug into the
+  mandatory suite.
 - **Performance and rendering:** collect real frame-time data across the worst moment of
   play and run the bundled checks where applicable:
   - `bun run ${CLAUDE_PLUGIN_ROOT}/scripts/frame_times.ts <capture> --fps 60`

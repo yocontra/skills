@@ -63,8 +63,10 @@ Also run two quick sanity checks during play:
 
 People come back to a game that respects them and always leaves something almost done.
 
-- The first ten seconds are play, not a menu or a lecture. Teach by letting the player do
-  the thing where it is safe to fail.
+- **Teach in 3 seconds.** The first ten seconds are play, not a menu or a lecture: put
+  one verb on the first screen with a ghost finger or directional cue that clears on
+  first success, zero multi-popup manuals, and a fail-safe first 10 seconds before
+  introducing a second mechanic.
 - Ask for a real choice often: risk against reward, now against later. Then show what it
   did.
 - Keep difficulty near the edge of the player's skill, with a rhythm of tension and rest.
@@ -120,8 +122,10 @@ foldables are in [phones and foldables](../visuals/references/mobile.md).
 
 ## Sound and haptics
 
-- The action the player repeats most deserves the most care: short, soft at the edges,
-  and varied slightly in pitch and sample so it pleases the thousandth time.
+- Cover the five core verbs first (`tap`, `collect`, `hit`, `win`, `lose`) before visual
+  polish so nothing ships silent. The action the player repeats most deserves the most
+  care: short, soft at the edges, and varied slightly in pitch and sample so it pleases
+  the thousandth time.
 - Let sound carry progress (rising streak pitch, resolving win chord, tension layers) and
   align audio transient, visual contact, and haptic peak tightly (`< 20 ms`). Preload
   short sounds and pre-warm the haptic engine.

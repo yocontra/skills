@@ -30,6 +30,11 @@ HUDs:
 - Generic stacked primary-colored web buttons disconnected from the game's art direction.
 - Developer debug controls (such as time-of-day buttons, cheat switches, or telemetry
   toggles) left visible on the live player HUD.
+- Default purple-to-blue gradients, neon glow, and `glassmorphism` panels (swapping
+  purple for teal does not remove the glow tell).
+- Default system fonts and crowded zero-margin corners. Audit each screen by deleting
+  one element per pass; leave generous margins on all four sides and one focal point
+  found in under a second without reading.
 
 ## Look before you draw (`opengame-gui` MCP workflow)
 
@@ -70,16 +75,19 @@ screen stays cohesive instead of drifting per widget:
 - **Material and frame language:** pick one surface family (carved stone, beveled
   brass, frosted parchment, crisp sci-fi glass, flat ink card) with consistent corner
   radius, `9-slice` border thickness, inner highlight, and drop-shadow angle.
-- **Palette roles:** define semantic tokens (`surface`, `surface-elevated`, `border`,
-  `text-primary`, `text-muted`, `accent`, `danger`, `positive`, `disabled`) and verify
-  contrast against the brightest and darkest gameplay backgrounds.
-- **Typographic trio:**
-  1. Display / word mark face matching the shipped brand identity.
-  2. Crisp readable body / tooltip face.
-  3. **`tabular-nums`** lining numerals for timers, scores, gold, and HP so changing
-     counters never shift surrounding HUD elements. Format and humanize every HUD
-     number (locale grouping, compact `K`/`M` abbreviations in tight slots, humanized
-     timers like `2m 15s`, zero raw floats; see
+- **Palette roles (`60 / 30 / 10`):** reserve `60%` neutral ground, `30%` supporting
+  tone, and `10%` single hero color for interactive elements, danger, and rewards.
+  Define semantic tokens (`surface`, `surface-elevated`, `border`, `text-primary`,
+  `text-muted`, `accent`, `danger`, `positive`, `disabled`) and verify contrast against
+  both grayscale and the brightest/darkest gameplay backgrounds.
+- **Two fonts maximum:**
+  1. Display / word mark face matching the shipped brand identity (`>= 2×` body size
+     for titles so size does the hierarchy).
+  2. Crisp readable UI face with **`tabular-nums`** lining numerals for timers, scores,
+     gold, and HP so changing counters never shift surrounding HUD elements. Embed the
+     files and verify digits, punctuation, and missing glyphs on a real device. Format
+     and humanize every HUD number (locale grouping, compact `K`/`M` abbreviations in
+     tight slots, humanized timers like `2m 15s`, zero raw floats; see
      [in-game copywriting](../../gameplay/references/game-copywriting.md)).
 - **Layout grid and safe zones:** anchor portrait HUDs inside the thumb-reach arc and
   clear OS notches, Dynamic Island, and gesture bars; anchor landscape/TV HUDs inside
@@ -119,6 +127,11 @@ screen stays cohesive instead of drifting per widget:
   always carries a second signal beyond color (shape, icon, motion, or sound).
 - Use crisp ease-out and subtle overshoot curves (avoid sluggish linear slides). Every
   input answers on the same frame, and transitions stay fast and can be interrupted.
+  Give buttons tactile weight: scale to `~0.94` and collapse drop shadow on touch-down,
+  play click feedback under `80 ms` on touch-down (not release), spring back with `~4%`
+  overshoot, and distinguish destructive vs. rewarding actions by audio/haptic weight.
+- Reject any menu, icon, or widget that fails a side-by-side thumbnail consistency test
+  against the hero screen.
 - Keep UI crisp at native resolution from vector or high-res sources, outside scene
   post-processing (bloom, fog, tone mapping) unless intentionally in-world.
 - Rebuild only what changed; avoid HUD trees that re-layout every frame.

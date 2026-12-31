@@ -57,6 +57,40 @@ Re-measure after each change on the same path and revert what did not help. When
 does not fit, bring the user a choice between specific features, with the cost of each in
 milliseconds. Resolution is not on that list.
 
+## Modern culling stack
+
+Layer visibility tests from cheapest to finest. Stay conservative with correctness (a
+false negative only draws extra geometry; a false positive makes something vanish in
+front of the player) and aggressive with wasted work:
+
+1. **Basic bounds:** enable back-face culling (`PSO` winding), run flat-array `SIMD`
+   frustum culling (often faster than deep trees), and prefer **screen-size culling**
+   (`pixels = 2 * radius / distance * screenHeight / (2 * tan(fov / 2))`) paired with
+   dithered fade, `LOD`s, or impostors instead of hard distance pop-in.
+2. **Occlusion (dense interiors and cities):** use two-pass `Hi-Z` depth-pyramid culling
+   (Pass 1 draws last frame's visible set and builds current `Hi-Z`; Pass 2 tests the
+   rest against this frame's `Hi-Z`, eliminating one-frame holes even on `90°` camera
+   cuts) or portal / `PVS` culling for static room-and-doorway interiors.
+3. **GPU-driven, cluster, and triangle culling (heavy scenes):** move visibility into
+   compute culling with indirect draw (`ExecuteIndirect`), `64–128` triangle `meshlets`
+   with bounding spheres and normal cones, and mesh-shader primitive culling
+   (`SV_CullPrimitive` for back-face, near-plane, off-screen, and sub-pixel triangles
+   snapped to the hardware sub-pixel grid).
+4. **Light and shadow culling:** use tiled (`Forward+`) or `3D` clustered light lists,
+   per-light screen/depth bounds, and per-cascade / per-light shadow-caster culling.
+
+**Four ways culling breaks:**
+
+- **Shadows:** never reuse the camera's visible list for shadow passes — off-screen
+  casters still cast visible shadows.
+- **Ray tracing and mirrors:** use softer bounds for acceleration structures and
+  reflections so off-screen geometry stays visible in mirrors.
+- **Animation and GPU wind:** expand bounds beyond bind pose so raised limbs or
+  vertex-shader wind never pop out at screen edges (normal cones break the same way).
+- **Debug freeze camera:** add a toggle that freezes the culling camera while flying
+  around freely — working culling and broken culling look identical from the live
+  camera.
+
 ## Quality tiering, thermal adaptation, and soak testing
 
 Heat is sustained CPU, GPU, radio, or NPU load, not memory. Profile on real hardware:

@@ -119,7 +119,9 @@ guards (adapted from Richard `Lemarchand`'s *A Playful Production Process*):
   complete, playable game.
 - **One-page Game Design Macro.** Replace a sprawling design doc with a single table
   mapping levels or beats × mechanics introduced × player goals × pacing. Treat it as a
-  scope ceiling: adding a new cell means cutting or swapping an existing one.
+  scope ceiling: adding a new cell means cutting or swapping an existing one. Rank
+  features against the one-sentence core loop and park the bottom half for later —
+  never keep a feature only because an agent already wrote the code.
 - **Separate `Feature Lock` from `Content Lock`.** Stop adding new mechanics at Feature
   Lock before scaling levels and art, and stop adding new content at Content Lock so
   bug triage and polish finish on a calm curve instead of crunch.

@@ -19,7 +19,9 @@ Judge them in motion and in the background, where nobody has checked.
 - Let shadows be dark. Even fill is the most common cause of a flat scene. Check the values
   on a grayscale thumbnail: the subject should still read.
 - Contrast of warm and cool gives depth. Bounce light carries the color of what it hit.
-- Everything needs contact: soft occlusion where things meet, and a shadow under each foot.
+- Everything needs contact: soft occlusion where things meet, and a shadow under each
+  foot. Scale and soften ground shadows with jump height so players read altitude at a
+  glance, and keep one consistent shadow direction.
 - Bounce light can be baked, from probes, or live. Choose by what moves, then hunt for
   light leaks in corners, under doors, and indoors at noon.
 - **Directional irradiance probe volumes for moving actors.** Bake static diffuse direct

@@ -154,7 +154,9 @@ For major or overnight polish sprints (keep the single-critic loop for routine t
   grain.
 - **Run an independent Council of Three on the live build:** spawn 3 specialist critics
   inspecting real screenshots, gameplay recordings, and measured performance numbers
-  (no grading on a curve, no sympathy points):
+  (no grading on a curve, no sympathy points). Require **blind independent verdicts
+  first** — each critic commits its scores and top defects before seeing the other
+  critics' outputs:
   1. Graphics engineer, cinematographer, and photorealism specialist.
   2. Physics, animation, gameplay, and immersion specialist.
   3. Creative director, technical director, and performance specialist.

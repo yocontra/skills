@@ -81,6 +81,9 @@ numbers here are places to start; measure and change them.
 - Limit bad luck, and make the first reward a clear upgrade. The odds you show are the odds
   you use.
 - Tell tiers apart by shape, sound, and light as well as by color.
+- **Animated rewards.** Fly earned currency or loot to its counter, count the total up
+  over `~400 ms` with a brief scale pop (`1.0 → 1.25 → 1.0`) and rising pitch — never
+  update reward counters silently in one jump.
 - **Pickup magnetism.** Pull nearby coins or drops smoothly toward the player's live
   position once inside a clear radius and unobstructed by walls. Keep the radius tight
   so players never loot across unreachable gaps.

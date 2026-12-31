@@ -71,6 +71,9 @@ For images, sound, video, or 3D models from a hosted service, use `/asset-gen:as
 | Need | Resource | Good to know |
 |---|---|---|
 | Vector game icons (`SVG`) | [`game-icons.net`](https://game-icons.net) | `4,000+` CC-BY icons for abilities, items, and `HUD` cues |
+| Released-game UI screenshots | [Game UI Database](https://www.gameuidatabase.com) | Real shipped-game HUD and menu screenshots across genres (strong fallback alongside `opengame-gui`) |
+| Open-license game fonts | [Google Fonts](https://fonts.google.com) | Open-license display and UI fonts ready to embed (verify digits and script glyphs on device) |
+| Developer postmortems | [Game Developer](https://www.gamedeveloper.com) | Postmortems and engineering breakdowns from shipped studios |
 | Free `CC0` `2D`/`3D`/`UI`/`SFX` packs | [`Kenney`](https://kenney.nl) and [`KayKit`](https://kaylousberg.itch.io) | `100%` `CC0` starter kits for `2D`/`3D` props, `UI`, audio (`Kenney`), and stylized low-poly characters/worlds (`KayKit`) |
 | Math, hex grids, pathfinding | [`redblobgames.com`](https://www.redblobgames.com) | Interactive guides for grids, noise, steering, and maps |
 | Easing curves | [`easings.net`](https://easings.net) | Visual reference for animation and game-feel curves |
