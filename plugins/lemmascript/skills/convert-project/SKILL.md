@@ -19,10 +19,10 @@ Every decision below follows from one test: would a maintainer reviewing "conver
 | Change | Size |
 |---|---|
 | `//@` contracts in existing source files | the bulk of the diff |
-| `lemmascript` `devDependency` pinned to an exact version, plus one `verify` script (`lsc check --backend=dafny`) | 2 lines |
+| `lemmascript` and `@ontoapp/bayleaf` (`>= 0.8.0`) `devDependencies` pinned to exact versions, plus one `verify` script (`lsc check --backend=dafny`) | 3 lines |
 | `lemmascript.json`: `{ "proof-dir": ".lemmascript", "unread-annotations": "error" }` | 1 file |
 | `LemmaScript-files.txt`, one path per line, sorted | 1 file |
-| One CI job: package-manager setup, cached SHA-256-pinned `bayleaf` release symlinked as `dafny` (no `.NET` SDK), `<pm> run verify` | about 25 lines |
+| One CI job: package-manager setup, optional `~/.cache/bayleaf` cache, `<pm> run verify` (`@ontoapp/bayleaf` exposes `bayleaf` and `dafny` in `node_modules/.bin/`, auto-downloads the SHA-256-verified native binary on first run, and falls back to WASM) | about 15 lines |
 | One line in the agent instructions file (`AGENTS.md`/`CLAUDE.md`/`GEMINI.md`), if the repo has one | 1 line |
 
 Not added: custom runner scripts, coverage manifests, ratchet files, vendored tools, a docs page, new `core/` directories, committed generated files, committed claimcheck output. `.lemmascript/` writes its own `.gitignore` (`*`), so generated Dafny, run logs and blobs never reach git.
@@ -41,7 +41,7 @@ Read, do not ask: package manager and lockfile, runtime rules in the agent instr
 
 Stop and report if a gate fails; do not build on a broken toolchain.
 
-1. [Bayleaf](https://github.com/ontospace/bayleaf) at the pinned release runs symlinked as `dafny` first on `PATH` (no `.NET` SDK; verify it does not fall back to `.NET Dafny`, so the local Z3 matches CI), and `lsc` runs under the repo's runtime (`bun --bun`, `npx`, `pnpm exec`).
+1. `@ontoapp/bayleaf` at the pinned version provides `bayleaf` and `dafny` in `node_modules/.bin/` (auto-loading the cached native binary or falling back to WASM, with no `.NET` SDK; verify it does not fall back to `.NET Dafny`, so local Z3 matches CI), and `lsc` runs under the repo's runtime (`bun --bun`, `npx`, `pnpm exec`).
 2. One small integer-only file proves end to end, with `proof-dir` honored.
 3. A mutation check fails: flip one comparison, `lsc regen`, `lsc check` must exit nonzero.
 4. The repo's lint, format, docs and prose gates are unchanged by the new files.
@@ -84,7 +84,7 @@ Every exported function is either proved or listed as out of model with a reason
 
 - `lemmascript-guard` where a generated `*.guarded.ts` replaces hand-written validation (run it in log-only mode before enforcing, since deployed clients send today's inputs).
 - `lemmascript-seal` once contract drift becomes a real problem, `lemmascript-quint` for multi-actor state machines, and `claimcheck` locally with `--claude-code`.
-- **Follow-up guardrail and CI scaling PR (separate from conversion PRs):** once the suite grows (`30–100+` files) or maintainers want strict ongoing enforcement, see [references/ci-and-scaling.md](references/ci-and-scaling.md) for SHA-256 Bayleaf pinning via a composite action, change-scoped sharded PR verification, a read-only `.lemmascript-cache` warmed on `main`, scheduled mutation and 10-seed sweeps with a shrink-only survivor baseline, and categorized exemption enforcement (`// lemmascript-exempt(<category>): <reason>`).
+- **Follow-up guardrail and CI scaling PR (separate from conversion PRs):** once the suite grows (`30–100+` files) or maintainers want strict ongoing enforcement, see [references/ci-and-scaling.md](references/ci-and-scaling.md) for caching `~/.cache/bayleaf` (or air-gapped SHA-256 tarball pinning via a composite action), change-scoped sharded PR verification, a read-only `.lemmascript-cache` warmed on `main`, scheduled mutation and 10-seed sweeps with a shrink-only survivor baseline, and categorized exemption enforcement (`// lemmascript-exempt(<category>): <reason>`).
 
 Say which optional items were left out and why.
 

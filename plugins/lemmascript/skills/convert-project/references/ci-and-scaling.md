@@ -2,9 +2,9 @@
 
 Keep initial conversion PRs small (see the footprint rule in [SKILL.md](../SKILL.md)). Once a repository proves dozens to hundreds of modules, adopt these production patterns in a dedicated follow-up PR so CI stays fast, deterministic, and resistant to flaky or weak proofs.
 
-## 1. Pin Bayleaf in one manifest and a composite action
+## 1. Cache Bayleaf (or pin tarballs for air-gapped runners)
 
-Store every solver version and digest in a single file (`config/bayleaf.json`):
+By default, pin `@ontoapp/bayleaf` (`>= 0.8.0`) in `devDependencies` and cache `~/.cache/bayleaf` in CI so the SHA-256-verified native binary downloads once per version and runner architecture (with automatic WASM fallback). For air-gapped runners, offline mirrors, or standalone `z3` pinning, store every solver version and digest in one file (`config/bayleaf.json`) and use a composite `setup-dafny` action:
 
 ```json
 {

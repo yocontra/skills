@@ -1,7 +1,7 @@
 #!/bin/bash
 # Verify every file in LemmaScript-files.txt under several Z3 random seeds.
 # Usage: seed-sweep.sh <repo> [seeds=10]
-# Prefers Bayleaf (BAYLEAF_PATH, `bayleaf` on PATH, or `dafny` symlinked to Bayleaf).
+# Prefers Bayleaf (BAYLEAF_PATH, ./node_modules/.bin/bayleaf or dafny, `bayleaf` on PATH, or `dafny` symlinked to Bayleaf).
 # Legacy .NET Dafny fallback uses --solver-option smt.random_seed=<n> with Std.
 # Set DAFNY_Z3 only when running legacy .NET Dafny against a specific external Z3.
 # Set LSC to how the repo runs lsc (default "npx --no-install lsc"; e.g. "bun --bun lsc").
@@ -9,11 +9,17 @@
 cd "$1" || exit 1
 [ -f LemmaScript-files.txt ] || { echo "no LemmaScript-files.txt in $1; pass the repo root, or create it with one source path per line" >&2; exit 1; }
 
-# Resolve solver: BAYLEAF_PATH > bayleaf on PATH > dafny on PATH.
+# Resolve solver: BAYLEAF_PATH > ./node_modules/.bin/bayleaf > ./node_modules/.bin/dafny (Bayleaf) > bayleaf on PATH > dafny on PATH.
 solver_bin=""
 is_bayleaf=0
 if [ -n "${BAYLEAF_PATH:-}" ] && [ -x "$BAYLEAF_PATH" ]; then
   solver_bin="$BAYLEAF_PATH"
+  is_bayleaf=1
+elif [ -x "./node_modules/.bin/bayleaf" ]; then
+  solver_bin="./node_modules/.bin/bayleaf"
+  is_bayleaf=1
+elif [ -x "./node_modules/.bin/dafny" ] && ./node_modules/.bin/dafny --help 2>&1 | grep -qi "bayleaf"; then
+  solver_bin="./node_modules/.bin/dafny"
   is_bayleaf=1
 elif command -v bayleaf >/dev/null 2>&1; then
   solver_bin="$(command -v bayleaf)"
@@ -23,10 +29,10 @@ elif command -v dafny >/dev/null 2>&1; then
   if "$solver_bin" --help 2>&1 | grep -qi "bayleaf"; then
     is_bayleaf=1
   else
-    echo "warn: dafny ($solver_bin) does not appear to be bayleaf; install bayleaf from https://github.com/ontospace/bayleaf/releases" >&2
+    echo "warn: dafny ($solver_bin) does not appear to be bayleaf; add @ontoapp/bayleaf as a devDependency or install from https://github.com/ontospace/bayleaf/releases" >&2
   fi
 else
-  echo "no bayleaf or dafny executable found; install bayleaf (see references/toolchain.md)" >&2
+  echo "no bayleaf or dafny executable found; add @ontoapp/bayleaf as a devDependency (see references/toolchain.md)" >&2
   exit 1
 fi
 

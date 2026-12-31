@@ -4,8 +4,9 @@ Use [Bayleaf](https://github.com/ontospace/bayleaf) (a pure-Rust Dafny drop-in w
 
 ## Install
 
-- `lemmascript` is an npm package whose `lsc` binary is a Node script (`engines.node >= 18`). Add it as a `devDependency` pinned to an exact version, never `npm install -g`, so CI and every developer run the same checker.
-- **Bayleaf (default solver):** download the pinned platform tarball (`bayleaf-<target>.tar.gz`) from `https://github.com/ontospace/bayleaf/releases`, verify its SHA-256 digest, extract the `bayleaf` binary, and symlink `ln -sf bayleaf <bin>/dafny` ahead of any system `dafny` on `PATH`. Do not let `.NET Dafny` shadow Bayleaf locally while CI runs Bayleaf, because Z3 versions and behavior differ.
+- `lemmascript` is an npm package whose `lsc` binary is a Node script (`engines.node >= 18`). Add it and `@ontoapp/bayleaf` (`>= 0.8.0`) as `devDependencies` pinned to exact versions, never `npm install -g`, so CI and every developer run the same checker and solver.
+- **Bayleaf via package manager (default solver):** `@ontoapp/bayleaf` (`>= 0.8.0`) exposes both `bayleaf` and `dafny` in `node_modules/.bin/`. On each run it resolves the solver in order: `BAYLEAF_PATH` -> cached native binary in `BAYLEAF_CACHE_DIR` (default `~/.cache/bayleaf`) -> native `bayleaf` on `PATH` -> first-run SHA-256-verified download from GitHub Releases -> automatic WASM fallback. Set `BAYLEAF_MODE=wasm` to force WASM or `BAYLEAF_NO_DOWNLOAD=1` to disable network downloads. Do not let `.NET Dafny` shadow `node_modules/.bin/dafny` locally while CI runs Bayleaf, because Z3 versions and behavior differ.
+- **Air-gapped / strict digest alternative:** if runners cannot reach GitHub Releases on first run, download the pinned platform tarball (`bayleaf-<target>.tar.gz`) from `https://github.com/ontospace/bayleaf/releases`, verify its SHA-256 digest, extract the `bayleaf` binary, and symlink `ln -sf bayleaf <bin>/dafny` ahead of any system `dafny` on `PATH` (or pass `BAYLEAF_PATH`).
 - **Verify the binary by digest, not `--version`:** `bayleaf --version` prints the compatible Dafny version string (identical across releases such as `0.6.0` and `0.6.1`). Check `bayleaf`'s binary SHA-256 digest or verify `dafny --help` mentions `bayleaf` when asserting the solver.
 - **Structured output:** for machine-readable per-condition results, spans, and counterexamples, run `bayleaf verify --extract-counterexample --log-format 'json;LogFileName=-' <file.dfy>`.
 - **Optional standalone `z3` (for WASM):** Bayleaf links Z3 internally and ships no standalone `z3` executable. If a project also runs `@ontoapp/bayleaf/wasm`, extract a matching `z3` from the Z3 Python wheel (`z3_solver-*.whl`), which links against an older `glibc` than the Linux `x64` release zip.
@@ -20,33 +21,21 @@ Use [Bayleaf](https://github.com/ontospace/bayleaf) (a pure-Rust Dafny drop-in w
 
 ## CI
 
-Write one job using the repo's own dependency setup, a cached Bayleaf install pinned by SHA-256 and symlinked as `dafny`, and `<pm> run verify`:
+Write one job using the repo's own dependency setup, an optional `~/.cache/bayleaf` cache for the downloaded native binary, and `<pm> run verify`. Package-manager scripts put `node_modules/.bin` first on `PATH`, so `lsc check --backend=dafny` runs the `@ontoapp/bayleaf` `dafny` shim automatically:
 
 ```yaml
-- name: Cache Bayleaf
-  id: bayleaf-cache
+- run: bun install --frozen-lockfile
+- name: Cache Bayleaf native binary
   uses: actions/cache@v4
   with:
-    path: ${{ runner.tool_cache }}/bayleaf/<version>
-    key: ${{ runner.os }}-${{ runner.arch }}-bayleaf-<archive-sha256>
-- name: Install Bayleaf
-  if: steps.bayleaf-cache.outputs.cache-hit != 'true'
-  run: |
-    set -euo pipefail
-    dir="${{ runner.tool_cache }}/bayleaf/<version>/bin"
-    mkdir -p "$dir"
-    tmp="$(mktemp -d)" && trap 'rm -rf "$tmp"' EXIT
-    curl -fsSL "https://github.com/ontospace/bayleaf/releases/download/v<version>/<asset>.tar.gz" -o "$tmp/bayleaf.tar.gz"
-    echo "<archive-sha256>  $tmp/bayleaf.tar.gz" | shasum -a 256 -c -
-    tar -xzf "$tmp/bayleaf.tar.gz" -C "$dir"
-    chmod +x "$dir/bayleaf"
-    ln -sf bayleaf "$dir/dafny"
-- name: Add Bayleaf to PATH
-  run: echo "${{ runner.tool_cache }}/bayleaf/<version>/bin" >> "$GITHUB_PATH"
+    path: ~/.cache/bayleaf
+    key: ${{ runner.os }}-${{ runner.arch }}-bayleaf-${{ hashFiles('package.json') }}
+    restore-keys: |
+      ${{ runner.os }}-${{ runner.arch }}-bayleaf-
 - run: bun run verify
 ```
 
-Avoid the upstream reusable workflow (`midspiral/LemmaScript/.github/workflows/verify.yml`) unless the repo uses npm and `.NET Dafny`. Once a suite grows past roughly `30–100` files, switch to the sharded, cached, mutation-checked pipeline in [ci-and-scaling.md](ci-and-scaling.md).
+Air-gapped runners or strict per-runner tarball pinning can still use a composite action (see [ci-and-scaling.md](ci-and-scaling.md)). Avoid the upstream reusable workflow (`midspiral/LemmaScript/.github/workflows/verify.yml`) unless the repo uses npm and `.NET Dafny`. Once a suite grows past roughly `30–100` files, switch to the sharded, cached, mutation-checked pipeline in [ci-and-scaling.md](ci-and-scaling.md).
 
 `lsc check` with no file argument verifies every line of `LemmaScript-files.txt` (`path [timeout] [extra dafny flags]`). Generated files are rebuilt from source on every run, so there is no stale-artifact check to add when nothing generated is committed.
 
