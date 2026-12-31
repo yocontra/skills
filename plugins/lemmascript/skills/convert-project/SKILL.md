@@ -1,6 +1,6 @@
 ---
 name: convert-project
-description: Convert a whole TypeScript project to LemmaScript - Dafny-proved //@ contracts across every module that fits, with a tiny repo footprint. Triggers on convert to LemmaScript, adopt LemmaScript, formally verify this codebase. One proof or one contract → upstream lemmascript skill.
+description: Convert a whole TypeScript project to LemmaScript - Dafny-proved //@ contracts using Bayleaf across every module that fits, with a tiny repo footprint. Triggers on convert to LemmaScript, adopt LemmaScript, formally verify this codebase. One proof or one contract → upstream lemmascript skill.
 effort: high
 ---
 
@@ -22,7 +22,7 @@ Every decision below follows from one test: would a maintainer reviewing "conver
 | `lemmascript` `devDependency` pinned to an exact version, plus one `verify` script (`lsc check --backend=dafny`) | 2 lines |
 | `lemmascript.json`: `{ "proof-dir": ".lemmascript", "unread-annotations": "error" }` | 1 file |
 | `LemmaScript-files.txt`, one path per line, sorted | 1 file |
-| One CI job: package-manager setup, `actions/setup-dotnet` 8.0.x, `dafny-lang/setup-dafny-action@v1` with a pinned Dafny, `<pm> run verify` | about 20 lines |
+| One CI job: package-manager setup, cached SHA-256-pinned `bayleaf` release symlinked as `dafny` (no `.NET` SDK), `<pm> run verify` | about 25 lines |
 | One line in the agent instructions file (`AGENTS.md`/`CLAUDE.md`/`GEMINI.md`), if the repo has one | 1 line |
 
 Not added: custom runner scripts, coverage manifests, ratchet files, vendored tools, a docs page, new `core/` directories, committed generated files, committed claimcheck output. `.lemmascript/` writes its own `.gitignore` (`*`), so generated Dafny, run logs and blobs never reach git.
@@ -41,7 +41,7 @@ Read, do not ask: package manager and lockfile, runtime rules in the agent instr
 
 Stop and report if a gate fails; do not build on a broken toolchain.
 
-1. Dafny at the pinned version runs from its release zip (so the local Z3 matches CI), and `lsc` runs under the repo's runtime (`bun --bun`, `npx`, `pnpm exec`).
+1. [Bayleaf](https://github.com/ontospace/bayleaf) at the pinned release runs symlinked as `dafny` first on `PATH` (no `.NET` SDK; verify it does not fall back to `.NET Dafny`, so the local Z3 matches CI), and `lsc` runs under the repo's runtime (`bun --bun`, `npx`, `pnpm exec`).
 2. One small integer-only file proves end to end, with `proof-dir` honored.
 3. A mutation check fails: flip one comparison, `lsc regen`, `lsc check` must exit nonzero.
 4. The repo's lint, format, docs and prose gates are unchanged by the new files.
@@ -69,7 +69,7 @@ For 1–2 small modules, work inline (0 agents). For larger scopes, spawn one ag
 Per function:
 
 1. The contract proves, with no `lsc does not read this annotation` warnings (treat them as errors).
-2. It proves under 10 Z3 random seeds with the Z3 CI uses, not only the default seed: run `"${CLAUDE_PLUGIN_ROOT}/skills/convert-project/scripts/seed-sweep.sh" <repo>` ([source](scripts/seed-sweep.sh)). A flaky proof fails CI later.
+2. It proves under 10 Z3 random seeds with the pinned Bayleaf solver CI uses, not only the default seed: run `"${CLAUDE_PLUGIN_ROOT}/skills/convert-project/scripts/seed-sweep.sh" <repo>` ([source](scripts/seed-sweep.sh)). Set `LSC_RUN_LOG=false` when running workers in parallel. A flaky proof fails CI later.
 3. A mutation check on each file fails as expected.
 4. A test calls the function with inputs that satisfy its `requires`, so the proof is not vacuous.
 5. The existing tests pass.
@@ -84,7 +84,7 @@ Every exported function is either proved or listed as out of model with a reason
 
 - `lemmascript-guard` where a generated `*.guarded.ts` replaces hand-written validation (run it in log-only mode before enforcing, since deployed clients send today's inputs).
 - `lemmascript-seal` once contract drift becomes a real problem, `lemmascript-quint` for multi-actor state machines, and `claimcheck` locally with `--claude-code`.
-- **Follow-up guardrail PR (separate from conversion PRs):** if maintainers want strict ongoing enforcement, add a coverage lint check (`LemmaScript-files.txt` sorted/unique/with contracts, zero `//@ assume`, zero orphaned specs, and requiring newly added pure synchronous rule modules to prove contracts or declare `// lemmascript-exempt: <reason>`), document must-prove vs exempt scope in `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`, and raise CI `timeout-minutes` (for example `25` once suites exceed ~100 files; batch `lsc check` outperforms per-file `xargs`).
+- **Follow-up guardrail and CI scaling PR (separate from conversion PRs):** once the suite grows (`30–100+` files) or maintainers want strict ongoing enforcement, see [references/ci-and-scaling.md](references/ci-and-scaling.md) for SHA-256 Bayleaf pinning via a composite action, change-scoped sharded PR verification, a read-only `.lemmascript-cache` warmed on `main`, scheduled mutation and 10-seed sweeps with a shrink-only survivor baseline, and categorized exemption enforcement (`// lemmascript-exempt(<category>): <reason>`).
 
 Say which optional items were left out and why.
 

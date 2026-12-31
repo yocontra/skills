@@ -169,9 +169,9 @@
     },
     {
       "name": "lemmascript",
-      "description": "Convert a whole TypeScript project to LemmaScript: Dafny-proved //@ contracts on every function that fits, with a small repo footprint.",
+      "description": "Convert a whole TypeScript project to LemmaScript: Dafny-proved //@ contracts using Bayleaf across every module that fits, with a small repo footprint and CI scaling guidance.",
       "source": "./plugins/lemmascript",
-      "version": "0.1.2",
+      "version": "0.2.0",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
