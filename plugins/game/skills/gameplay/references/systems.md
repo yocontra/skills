@@ -42,11 +42,31 @@ numbers here are places to start; measure and change them.
 ## Fights
 
 - Every attack has a warning, a moment when it commits, the hit, and an opening. The warning
-  shape and end match the real hit. Around half a second suits a normal enemy and a second
-  suits a boss. A source that is off screen still gives a cue.
-- **Hit stop.** Freeze actor motion for roughly `3` frames (`~50 ms` at `60 fps`) on
-  confirmed contact only — never on whiffed swings, and never on every pellet or tick of
-  a rapid multi-hit attack.
+  shape and end match the real hit. Give each attack type a distinct visual and audio cue
+  readable in peripheral vision (`>= 300 ms` on heavy attacks, around half a second for a
+  normal enemy, a second for a boss), and test telegraphs with sound off. A source that is
+  off screen still gives a cue.
+- **Hit stop.** Freeze **attacker and victim only, never the camera** (full-screen freeze
+  reads as lag). Scale `30–90 ms` with damage on confirmed contact only — never during
+  dodges, never on whiffed swings, and never on every pellet or tick of a rapid multi-hit
+  attack.
+- **Anticipation and follow-through.** Give attacks an `80–120 ms` pull-back wind-up,
+  release at `~2×` speed, overshoot roughly `15%` past the target on an ease-out curve
+  (never linear), and let cloth or hair lag behind.
+- **Directional screen shake.** Shake along the hit vector with `~150 ms` decay and a hard
+  amplitude cap (protect against motion sickness); never shake on every minor hit.
+- **Mass-scaled knock-back.** Scale knock-back distance and hang time by enemy mass (light
+  enemies launch in a slight arc; heavies barely budge) and add wall-impact thud plus dust
+  instead of flat sliding.
+- **Hit flash and directional particles.** Flash the struck victim white for `30–50 ms`
+  (`~2` frames) synced with impact audio (`whoosh` before contact, `crack` on hit, low
+  `thump` for body, ducking music `~2 dB` on critical hits); reserve a red edge vignette strictly
+  for player damage (never mix them and never flash the whole screen). Emit particles in a
+  cone along the force vector matched to material color, with gravity on debris but not on
+  sparks.
+- **Kill confirm punctuation.** Reserve brief `~200 ms` slow motion, a music duck with one
+  deep note, and a physics loot pop for final, wave-ending, or boss kills — never every
+  routine kill.
 - **Forgiving hurtboxes.** Sit the player's damage zone slightly inside the visible
   silhouette (trim loose clothing, hair, and corners while keeping the torso honest).
 - **Animation cancels.** Let players dodge-cancel recovery after a confirmed hit while

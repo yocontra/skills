@@ -101,7 +101,9 @@ screen stays cohesive instead of drifting per widget:
 - **Combat / Action HUD:** show only what the current second demands (health, threat,
   ammo/charges, timer). Use **delayed-drain health bars** (trailing white/yellow ghost
   bar so hits read immediately), **pooled/clustered floating damage numbers** that fan
-  out instead of stacking into blobs, and **diegetic world-space cues** (weapon charge
+  out instead of stacking into blobs (fast pop-scale-fade so old numbers never hide new
+  hits, larger gold critical hits vs. green heals and small ticking damage, capped at roughly
+  `<= 12` simultaneous numbers), and **diegetic world-space cues** (weapon charge
   strips, cracking shields, pulsing floor rings) when immersion benefits. Reserve screen
   space for exact counters and captions.
 - **Title and main menu:** keep one clear focal action (`Play` / `Continue`), secondary
