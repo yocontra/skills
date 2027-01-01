@@ -143,7 +143,7 @@ foldables are in [phones and foldables](../visuals/references/mobile.md).
 
 - [Systems that hold up](references/systems.md): movement, fights, rewards, retry, saves, and core mechanical levers.
 - [Genres and AI](references/genres-and-ai.md): narrative, PCG/roguelites, puzzle, strategy/sim/RPG, and enemy AI craft.
-- [Level design](references/level-design.md): metrics, pacing curves, reachability, and `level_validate.ts`.
+- [Level design](references/level-design.md): metrics, pacing curves, 20 spatial craft patterns, reachability, and `level_validate.ts`.
 - [Engagement and loops](references/engagement-and-loops.md): nested loops, sinks/faucets, streaks, anti-repetition pacing, and social/ghost replay.
 - [Churn and retention saves](references/churn-and-retention-saves.md): bounce detection, reconciled push policy, lapsed return flows, opt-out win-back, and widgets.
 - [Fair play and DDA](references/fair-play-and-dda.md): ethical adaptive difficulty, solvability invariants, and disclosed bots.
