@@ -140,7 +140,7 @@ class FlattenSkillsTest(unittest.TestCase):
             self.assertIn("`Workflow(...)`", go_time_txt)
             self.assertIn("`Agent(...)`", go_time_txt)
 
-            for wskill in ("writing-humanizer", "writing-x-posts", "writing-blog"):
+            for wskill in ("writing-humanizer", "writing-posting-for-virality"):
                 self.assertNotIn(
                     "## Harness compatibility",
                     (skills_out / wskill / "SKILL.md").read_text(),
@@ -220,7 +220,7 @@ class FlattenSkillsTest(unittest.TestCase):
                 if not p.parent.name.startswith("gh")
                 else p.parent.name
                 for p in (REPO / "plugins" / "gh" / "skills").glob("*/SKILL.md")
-            ) + ["writing-blog", "writing-humanizer", "writing-x-posts"]
+            ) + ["writing-humanizer", "writing-posting-for-virality"]
             installed = sorted(p.name for p in (out / "skills").iterdir() if p.is_dir())
             self.assertEqual(installed, sorted(expected))
 

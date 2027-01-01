@@ -18,7 +18,7 @@ defaults — adapt stacks, benchmarks, and scripts to the game and use stronger 
 when available.
 
 - [Pricing](references/pricing.md): unit economics, premium/PC KPIs, sub/IAP tiers, price tests, and regional `PPP` pricing.
-- [Game economy and offers](references/game-economy-and-offers.md): hybrid-casual offer stack, currency balance, and fraud/anti-cheat defense.
+- [Game economy and offers](references/game-economy-and-offers.md): hybrid-casual offer stack, currency balance, ten economy mechanics (sinks, pricing, scarcity, faucets, durability, crafting, restocking, inflation, risk, endgame), and fraud/anti-cheat defense.
 - [Money](references/money.md): subscriptions, paywalls, IAP packs, refunds, D2C web shops/steering, and cross-platform wallet isolation.
 - [Paywall design and experiments](references/paywall-design-and-experiments.md): on-screen anatomy, Guideline `3.1.2` rules, worst-case Android/locale layout checks, and `ITT` A/B experiment rigor.
 - [Paywall saves and offer queues](references/paywall-saves-and-queues.md): silence windows, checkout-exit/cancel save ethics, single-queue priority arbitration, ad-to-paywall continuity, and price-segmentation fairness.

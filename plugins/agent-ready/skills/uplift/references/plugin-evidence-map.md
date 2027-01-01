@@ -37,7 +37,7 @@ Suppress the `RECOMMEND` row when a discovered skill matching the service **bund
 
 Skill-only meta-plugins are intentionally absent because they are not project-specific:
 
-- `writing` (humanizer, X posts, blogs), `manager` (manager workflows), `status` (standups), `agent-cost-report` (token spend)
+- `writing` (humanizer, posting for virality), `manager` (manager workflows), `status` (standups), `agent-cost-report` (token spend)
 - `audit`, `refine`, `api-design`, `security` (development and security workflows, not project bindings)
 - `agent-ready` itself
 

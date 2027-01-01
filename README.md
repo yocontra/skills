@@ -149,7 +149,7 @@ it created. Plugin hooks stay Claude Code-only.
 
 | Plugin | Trigger | Description |
 |--------|---------|-------------|
-| [writing](plugins/writing/) | `humanizer`, `x-posts`, `blog` | Writing guide for natural prose, high-reach X posts (interest-graph mechanics, breakout archetypes, pre-publish checks), and concrete technical/product blog posts |
+| [writing](plugins/writing/) | `humanizer`, `posting-for-virality` | Natural prose polish plus organic-reach mechanics across X, Hacker News, Reddit, LinkedIn, Product Hunt, Reels/TikTok/Shorts, blogs, Bluesky, Threads, and Lobsters |
 | [startup-namer](plugins/startup-namer/) | Company, product, or app names | Batches of name candidates vetted for domains, WHOIS, USPTO trademarks, and SEO competition |
 
 ### Security

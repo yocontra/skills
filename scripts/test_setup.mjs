@@ -186,12 +186,8 @@ test("flat setup links selected plugins into all harness directories", () => {
 				`missing writing-humanizer in ${dir}`,
 			);
 			assert.ok(
-				entries.includes("writing-x-posts"),
-				`missing writing-x-posts in ${dir}`,
-			);
-			assert.ok(
-				entries.includes("writing-blog"),
-				`missing writing-blog in ${dir}`,
+				entries.includes("writing-posting-for-virality"),
+				`missing writing-posting-for-virality in ${dir}`,
 			);
 			assert.ok(entries.includes("gh-review"), `missing gh-review in ${dir}`);
 			assert.equal(

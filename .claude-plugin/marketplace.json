@@ -381,7 +381,7 @@
       "name": "game",
       "description": "Make a cross-platform game from idea to launch in any engine: AAA visual quality, fun gameplay with satisfying sound and haptics, autonomous agent playtesting, testing with smooth frame rates at native resolution, publishing and marketing (IG Reels, ASO, paid UA) across app stores, TV, Steam, and Xbox, and monetization (AdMob, IAP, subscriptions) with analytics. Bundles the OpenGame game UI (opengame-gui) and rigged character (opengame-gcd) MCP servers.",
       "source": "./plugins/game",
-      "version": "1.19.3",
+      "version": "1.20.0",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -403,9 +403,9 @@
     },
     {
       "name": "writing",
-      "description": "Writing skills for natural prose, high-reach X posts, and sharp technical or product blogs — cuts AI filler, engineers scroll-stopping X posts, and structures concrete long-form writing.",
+      "description": "Writing skills for natural prose and organic reach across X, Hacker News, Reddit, LinkedIn, Product Hunt, short-form video, blogs, Bluesky, Threads, and Lobsters.",
       "source": "./plugins/writing",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"
@@ -415,11 +415,14 @@
         "editing",
         "prose",
         "humanizer",
+        "virality",
         "x",
-        "twitter",
-        "social",
+        "hackernews",
+        "reddit",
+        "linkedin",
         "blog",
-        "content"
+        "product-hunt",
+        "social"
       ]
     }
   ]

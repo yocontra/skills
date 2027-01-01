@@ -1,7 +1,7 @@
 ---
 name: humanizer
 effort: low
-description: Write or rewrite prose for clearer, natural English — commits, PRs, docs, emails. Cuts filler, hedging, buzzwords, and em-dash stacks; keeps technical terms consistent. Use when text reads as AI- or bot-written. X posts → writing:x-posts; blog posts → writing:blog.
+description: Write or rewrite prose for clearer, natural English — commits, PRs, docs, emails. Cuts filler, hedging, buzzwords, and em-dash stacks; keeps technical terms consistent. Use when text reads as AI- or bot-written. Viral posts, HN, Reddit, LinkedIn, or blogs → writing:posting-for-virality.
 ---
 
 $ARGUMENTS

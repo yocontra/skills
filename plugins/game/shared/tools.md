@@ -9,6 +9,13 @@ non-commercial or Prosperity-licensed shader packs unless licensed). Every entry
 an example option, not a mandate — prefer the project's existing stack or newer, better
 tools when they fit the job. Read the current README for setup.
 
+**Compose, do not rewrite.** Agents burn budget re-implementing solved problems (infinite
+terrain, trees, physics, touch sticks) and ship bugs such as walking through walls or
+clipping geometry. Name the mature library for each job in the brief, then make the agent
+launch the build, drive it in a browser, screenshot it, and test collision, control feel,
+and frame rate before it calls the work done. Check every library and asset license before
+a commercial release.
+
 | Need | Tool | Good to know |
 |---|---|---|
 | Browser 3D worlds and web games | [three.js](https://github.com/mrdoob/three.js) | 60 fps WebGL/WebGPU scenes in JavaScript |
@@ -39,6 +46,11 @@ tools when they fit the job. Read the current README for setup.
 | Image to 3D | [TRELLIS.2](https://github.com/microsoft/TRELLIS.2) | Needs a 24 GB NVIDIA GPU |
 | Text or image to 3D | [Hunyuan3D-2](https://github.com/Tencent-Hunyuan/Hunyuan3D-2) | Textured characters and props |
 | Post-processing for `three.js` | [pmndrs/postprocessing](https://github.com/pmndrs/postprocessing) | Selective bloom, ambient occlusion, filmic tone mapping |
+| Procedural terrain, oceans, and planets | [ProceduralTerrains](https://github.com/ZyFou/ProceduralTerrains) | `three.js` terrain, water, and planet generators; check the license before shipping |
+| Reusable shader functions | [LYGIA](https://github.com/patriciogonzalezvivo/lygia) | Water, lighting, and material `GLSL`/`WGSL` building blocks; check the per-file license |
+| Real-time fluid, smoke, and liquid | [WebGL Fluid Simulation](https://github.com/PavelDoGreat/WebGL-Fluid-Simulation) | MIT GPU fluid solver to study or adapt for smoke and liquid effects |
+| UI motion (cooldowns, health bars, menus) | [Anime.js](https://github.com/juliangarnier/anime) | MIT tweening and timeline library for interface animation |
+| Tiny FPS codebase to learn from | [Q1K3](https://github.com/phoboslab/q1k3) | Complete small FPS in a few kilobytes; a compact reference for loops, physics, and rendering |
 | GPU particles for `three.js` | [three.quarks](https://github.com/Alchemist0823/three.quarks) | Explosions, sparks, and trails |
 | Stop-motion clay games in `three.js` | [`claymation`](https://github.com/fournarin/claymation) | MIT procedural `SDF` clay kit for `three.js` (`12 fps` stop-motion animation) for clay games, title loops, and promos |
 | Web Audio synthesis | [Tone.js](https://github.com/Tonejs/Tone.js) | Code-generated soundtracks, engine audio, adaptive music |

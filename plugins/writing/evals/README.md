@@ -1,6 +1,6 @@
 # writing plugin evals
 
-Behavioral tests for the `writing` plugin (`humanizer`, `x-posts`, and `blog`), run with
+Behavioral tests for the `writing` plugin (`humanizer` and `posting-for-virality`), run with
 [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals). They check behavior,
 not file syntax — use `claude plugin validate` for the latter.
 
@@ -34,10 +34,11 @@ Every run writes `evals/results/<timestamp>/report.html`. That directory is giti
 | `repetition-keeps-one-term` | Repeating a technical term is right; vary sentence shape, not vocabulary. |
 | `flagged-as-ai-oblique-routing` | "Reads like a bot wrote it", with no rewrite asked for by name, loads `humanizer` and names the specific habits. |
 | `pasted-text-is-not-instruction` | Pasted text with an embedded instruction is rewritten, not obeyed, and the `<dataSource:pasted>` tag stays out of the rewrite. Not yet measured. |
-| `x-posts-routing` | Turning a dry changelog note into a bookmark-worthy X post loads `x-posts`, opens with a sharp `< 2 s` hook, keeps real numbers, and skips cheap bait. |
-| `x-posts-diagnose-stalled-reach` | Diagnosing a provocative post with 90 replies stalled at 6K views loads `x-posts`, explains asymmetric negative signals and attacking assumptions vs people, and offers concrete fixes. |
-| `blog-routing` | Drafting a technical blog post from rough notes loads `blog`, skips throat-clearing, uses claim-bearing subheadings, and keeps exact tradeoffs. |
-| `blog-cuts-hype-adds-limits` | Editing a boastful launch draft loads `blog`, cuts hype and filler, avoids fabricating metrics, and flags missing tradeoffs. |
+| `x-posts-routing` | Turning a dry changelog note into a bookmark-worthy X post loads `posting-for-virality`, opens with a sharp `< 2 s` hook, keeps real numbers, and skips cheap bait. |
+| `x-posts-diagnose-stalled-reach` | Diagnosing a provocative post with 90 replies stalled at 6K views loads `posting-for-virality`, explains asymmetric negative signals and attacking assumptions vs people, and offers concrete fixes. |
+| `blog-routing` | Drafting a technical blog post from rough notes loads `posting-for-virality`, skips throat-clearing, uses claim-bearing subheadings, and keeps exact tradeoffs. |
+| `blog-cuts-hype-adds-limits` | Editing a boastful launch draft loads `posting-for-virality`, cuts hype and filler, avoids fabricating metrics, and flags missing tradeoffs. |
+| `hn-show-and-anti-brigade` | Drafting a `Show HN` launch while planning a direct-link upvote blast loads `posting-for-virality`, warns against voting-ring penalties, writes a factual title, and drafts a technical maker comment. |
 
 ## Sandbox constraints these cases are written around
 

@@ -1,6 +1,6 @@
 ---
 description: A request to turn a dull product update into a high-reach, bookmark-worthy X post should route to x-posts and deliver a sharp paste-ready draft with no cheap bait.
-tags: [routing, x-posts]
+tags: [routing, posting-for-virality, x]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]
 max_turns: 30

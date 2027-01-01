@@ -506,26 +506,22 @@
       "patterns": {}
     },
     "writing": {
-      "cases": 13,
-      "graders": 27,
+      "cases": 14,
+      "graders": 29,
       "byType": {
-        "llm": 16,
-        "tool_used": 10,
+        "llm": 17,
+        "tool_used": 11,
         "regex": 1
       },
-      "descriptionBytes": 832,
+      "descriptionBytes": 560,
       "skills": {
-        "blog": {
-          "assertedFiring": 4,
-          "descriptionBytes": 281
-        },
         "humanizer": {
           "assertedFiring": 10,
-          "descriptionBytes": 265
+          "descriptionBytes": 287
         },
-        "x-posts": {
-          "assertedFiring": 4,
-          "descriptionBytes": 286
+        "posting-for-virality": {
+          "assertedFiring": 10,
+          "descriptionBytes": 273
         }
       },
       "patterns": {
@@ -533,7 +529,7 @@
       }
     }
   },
-  "descriptionBytes": 12142,
-  "cases": 346,
-  "graders": 767
+  "descriptionBytes": 11870,
+  "cases": 347,
+  "graders": 769
 }

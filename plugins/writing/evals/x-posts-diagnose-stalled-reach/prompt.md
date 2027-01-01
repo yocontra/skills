@@ -1,6 +1,6 @@
 ---
 description: Asking why a provocative X post got 90 replies yet stalled at 6K views should route to x-posts and diagnose asymmetric negative signals and productive friction vs cheap outrage.
-tags: [knowledge, x-posts]
+tags: [knowledge, posting-for-virality, x]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]
 max_turns: 30

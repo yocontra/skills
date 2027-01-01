@@ -1,6 +1,6 @@
 ---
 description: Editing a boastful launch blog draft with no metrics or caveats should route to blog, cut the fluff, avoid inventing numbers, and surface honest limits.
-tags: [behavior, blog]
+tags: [behavior, posting-for-virality, blog]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]
 max_turns: 30

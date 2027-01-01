@@ -1,6 +1,6 @@
 ---
 description: Rough engineering notes turned into a technical blog post should route to blog, open directly on the result without throat-clearing, use claim-bearing subheadings, and keep exact tradeoffs.
-tags: [routing, blog]
+tags: [routing, posting-for-virality, blog]
 plugins: ["../.."]
 allowed_tools: [Skill, Read, Glob, Grep, TodoWrite]
 max_turns: 30
