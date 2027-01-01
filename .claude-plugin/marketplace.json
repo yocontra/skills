@@ -405,7 +405,7 @@
       "name": "writing",
       "description": "Writing skills for natural prose and organic reach across X, Hacker News, Reddit, LinkedIn, Product Hunt, short-form video, blogs, Bluesky, Threads, and Lobsters.",
       "source": "./plugins/writing",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": {
         "name": "Eric Schoffstall",
         "url": "https://contra.io"

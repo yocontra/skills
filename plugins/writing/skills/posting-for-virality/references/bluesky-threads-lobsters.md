@@ -34,3 +34,4 @@ Lobsters is stricter than Hacker News. Rules below come from the public about pa
 - **AI slop:** the moderation log shows deletions and domain bans for LLM-written posts and "slop rewrites" of primary sources. Submit the primary source, written by a person.
 - **Moderation is public:** a public log, no shadowbans, flags that need a reason, and a flag that is ignored if the flagger also commented. Related stories in a week can be merged.
 - **Volume is low** (about `20–30` stories a day), so one good post gets more attention than on Hacker News.
+- **Pre-flight check:** run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check_post.py" --platform lobsters --title "..." --url "..." --file post.md` to catch blocked forge URLs, `lobsters` tracking parameters, title violations, and AI-prose tells.

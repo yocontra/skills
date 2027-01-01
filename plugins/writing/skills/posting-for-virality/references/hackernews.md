@@ -23,7 +23,7 @@ Studies of the live site found about 20% of front-page stories carry an active p
 - **Format penalties.** Text-only posts and lightweight links lose. Link the primary source: the write-up, paper, or repository.
 - **Weak domains.** Sites that mostly carry generic or mixed-quality content, including `medium.com` and most large media outlets, start with a penalty. A personal blog or a GitHub repo does not. Never submit shorteners or archive wrappers as the main URL.
 - **Duplicate and overheated topics.** Once a major thread covers an event, other links on it get buried as dupes.
-- **Generated text.** HN forbids AI-generated or AI-edited text in submissions, `Show HN` introductions, and comments. Classifiers kill (`[dead]`) such posts, and readers flag articles that read as machine prose. Write by hand.
+- **Generated text.** HN forbids AI-generated or AI-edited text in submissions, `Show HN` introductions, and comments. Even light LLM polishing changes statistical imprints enough to trip automated classifiers, which kill (`[dead]`) flagged posts, and readers flag articles that read as machine prose. Write HN comments and `Show HN` intros by hand from a plain fact checklist.
 
 ## Titles
 
@@ -57,6 +57,24 @@ Studies of the live site found about 20% of front-page stories carry an active p
 
 - Serve the page statically or behind a CDN. A front-page spike crashes uncached dynamic pages.
 - Put code, screenshots, and the answer above the fold. Skip email gates and pop-ups.
+
+## Pre-flight check
+
+Run the local checker on human-written drafts and metadata before posting:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check_post.py" --platform hn --title "..." --url "..." --file draft.md
+```
+
+It checks the 80-character title cap, hype phrasing, direct `item?id=` links, shorteners, tracking parameters, `medium.com`, and common AI-prose tells (ignoring code blocks).
+
+For linked technical articles written by hand, you can also run an optional advisory detector to screen for false-positive risk:
+
+- **`Pangram`** (`--detector pangram` with `PANGRAM_API_KEY`): lowest reported false-positive rate (`< 1%`) on structured technical prose.
+- **`GPTZero`** (`--detector gptzero` with `GPTZERO_API_KEY`): useful second check, though higher false positives on short or bulleted specs.
+- **`Binoculars`** (open-source, local GPU): zero-shot dual-model metric suited to low-entropy technical text. Avoid raw fine-tuned `RoBERTa` classifiers, which hit `30%+` false positives on technical docs.
+
+Use these checks to catch accidental phrasing issues and false positives on human-written work. Do not run them in a rewrite loop to push AI-generated text onto HN.
 
 ## Reach diagnostics
 

@@ -42,6 +42,8 @@ Verify all four items before you return a draft:
 3. **Zero penalty triggers:** no direct vote-link calls, personal attacks, fake urgency, engagement begging, outbound links where penalized, or unverified claims?
 4. **Outside-the-bubble readability:** can a smart adjacent reader understand the point without insider jargon?
 
+For Hacker News, Lobsters, and blog drafts, run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check_post.py"` on the human-written draft to catch rule traps and AI-prose tells before posting (never as a rewrite loop to evade classifiers).
+
 ## Voice and output
 
 - Apply `writing:humanizer` rules across the final copy. Cut AI clichés ("Here's why:", "Most people don't realize", "It's not just X, it's Y", forced groups of three), stacked em dashes, hashtag soup, and wrap-up filler.
