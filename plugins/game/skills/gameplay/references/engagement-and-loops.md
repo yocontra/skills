@@ -15,8 +15,9 @@ Great graphics win the first 90 seconds; a real loop wins the next 90 minutes:
   is a *spiral* consuming them to change what the next session looks like (new
   behaviors, contexts, or tradeoffs — not flat stat inflation).
 - **Design sinks first and make losses useful:** decide what players actually want to
-  spend on before tuning faucets (aim for a mild, reachable pinch point), and let
-  losses bank partial currency, knowledge, or unlock progress when possible.
+  spend on before tuning faucets (aim for a mild, reachable pinch point). On failure,
+  keep roughly `30%` of run earnings and show exact distance to the next unlock so
+  losing teaches retry — never keep `100%`, or winning loses meaning.
 - **Complexity-gated onboarding (`Andersen` et al., 2012, `ACM CHI`, `N > 45,000`):**
   structured tutorials boost playtime (up to `+29%`) on complex games, while forced
   tutorials on simple games add no measurable engagement gain. Skip mandatory tutorials
@@ -37,8 +38,12 @@ Great graphics win the first 90 seconds; a real loop wins the next 90 minutes:
 ### Session loop details
 
 - **Leave open, honest goals.** An almost-complete collection set, a natural timer
-  finishing, or 2 of 3 daily objectives done gives a player an obvious first action when
-  they come back.
+  finishing, or ending a session at `~80–95%` of a visible goal with a one-tap finish
+  next session gives an obvious first action when players return. Celebrate the payoff
+  loudly, and never tease three times without closing (players spot the trick).
+- **No-rot harvest timers.** Optional `8–12 h` ripening or build timers with a
+  home-screen countdown must **never rot or punish late returns** — late is fine;
+  punished teaches players not to come back.
 - **Bank streaks on the first daily claim.** Do not require clearing every task just to
   keep a streak alive. Reserve the daily bonus for finishing all tasks and a weekly bonus
   for 7 banked days. Use local calendar days, and never erase earned progress when a
@@ -48,12 +53,24 @@ Great graphics win the first 90 seconds; a real loop wins the next 90 minutes:
   Empty runway means the loop lacks a sink or secondary goal — fix the loop instead of
   sending more notifications.
 
+Pick `2–3` retention hooks that fit the game and ship and verify them one at a time
+instead of bolting every hook on at once.
+
 ### Meta loop details
 
 - **Unlock ways to play, not just bigger numbers.** Specialization ladders, synergies,
   loadout or base customization, and collection compendiums keep veterans experimenting.
 - **Same-tier weekly leagues.** Small cohorts matched to similar activity tiers create
   fair promotion/relegation stakes without pairing newcomers against veterans.
+- **Visible progress map.** Light one tile or node per clear, keep the next destination
+  and reward preview always visible on screen, and use a short first leg before a longer
+  road — endless roads with no horizon kill momentum.
+- **Collection silhouettes.** Show unowned items as silhouettes with source labels
+  explaining where each piece lives plus a set-completion bonus. Avoid pure-luck
+  unobtainable holes that turn curiosity into quitting.
+- **Weekly events (not fake daily urgency).** Cap scheduled limited-time events at
+  roughly one `48 h` event per week with a participation reward for everyone who played
+  — daily "limited" banners destroy urgency.
 - **Safe prestige/reset loops.** If veterans trade progress for prestige levels, track
   item provenance on the server (so starter or grant items cannot be exploited), use
   idempotent receipt recovery on timed-out commits, and protect favorited or active-task
@@ -75,8 +92,9 @@ Great graphics win the first 90 seconds; a real loop wins the next 90 minutes:
 
 Pair predictable baseline progress with occasional surprises (rare variants, bonus
 synergies, unusual encounters). Bound bad-luck droughts with explicit pity or fallback
-rules. Show the real odds before any random purchase, never rig near-misses, and never
-fake scarcity timers.
+rules — **always show the pity counter visibly** on the button and celebrate a pity
+drop at full intensity (a hidden floor feels like no floor). Show the real odds before
+any random purchase, never rig near-misses, and never fake scarcity timers.
 
 ## Content anti-repetition pacing
 
@@ -96,7 +114,9 @@ see [churn and retention saves](churn-and-retention-saves.md).
 
 ## Social pull and privacy-safe invites
 
-Use asynchronous competition (same-tier circles, leaderboards, ghost replays), moments
+Use asynchronous competition (same-tier circles, ghost replays, and **friends-only or
+skill-bracketed leaderboards** showing one player above and one below rather than a
+global rank like `#48,291`, notifying players when overtaken), moments
 worth clipping, and mutual referral rewards gated on the invited friend reaching real
 gameplay progress (with a per-referrer cap) so referrals bring real players. For ghost
 replays, replay the player's own best run as a non-colliding translucent ghost with a

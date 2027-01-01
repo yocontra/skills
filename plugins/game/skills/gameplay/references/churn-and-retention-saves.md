@@ -69,8 +69,9 @@ slot instead of causing uninstalls:
 | Gentle 60-second refresher or safe warm-up move if mechanics changed | Auto-launched paywalls, bundle carousels, or rating prompts |
 | Clear next milestone achievable in the current session | Stacked tutorials for features they already unlocked |
 
-Wait until the player finishes at least one happy action or session before reintroducing
-optional live-ops cards or offers.
+Scale the one-tap welcome-back gift with days away, **but cap it** so leaving on
+purpose is never farmable. Wait until the player finishes at least one happy action or
+session before reintroducing optional live-ops cards or offers.
 
 ## Notification opt-out win-back and pre-widget priming
 
