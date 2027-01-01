@@ -1,0 +1,28 @@
+{
+  "name": "writing",
+  "description": "Writing skills for natural prose, high-reach X posts, and sharp technical or product blogs — cuts AI filler, engineers scroll-stopping X posts, and structures concrete long-form writing.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Eric Schoffstall",
+    "url": "https://contra.io"
+  },
+  "keywords": [
+    "writing",
+    "editing",
+    "prose",
+    "humanizer",
+    "x",
+    "twitter",
+    "social",
+    "blog",
+    "content"
+  ],
+  "skills": [
+    "./skills/humanizer",
+    "./skills/x-posts",
+    "./skills/blog"
+  ],
+  "homepage": "https://github.com/yocontra/skills/tree/main/plugins/writing",
+  "repository": "https://github.com/yocontra/skills",
+  "license": "MIT"
+}

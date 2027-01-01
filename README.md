@@ -149,7 +149,7 @@ it created. Plugin hooks stay Claude Code-only.
 
 | Plugin | Trigger | Description |
 |--------|---------|-------------|
-| [humanizer](plugins/humanizer/) | Writing, editing, prose, AI patterns | Writing guide for clearer prose — cuts filler, hedging, buzzwords, and em-dash stacks while keeping technical terms consistent |
+| [writing](plugins/writing/) | `humanizer`, `x-posts`, `blog` | Writing guide for natural prose, high-reach X posts (interest-graph mechanics, breakout archetypes, pre-publish checks), and concrete technical/product blog posts |
 | [startup-namer](plugins/startup-namer/) | Company, product, or app names | Batches of name candidates vetted for domains, WHOIS, USPTO trademarks, and SEO competition |
 
 ### Security
@@ -228,4 +228,4 @@ plugins/skill-name/
 
 ## License
 
-MIT; see [LICENSE](LICENSE). The openspec and humanizer plugins build on MIT-licensed upstream work; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+MIT; see [LICENSE](LICENSE). The openspec plugin and the writing plugin's humanizer skill build on MIT-licensed upstream work; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

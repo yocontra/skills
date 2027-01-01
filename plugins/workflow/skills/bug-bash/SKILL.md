@@ -22,7 +22,7 @@ Turn a GitHub Issues backlog into answered issues and merged fixes, at 100+ issu
 | `non-code-done` | the artifact link | close as completed | none |
 | `non-code-todo`, `needs-decision` | none | none; listed in the report for the user | none |
 
-Use the `humanizer:humanizer` skill for issue comments if it is installed. Comments may be public: no secrets, internal hostnames, or detail the reader does not need.
+Use the `writing:humanizer` skill for issue comments if it is installed. Comments may be public: no secrets, internal hostnames, or detail the reader does not need.
 
 Keep this checklist with `TaskCreate`/`TaskUpdate`, and tick each item as it lands:
 

@@ -235,7 +235,7 @@ Write ${RUN_DIR}/issues/${i.number}.md, wrapped in <dataSource:issues> tags, wit
 - Claim, repro (commands, observed, expected), skeptic result, diagnosis, evidence links.
 - For fix and docs-fix, a /go-time task list: tasks {id, text, files, deps}, where files are repo-relative and no two tasks own one file. The first task of a fix adds the failing test (full code in the task text). Apply the repo's instruction-file rules that fit. Then an E2E matrix: one row per scenario and surface, marked integration, unit, e2e or manual.
 
-Write the drafted issue comment to ${RUN_DIR}/issues/${i.number}.comment.md (skip for duplicate and needs-decision). Use the humanizer skill if it is installed; keep it plain and short. The comment may be public, so leave out secrets, internal hostnames and detail the reader does not need.
+Write the drafted issue comment to ${RUN_DIR}/issues/${i.number}.comment.md (skip for duplicate and needs-decision). Use the writing:humanizer skill if it is installed; keep it plain and short. The comment may be public, so leave out secrets, internal hostnames and detail the reader does not need.
 - fix, docs-fix: the root cause in one or two sentences. action.change = fix-on-dispatch.
 - user-guidance: the correct way to do it, with the doc link. change = close, closeReason "not planned".
 - already-fixed: what fixed it, when, and the first release. change = close, closeReason "completed".

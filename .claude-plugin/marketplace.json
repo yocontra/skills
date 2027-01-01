@@ -151,23 +151,6 @@
       ]
     },
     {
-      "name": "humanizer",
-      "description": "Writing guide for clearer, natural prose — cuts filler, hedging, buzzwords, and em-dash stacks while keeping technical terms consistent.",
-      "source": "./plugins/humanizer",
-      "version": "3.0.2",
-      "author": {
-        "name": "Eric Schoffstall",
-        "url": "https://contra.io"
-      },
-      "keywords": [
-        "writing",
-        "editing",
-        "style",
-        "prose",
-        "clarity"
-      ]
-    },
-    {
       "name": "lemmascript",
       "description": "Convert a whole TypeScript project to LemmaScript: Dafny-proved //@ contracts using Bayleaf across every module that fits, with a small repo footprint and CI scaling guidance.",
       "source": "./plugins/lemmascript",
@@ -416,6 +399,27 @@
         "app-store",
         "steam",
         "monetization"
+      ]
+    },
+    {
+      "name": "writing",
+      "description": "Writing skills for natural prose, high-reach X posts, and sharp technical or product blogs — cuts AI filler, engineers scroll-stopping X posts, and structures concrete long-form writing.",
+      "source": "./plugins/writing",
+      "version": "1.0.0",
+      "author": {
+        "name": "Eric Schoffstall",
+        "url": "https://contra.io"
+      },
+      "keywords": [
+        "writing",
+        "editing",
+        "prose",
+        "humanizer",
+        "x",
+        "twitter",
+        "social",
+        "blog",
+        "content"
       ]
     }
   ]

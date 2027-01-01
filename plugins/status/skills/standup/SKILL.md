@@ -84,7 +84,7 @@ Then read both files and compile with [compile-standup.md](../../workflows/stand
 
 ## Step 4: Humanize and deliver
 
-Run the `humanizer` skill on the standup text when it is installed. Then show it in chat and copy it with the first clipboard tool that exists; if none does, the chat copy is the delivery.
+Run the `writing:humanizer` skill on the standup text when it is installed. Then show it in chat and copy it with the first clipboard tool that exists; if none does, the chat copy is the delivery.
 
 ```bash
 clip() { if command -v pbcopy >/dev/null; then pbcopy; elif command -v wl-copy >/dev/null; then wl-copy; elif command -v xclip >/dev/null; then xclip -selection clipboard; else cat >/dev/null; fi; }

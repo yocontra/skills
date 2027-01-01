@@ -10,7 +10,7 @@ Phases 5 and 6 of [`review`](../SKILL.md), plus the failure history that shaped 
   - Step 1: Re-fetch HEAD and rebuild the diff-anchor map
   - Step 2: Write the surviving findings to a structured file
   - Step 3: Build the payload
-  - Step 4: Run /humanizer on the review body and inline comments
+  - Step 4: Run /writing:humanizer on the review body and inline comments
   - Step 5: Submit
   - Step 6: Clean up
   - Review verdict logic
@@ -126,9 +126,9 @@ What this does:
 
 If `findings.json` is empty, the script exits 1 and prints "skip review submission" — handle that case by not submitting at all (an empty `COMMENT` review is just noise). Exit 2 means an input file is missing or malformed: fix what the message names and run it again.
 
-### Step 4: Run /humanizer on the review body and inline comments
+### Step 4: Run /writing:humanizer on the review body and inline comments
 
-Read `$REVIEW_DIR/payload.json`, run `/humanizer` over the `body` field and every `comments[].body`, and write back. Goal: no bot-like formatting patterns, no formulaic structure, natural direct prose. Code blocks stay verbatim.
+Read `$REVIEW_DIR/payload.json`, run `/writing:humanizer` over the `body` field and every `comments[].body`, and write back. Goal: no bot-like formatting patterns, no formulaic structure, natural direct prose. Code blocks stay verbatim.
 
 ### Step 5: Submit
 

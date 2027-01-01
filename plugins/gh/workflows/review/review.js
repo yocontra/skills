@@ -1,6 +1,6 @@
 export const meta = {
   name: 'pr-review',
-  description: 'Triage whether a diff warrants review, then review it across 7 dimensions (2 combined agents for a small diff, 7 in parallel otherwise), adversarially verify and confidence-score each finding against the cited source (dropping refuted and low-confidence ones), then judge-merge into a deduped finding list. The launcher clones/diffs before and handles humanizer + publish after.',
+  description: 'Triage whether a diff warrants review, then review it across 7 dimensions (2 combined agents for a small diff, 7 in parallel otherwise), adversarially verify and confidence-score each finding against the cited source (dropping refuted and low-confidence ones), then judge-merge into a deduped finding list. The launcher clones/diffs before and handles writing:humanizer + publish after.',
   phases: [
     { title: 'Triage', detail: 'decide whether the diff warrants a full review', model: 'haiku' },
     { title: 'Review', detail: '2 or 7 dimension agents review the diff in parallel' },
@@ -120,7 +120,7 @@ export const meta = {
 // workflow triages the diff, runs the dimension review, verifies and
 // confidence-scores findings against the real source at args.repoPath, and
 // returns the deduped surviving list. The launcher then runs the
-// suggested-diff gate, /humanizer, and the single
+// suggested-diff gate, /writing:humanizer, and the single
 // `gh api .../reviews` POST.
 //
 // args = { diffPath, filesDir, changedLines, conventionsPath,

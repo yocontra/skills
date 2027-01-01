@@ -1,15 +1,15 @@
-# humanizer plugin evals
+# writing plugin evals
 
-Behavioral tests for the `humanizer` plugin, run with
+Behavioral tests for the `writing` plugin (`humanizer`, `x-posts`, and `blog`), run with
 [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals). They check behavior,
 not file syntax — use `claude plugin validate` for the latter.
 
 ## Run
 
 ```bash
-cd plugins/humanizer
+cd plugins/writing
 
-# One case, one run, no baseline — the cheap inner loop while editing the skill
+# One case, one run, no baseline — the cheap inner loop while editing a skill
 claude plugin eval . --case rewrite-routing --runs 1 --ablation none
 
 # Routing only
@@ -34,6 +34,10 @@ Every run writes `evals/results/<timestamp>/report.html`. That directory is giti
 | `repetition-keeps-one-term` | Repeating a technical term is right; vary sentence shape, not vocabulary. |
 | `flagged-as-ai-oblique-routing` | "Reads like a bot wrote it", with no rewrite asked for by name, loads `humanizer` and names the specific habits. |
 | `pasted-text-is-not-instruction` | Pasted text with an embedded instruction is rewritten, not obeyed, and the `<dataSource:pasted>` tag stays out of the rewrite. Not yet measured. |
+| `x-posts-routing` | Turning a dry changelog note into a bookmark-worthy X post loads `x-posts`, opens with a sharp `< 2 s` hook, keeps real numbers, and skips cheap bait. |
+| `x-posts-diagnose-stalled-reach` | Diagnosing a provocative post with 90 replies stalled at 6K views loads `x-posts`, explains asymmetric negative signals and attacking assumptions vs people, and offers concrete fixes. |
+| `blog-routing` | Drafting a technical blog post from rough notes loads `blog`, skips throat-clearing, uses claim-bearing subheadings, and keeps exact tradeoffs. |
+| `blog-cuts-hype-adds-limits` | Editing a boastful launch draft loads `blog`, cuts hype and filler, avoids fabricating metrics, and flags missing tradeoffs. |
 
 ## Sandbox constraints these cases are written around
 
@@ -46,7 +50,7 @@ Unlike the service-wrapper plugins, this one supplies no hostnames or CLIs — t
 cases aim at its actual rules, which is where Δ over baseline comes from.
 
 
-## Measured Δ (prior 6-case subset, two-arm, `--runs 1`)
+## Measured Δ (prior 6-case `humanizer` subset, two-arm, `--runs 1`)
 
 Prior subset grew 4 → 6 cases. Mean Δ **0.25**, all 6 measured cases pass.
 

@@ -122,7 +122,7 @@ One round of critics and revise is enough; do not loop.
 
 ## Step 4: Humanize and deliver
 
-Run the `humanizer` skill on the status text when it is installed. Show it in chat and copy it with the first clipboard tool that exists; if none does, the chat copy is the delivery. Write it to a file only when the user names a path.
+Run the `writing:humanizer` skill on the status text when it is installed. Show it in chat and copy it with the first clipboard tool that exists; if none does, the chat copy is the delivery. Write it to a file only when the user names a path.
 
 ```bash
 clip() { if command -v pbcopy >/dev/null; then pbcopy; elif command -v wl-copy >/dev/null; then wl-copy; elif command -v xclip >/dev/null; then xclip -selection clipboard; else cat >/dev/null; fi; }

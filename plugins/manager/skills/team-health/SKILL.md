@@ -25,7 +25,7 @@ Pick one mode from the request:
 | **Live pulse** (default) | Current team/project health, blockers, CI, on-call, active incidents (`--mode weekly\|daily`) | 7 days (`--mode daily`: 1 day) | [pulse-signals.md](references/pulse-signals.md), [pulse-risk-rules.md](references/pulse-risk-rules.md), [pulse-format.md](references/pulse-format.md) |
 | **Past-window retro packet** | Past-window incidents, regressions, reverted PRs, rolled-back deploys (`--retro`, `--days N`, `--since YYYY-MM-DD`) | 30 days | [retro-categorization.md](references/retro-categorization.md), [retro-template.md](references/retro-template.md) |
 
-Load the `humanizer` skill, when installed, before formatting prose. Needs `gh` (`brew install gh`), authenticated (`gh auth status`). Both modes are read-only and never write to the repo unless the user names a path.
+Load the `writing:humanizer` skill, when installed, before formatting prose. Needs `gh` (`brew install gh`), authenticated (`gh auth status`). Both modes are read-only and never write to the repo unless the user names a path.
 
 ## Step 0: Freeze dates and make a run directory
 
@@ -63,7 +63,7 @@ Budget about 120s (`elapsed Ns / budget 120s` in prompts). Record any failed pul
 
 ## Step 4: Deliver and clean up
 
-Run prose through `humanizer`, show it in chat, and copy to the clipboard:
+Run prose through `writing:humanizer`, show it in chat, and copy to the clipboard:
 
 ```bash
 clip() { if command -v pbcopy >/dev/null; then pbcopy; elif command -v wl-copy >/dev/null; then wl-copy; elif command -v xclip >/dev/null; then xclip -selection clipboard; else cat >/dev/null; fi; }

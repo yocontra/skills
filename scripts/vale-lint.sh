@@ -40,6 +40,6 @@ if [ ! -d styles/write-good ] || [ "$(cat "$SYNC_MARKER" 2>/dev/null)" != "$ACTU
 fi
 
 exec vale \
-  --glob='!{plugins/openspec/skills/**,plugins/openspec/schemas/**,plugins/openspec/commands/apply.md,plugins/openspec/commands/archive.md,plugins/openspec/commands/explore.md,plugins/openspec/commands/propose.md,plugins/openspec/commands/sync.md,plugins/openspec/commands/update.md,plugins/humanizer/skills/humanizer/**,plugins/*/evals/**}' \
+  --glob='!{plugins/openspec/skills/**,plugins/openspec/schemas/**,plugins/openspec/commands/apply.md,plugins/openspec/commands/archive.md,plugins/openspec/commands/explore.md,plugins/openspec/commands/propose.md,plugins/openspec/commands/sync.md,plugins/openspec/commands/update.md,plugins/writing/skills/humanizer/**,plugins/*/evals/**}' \
   "$@" \
   plugins README.md scripts shared

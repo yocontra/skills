@@ -51,7 +51,7 @@ use /gh:pr.
 - **Write copy like a person.** PR titles follow `CONTRIBUTING` or recent PRs (otherwise
   imperative, present tense, under ~70 characters, no trailing period). Descriptions say
   what changed, why, and how to test, in short paragraphs. Rules and examples are in
-  [references/pr-copy.md](references/pr-copy.md); /humanizer covers the general prose
+  [references/pr-copy.md](references/pr-copy.md); /writing:humanizer covers the general prose
   habits if it is installed.
 
 ## Workflows

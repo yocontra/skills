@@ -8,7 +8,6 @@
     "game@skills": true,
     "gh@skills": true,
     "graphite@skills": true,
-    "humanizer@skills": true,
     "manager@skills": true,
     "mobile-ml@skills": true,
     "openspec@skills": true,
@@ -18,6 +17,7 @@
     "sre@skills": true,
     "startup-namer@skills": true,
     "status@skills": true,
-    "workflow@skills": true
+    "workflow@skills": true,
+    "writing@skills": true
   }
 }

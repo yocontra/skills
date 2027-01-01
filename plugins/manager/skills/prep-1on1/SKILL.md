@@ -45,7 +45,7 @@ Read the ones for the detected direction, after Step 1.
 | [upward.md](references/upward.md) — six sections, altitude trimming, house style, and closing questions | upward |
 | [team-list.md](../../lib/team-list.md) — roster recipe | Step 1 |
 
-Load the `humanizer` skill, when it is installed, before generating prose; every talking point
+Load the `writing:humanizer` skill, when it is installed, before generating prose; every talking point
 and packet section goes through it.
 
 Needs `gh` (`brew install gh`), authenticated (`gh auth status`).

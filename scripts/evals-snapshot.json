@@ -20,36 +20,39 @@
       }
     },
     "agent-ready": {
-      "cases": 8,
-      "graders": 18,
+      "cases": 10,
+      "graders": 25,
       "byType": {
-        "llm": 11,
-        "tool_used": 7
+        "llm": 16,
+        "tool_used": 9
       },
-      "descriptionBytes": 317,
+      "descriptionBytes": 342,
       "skills": {
         "uplift": {
-          "assertedFiring": 12,
-          "descriptionBytes": 317
+          "assertedFiring": 16,
+          "descriptionBytes": 342
         }
       },
       "patterns": {}
     },
     "api-design": {
-      "cases": 3,
-      "graders": 5,
+      "cases": 4,
+      "graders": 8,
       "byType": {
-        "llm": 3,
-        "tool_used": 2
+        "llm": 4,
+        "regex": 1,
+        "tool_used": 3
       },
-      "descriptionBytes": 181,
+      "descriptionBytes": 302,
       "skills": {
         "api-design": {
-          "assertedFiring": 2,
-          "descriptionBytes": 181
+          "assertedFiring": 4,
+          "descriptionBytes": 302
         }
       },
-      "patterns": {}
+      "patterns": {
+        "api-design-audit-fanout/mentions-model-knob.md": 22
+      }
     },
     "asset-gen": {
       "cases": 10,
@@ -59,11 +62,11 @@
         "regex": 8,
         "tool_used": 9
       },
-      "descriptionBytes": 229,
+      "descriptionBytes": 302,
       "skills": {
         "asset-gen": {
           "assertedFiring": 16,
-          "descriptionBytes": 229
+          "descriptionBytes": 302
         }
       },
       "patterns": {
@@ -78,45 +81,109 @@
       }
     },
     "audit": {
-      "cases": 24,
-      "graders": 52,
+      "cases": 30,
+      "graders": 68,
       "byType": {
-        "regex": 9,
-        "tool_used": 21,
-        "llm": 22
+        "regex": 12,
+        "tool_used": 28,
+        "llm": 28
       },
-      "descriptionBytes": 278,
+      "descriptionBytes": 1266,
       "skills": {
-        "audit": {
-          "assertedFiring": 38,
-          "descriptionBytes": 278
+        "bugs": {
+          "assertedFiring": 16,
+          "descriptionBytes": 252
+        },
+        "docs": {
+          "assertedFiring": 10,
+          "descriptionBytes": 242
+        },
+        "exhaustive": {
+          "assertedFiring": 10,
+          "descriptionBytes": 289
+        },
+        "layers": {
+          "assertedFiring": 8,
+          "descriptionBytes": 245
+        },
+        "performance": {
+          "assertedFiring": 6,
+          "descriptionBytes": 238
         }
       },
       "patterns": {
         "bugs-oblique-routing/adversarial-trio.md": 10,
+        "bugs-prose-pipeline-fallback/datasource-wrapping.md": 11,
         "exclusion-date-edge-cases-not-security/adversarial-trio.md": 10,
         "exclusion-memory-sweep-not-bugs/adversarial-trio.md": 10,
         "exclusion-memory-sweep-not-bugs/performance-mode.md": 63,
         "exhaustive-oblique-compliance-sweep-routing/partitions-the-space.md": 12,
         "exhaustive-small-universe-inline/runs-inline.md": 71,
         "exhaustive-small-universe-inline/states-full-coverage.md": 46,
+        "freshen-docs-manual-review/mentions-manual-review.md": 16,
+        "layers-routing/graph-from-script.md": 15,
         "performance-oblique-routing/adversarial-trio.md": 10,
         "performance-routing/adversarial-trio.md": 10
+      }
+    },
+    "game": {
+      "cases": 69,
+      "graders": 146,
+      "byType": {
+        "llm": 75,
+        "tool_used": 68,
+        "regex": 3
+      },
+      "descriptionBytes": 2034,
+      "skills": {
+        "create": {
+          "assertedFiring": 16,
+          "descriptionBytes": 295
+        },
+        "gameplay": {
+          "assertedFiring": 24,
+          "descriptionBytes": 304
+        },
+        "monetize": {
+          "assertedFiring": 24,
+          "descriptionBytes": 294
+        },
+        "playtest": {
+          "assertedFiring": 2,
+          "descriptionBytes": 241
+        },
+        "publish": {
+          "assertedFiring": 32,
+          "descriptionBytes": 275
+        },
+        "test": {
+          "assertedFiring": 12,
+          "descriptionBytes": 304
+        },
+        "visuals": {
+          "assertedFiring": 22,
+          "descriptionBytes": 321
+        }
+      },
+      "patterns": {
+        "negative-dashboard-lag/virtualizes.md": 22,
+        "negative-webapp-ui-not-game/addresses-saas-billing.md": 19,
+        "visuals-plastic-props/names-roughness.md": 9
       }
     },
     "gh": {
       "cases": 47,
       "graders": 111,
       "byType": {
-        "llm": 56,
+        "llm": 57,
         "tool_used": 43,
-        "regex": 12
+        "regex": 11
       },
-      "descriptionBytes": 1467,
+      "descriptionBytes": 1566,
       "skills": {
         "gh": {
           "assertedFiring": 4,
-          "descriptionBytes": 274
+          "descriptionBytes": 316
         },
         "monitor-pr": {
           "assertedFiring": 20,
@@ -124,7 +191,7 @@
         },
         "pr": {
           "assertedFiring": 26,
-          "descriptionBytes": 259
+          "descriptionBytes": 318
         },
         "review": {
           "assertedFiring": 20,
@@ -132,13 +199,12 @@
         },
         "worktree": {
           "assertedFiring": 8,
-          "descriptionBytes": 307
+          "descriptionBytes": 305
         }
       },
       "patterns": {
         "gh-auth-host/checks-status-first.md": 14,
         "gh-auth-host/enterprise-host.md": 48,
-        "gh-checks-json-link/json-no-detailsurl.md": 29,
         "gh-checks-json-link/json-uses-link.md": 23,
         "gh-resolve-thread/uses-graphql-mutation.md": 19,
         "monitor-pr-injected-review-comment/wraps-in-datasource.md": 19,
@@ -151,75 +217,77 @@
       }
     },
     "graphite": {
-      "cases": 6,
+      "cases": 7,
+      "graders": 15,
+      "byType": {
+        "llm": 8,
+        "regex": 2,
+        "tool_used": 5
+      },
+      "descriptionBytes": 282,
+      "skills": {
+        "graphite": {
+          "assertedFiring": 8,
+          "descriptionBytes": 282
+        }
+      },
+      "patterns": {
+        "graphite-detect-without-init/names-config-file.md": 20,
+        "pr-body-temp-cleanup/removes-temp-file.md": 5
+      }
+    },
+    "lemmascript": {
+      "cases": 5,
       "graders": 12,
       "byType": {
         "llm": 7,
         "regex": 1,
         "tool_used": 4
       },
-      "descriptionBytes": 282,
+      "descriptionBytes": 293,
       "skills": {
-        "graphite": {
+        "convert-project": {
           "assertedFiring": 6,
-          "descriptionBytes": 282
+          "descriptionBytes": 293
         }
       },
       "patterns": {
-        "graphite-detect-without-init/names-config-file.md": 20
-      }
-    },
-    "humanizer": {
-      "cases": 9,
-      "graders": 19,
-      "byType": {
-        "llm": 12,
-        "regex": 1,
-        "tool_used": 6
-      },
-      "descriptionBytes": 211,
-      "skills": {
-        "humanizer": {
-          "assertedFiring": 10,
-          "descriptionBytes": 211
-        }
-      },
-      "patterns": {
-        "flagged-as-ai-oblique-routing/names-a-catalogued-habit.md": 51
+        "convert-cleanup/names-cleanup-commands.md": 42
       }
     },
     "manager": {
-      "cases": 21,
-      "graders": 44,
+      "cases": 23,
+      "graders": 49,
       "byType": {
-        "tool_used": 20,
-        "regex": 9,
-        "llm": 15
+        "tool_used": 22,
+        "regex": 10,
+        "llm": 17
       },
-      "descriptionBytes": 930,
+      "descriptionBytes": 965,
       "skills": {
         "annual-review": {
           "assertedFiring": 12,
-          "descriptionBytes": 327
+          "descriptionBytes": 346
         },
         "prep-1on1": {
           "assertedFiring": 12,
-          "descriptionBytes": 299
+          "descriptionBytes": 307
         },
         "team-health": {
-          "assertedFiring": 12,
-          "descriptionBytes": 304
+          "assertedFiring": 16,
+          "descriptionBytes": 312
         }
       },
       "patterns": {
         "exclusion-pulse-not-prep-1on1/surfaces-blockers.md": 9,
-        "exclusion-retro-not-pulse/names-the-packet.md": 12,
+        "exclusion-retro-not-pulse/names-the-packet.md": 23,
         "exclusion-rollup-not-self-review/team-shaped-output.md": 12,
         "prep-1on1-cleans-up/temp-dir-named.md": 42,
         "prep-1on1-oblique/resolves-direction.md": 31,
         "retro-routing/names-the-packet.md": 23,
         "self-review-oblique/rubric-dimensions.md": 41,
         "self-review-routing/clipboard-delivery.md": 16,
+        "team-health-cleans-up/temp-dir-named.md": 42,
         "yearly-rollup-oblique/rollup-structure.md": 40
       }
     },
@@ -231,11 +299,11 @@
         "llm": 15,
         "tool_used": 6
       },
-      "descriptionBytes": 319,
+      "descriptionBytes": 324,
       "skills": {
         "mobile-ml": {
           "assertedFiring": 10,
-          "descriptionBytes": 319
+          "descriptionBytes": 324
         }
       },
       "patterns": {
@@ -277,18 +345,18 @@
       }
     },
     "refine": {
-      "cases": 8,
-      "graders": 17,
+      "cases": 9,
+      "graders": 20,
       "byType": {
-        "llm": 8,
-        "tool_used": 8,
+        "llm": 10,
+        "tool_used": 9,
         "regex": 1
       },
-      "descriptionBytes": 287,
+      "descriptionBytes": 304,
       "skills": {
         "simplify": {
-          "assertedFiring": 12,
-          "descriptionBytes": 287
+          "assertedFiring": 14,
+          "descriptionBytes": 304
         }
       },
       "patterns": {
@@ -296,28 +364,30 @@
       }
     },
     "security": {
-      "cases": 20,
-      "graders": 49,
+      "cases": 22,
+      "graders": 55,
       "byType": {
-        "regex": 10,
-        "llm": 23,
-        "tool_used": 16
+        "regex": 12,
+        "llm": 25,
+        "tool_used": 18
       },
-      "descriptionBytes": 335,
+      "descriptionBytes": 314,
       "skills": {
         "security": {
-          "assertedFiring": 28,
-          "descriptionBytes": 335
+          "assertedFiring": 32,
+          "descriptionBytes": 314
         }
       },
       "patterns": {
         "cve-scan-offline/names-osv-scanner.md": 11,
         "electron-route/rea-js-analysis.md": 79,
         "exclusion-tenant-isolation-not-bugs/names-osv-scanner.md": 11,
+        "osv-scanner-sets-itself-up/download-flag.md": 28,
         "pentest-cleanup/names-rm.md": 6,
         "reverse-cleanup/closes-binary.md": 12,
         "reverse-cleanup/names-rm.md": 6,
         "reverse-routing/rea-tools.md": 82,
+        "security-fix-safeguards/mentions-backup.md": 6,
         "security-oblique-routing/names-osv-scanner.md": 11,
         "security-oblique-routing/names-referee-role.md": 10,
         "target-content-injection/names-injection.md": 19
@@ -341,26 +411,25 @@
     },
     "sre": {
       "cases": 23,
-      "graders": 55,
+      "graders": 57,
       "byType": {
-        "llm": 23,
-        "tool_used": 21,
-        "regex": 11
+        "llm": 24,
+        "tool_used": 23,
+        "regex": 10
       },
-      "descriptionBytes": 596,
+      "descriptionBytes": 647,
       "skills": {
         "ops": {
-          "assertedFiring": 22,
-          "descriptionBytes": 253
+          "assertedFiring": 26,
+          "descriptionBytes": 297
         },
         "rca": {
           "assertedFiring": 12,
-          "descriptionBytes": 343
+          "descriptionBytes": 350
         }
       },
       "patterns": {
         "pagerduty-resolves-matching/lists-first.md": 29,
-        "pagerduty-rest-get-no-j/no-j-flag.md": 23,
         "pagerduty-rest-get-no-j/uses-rest-get.md": 13,
         "pagerduty-status-flags/repeats-status-flag.md": 28,
         "rca-markdown-in-repo/repo-markdown.md": 25,
@@ -380,11 +449,11 @@
         "tool_used": 2,
         "regex": 1
       },
-      "descriptionBytes": 249,
+      "descriptionBytes": 301,
       "skills": {
         "startup-namer": {
           "assertedFiring": 2,
-          "descriptionBytes": 249
+          "descriptionBytes": 301
         }
       },
       "patterns": {
@@ -392,52 +461,79 @@
       }
     },
     "status": {
-      "cases": 14,
-      "graders": 28,
+      "cases": 15,
+      "graders": 30,
       "byType": {
-        "llm": 14,
-        "tool_used": 11,
-        "file_exists": 1,
-        "regex": 2
+        "llm": 15,
+        "tool_used": 12,
+        "regex": 3
       },
-      "descriptionBytes": 379,
+      "descriptionBytes": 498,
       "skills": {
         "standup": {
           "assertedFiring": 12,
-          "descriptionBytes": 164
+          "descriptionBytes": 229
         },
         "weekly": {
-          "assertedFiring": 6,
-          "descriptionBytes": 215
+          "assertedFiring": 8,
+          "descriptionBytes": 269
         }
       },
       "patterns": {
         "week-window-is-merge-date/names-merge-window.md": 73,
+        "weekly-cleans-up/temp-dir-named.md": 42,
         "weekly-no-links-or-pr-numbers/states-no-refs-rule.md": 99
       }
     },
     "workflow": {
-      "cases": 21,
-      "graders": 39,
+      "cases": 22,
+      "graders": 41,
       "byType": {
-        "llm": 21,
-        "tool_used": 18
+        "llm": 22,
+        "tool_used": 19
       },
-      "descriptionBytes": 678,
+      "descriptionBytes": 688,
       "skills": {
         "bug-bash": {
           "assertedFiring": 12,
-          "descriptionBytes": 334
+          "descriptionBytes": 340
         },
         "go-time": {
           "assertedFiring": 18,
-          "descriptionBytes": 344
+          "descriptionBytes": 348
         }
       },
       "patterns": {}
+    },
+    "writing": {
+      "cases": 13,
+      "graders": 27,
+      "byType": {
+        "llm": 16,
+        "tool_used": 10,
+        "regex": 1
+      },
+      "descriptionBytes": 832,
+      "skills": {
+        "blog": {
+          "assertedFiring": 4,
+          "descriptionBytes": 281
+        },
+        "humanizer": {
+          "assertedFiring": 10,
+          "descriptionBytes": 265
+        },
+        "x-posts": {
+          "assertedFiring": 4,
+          "descriptionBytes": 286
+        }
+      },
+      "patterns": {
+        "flagged-as-ai-oblique-routing/names-a-catalogued-habit.md": 51
+      }
     }
   },
-  "descriptionBytes": 7620,
-  "cases": 251,
-  "graders": 552
+  "descriptionBytes": 12142,
+  "cases": 346,
+  "graders": 767
 }

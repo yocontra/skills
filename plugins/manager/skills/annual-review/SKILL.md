@@ -31,7 +31,7 @@ Pick one mode from the request:
 | **Personal self-review** | Your own cycle review, or whether AI may help with it | Monthly activity log + rubric narrative (`Impact`, `Execution`, `Collaboration`, `Growth`, optional manager sub-notes, Goals & Development) | [self-review.md](references/self-review.md), [verification.md](references/verification.md) |
 | **Team yearly rollup** | What your team/group shipped over a year (`--year`, `--from/--to`, or last 12 months) | Summary, Highlights (5–9), Themes (3–7), Per-IC (alphabetical, factual, + former members), By the numbers, Gaps | [yearly-rollup.md](references/yearly-rollup.md), [verification.md](references/verification.md) |
 
-Load `humanizer` (when installed) before writing prose and run every edit through it. House defaults: no em dashes, no buzzwords, describe outcomes instead of counting activities.
+Load `writing:humanizer` (when installed) before writing prose and run every edit through it. House defaults: no em dashes, no buzzwords, describe outcomes instead of counting activities.
 
 Needs `gh` and `jq` (`brew install gh jq`), with `gh` authenticated (`gh auth status`).
 
@@ -77,7 +77,7 @@ State the expected wall-clock before fanning out, record `START=$(date +%s)`, an
 
 - **Personal self-review:** write Monthly Activity Log + Rubric Narrative to `$RUN_DIR/draft.md` per [self-review.md](references/self-review.md).
 - **Team rollup:** cluster 3–7 themes spanning ≥4 weeks, ≥5 artifacts, and typically ≥2 people per [yearly-rollup.md](references/yearly-rollup.md) (don't pad if fewer), then draft Summary, Highlights, Themes, Per-IC (alphabetical by first name, factual, former members as brief bullets), verified By the numbers (bots excluded), and Gaps to `$RUN_DIR/draft.md`.
-- **Verify ([verification.md](references/verification.md)):** recount merged PRs per month/member with the uncapped search API (`gh api -X GET search/issues -f q="type:pr author:$LOGIN is:merged merged:$START..$END" --jq .total_count`), trace every claim/stack/partner to a source (cut unverified claims), label user-supplied live numbers "confirm this is current", use `"created"` not `"invented"`, leave ratings blank, and run `humanizer`.
+- **Verify ([verification.md](references/verification.md)):** recount merged PRs per month/member with the uncapped search API (`gh api -X GET search/issues -f q="type:pr author:$LOGIN is:merged merged:$START..$END" --jq .total_count`), trace every claim/stack/partner to a source (cut unverified claims), label user-supplied live numbers "confirm this is current", use `"created"` not `"invented"`, leave ratings blank, and run `writing:humanizer`.
 
 ## Step 4: Deliver and iterate
 
@@ -88,7 +88,7 @@ clip() { if command -v pbcopy >/dev/null; then pbcopy; elif command -v wl-copy >
 clip < "$RUN_DIR/draft.md"
 ```
 
-After the draft, print Assumptions (kept repos, former members, defaults) and any closing batch of open questions (≤7, in one numbered list). On user edits, update `$RUN_DIR/draft.md`, re-run `humanizer`, and reprint affected sections.
+After the draft, print Assumptions (kept repos, former members, defaults) and any closing batch of open questions (≤7, in one numbered list). On user edits, update `$RUN_DIR/draft.md`, re-run `writing:humanizer`, and reprint affected sections.
 
 ## Exit checklist
 

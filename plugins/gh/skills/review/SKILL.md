@@ -97,11 +97,11 @@ Every dimension agent enforces the same universal rules — severity calibration
 
 ## Fast path: run as a dynamic workflow
 
-When the `Workflow` tool is available, run the triage gate, the dimension review, an **adversarial verify pass** (re-checks each finding against the cited source, scores it 0–100 for confidence, and drops refuted or low-confidence ones), and the judge-merge as a workflow. The **clone/diff/thread-fetch happen here first**, and the **optional `--pick` gate, `/humanizer`, and publish happen here after** — none of those can run inside the workflow (no shell, no mid-run input).
+When the `Workflow` tool is available, run the triage gate, the dimension review, an **adversarial verify pass** (re-checks each finding against the cited source, scores it 0–100 for confidence, and drops refuted or low-confidence ones), and the judge-merge as a workflow. The **clone/diff/thread-fetch happen here first**, and the **optional `--pick` gate, `/writing:humanizer`, and publish happen here after** — none of those can run inside the workflow (no shell, no mid-run input).
 
 1. Do **Phase 0: Triage** and **Phase 1: Setup** (below) here: check PR state and for a prior review at this HEAD, detect the PR, fetch unresolved threads (GraphQL), clone the head at `$REVIEW_REPO`, write `diff.txt`/`conventions.md`/`existing-comments.md` under `$REVIEW_DIR`, and split the diff with `split_diff.py`. Capture the PR title and body, the short `commits.txt`, and the `changedLines` and `filesDir` the split printed.
 2. Under 50 changed lines, skip the workflow and run [inline](#when-you-cannot-spawn-agents). Otherwise state the advisory budget (about 8 min total; record `START=$(date +%s)`) and launch `Workflow({ scriptPath: "${CLAUDE_PLUGIN_ROOT}/workflows/review/review.js", args: { diffPath: "$REVIEW_DIR/diff.txt", filesDir: "$REVIEW_DIR/files", changedLines, conventionsPath: "$REVIEW_DIR/conventions.md", existingCommentsPath: "$REVIEW_DIR/existing-comments.md", commits, prTitle, prBody, repoPath: "$REVIEW_REPO", confidenceThreshold: 75, reviewModel, reviewEffort, budgetSec: 480, elapsedSec: 0, force: false } })`. It returns JSON `{ findings: [{path, line, startLine?, severity, confidence, dimension, title, detail, suggestedDiff?}] }` — already verified, confidence-filtered, and deduped. A `note` field instead of findings means the run short-circuited; **read it and relay it** rather than reporting a clean review (see [Reading the workflow's note](#reading-the-workflows-note)).
-3. Resume the prose pipeline at **Phase 4** with those findings: present them, then the suggested-diff quality gate, `/humanizer`, and the single `gh api .../pulls/$PR_NUM/reviews` POST — all three in [references/submit-review.md](references/submit-review.md).
+3. Resume the prose pipeline at **Phase 4** with those findings: present them, then the suggested-diff quality gate, `/writing:humanizer`, and the single `gh api .../pulls/$PR_NUM/reviews` POST — all three in [references/submit-review.md](references/submit-review.md).
 
 **Pass the big inputs as paths, never as content.** `diffPath`, `conventionsPath`, and `existingCommentsPath` are file paths; agents read them directly. Inlining the content forces this launcher to hold every byte in its own context purely to hand it over, and duplicates it into 7+ agent prompts. On a measured PR that was 82KB of `CLAUDE.md` and 63KB of PR comments the launcher never needed to reason about. Only `commits`, `prTitle`, and `prBody` are passed inline, because they are small and shape how findings get scoped.
 
@@ -363,7 +363,7 @@ Then go straight on to Phases 5–6 with every surviving finding. The verdict de
 
 ## Phases 5–6: Quality gate and submit
 
-Once findings are presented, the suggested-diff quality gate and the GitHub submission both live in [references/submit-review.md](references/submit-review.md): validate every suggestion's anchor against the real file, rebuild the diff-anchor map against current HEAD, build the payload with `build_payload.py`, run `/humanizer` over it, and POST one review.
+Once findings are presented, the suggested-diff quality gate and the GitHub submission both live in [references/submit-review.md](references/submit-review.md): validate every suggestion's anchor against the real file, rebuild the diff-anchor map against current HEAD, build the payload with `build_payload.py`, run `/writing:humanizer` over it, and POST one review.
 
 ## Pre-PR mode (local changeset)
 

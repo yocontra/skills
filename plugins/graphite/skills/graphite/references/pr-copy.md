@@ -55,7 +55,7 @@ With no template:
 
 When refreshing an existing PR (after scope changes, new commits, or a rebase/restack), rewrite the title and body for the **whole branch as it is now** — no "also adds" tacked onto stale copy — while preserving existing issue/doc links.
 
-Run `/humanizer` over the body if that plugin is installed. Code blocks stay verbatim.
+Run `/writing:humanizer` over the body if that plugin is installed. Code blocks stay verbatim.
 
 Good:
 

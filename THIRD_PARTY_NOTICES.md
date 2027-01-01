@@ -36,9 +36,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## humanizer
+## writing (humanizer skill)
 
-`plugins/humanizer` started from [blader/humanizer](https://github.com/blader/humanizer)
+`plugins/writing/skills/humanizer` started from [blader/humanizer](https://github.com/blader/humanizer)
 and has since been substantially rewritten.
 
 ```

@@ -25,7 +25,7 @@ Invoking this skill is the go-ahead: proceed without asking for approval except 
 |---|---|---|
 | Stage, commit, push (and refresh existing PR if any) | [Commit & Push](#commit--push) | Stops after push when no PR exists unless opening a PR was requested |
 | Open a PR for the current branch | [Open a PR](#open-a-pr) | Pre-flight review, fork-aware create, `/gh:monitor-pr` handoff |
-| Rewrite/refresh an existing PR's title & body | [PR copy](references/pr-copy.md) | `--body-file` only, no counts, `/humanizer` polish |
+| Rewrite/refresh an existing PR's title & body | [PR copy](references/pr-copy.md) | `--body-file` only, no counts, `/writing:humanizer` polish |
 | Rebase onto latest base, resolve conflicts, force-push | [Rebase](references/rebase.md) | Backup branch, conflict-scaled agents, `$BACKUP`-pinned `--force-with-lease` |
 
 ---
@@ -127,7 +127,7 @@ git diff <base-remote>/$BASE...HEAD -- <key-files> | head -200
 
 ### 4. Draft title and body, then create
 
-Follow [references/pr-copy.md](references/pr-copy.md) for title, body, banned phrases, `--body-file`, and `/humanizer`.
+Follow [references/pr-copy.md](references/pr-copy.md) for title, body, banned phrases, `--body-file`, and `/writing:humanizer`.
 
 **Draft vs ready:** check the user's request first, then `CONTRIBUTING`, then the last 10 PRs (`gh pr list --state all --limit 10 --json isDraft -q '[.[] | .isDraft] | group_by(.) | map("\(.[0])=\(length)") | join(" ")'`). Default is ready. When the user calls the work finished or wants the team to review it, open it ready (omit `--draft`) and skip the habit check.
 
