@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Pre-flight rule and prose-pattern checker for HN, Lobsters, and blog drafts.
+"""Pre-flight submission check for HN, Lobsters, and blog drafts.
 
-Screens human-written drafts for platform rule violations, tracking traps, and
-common machine-prose tells before submission. Optionally queries Pangram or
-GPTZero when an API key is configured in the environment.
+Runs hard platform title/URL rules and real neural AI text detection via:
+1. Pangram v3 REST API (when PANGRAM_API_KEY is set),
+2. GPTZero v2 API (when GPTZERO_API_KEY is set), or
+3. Local desklib/ai-text-detector-v1.01 via `uv run` (zero-key default).
 """
 
 from __future__ import annotations
@@ -12,13 +13,18 @@ import argparse
 import json
 import os
 import re
-import statistics
+import shutil
+import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+DETECT_SCRIPT = SCRIPT_DIR / "detect_ai.py"
 
 SHORTENER_HOSTS = {
     "bit.ly",
@@ -57,33 +63,6 @@ HYPE_PATTERNS = [
     r"\bmind-?blowing\b",
 ]
 
-CLICHE_PATTERNS = [
-    r"\bdelve\b",
-    r"\bpivotal\b",
-    r"\bevolving landscape\b",
-    r"\btestament to\b",
-    r"\btapestry\b",
-    r"\bin today's fast-paced\b",
-    r"\bin conclusion\b",
-    r"\bserves as a\b",
-    r"\bit is important to note\b",
-    r"\bgame-?changer\b",
-    r"\bseamlessly\b",
-    r"\bempower\b",
-    r"\bcutting-edge\b",
-    r"\bmission-critical\b",
-    r"\bthe future of [^.\n]{1,40} is bright\b",
-]
-
-NEGATIVE_PARALLEL_PATTERNS = [
-    r"\bit(?:'s| is) not just [^.\n]{1,80},\s*it(?:'s| is)\b",
-    r"\bnot only [^.\n]{1,80},\s*but also\b",
-]
-
-TRANSITION_RE = re.compile(
-    r"\b(moreover|furthermore|additionally|consequently|nevertheless)\b",
-    re.IGNORECASE,
-)
 LISTICLE_RE = re.compile(
     r"^\d+\s+(ways|reasons|things|tips|lessons|tricks|secrets)\b",
     re.IGNORECASE,
@@ -91,9 +70,6 @@ LISTICLE_RE = re.compile(
 SITE_SUFFIX_RE = re.compile(r"\s[|–—]\s[A-Za-z0-9.\- ]{2,30}$")
 FENCED_CODE_RE = re.compile(r"```.*?```|~~~.*?~~~", re.DOTALL)
 INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
-BOLD_BULLET_RE = re.compile(r"^\s*[-*]\s+\*\*[^*]+\*\*:")
-EM_DASH_RE = re.compile(r"—| -- ")
-SENTENCE_SPLIT_RE = re.compile(r"[.!?]+(?:\s+|$)")
 
 
 def add_finding(
@@ -115,7 +91,7 @@ def has_emoji_or_dingbat(text: str) -> bool:
 
 def strip_code(text: str) -> str:
     without_fences = FENCED_CODE_RE.sub("\n", text)
-    return INLINE_CODE_RE.sub("CODE", without_fences)
+    return INLINE_CODE_RE.sub("", without_fences)
 
 
 def check_title(
@@ -277,158 +253,175 @@ def check_url(
             )
 
 
-def check_body(
-    raw_text: str,
-    findings: list[dict[str, str]],
+def _http_json(
+    url: str,
+    headers: dict[str, str],
+    payload: dict[str, Any] | None = None,
+    timeout: int = 30,
 ) -> dict[str, Any]:
-    cleaned = strip_code(raw_text)
-    words = re.findall(r"\b[\w'-]+\b", cleaned)
-    word_count = len(words)
-    metrics: dict[str, Any] = {
-        "word_count": word_count,
-        "em_dash_count": 0,
-        "cliche_hits": [],
-        "transition_count": 0,
-        "max_bold_bullet_run": 0,
-        "sentence_count": 0,
-        "sentence_length_cv": None,
-    }
-    if word_count == 0:
-        return metrics
-
-    cliche_hits: list[str] = []
-    for pat in CLICHE_PATTERNS:
-        m = re.search(pat, cleaned, re.IGNORECASE)
-        if m:
-            cliche_hits.append(m.group(0))
-    metrics["cliche_hits"] = cliche_hits
-    if cliche_hits:
-        add_finding(
-            findings,
-            "WARN",
-            "ai_cliche",
-            f"Common AI cliché phrasing found: {', '.join(cliche_hits)}.",
-        )
-
-    for pat in NEGATIVE_PARALLEL_PATTERNS:
-        m = re.search(pat, cleaned, re.IGNORECASE)
-        if m:
-            add_finding(
-                findings,
-                "WARN",
-                "negative_parallelism",
-                f"Formulaic negative-parallelism phrasing found: '{m.group(0)}'.",
-            )
-            break
-
-    em_dash_count = len(EM_DASH_RE.findall(cleaned))
-    metrics["em_dash_count"] = em_dash_count
-    if (word_count >= 40 and (em_dash_count / word_count) * 100 > 1.5) or (
-        word_count < 200 and em_dash_count >= 3
-    ):
-        add_finding(
-            findings,
-            "WARN",
-            "em_dash_density",
-            f"High em-dash density ({em_dash_count} in {word_count} words).",
-        )
-
-    max_run = 0
-    cur_run = 0
-    for line in cleaned.splitlines():
-        if BOLD_BULLET_RE.match(line):
-            cur_run += 1
-            if cur_run > max_run:
-                max_run = cur_run
-        else:
-            cur_run = 0
-    metrics["max_bold_bullet_run"] = max_run
-    if max_run >= 4:
-        add_finding(
-            findings,
-            "WARN",
-            "bold_bullet_wall",
-            f"Consecutive bold-lead-in bullets detected ({max_run} lines).",
-        )
-
-    transition_count = len(TRANSITION_RE.findall(cleaned))
-    metrics["transition_count"] = transition_count
-    if (word_count < 600 and transition_count >= 3) or (
-        word_count >= 600 and (transition_count / word_count) * 600 >= 5
-    ):
-        add_finding(
-            findings,
-            "WARN",
-            "transition_stacking",
-            f"Heavy formal transition stacking ({transition_count} in {word_count} words).",
-        )
-
-    sentence_lengths: list[int] = []
-    for chunk in SENTENCE_SPLIT_RE.split(cleaned):
-        s_words = re.findall(r"\b[\w'-]+\b", chunk)
-        if len(s_words) >= 3:
-            sentence_lengths.append(len(s_words))
-    metrics["sentence_count"] = len(sentence_lengths)
-    if len(sentence_lengths) >= 6:
-        mean_len = statistics.mean(sentence_lengths)
-        if mean_len > 0:
-            cv = statistics.pstdev(sentence_lengths) / mean_len
-            metrics["sentence_length_cv"] = round(cv, 3)
-            if cv < 0.25:
-                add_finding(
-                    findings,
-                    "WARN",
-                    "low_burstiness",
-                    f"Uniform sentence length (CV={cv:.2f} across {len(sentence_lengths)} sentences).",
-                )
-
-    return metrics
-
-
-def call_detector(detector: str, cleaned_text: str) -> dict[str, Any]:
-    if not cleaned_text.strip():
-        raise ValueError("Cannot run --detector on empty body text.")
-
-    if detector == "pangram":
-        env_var = "PANGRAM_API_KEY"
-        api_key = os.environ.get(env_var, "").strip()
-        if not api_key:
-            raise ValueError(
-                f"Set {env_var} in the environment to use --detector pangram."
-            )
-        endpoint = os.environ.get("PANGRAM_API_URL", "https://text.api.pangram.com")
-        payload = {"text": cleaned_text}
-        headers = {"Content-Type": "application/json", "x-api-key": api_key}
-    elif detector == "gptzero":
-        env_var = "GPTZERO_API_KEY"
-        api_key = os.environ.get(env_var, "").strip()
-        if not api_key:
-            raise ValueError(
-                f"Set {env_var} in the environment to use --detector gptzero."
-            )
-        endpoint = os.environ.get(
-            "GPTZERO_API_URL", "https://api.gptzero.me/v2/predict/text"
-        )
-        payload = {"document": cleaned_text}
-        headers = {"Content-Type": "application/json", "x-api-key": api_key}
-    else:
-        raise ValueError(f"Unsupported detector: {detector}")
-
-    req = urllib.request.Request(
-        endpoint,
-        data=json.dumps(payload).encode("utf-8"),
-        headers=headers,
-        method="POST",
-    )
+    data = json.dumps(payload).encode("utf-8") if payload is not None else None
+    method = "POST" if payload is not None else "GET"
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
-        raise RuntimeError(f"{detector} API returned HTTP {exc.code}.") from exc
+        raise RuntimeError(f"API returned HTTP {exc.code} for {url}.") from exc
     except urllib.error.URLError as exc:
-        raise RuntimeError(f"{detector} API request failed: {exc.reason}.") from exc
+        raise RuntimeError(f"API request failed: {exc.reason}.") from exc
 
-    return {"provider": detector, "advisory": True, "response": body}
+
+def call_pangram(cleaned_text: str, threshold: float) -> dict[str, Any]:
+    api_key = os.environ.get("PANGRAM_API_KEY", "").strip()
+    if not api_key:
+        raise ValueError("Set PANGRAM_API_KEY in the environment to use Pangram.")
+
+    base_url = os.environ.get(
+        "PANGRAM_API_URL", "https://text.external-api.pangram.com"
+    ).rstrip("/")
+    headers = {"Content-Type": "application/json", "x-api-key": api_key}
+
+    created = _http_json(
+        f"{base_url}/task",
+        headers=headers,
+        payload={"text": cleaned_text},
+    )
+    if created.get("stage") == "STAGE_SUCCESS":
+        result = created
+    else:
+        task_id = created.get("task_id")
+        if not task_id:
+            raise RuntimeError("Pangram /task response did not return a task_id.")
+        deadline = time.monotonic() + 45.0
+        delay = 0.25
+        result = {}
+        while time.monotonic() < deadline:
+            polled = _http_json(f"{base_url}/task/{task_id}", headers=headers)
+            stage = polled.get("stage")
+            if stage == "STAGE_SUCCESS":
+                result = polled
+                break
+            if stage == "STAGE_FAILED":
+                raise RuntimeError("Pangram detection task failed.")
+            time.sleep(delay)
+            delay = min(2.0, delay * 1.5)
+        if not result:
+            raise RuntimeError("Pangram detection task timed out.")
+
+    frac_human = float(result.get("fraction_human") or 0.0)
+    frac_assisted = float(result.get("fraction_ai_assisted") or 0.0)
+    frac_ai = float(result.get("fraction_ai") or 0.0)
+    ai_prob = round(min(1.0, frac_ai + frac_assisted), 4)
+    prediction = result.get("prediction_short") or result.get("headline") or "Unknown"
+    flagged_windows = [
+        {
+            "start_index": w.get("start_index"),
+            "end_index": w.get("end_index"),
+            "label": w.get("label"),
+            "confidence": w.get("confidence"),
+            "ai_assistance_score": w.get("ai_assistance_score"),
+        }
+        for w in (result.get("windows") or [])
+        if str(w.get("label", "")).lower() != "human"
+    ]
+    return {
+        "provider": "pangram",
+        "prediction": prediction,
+        "fraction_human": round(frac_human, 4),
+        "fraction_ai_assisted": round(frac_assisted, 4),
+        "fraction_ai": round(frac_ai, 4),
+        "ai_probability": ai_prob,
+        "threshold": threshold,
+        "flagged": ai_prob >= threshold,
+        "windows": flagged_windows,
+    }
+
+
+def call_gptzero(cleaned_text: str, threshold: float) -> dict[str, Any]:
+    api_key = os.environ.get("GPTZERO_API_KEY", "").strip()
+    if not api_key:
+        raise ValueError("Set GPTZERO_API_KEY in the environment to use GPTZero.")
+
+    endpoint = os.environ.get(
+        "GPTZERO_API_URL", "https://api.gptzero.me/v2/predict/text"
+    )
+    headers = {"Content-Type": "application/json", "x-api-key": api_key}
+    body = _http_json(endpoint, headers=headers, payload={"document": cleaned_text})
+
+    docs = body.get("documents") or []
+    doc = docs[0] if docs else body
+    ai_prob = float(doc.get("completely_generated_prob") or 0.0)
+    prediction = doc.get("predicted_class") or (
+        "AI" if ai_prob >= threshold else "Human"
+    )
+    return {
+        "provider": "gptzero",
+        "prediction": prediction,
+        "ai_probability": round(ai_prob, 4),
+        "threshold": threshold,
+        "flagged": ai_prob >= threshold,
+    }
+
+
+def call_desklib(cleaned_text: str, threshold: float) -> dict[str, Any]:
+    uv = shutil.which("uv")
+    if not uv:
+        raise RuntimeError(
+            "Install uv (or set PANGRAM_API_KEY / GPTZERO_API_KEY) to run local detection."
+        )
+    if not DETECT_SCRIPT.is_file():
+        raise RuntimeError(f"Missing local detector script: {DETECT_SCRIPT}")
+
+    proc = subprocess.run(
+        [
+            uv,
+            "run",
+            "-q",
+            "--script",
+            str(DETECT_SCRIPT),
+            "--json",
+            "--threshold",
+            str(threshold),
+        ],
+        input=cleaned_text,
+        text=True,
+        capture_output=True,
+    )
+    if proc.returncode not in (0, 1):
+        detail = (proc.stderr or proc.stdout).strip().splitlines()[-1:] or [
+            "unknown error"
+        ]
+        raise RuntimeError(f"Local desklib detector failed: {detail[0]}")
+
+    try:
+        return json.loads(proc.stdout)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"Invalid JSON from local desklib detector: {exc}") from exc
+
+
+def select_detector(choice: str) -> str:
+    if choice != "auto":
+        return choice
+    if os.environ.get("PANGRAM_API_KEY", "").strip():
+        return "pangram"
+    if os.environ.get("GPTZERO_API_KEY", "").strip():
+        return "gptzero"
+    return "desklib"
+
+
+def run_detector(
+    choice: str,
+    cleaned_text: str,
+    threshold: float,
+) -> dict[str, Any]:
+    provider = select_detector(choice)
+    if provider == "pangram":
+        return call_pangram(cleaned_text, threshold)
+    if provider == "gptzero":
+        return call_gptzero(cleaned_text, threshold)
+    if provider == "desklib":
+        return call_desklib(cleaned_text, threshold)
+    raise ValueError(f"Unsupported detector: {provider}")
 
 
 def read_body(file_path: str | None) -> str:
@@ -442,7 +435,7 @@ def read_body(file_path: str | None) -> str:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Pre-flight rule and prose-pattern check for human-written HN, "
+            "Pre-flight title/URL rules and neural AI text detection for HN, "
             "Lobsters, and blog drafts."
         )
     )
@@ -457,14 +450,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--file", help="Path to draft Markdown or text file.")
     parser.add_argument(
         "--detector",
-        choices=["pangram", "gptzero"],
-        help="Optional advisory statistical detector API (requires env API key).",
+        choices=["auto", "pangram", "gptzero", "desklib", "none"],
+        default="auto",
+        help="AI detector backend (default: auto -> Pangram, GPTZero, or local desklib).",
     )
     parser.add_argument(
-        "--json",
-        action="store_true",
-        help="Emit JSON output.",
+        "--threshold",
+        type=float,
+        default=0.5,
+        help="AI probability threshold for flagging (default: 0.5).",
     )
+    parser.add_argument("--json", action="store_true", help="Emit JSON output.")
     return parser.parse_args(argv)
 
 
@@ -482,12 +478,12 @@ def main(argv: list[str] | None = None) -> int:
         check_title(args.title, args.platform, findings)
     if args.url:
         check_url(args.url, args.platform, findings)
-    metrics = check_body(raw_body, findings)
 
+    cleaned_body = strip_code(raw_body).strip()
     detector_result: dict[str, Any] | None = None
-    if args.detector:
+    if args.detector != "none" and cleaned_body:
         try:
-            detector_result = call_detector(args.detector, strip_code(raw_body))
+            detector_result = run_detector(args.detector, cleaned_body, args.threshold)
         except (ValueError, RuntimeError) as exc:
             if args.json:
                 print(
@@ -496,7 +492,6 @@ def main(argv: list[str] | None = None) -> int:
                             "status": "error",
                             "platform": args.platform,
                             "findings": findings,
-                            "metrics": metrics,
                             "detector_error": str(exc),
                         },
                         indent=2,
@@ -506,8 +501,9 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"ERROR: {exc}", file=sys.stderr)
             return 2
 
+    flagged_ai = bool(detector_result and detector_result.get("flagged"))
     has_error = any(f["severity"] == "ERROR" for f in findings)
-    has_warn = any(f["severity"] == "WARN" for f in findings)
+    has_warn = any(f["severity"] == "WARN" for f in findings) or flagged_ai
     status = "error" if has_error else ("warn" if has_warn else "ok")
     exit_code = 2 if has_error else (1 if has_warn else 0)
 
@@ -516,7 +512,6 @@ def main(argv: list[str] | None = None) -> int:
             "status": status,
             "platform": args.platform,
             "findings": findings,
-            "metrics": metrics,
         }
         if detector_result is not None:
             out["detector"] = detector_result
@@ -527,12 +522,25 @@ def main(argv: list[str] | None = None) -> int:
     for f in findings:
         print(f"  [{f['severity']}] {f['code']}: {f['message']}")
     if detector_result is not None:
-        print(
-            f"  [ADVISORY] {detector_result['provider']}: "
-            f"{json.dumps(detector_result['response'])}"
-        )
-    if not findings and detector_result is None:
-        print("  No rule violations or common AI-prose tells detected.")
+        provider = detector_result["provider"]
+        prob = detector_result.get("ai_probability", 0.0)
+        label = detector_result.get("prediction") or detector_result.get("label")
+        tag = "FLAGGED" if flagged_ai else "OK"
+        print(f"  [{tag}] {provider}: {label} (ai_probability={prob:.4f})")
+        if provider == "pangram":
+            print(
+                f"    human={detector_result['fraction_human']:.2f} "
+                f"ai_assisted={detector_result['fraction_ai_assisted']:.2f} "
+                f"ai={detector_result['fraction_ai']:.2f}"
+            )
+        elif provider == "desklib":
+            print(
+                f"    model={detector_result['model']} "
+                f"device={detector_result['device']} "
+                f"mean={detector_result['mean_probability']:.4f}"
+            )
+    elif not findings:
+        print("  No rule violations detected.")
     return exit_code
 
 

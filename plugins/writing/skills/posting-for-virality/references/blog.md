@@ -49,7 +49,7 @@ Formats that spread widely on technical sites: debugging mysteries, "why we left
 - **Feed:** publish a full-text RSS or Atom feed with safely escaped code blocks.
 - **Hosting:** use your own domain on static or CDN-backed hosting. Skip metered paywalls, email pop-ups, and login gates on technical posts. A front-page spike will crash an uncached dynamic page.
 - **Shape of the wave:** a spike lasts `2–3` days. Durable links come from evergreen references and tested code.
-- **Pre-publish screen:** before sharing a human-written post to Hacker News or Lobsters, run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check_post.py" --platform blog --file post.md` to catch AI-prose tells and uniform pacing.
+- **Pre-publish screen:** before sharing a human-written post to Hacker News or Lobsters, run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check_post.py" --platform blog --file post.md` to run neural AI detection (`Pangram` v3, `GPTZero`, or local `desklib/ai-text-detector-v1.01`).
 
 ## Failure modes
 

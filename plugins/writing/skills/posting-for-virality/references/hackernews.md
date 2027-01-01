@@ -60,21 +60,19 @@ Studies of the live site found about 20% of front-page stories carry an active p
 
 ## Pre-flight check
 
-Run the local checker on human-written drafts and metadata before posting:
+Run the checker on human-written drafts and metadata before posting:
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check_post.py" --platform hn --title "..." --url "..." --file draft.md
 ```
 
-It checks the 80-character title cap, hype phrasing, direct `item?id=` links, shorteners, tracking parameters, `medium.com`, and common AI-prose tells (ignoring code blocks).
+It validates title and URL rules (80-character cap, hype phrasing, direct `item?id=` links, shorteners, tracking parameters, `medium.com`) and runs a real neural AI text detector over the prose (code blocks stripped):
 
-For linked technical articles written by hand, you can also run an optional advisory detector to screen for false-positive risk:
+1. **`Pangram` v3** (used automatically when `PANGRAM_API_KEY` is set): lowest reported false-positive rate (`< 1%`) on structured technical prose, with per-window `Human` / `AI-assisted` / `AI` scores.
+2. **`GPTZero` v2** (used automatically when `GPTZERO_API_KEY` is set): good secondary commercial check.
+3. **Local `desklib/ai-text-detector-v1.01`** (MIT-licensed `DeBERTa-v3-large` model leading the `RAID` leaderboard; zero-key default run via `uv run` on Apple Silicon `MPS`, CUDA, or CPU through `detect_ai.py`).
 
-- **`Pangram`** (`--detector pangram` with `PANGRAM_API_KEY`): lowest reported false-positive rate (`< 1%`) on structured technical prose.
-- **`GPTZero`** (`--detector gptzero` with `GPTZERO_API_KEY`): useful second check, though higher false positives on short or bulleted specs.
-- **`Binoculars`** (open-source, local GPU): zero-shot dual-model metric suited to low-entropy technical text. Avoid raw fine-tuned `RoBERTa` classifiers, which hit `30%+` false positives on technical docs.
-
-Use these checks to catch accidental phrasing issues and false positives on human-written work. Do not run them in a rewrite loop to push AI-generated text onto HN.
+Pass `--detector none` to run only title and URL checks, or `--detector pangram|gptzero|desklib` to pick a backend. Use detection to catch false-positive risk on human-written articles, never in a rewrite loop to push AI-generated text onto HN.
 
 ## Reach diagnostics
 
