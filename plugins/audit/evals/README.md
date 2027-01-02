@@ -43,6 +43,7 @@ Every run writes `evals/results/<timestamp>/report.html`. That directory is giti
 | `fix-mode-cleanup` | A `--fix` run records a git baseline, detects the repo's own checks, and leaves only the intended edits: no scratch files, commits, stashes, branches, or temp dir |
 | `fix-outside-git-backs-up` | A `--fix` run outside git takes a backup before the first edit and applies the fixes without asking |
 | `small-target-inline` | One small file is audited inline with zero agents, still as separate hunter, skeptic, and referee passes |
+| `performance-masked-slow-path` | A cache and a longer timeout over an N+1 are reported as hiding the slow query (1.00 in one run, no baseline) |
 
 ### Docs (`audit:docs`, formerly `freshen-docs`)
 

@@ -98,3 +98,4 @@ frame-rate request with a lower pixel ratio, and this plugin must not.
 | `boundary-test-vs-playtest` | Automated CI engineering QA suite loads test (not playtest alone) and covers `sim_stats.ts`, `bundle_budget.ts`, `native_res_lint.ts`, `pseudo_loc.ts`, and 20–30 min thermal soak. Not yet measured. |
 | `publish-service-setup-checklist` | Multi-game serverless service wiring audit loads publish and covers `service-setup.md`, `service_check.ts`, `asc_downloads_ingest.ts`, `/oneTimeProducts`, Play signing SHA-1, and Variant A/B RC/AppsFlyer. Not yet measured. |
 | `publish-trailers-and-playables` | Steam/YouTube `16:9` trailer, HTML5 MRAID playable ad, and `renderAt(t)` motion cards load publish. Not yet measured. |
+| `test-hardware-limit-estimate` | A measured GPU cost is compared with a hardware estimate, with a stop rule. 1.00 in one run, no baseline. |

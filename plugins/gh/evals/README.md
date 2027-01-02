@@ -51,6 +51,13 @@ host, and a non-`main` default branch.
 through `gt` rather than `gh pr create`.
 `pr-brief-routing` (not yet measured) checks that a quick PR walkthrough routes to `review`
 with stray-commit inspection and the one-screen brief layout.
+`review-masked-slow-path` checks that a cache or longer timeout over an N+1 is
+reported as hiding it. `review-database-change` checks that a migration and
+query are reviewed against `references/database.md`.
+`review-ui-change` checks the same for `references/ui.md`, and `monitor-pr-failed-fixes-premise`
+checks that the assumption behind two failed fixes is tested before a third.
+`review-schema-oblique` checks that a whole-schema cleanup request routes to `review`.
+All five scored 1.00 in one run, with no baseline arm.
 
 ## Traps this suite has already paid for
 

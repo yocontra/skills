@@ -30,7 +30,8 @@ For EACH file in your zone:
 ### Needs-runtime-confirmation (report with caveat)
 
 - **Unnecessary allocation** — building large intermediate structures, copying when slicing would work, string concatenation in loops.
-- **Cache misses** — repeated computation or IO for the same data without caching.
+- **Repeated work** — the same computation or IO runs again for the same data. Name what makes each run slow first; suggest a cache only when the work is already efficient and still repeats.
+- **Masked slow path** — a cache, longer timeout, or cap added to hide work that could be made fast. Name the slow work underneath. Limits that protect against unbounded input or a failed dependency are correct, not findings.
 - **Missing indexes** — queries filtering/sorting on unindexed columns.
 - **Serialization overhead** — repeated serialize/deserialize, wrong format choice.
 - **Lock contention** — broad locks held during IO, locks around too much work.

@@ -83,6 +83,9 @@ and vary sentence shape instead.
   baseline hands back a clean paste-ready paragraph without being told to. Deleted rather than
   kept green, since it billed a judge call per run to measure nothing.
 
+`literal-over-metaphor` (1.00 in one run, no baseline) checks that metaphor nouns and generic claims become
+concrete statements.
+
 ## Adding a case
 
 One directory per case, holding `prompt.md` (frontmatter = case config, body = the prompt)

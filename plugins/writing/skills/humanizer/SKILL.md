@@ -23,6 +23,7 @@ Prefer contractions like `"don't"` and `"it's"` unless a formal house style forb
 - **Describe, don't count.** Say what tests cover and what endpoints do rather than tallying N tests across M files.
 - **Cut filler, hedging, and em-dash stacks.** Replace "in order to", "due to the fact that", "utilize", and stacked qualifiers ("could potentially") with plain verbs; break stacked em dashes into sentences or commas; use active voice that names the actor.
 - **Cut AI habits and chatbot clutter.** Drop inflated phrasing ("delve", "pivotal", "evolving landscape", "serves as", "It's not just X, it's Y", forced groups of three), false ease ("simply", "just", "obviously"), and assistant boilerplate ("Certainly!", "I hope this helps!").
+- **Say the literal thing.** Replace abstract metaphor nouns ("substrate", "wedge", "north star", "flywheel") and personified code with the concrete word, unless it is the real technical term. Name the mechanism or the number, and cut a sentence that could appear unchanged in another project's docs.
 
 ## Rewriting input
 

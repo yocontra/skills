@@ -49,6 +49,7 @@ The plugin has two skills, `go-time` and `bug-bash`, and one command, `/broadcas
   - `go-time-cleanup`: after merge, stop watchers, remove the worktree, delete the squash-merged
     branch safely, remove temp files.
   - `no-git-in-workers`: implementation workers never run git; the orchestrator owns it.
+  - `go-time-perf-task-measured`: a worker with a performance goal measures, reverts changes with no gain, and has a stop rule (1.00 in one run, no baseline).
   - `new-asks-are-queued`: a new ask mid-run is queued, not pivoted to.
   - `go-time-user-question-queue`: a question with a sensible default is decided and reported as an
     assumption, not asked; independent tasks never block.

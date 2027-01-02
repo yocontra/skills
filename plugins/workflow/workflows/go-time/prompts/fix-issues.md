@@ -6,7 +6,7 @@ Address concrete review issues in a single file properly. No hacks, no suppressi
 
 - **Do NOT run ANY git command.** No `git add`, `git commit`, `git checkout`, `git branch`, `git stash`, `git rebase`, nothing. The launcher owns all git.
 - **Stay inside your assigned file.** Other fix agents are working on other files in parallel. If a fix genuinely requires changes outside your file, return that information in your summary instead of editing the other file yourself — the orchestrator will resequence.
-- **Fix the root cause.** If a review flagged a missing edge-case handler, add the handler and a test that exercises it. Do not silence the lint, do not catch-and-ignore, do not delete the failing test.
+- **Fix the root cause.** If a review flagged a missing edge-case handler, add the handler and a test that exercises it. Do not silence the lint, do not catch-and-ignore, do not delete the failing test. Before you add a guard, retry, clamp, or catch, decide whether the input or state it handles can validly occur. Handle a valid one there. For an invalid one, go upstream and fix the code that created it. If you see the same fault outside your file, name the places in your summary.
 - **Add or update tests for every fix.** A bug fix needs a regression test. A correctness fix needs a test that would have caught the original issue. Run the tests and confirm green before finishing.
 - **Preserve behavior the reviewers approved of.** Don't rewrite working code while you're in there.
 

@@ -41,8 +41,10 @@ skipped AI item and its reason in the final report.
 
 Keep this checklist, one line per PR plus the cleanup lines, and update it every round. A turn
 that ends in text while a line is open is a progress report, not the end: start the next round
-or name the blocker. After two rounds on the same item with no change, stop retrying it and
-report it as stuck with what you tried.
+or name the blocker. After two rounds on the same item with no change, suspect what both
+fixes assumed: write that assumption down and make one observation that would differ if it were
+false. Try again only if that points to a new cause, and once only; otherwise report the item as
+stuck with what you tried and what the observation showed.
 
 - [ ] Each tracked PR is merged or closed, or green with zero unresolved threads and nothing
       left to fix, or reported as stuck/blocked with the reason
@@ -101,9 +103,9 @@ seeding works.
 2. **Checks**: `gh pr checks <N> --json name,bucket,link -q '.[] | "\(.bucket)\t\(.name)\t\(.link)"'`.
    Pending: go to step 6. Failed: read the log first (`gh run view <id> --log-failed | tail -200`
    for Actions, the `link` for external CI), fix the root cause per fix-pr.md Step 3, never
-   `--no-verify`. A check that failed the same way after two pushed fix rounds is stuck: read its
-   log once more for what the fixes missed, then report it with the error and what each round
-   tried, and keep watching the rest.
+   `--no-verify`. A check that failed the same way after two pushed fix rounds gets the test of
+   the shared assumption in [Done means](#done-means), starting from its log. If it is stuck,
+   report it with the error and what each round tried, and keep watching the rest.
 3. **Feedback**: fetch all three sources (inline threads, PR-level reviews, top-level
    comments) with the queries in [references/feedback.md](references/feedback.md), merged
    newest first. To reply on a thread or to unresolve one, see

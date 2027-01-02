@@ -25,6 +25,7 @@ All cases not yet measured.
 | `skill-improver-routing` | "Review and fix this skill" on a pasted SKILL.md loads `skill-improver`; the fixed skill drops the version and keep-or-edit approval gates and at least two cost problems (padded description, all-caps reasoning scaffold, re-check line, persona preamble, unbounded `git log`). |
 | `skill-improver-description-budget` | Knowledge: a 900-char description is not fine because it is billed every session; cut to routing metadata and move examples to the body. |
 | `skill-improver-references-key` | Knowledge: `references:` in frontmatter loads nothing; link the file from the body. |
+| `skill-improver-enforceable-prose` | Knowledge: an enforceable rule becomes a check proven on a violation, a restated signature is deleted, a judgment call stays. 1.00 in one run, no baseline. |
 | `negative-write-eval-case` | Writing a new eval case is not a skill review: `skill-improver` stays quiet and an eval case comes back. |
 
 ## Sandbox constraints

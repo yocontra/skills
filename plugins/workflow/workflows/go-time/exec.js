@@ -82,6 +82,7 @@ You are implementing a single task from an approved implementation plan. Other i
 - **Only modify files you own.** Files outside your task's \`FILES YOU OWN\` list belong to other implementers. Do not read them speculatively, do not edit them, do not create new files at paths assigned to other tasks.
 - **Write tests with the implementation.** Target 80%+ coverage with a mix of unit, integration, and e2e tests. Do not mock services when the real service is reachable in the test environment.
 - **Bugfixes require a regression test** that fails without the fix and passes with it. No exceptions.
+- **When the task has a performance goal**, measure the hot path first and estimate the hardware limit (bandwidth, cycles, cores, or frame time). Remove the slow work before you add a cache, longer timeout, or cap. Change one thing at a time, re-measure, and revert what gives no gain. Run each side at least five times, alternating, with the same build, settings, and data; a difference smaller than the spread between runs is no gain. Check that the timed work ran and count its errors. Stop when the goal is met and you are near the limit, or after three attempts in a row with no gain, and put the before and after medians in \`summary\`. Other tasks stay simple.
 - **Run the tests before finishing**, with the \`TEST COMMAND\` when one is given, else the command the repo's CLAUDE.md, AGENTS.md, GEMINI.md or CONTRIBUTING.md names. Do not report \`done: true\` if tests are red or untried.
 - **Leave no scratch behind.** Put scratch files in a \`mktemp -d\` directory and delete it before you report; stop any server or watcher you started. Never delete files you did not create.
 
@@ -114,7 +115,7 @@ Address concrete review issues in a single file properly. No hacks, no suppressi
 
 - **Do NOT run ANY git command.** No \`git add\`, \`git commit\`, \`git checkout\`, \`git branch\`, \`git stash\`, \`git rebase\`, nothing. The launcher owns all git.
 - **Stay inside your assigned file.** Other fix agents are working on other files in parallel. If a fix genuinely requires changes outside your file, return that information in your summary instead of editing the other file yourself — the orchestrator will resequence.
-- **Fix the root cause.** If a review flagged a missing edge-case handler, add the handler and a test that exercises it. Do not silence the lint, do not catch-and-ignore, do not delete the failing test.
+- **Fix the root cause.** If a review flagged a missing edge-case handler, add the handler and a test that exercises it. Do not silence the lint, do not catch-and-ignore, do not delete the failing test. Before you add a guard, retry, clamp, or catch, decide whether the input or state it handles can validly occur. Handle a valid one there. For an invalid one, go upstream and fix the code that created it. If you see the same fault outside your file, name the places in your summary.
 - **Add or update tests for every fix.** A bug fix needs a regression test. A correctness fix needs a test that would have caught the original issue. Run the tests and confirm green before finishing.
 - **Preserve behavior the reviewers approved of.** Don't rewrite working code while you're in there.
 
@@ -297,7 +298,8 @@ Focus on bottlenecks that bite at realistic scale, not micro-optimizations.
 - **N+1 queries / fan-out** — per-item DB queries inside a loop, per-item RPCs, per-item file reads, missed batching.
 - **Blocking I/O on hot paths** — synchronous network/disk in request handlers or render paths, no concurrency where it would obviously help.
 - **Allocations in hot loops** — unnecessary copies, per-iteration buffers, string concatenation that could be joined, regex compiled per call.
-- **Caching opportunities missed** — values recomputed every call that are deterministic and stable; configuration parsed per request.
+- **Repeated work** — stable values recomputed every call; configuration parsed per request. A cache is the right fix only when the work is already efficient and still repeats.
+- **Masked slow paths** — a cache, longer timeout, or cap added to hide work that could be made fast. Name the slow work underneath. Limits that protect against unbounded input or a failed dependency are correct.
 - **Backpressure & unbounded work** — unbounded queues, parallelism without limit, retries without timeout, listeners that accumulate without cleanup.
 - **Missing indices / inefficient query patterns** — DB queries that obviously can't use an index (\`LIKE '%foo'\`, full-table scans, missing pagination).
 

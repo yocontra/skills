@@ -47,7 +47,9 @@ would confirm each, and do not claim a gain.
 
 ## Spend less, look the same
 
-Take the largest measured cost first. The usual places:
+Take the largest measured cost first. Estimate the least time the hardware needs for it, such
+as bytes touched ÷ memory bandwidth or pixels shaded ÷ fill rate. A large gap means wasted
+work to remove; a small gap means the work itself must shrink. The usual places:
 
 - **Pixels**: overdraw from foliage, particles, and glass; shadow cascades and lights that
   touch too much; many full-screen passes; costly shaders on things that fill the view.
@@ -78,8 +80,8 @@ Take the largest measured cost first. The usual places:
 Bake what does not move. Fake what nobody will look at closely. Cut what nobody would
 miss, and check that with matched frames.
 
-Re-measure after each change on the same path and revert what did not help. When it still
-does not fit, bring the user a choice between specific features, with the cost of each in
+Re-measure after each change on the same path and revert what did not help. Stop on a cost
+when it is near its estimate or three changes in a row gave no gain. When it still does not fit, bring the user a choice between specific features, with the cost of each in
 milliseconds. Resolution is not on that list.
 
 ## Modern culling stack

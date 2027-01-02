@@ -25,6 +25,7 @@ The load decides what counts. A finding is real only when it names the scale at 
 
 - **Label confidence.** Mark each finding `static-provable` or `needs-runtime-confirmation`. When the project has a profiler or benchmark command, name the command that would confirm a `needs-runtime-confirmation` finding. Do not run it as part of the audit.
 - **Read, don't grep.** Hunters read the hot paths in their zone and reason about cost per request or per record.
+- **Fix the slow work, not its symptom.** Recommend a cache only when the work is already efficient and still repeats. A cache, longer timeout, or cap that hides a slow path is a finding; a limit that protects against unbounded input or a failed dependency is not.
 - **Severity comes from code structure**, for example a query inside a loop over unbounded input, not from guessed numbers.
 
 ## Run

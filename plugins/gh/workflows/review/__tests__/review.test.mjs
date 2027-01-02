@@ -72,6 +72,13 @@ test('reviewers get the protocol inline, first, and never a prompt path', async 
   assert.equal(a, b)
 })
 
+test('extra rules reach reviewers only when the change needs them', async () => {
+  const plain = await run({ ...BASE, changedLines: 40 })
+  for (const c of plain.reviewers) assert.doesNotMatch(c.prompt, /  RULES —/)
+  const db = await run({ ...BASE, changedLines: 40, rulePaths: ['/p/database.md', '/p/ui.md'] })
+  for (const c of db.reviewers) assert.match(c.prompt, /  RULES —.*\/p\/database\.md, \/p\/ui\.md\n  EXISTING/)
+})
+
 test('a small diff is read whole; a large one per file', async () => {
   const small = await run({ ...BASE, changedLines: 400 })
   assert.match(small.reviewers[0].prompt, /Read DIFF once, in full/)

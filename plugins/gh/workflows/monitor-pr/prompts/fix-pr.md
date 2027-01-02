@@ -64,7 +64,7 @@ For each failing check in the parameters:
 
 - If the URL is a GitHub Actions run (`/actions/runs/<id>`), read it with `gh run view <id> --log-failed | tail -200`.
 - For other CI systems, fetch the logs from the check's URL.
-- Identify the root cause. Fix it in the code — do NOT bypass with `--no-verify`, do NOT mark the check as required-passed, do NOT skip the test.
+- Identify the root cause. Fix it in the code — do NOT bypass with `--no-verify`, do NOT mark the check as required-passed, do NOT skip the test. Before you add a guard, retry, clamp, or catch, decide whether the input or state it handles can validly occur. Handle a valid one there. For an invalid one, go upstream and fix the code that created it.
 - If a check is genuinely unrelated to this PR (infra flake, transient outage), add it to `skipped` with a one-line reason instead of fixing.
 
 For each check you address, append a one-line summary to `checksAddressed`.
@@ -84,7 +84,7 @@ First sort each item by who wrote it. An **AI reviewer** is any author in `IGNOR
 
 **AI reviewer items** — a model wrote these, and about a third of what one posts is wrong, out of scope, or not worth a commit. Judge each one; never apply one on authority.
 
-1. **Check the claim against HEAD first.** Open the cited lines and whatever the claim depends on (the caller, the default, the doc anchor, the file it says is missing). A claim that does not hold is skipped as `claim false: <what you read>`. An outdated thread whose concern no longer applies is skipped as `outdated`.
+1. **Check the claim against HEAD first.** Open the cited lines and whatever the claim depends on (the caller, the default, the doc anchor, the file it says is missing). A claim that does not hold is skipped as `claim false: <what you read>`. An outdated thread whose concern no longer applies is skipped as `outdated`. When the claim is that a test or check fails, run it: the result settles the claim either way.
 2. **Then act by tier.** Use the tag the reviewer gave (`[Bug · High]`, `[Quality · Medium]`, a `Polish` checklist line is a `Nit`); classify an untagged item yourself with the same three tiers before acting:
    - **`Bug`** — fix it.
    - **`Quality`** — apply it when it touches lines this PR changed, the replacement is genuinely simpler or safer (tighter types, less code, a named existing helper instead of a copy), and it does not widen the PR's scope. Otherwise skip with the reason.
@@ -94,6 +94,7 @@ First sort each item by who wrote it. An **AI reviewer** is any author in `IGNOR
    - a hypothetical ("a future caller could…") with no real caller in the repo;
    - a request to "verify / confirm / consider" that you checked and found fine;
    - a change that contradicts the PR's stated intent, a governing instruction-file rule (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`), or a human reviewer's comment;
+   - widening a deliberately narrow error condition (a fallback only for `ENOENT`, a retry only on one status) into a catch-all that would hide the real error;
    - re-wording text that this monitor already rewrote for an earlier AI comment — reviewers reword their own suggestions forever, so one pass per passage is the limit.
 4. **Stop chasing AI polish.** If the last two rounds on this PR brought only `Quality`/`Nit` AI items, and you are about to push a third commit whose only content is AI polish, skip the remainder as `polish round limit` instead.
 

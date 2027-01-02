@@ -82,6 +82,7 @@ If `diff.txt` is empty, there's nothing to review — tell the user the working 
 Workflow({ scriptPath: "${CLAUDE_PLUGIN_ROOT}/workflows/review/review.js",
   args: { diffPath: "$REVIEW_DIR/diff.txt", filesDir: "$REVIEW_DIR/files", changedLines,
           conventionsPath: "$REVIEW_DIR/conventions.md",
+          rulePaths, // absolute paths to references/database.md or ui.md, when the change needs them
           commits, prTitle: "", prBody: "", repoPath: "$REVIEW_REPO" } })
 ```
 

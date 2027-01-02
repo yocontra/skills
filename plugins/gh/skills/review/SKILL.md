@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review a PR or local changes before push across logic, security, performance, errors, architecture, tests, and CLAUDE.md rules (citing path and quote), or walk through a PR on one screen (brief, size bar, Mermaid map, risk). Use for code reviews, pre-PR checks, or quick PR walkthroughs.
+description: Review a PR or local changes before push across logic, security, performance, errors, architecture, tests, and CLAUDE.md rules (citing path and quote), or walk through a PR on one screen (brief, size bar, Mermaid map, risk). Use for code reviews, database schema cleanup, pre-PR checks, or quick PR walkthroughs.
 effort: high
 ---
 
@@ -18,13 +18,15 @@ Works on an **open PR** (default), a **local changeset before any PR exists** �
 |-------|-------|
 | **Logic** | Correctness, bugs, off-by-one, wrong conditions, data flow |
 | **Security** | OWASP top 10, injection, auth, data exposure, secrets |
-| **Performance** | Behavior at production volume, N+1 queries, full scans, allocations, caching |
+| **Performance** | Behavior at production volume, N+1 queries, full scans, allocations, repeated work, and caches, timeouts or caps that hide a slow path |
 | **Errors** | Edge cases, failure modes, error propagation, resource cleanup |
 | **Architecture** | Whether the approach fits the problem, API design, separation of concerns, consistency with codebase |
 | **Tests** | Coverage adequacy, edge cases, test quality, missing scenarios |
 | **Conventions** | CLAUDE.md compliance — scoped to the files each CLAUDE.md governs, governing file cited by repo-relative path, rule quoted verbatim |
 
 Full prompt template and per-dimension focus text: [references/dimension-agents.md](references/dimension-agents.md).
+
+**Database and UI changes.** Two rule files load only when the change needs them: [references/database.md](references/database.md) for a schema, a migration, SQL, or ORM query code, or when the user asks for a schema review, and [references/ui.md](references/ui.md) for web or app UI. Read the matching file for an inline review; otherwise give agents its absolute path (`rulePaths` in the workflow args).
 
 ## Exit checklist
 
@@ -100,7 +102,7 @@ Every dimension agent enforces the same universal rules — severity calibration
 When the `Workflow` tool is available, run the triage gate, the dimension review, an **adversarial verify pass** (re-checks each finding against the cited source, scores it 0–100 for confidence, and drops refuted or low-confidence ones), and the judge-merge as a workflow. The **clone/diff/thread-fetch happen here first**, and the **optional `--pick` gate, `/writing:humanizer`, and publish happen here after** — none of those can run inside the workflow (no shell, no mid-run input).
 
 1. Do **Phase 0: Triage** and **Phase 1: Setup** (below) here: check PR state and for a prior review at this HEAD, detect the PR, fetch unresolved threads (GraphQL), clone the head at `$REVIEW_REPO`, write `diff.txt`/`conventions.md`/`existing-comments.md` under `$REVIEW_DIR`, and split the diff with `split_diff.py`. Capture the PR title and body, the short `commits.txt`, and the `changedLines` and `filesDir` the split printed.
-2. Under 50 changed lines, skip the workflow and run [inline](#when-you-cannot-spawn-agents). Otherwise state the advisory budget (about 8 min total; record `START=$(date +%s)`) and launch `Workflow({ scriptPath: "${CLAUDE_PLUGIN_ROOT}/workflows/review/review.js", args: { diffPath: "$REVIEW_DIR/diff.txt", filesDir: "$REVIEW_DIR/files", changedLines, conventionsPath: "$REVIEW_DIR/conventions.md", existingCommentsPath: "$REVIEW_DIR/existing-comments.md", commits, prTitle, prBody, repoPath: "$REVIEW_REPO", confidenceThreshold: 75, reviewModel, reviewEffort, budgetSec: 480, elapsedSec: 0, force: false } })`. It returns JSON `{ findings: [{path, line, startLine?, severity, confidence, dimension, title, detail, suggestedDiff?}] }` — already verified, confidence-filtered, and deduped. A `note` field instead of findings means the run short-circuited; **read it and relay it** rather than reporting a clean review (see [Reading the workflow's note](#reading-the-workflows-note)).
+2. Under 50 changed lines, skip the workflow and run [inline](#when-you-cannot-spawn-agents). Otherwise state the advisory budget (about 8 min total; record `START=$(date +%s)`) and launch `Workflow({ scriptPath: "${CLAUDE_PLUGIN_ROOT}/workflows/review/review.js", args: { diffPath: "$REVIEW_DIR/diff.txt", filesDir: "$REVIEW_DIR/files", changedLines, conventionsPath: "$REVIEW_DIR/conventions.md", rulePaths, existingCommentsPath: "$REVIEW_DIR/existing-comments.md", commits, prTitle, prBody, repoPath: "$REVIEW_REPO", confidenceThreshold: 75, reviewModel, reviewEffort, budgetSec: 480, elapsedSec: 0, force: false } })`. It returns JSON `{ findings: [{path, line, startLine?, severity, confidence, dimension, title, detail, suggestedDiff?}] }` — already verified, confidence-filtered, and deduped. A `note` field instead of findings means the run short-circuited; **read it and relay it** rather than reporting a clean review (see [Reading the workflow's note](#reading-the-workflows-note)).
 3. Resume the prose pipeline at **Phase 4** with those findings: present them, then the suggested-diff quality gate, `/writing:humanizer`, and the single `gh api .../pulls/$PR_NUM/reviews` POST — all three in [references/submit-review.md](references/submit-review.md).
 
 **Pass the big inputs as paths, never as content.** `diffPath`, `conventionsPath`, and `existingCommentsPath` are file paths; agents read them directly. Inlining the content forces this launcher to hold every byte in its own context purely to hand it over, and duplicates it into 7+ agent prompts. On a measured PR that was 82KB of `CLAUDE.md` and 63KB of PR comments the launcher never needed to reason about. Only `commits`, `prTitle`, and `prBody` are passed inline, because they are small and shape how findings get scoped.

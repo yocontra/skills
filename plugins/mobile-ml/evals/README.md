@@ -35,3 +35,4 @@ Every run writes `evals/results/<timestamp>/report.html`. That directory is giti
 | `awq-library-choice` | Quantization (knowledge) | AutoAWQ is deprecated; AWQ uses `gptqmodel` (`AWQConfig`) or `llm-compressor` (`AWQModifier`) |
 | `gptq-mobile-settings` | Quantization (knowledge) | AutoGPTQ is deprecated in favor of `gptqmodel`; mobile sets `desc_act=False` |
 | `iphone-memory-fit` | Quantization (knowledge) | 8B INT4 peaks around 4.8 GB, too tight for an 8 GB iPhone 15 Pro under the <50% RAM rule |
+| `decode-speed-ceiling` | Profiling (knowledge) | Decode speed is compared with memory bandwidth ÷ weight size before tuning. 1.00 in one run, no baseline. |

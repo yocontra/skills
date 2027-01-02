@@ -14,7 +14,8 @@ Focus on bottlenecks that bite at realistic scale, not micro-optimizations.
 - **N+1 queries / fan-out** — per-item DB queries inside a loop, per-item RPCs, per-item file reads, missed batching.
 - **Blocking I/O on hot paths** — synchronous network/disk in request handlers or render paths, no concurrency where it would obviously help.
 - **Allocations in hot loops** — unnecessary copies, per-iteration buffers, string concatenation that could be joined, regex compiled per call.
-- **Caching opportunities missed** — values recomputed every call that are deterministic and stable; configuration parsed per request.
+- **Repeated work** — stable values recomputed every call; configuration parsed per request. A cache is the right fix only when the work is already efficient and still repeats.
+- **Masked slow paths** — a cache, longer timeout, or cap added to hide work that could be made fast. Name the slow work underneath. Limits that protect against unbounded input or a failed dependency are correct.
 - **Backpressure & unbounded work** — unbounded queues, parallelism without limit, retries without timeout, listeners that accumulate without cleanup.
 - **Missing indices / inefficient query patterns** — DB queries that obviously can't use an index (`LIKE '%foo'`, full-table scans, missing pagination).
 

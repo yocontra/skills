@@ -28,6 +28,9 @@ import conventions, naming patterns, error handling patterns, etc.
 DIFF: Read $REVIEW_DIR/diff.txt once, in full, and work from that read. Over 800 changed
 lines, read $REVIEW_DIR/files/manifest.txt instead and only the per-file diffs your
 dimension needs.
+RULES (include this line only for a database or UI change): Read <absolute path to
+references/database.md or references/ui.md>. Apply the database sections that name your
+dimension; the UI rules belong to architecture.
 COMMITS: Read $REVIEW_DIR/commits.txt for the commit history.
 INTENT: Read $REVIEW_DIR/intent.md for the PR title and description — the author's stated
 intent. Use it to judge SCOPE: an acknowledged stub or an explicitly deferred follow-up is
@@ -134,8 +137,10 @@ If no issues found, write: NO_ISSUES_FOUND
 > How the change behaves at the data volumes and request rates it will see in production.
 > Work that grows with data on a path users wait on, N+1 queries, full scans, missing
 > indexes, redundant reads of data already in hand, poor algorithmic complexity, unbounded
-> growth, synchronous operations that should be async, missing caching, large payloads,
-> blocking operations in hot paths. Ground scale claims in numbers from the code or workload.
+> growth, synchronous operations that should be async, large payloads, blocking operations in
+> hot paths, repeated work worth caching once it is efficient. Flag a cache, longer timeout, or
+> cap that hides a slow path, and name the slow work underneath; limits against unbounded input
+> or a failed dependency are correct. Ground scale claims in numbers from the code or workload.
 
 **4. Error Handling & Resilience** (`errors`)
 

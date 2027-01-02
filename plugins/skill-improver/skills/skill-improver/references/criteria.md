@@ -97,7 +97,7 @@ real caveat survives as a plain sentence ("This deletes the folder and cannot be
 | Few-shot examples tuned to an old model's failure modes | Taken literally | Remove or move to references |
 | Rigid process or ungrounded rules | Prescribes steps when order doesn't matter | State goal, criteria, and when/why |
 | Contradictory rules | Measurably degrades a literal model | Pick one, state the exception once |
-| Prose restating code/types or enforceable checks | Wastes context and drifts from source | Delete or move to lints/types/tests; prove value with `/agent-ready:uplift --prune-prose` |
+| Prose restating code/types or enforceable checks | Wastes context and drifts from source | Judge each claim alone: delete what restates code, move what a check can enforce into a lint, type, or test, and keep judgment calls. Confirm the new check fails on a real past violation before you delete the prose; prove value with `/agent-ready:uplift --prune-prose` |
 
 ## Cost and output
 

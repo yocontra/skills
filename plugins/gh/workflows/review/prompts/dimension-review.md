@@ -89,6 +89,8 @@ Reading only the changed lines misses the most expensive class of bugs. Before y
 3. **Instructions to a user.** For each doc or UI string that tells the reader to do something ("re-save", "click Retry", "run X"), trace it to the control or command that makes it possible. A disabled button or a missing flag is a `Bug`.
 4. **Bad input.** What does a typo, a missing field or a wrong type produce? A clean but wrong answer ("No access" for a mistyped ID, a validator that passes when its input is absent) is a `Bug`.
 5. **Tests that cannot fail.** Would the test still pass if the change were reverted? Does it only prove a fake, or use the code under test as its own oracle?
+6. **Effects that a symbol search misses.** Who else reads what this changes through a JSON field, a database column, a wire format, a feature flag, or another language? Name the one fact that makes the change safe, and check it in the code or the library's source.
+7. **Performance claims.** When the PR claims a speedup, does its evidence compare both sides with the same settings and data, over repeated runs, and show that the work ran? A gain smaller than the spread between runs is not a gain.
 
 ### Comments
 

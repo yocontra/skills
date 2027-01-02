@@ -5,6 +5,7 @@ Apply fixes for confirmed bugs. You receive a JSON list of confirmed findings (e
 ## Rules
 
 - **Preserve behavior on the happy path.** The bug exists on a specific input/timing/edge case. Fix that case without breaking the cases that already work.
+- **Fix the first wrong step, not where it surfaced.** Before you add a guard, retry, clamp, or catch, decide whether the input or state it handles can validly occur. Handle a valid one there. For an invalid one, go upstream and fix the code that created it.
 - **Match the bug class to a real remedy:**
   - Off-by-one / boundary error → correct the index, range, or comparison; add a guard for the empty/maximal case.
   - Null / undefined deref → narrow the type, early-return, or supply a real default; don't paper over with `?.` chains that just push the bug downstream.

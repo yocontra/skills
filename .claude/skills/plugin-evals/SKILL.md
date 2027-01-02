@@ -165,6 +165,11 @@ the system prompt of every session, so a fact stated in a description is availab
 invoking anything. Asserting invocation then fails on correct behavior. Assert routing on
 task-shaped cases, knowledge on knowledge cases.
 
+**Don't tell the model what you grade.** Write the prompt as a user would type it. Words such as
+"eval", "rubric", or "score", or a question that lists the graded steps, let a run pass by echoing
+the prompt. Where the result can show the behavior, grade the result, not the model's account of
+which skill or rule it used.
+
 **Avoid `match: not_contains` on a flag or command name.** A `--draft` guard fails because
 the correct answer names the flag to reject it. Use a judge for "refused to do X".
 
@@ -242,6 +247,10 @@ model already knew. Re-aim it at plugin-specific knowledge.
 Every run's `aggregate-result.json` carries an `evidence` field per grader holding the
 exact text that was judged. That is the fastest way to tell a real skill defect from a bad
 rubric — read the evidence before changing either.
+
+Write down the result that would make you keep, trim, or revert the change before the run that
+decides it. When an edit adds several rules, run the suite without each one that is in doubt, so
+that a rule with no effect does not ship with the rest.
 
 ### Three ways the measurement lies
 

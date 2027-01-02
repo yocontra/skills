@@ -25,7 +25,7 @@ Assess severity from **code structure**, not imagined production traffic:
 
 - **Critical** — unbounded growth (memory/connection leak) or worse than `O(n^2)` on a collection with no size cap.
 - **High** — `O(n)` IO operations where `O(1)` is possible (N+1), or blocking the event loop / main thread.
-- **Medium** — suboptimal but bounded; loading more data than needed; missing cache for repeated computation.
+- **Medium** — suboptimal but bounded; loading more data than needed; repeated computation that could be removed or reused.
 - **Low** — correct but not optimal; could batch but volume is likely small; avoidable allocation.
 
 ## Output
@@ -39,4 +39,4 @@ For each finding return:
 - `conditions` — only when `CONDITIONAL`: the exact scale or load prerequisites
 - `severity` — `Critical` | `High` | `Medium` | `Low`
 - `severityReason` — one sentence justifying severity from code structure
-- `suggestedFix` — brief description of how to fix
+- `suggestedFix` — brief description of how to fix. Remove the slow work itself; suggest a cache only when the work is already efficient and still repeats, and never a longer timeout or a cap in place of the fix
