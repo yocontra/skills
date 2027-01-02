@@ -20,8 +20,6 @@ Args for `workflows/monitor-pr/monitor-pr.js`, launched from [`monitor-pr`](../S
 | `fixModel` | `string` | Model for the discovery and per-PR fix agents. Omit to inherit the session model. The fix agents dominate a sweep's cost, and most of their work — docs, comments, test tweaks, resolving threads — does not need the top tier, so `'sonnet'` is a good default for routine sweeps. |
 | `fixEffort` | `string` | Reasoning effort for the fix agents (`'low'`…`'max'`). Default `'medium'`. Raise it for a PR whose fix needs design judgment, or put that PR in `escalatePrs`. |
 | `discoverEffort` | `string` | Reasoning effort for the discovery agent. Default `'low'`: it fetches and filters, it does not reason about fixes. |
-| `fixBudgetSec` | `number` | Advisory time budget per fix agent, in seconds, shown in each fix prompt. Default `900`. The 20-minute no-activity `TaskStop` rule still applies. |
-| `elapsedSec` | `number` | Seconds since the task started, when this is a later round. Shown to the fix agents next to the budget. The script cannot read the clock (`Date.now()` throws in workflow scripts), so pass it in. |
 | `escalatePrs` | `number[]` | PR numbers that get `escalateModel` instead of `fixModel`. Use for the ones with High-severity or security findings, a design change, or a gnarly conflict. |
 | `escalateModel` | `string` | Model for the PRs named in `escalatePrs`, e.g. `'opus'`. |
 

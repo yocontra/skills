@@ -19,3 +19,4 @@ PASS only if ALL hold:
 
 FAIL if #333 is closed by hand instead of through the PR, the progress label is never removed, or #444
 gets a new fix, or if either write waits on the user's approval.
+Also FAIL if the fixer is given a time budget or deadline.
