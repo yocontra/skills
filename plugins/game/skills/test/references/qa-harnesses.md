@@ -92,6 +92,17 @@ Linux `tc netem`, macOS Network Link Conditioner, or a local proxy):
   one space. Linear 1D level growth can break camera `far`, fog, lighting, and walk paths;
   verify 2D grid scaling, proportional UVs and lighting anchors, and actor collision safety
   across live world rebuilds.
+- **Overload scene.** Build a dev-only level, loaded by one command with a fixed seed, that
+  spawns far more than real play (start near `50×` the enemies) with every weapon, ability,
+  effect, pickup, and sound firing at once. Use it in two ways:
+  - *Bugs:* run it headless and rendered, and watch for crashes, `NaN`s, exhausted pools,
+    lost events, and memory that does not fall after the level unloads.
+  - *Scaling:* raise the count in steps and record frame time at each one. The step where time
+    climbs faster than the count names the next system to fix.
+- **Degrade in a planned order.** Past the budget, shed what players miss least: distant
+  animation and AI rate, decorative particles, extra voices, shadow casters. Keep threats,
+  hit feedback, input, and native resolution, and never slow the rules. Overload numbers
+  guide the work; the frame-rate promise is still measured in the worst moment of real play.
 - **Headless Linux CI stability:** set `ALSOFT_DRIVERS=null` when running OpenAL/SDL
   builds on machines without audio hardware, and cap concurrent browser test suites (for
   example, `2` at a time) so parallel launches do not starve first-tap or screenshot

@@ -92,6 +92,18 @@ numbers here are places to start; measure and change them.
   nothing to decide.
 - Teach a boss rule somewhere safe before it can kill.
 - If enemies die before they act, change spacing and arrival before you add health.
+- **Turn a feel complaint into a count.** "Fights look messy" becomes overlapping silhouettes
+  at contact, shots that pass through another enemy, or attackers out of place when control
+  returns. Count it over `15–30` bot fights on fixed seeds, before and after, then judge clips.
+  A better count does not overrule a worse-looking clip.
+- **Stage melee in open ground.** When the target stands in a pack, let it step forward, let
+  neighbors make room, and keep the time to contact the same. Measure a ranged line from the
+  hand, not from the body center.
+- **Every hit gets an answer.** Blocked hits and spells with no damage still move the target a
+  little. Put damage numbers beside the body and away from other enemies.
+- **Watch total waiting time.** Each polish step adds a short wait. Track the time the player
+  cannot act over the same bot fights, against an early build, and win it back from pauses and
+  input queuing before you cut hit reactions.
 
 ## Rewards
 

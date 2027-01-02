@@ -3,6 +3,15 @@
 People forgive a plain model that moves well, and never the reverse. Start from intent:
 what the character decides, what carries its weight, and how it recovers.
 
+## Contents
+
+- Starting models and base clips (`opengame-gcd` MCP)
+- Find which layer is wrong
+- Deformation
+- Up close
+- Motion
+- In the game
+
 ## Starting models and base clips (`opengame-gcd` MCP)
 
 This plugin bundles the `opengame-gcd` MCP server (`https://characters.opengame.io/mcp`,
@@ -113,6 +122,15 @@ cannot tell which one helped.
 - A one-frame hitch hides at play speed and still feels wrong. Look at frame-to-frame
   rotation, then fix that window only. Do not blur a real impact away.
 - Eyes lead, then head, then body.
+- **Pose for the gameplay camera.** From high or far away, give each attack its own
+  silhouette, push the extremes, and keep the weapon and the off hand outside the torso's
+  outline. Measure how much the weapon covers the shield or body in the idle stance,
+  because players see that pose most.
+- **Falls and get-ups.** Start a fall at the hips, and let limbs swing loose on springs in
+  the air. Rise in stages, and report the largest movement in one frame to catch a snap.
+- **Judge motion as a sequence,** aligned on the same event. A strike can fail as a still and
+  win in motion. Tune each attack or character separately, because one change for all of them
+  usually helps some and harms others.
 - **Avoid `sin(t)` math base locomotion for realism.** Start human walk, run, and sit
   loops from real motion capture or trained motion models (`opengame-gcd`, `Mixamo`, `HY-Motion`,
   `Gait Motion`), keeping procedural IK strictly as a thin grounding/grip layer (see

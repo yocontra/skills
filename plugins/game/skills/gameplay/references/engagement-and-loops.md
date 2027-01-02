@@ -41,6 +41,9 @@ Great graphics win the first 90 seconds; a real loop wins the next 90 minutes:
   finishing, or ending a session at `~80–95%` of a visible goal with a one-tap finish
   next session gives an obvious first action when players return. Celebrate the payoff
   loudly, and never tease three times without closing (players spot the trick).
+- **Start the first goal partly done, honestly.** Count what the player already did, such as
+  the tutorial win, or grant a labeled welcome gift, so that the first bar does not start
+  empty. Never show progress that the game takes back or pads with extra steps.
 - **No-rot harvest timers.** Optional `8–12 h` ripening or build timers with a
   home-screen countdown must **never rot or punish late returns** — late is fine;
   punished teaches players not to come back.

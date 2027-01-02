@@ -160,6 +160,7 @@ For major or overnight polish sprints (keep the single-critic loop for routine t
   1. Graphics engineer, cinematographer, and photorealism specialist.
   2. Physics, animation, gameplay, and immersion specialist.
   3. Creative director, technical director, and performance specialist.
+  Keep their taste honest with [blind votes](blind-votes.md).
 - **Checkpoint and escape local maxima:** keep a best-known working checkpoint, capture
   identical before/after views, and revert regressions immediately. When incremental
   tweaks stall at a local maximum, **switch the underlying rendering, asset, or

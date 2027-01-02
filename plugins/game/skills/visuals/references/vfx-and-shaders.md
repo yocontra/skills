@@ -33,6 +33,11 @@ profiling, see [performance](../../test/references/performance.md).
   sprites (trim transparent corners!), opaque/alpha-clip meshes where soft edges are not
   needed, and cap simultaneous full-screen bloom/distortion layers.
 
+- **Stop invalid pixels before bloom.** One `NaN` or infinite pixel becomes a white blob
+  after the glow pass, often on some GPUs only. Clamp the input of `pow`, `sqrt`, and
+  divisions, square by multiplying, and replace any invalid pixel with a neighbor's color
+  before bloom. Software renderers can hide the fault, so check on real GPUs.
+
 ## 3. VFX anatomy and readability layering
 
 Give important effects a clear three-beat silhouette:
@@ -47,6 +52,16 @@ Give important effects a clear three-beat silhouette:
 - **Layer by gameplay priority:** telegraphs and active hazards sit visually above
   player hits, which sit above ambient dust, leaves, and rain. If players cannot see an
   enemy attack through their own explosions, dial down player VFX opacity and lifetime.
+- **Put the effect on the contact point.** Measure the gap between where the weapon touches
+  and where the effect is drawn. Choose the slash angle in screen space so that it clears
+  the legs and the health bar.
+- **Sell weight with shape and timing, not size.** Keep a hit effect no larger than the body
+  it strikes. Give defensive effects a clear outline and an ending, and thin large area
+  effects where they cover a body.
+- **Find the layer first.** Before you retune a cluttered effect, redraw the same frame with
+  one layer hidden at a time. The flash often belongs to another system.
+- **Keep emissive cores out of the grade.** A grade that calms scenery can turn flames and
+  spells gray. Mask them, then compare the same frame.
 - **CPU vs GPU particles:** use GPU particles for decorative crowds (sparks, rain,
   ash); use CPU/gameplay-tied emitters when particles need collision, deterministic
   replays, or exact pause/seek capture behavior.

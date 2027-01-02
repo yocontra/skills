@@ -30,6 +30,7 @@ a commercial release.
 | Rust 2D/3D engine | [Bevy](https://github.com/bevyengine/bevy) | Data-driven ECS architecture |
 | Drive the Godot editor | [godot-mcp](https://github.com/Coding-Solo/godot-mcp) | Projects, scenes, and node debugging from an agent |
 | Fast 2D/3D physics | [Rapier](https://github.com/dimforge/rapier) and Erin `Catto`'s Box3D | Rust/WASM vehicles, ragdolls, deterministic collisions (or custom rigid-body/voxel solvers) |
+| Large-scale 3D physics | [Jolt Physics](https://github.com/jrouwe/JoltPhysics) and [JoltPhysics.js](https://github.com/jrouwe/JoltPhysics.js) | MIT multi-threaded C++ rigid bodies, characters, and vehicles, with a WASM port for the web; an alternative to Rapier, so use one |
 | Drive the Unity editor | [unity-mcp](https://github.com/CoplayDev/unity-mcp) | Scenes, assets, scripts, play mode |
 | Unreal itself | [Unreal 5.9 low-spec fork](https://github.com/call-me-sensei-app/unreal-engine) | Recommended default for agent-driven Unreal and budget phones (stock Unreal works when console or binary plugins require it); see [the Unreal page](../skills/create/references/unreal.md) |
 | Exact cross-platform engine | [Exact Android & TV guide](../skills/create/references/exact.md) | `Rust` + `wgpu` contract-driven web/mobile/TV engine with deterministic hosts, API 30+ Android config, `host.android.television`, ARM splits, and GLES 3.1 shader/fallback path |
@@ -86,6 +87,7 @@ For images, sound, video, or 3D models from a hosted service, use `/asset-gen:as
 | Released-game UI screenshots | [Game UI Database](https://www.gameuidatabase.com) | Real shipped-game HUD and menu screenshots across genres (strong fallback alongside `opengame-gui`) |
 | Open-license game fonts | [Google Fonts](https://fonts.google.com) | Open-license display and UI fonts ready to embed (verify digits and script glyphs on device) |
 | Developer postmortems | [Game Developer](https://www.gamedeveloper.com) | Postmortems and engineering breakdowns from shipped studios |
+| Agent-built game case study | [Making games with Grok 5](https://github.com/fatih/grok-5-gamedev) by `Fatih Arslan` | Text is [`CC BY 4.0`](https://creativecommons.org/licenses/by/4.0/) and some advice in this plugin is adapted from it; images are all rights reserved. Prompt templates and blind-vote results for light, combat, and animation. Its resolution governor breaks [the bar](bar.md) |
 | Free `CC0` `2D`/`3D`/`UI`/`SFX` packs | [`Kenney`](https://kenney.nl) and [`KayKit`](https://kaylousberg.itch.io) | `100%` `CC0` starter kits for `2D`/`3D` props, `UI`, audio (`Kenney`), and stylized low-poly characters/worlds (`KayKit`) |
 | Math, hex grids, pathfinding | [`redblobgames.com`](https://www.redblobgames.com) | Interactive guides for grids, noise, steering, and maps |
 | Easing curves | [`easings.net`](https://easings.net) | Visual reference for animation and game-feel curves |

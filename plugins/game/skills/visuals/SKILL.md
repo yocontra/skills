@@ -25,6 +25,7 @@ Open the branch that the work needs:
 - **Characters:** [characters and motion](references/characters.md) (starting rigged models via `opengame-gcd` MCP, skinning, motion, contact, cloth, IK).
 - **Big moments:** [set pieces](references/set-pieces.md) (boss moments, destruction, trailers, shot direction, world reactions).
 - **On the glass:** [game UI](references/ui.md) (HUD and menus via `opengame-gui` MCP), [accessibility](references/accessibility.md) (contrast, colorblind cues, flash safety, reduced motion, captions, focus routing), [phones, tablets, and foldables](references/mobile.md) (targets, `800 MB` limit, iPhone Duo hinge states).
+- **Is the new version better?** [Blind votes](references/blind-votes.md) (judge calibration, control pairs, drift guard, when to overrule a critic).
 - **Made in Blender:** [Blender for agents](references/blender.md) (hub for [scripting](references/blender-scripting.md), [modeling](references/blender-modeling.md), and [export](references/blender-export.md)).
 - **Libraries & tools:** [tools](../../shared/tools.md) (editors, generators, asset libraries).
 
@@ -84,7 +85,10 @@ context) is recommended. Give it the brief, the references, and **blind A/B fram
 and new captures unlabeled, so it cannot favor the latest edit). Ask for at most the top 5
 defects in short bullets, worst first, and which frame won. Keep the new version only if
 it wins blind, and cap polish plus critic rounds at 2–3 before reporting remaining
-blockers. Green automated lints (`native_res_lint`, `flicker`, `frame_times`) verify
+blockers. Agent critics favor brighter, sharper, higher-contrast frames, so a run of blind
+wins can still pull the game away from its look: give them pictures of the target look,
+and compare with the starting build as well as the last one. For close calls or many
+rounds, use [calibrated blind votes](references/blind-votes.md). Green automated lints (`native_res_lint`, `flicker`, `frame_times`) verify
 plumbing only and must never soften visual grading: require explicit pass/fail verdicts
 on edge aliasing (`MSAA`/`FXAA`/`TAA`), flat emissive or plastic materials and contact
 `AO`, and web-page HUD clutter or debug controls on the live HUD.

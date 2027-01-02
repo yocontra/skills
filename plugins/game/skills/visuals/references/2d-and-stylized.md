@@ -55,6 +55,11 @@ cel-shaded, painterly, or toy-like 3D:
 - **Value-grouped gradients over noisy micro-detail.** Paint broad top-to-bottom color
   and ambient gradients so silhouettes stay clean at phone size; skip gritty realistic
   roughness noise and tiny specular speckles that sparkle into aliasing.
+- **Calm broad areas, detail at focal points.** A harsh, "crunchy" frame comes from noisy
+  scans, strong normal maps, sharpening, sparkling highlights, and hard-edged wear masks.
+  Calm ground, rock, and floors, and keep grain and worn edges on built props. One global
+  filter flattens both, and blur or waxy skin is the opposite failure. Keep neighboring
+  materials close in value.
 - **Stepped toon / cel shading ramps.** Quantize diffuse lighting with a narrow ramp
   texture and warm/cool shadow tint rather than hard gray-black drop-offs.
 - **Silhouette-first outlines.** Use inverted-hull outlines (smoothed vertex normals so

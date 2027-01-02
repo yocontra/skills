@@ -7,6 +7,15 @@ optimization, and the player sees it.
 pacing. [Native resolution by engine](native-resolution.md) lists the settings
 that break the first one, several of them without telling you.
 
+## Contents
+
+- Measure first
+- Spend less, look the same
+- Modern culling stack
+- Quality tiering, thermal adaptation, and soak testing
+- Godot notes
+- Three.js / WebGL Retina 2× notes
+
 ## Measure first
 
 - Use a build and hardware like the player's, at native resolution, in the worst scene. An
@@ -22,6 +31,16 @@ that break the first one, several of them without telling you.
 - Find which side is the limit before you change anything. A brief resolution
   drop that speeds it up means that pixels are the cost. That is a probe and not a fix; put
   it back.
+- **Split fixed cost from pixel cost.** Time the GPU at two resolutions in the same scene and
+  solve for the part that does not shrink. Shadows, lights, and geometry often sit there.
+  Restore native, switch off one feature at a time to price it, and give each system a budget
+  in milliseconds.
+- **Counts work without a GPU; times do not.** In CI, count draw calls, shadow draws,
+  triangles, active lights, and shader variants against a budget. Time frames on real
+  hardware, and alternate old and new builds in one sitting on the same power source.
+- **Compare with the first build too.** Many cheap additions add up. When a build feels
+  "sluggish" at a good frame rate, also check input latency and added waits in
+  [fights](../../gameplay/references/systems.md#fights).
 
 If you cannot run the game, give the most likely causes in order with the measurement that
 would confirm each, and do not claim a gain.
@@ -46,6 +65,12 @@ Take the largest measured cost first. The usual places:
   load or spread them across frames, and warm up what the player will meet. For shaders,
   look at PSO precaching in Unreal, variant stripping and warm-up in Unity, and async
   compile on the web.
+  List every frame over `50 ms` in a recorded session and what ran in it. While the player
+  moves, start background jobs only for what comes next.
+- **Shadows that redraw for nothing**: in a scene where nothing moves, shadow draws should
+  be near zero. Find what marks the scene as changed, such as vertex-shader wind.
+- **Shader variants**: count them on a cold start. One feature in one shader can multiply the
+  variants of every shader.
 - **Memory**: textures larger than they ever appear or uncompressed on the GPU, and
   anything that grows with play time. Heat on a phone is also a budget, so run long enough
   to throttle.
@@ -115,6 +140,16 @@ Heat is sustained CPU, GPU, radio, or NPU load, not memory. Profile on real hard
 
 Report before and after percentiles and hitches, hardware, resolution as rendered, what
 each change saved, and any visible difference.
+
+## Godot notes
+
+One Godot 4 Forward+ project measured these, so confirm them on your version:
+
+- Built-in `TIME` in a vertex shader marked the mesh as animated, and nearby lamps redrew
+  their shadows each frame. Wind on a custom uniform stopped it.
+- Shadow-atlas regions with a single tile made `OmniLight3D` lamps, which need two, redraw each frame.
+- One shader that wrote `SSS_STRENGTH`, even as `0`, raised the variants built for every 3D
+  shader. Wrapped diffuse light on skin replaced it.
 
 ## Three.js / WebGL Retina 2× notes
 

@@ -20,6 +20,14 @@
   at twenty results together, and fix the rule and not the one bad result.
 - **Sculpt to game mesh.** Sculpt for form, then make a low mesh that keeps the silhouette, and
   bake the rest into a normal map. If detail does not change the outline, bake it.
+- **Generated meshes need intake.** Image-to-3D output often has hundreds of thousands of
+  triangles and random edge flow. Starting budgets for mobile and web are about `30k`
+  triangles for a hero, `3k` for a prop, and `500` for a background piece; raise them for PC
+  and close-ups. Decimate rigid things by class and protect faces and silhouettes.
+  Rebuild the topology of what bends. Bake normal and occlusion from the dense mesh, then check UVs,
+  the lit view, and the wireframe.
+- **Bones are a budget.** Start near `75` for a mobile hero and `40` for a crowd character,
+  and remove finger bones that nobody sees. Measure the skinning cost with the full cast.
 - **UVs.** Hide seams in creases and on the back, keep density even between things that stand
   together, and leave padding for mip levels. Overlap mirrored parts to save space. Use
   trim sheets and tiling materials for buildings. Check with a checker texture.

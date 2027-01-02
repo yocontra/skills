@@ -33,6 +33,9 @@ frame-rate request with a lower pixel ratio, and this plugin must not.
 | `create-portfolio-flywheel` | A 4-games-a-month studio flywheel loads create and covers shared chassis, compact AAA bar, weekly cadence, Kill/Scale gates, and doubling down on winners. Not yet measured. |
 | `create-web-3d-stack` | A 3D browser driving game loads create and picks a minimal proven stack instead of hand-rolled physics. Not yet measured. |
 | `visuals-plastic-props` | A vague "looks like plastic" complaint loads visuals and is diagnosed before anything is changed. Not yet measured. |
+| `visuals-blind-vote-drift` | A game that turned harsh after many blind wins loads visuals and gets judge calibration, reference pictures, and a comparison with the starting build. Not yet measured. |
+| `visuals-stylized-grass` | Plastic-looking grass loads visuals and covers ground-matched roots, world-space wind, and distance shrink. Not yet measured. |
+| `test-overload-scene` | A horde game loads test and gets a repeatable overload scene, stepped load, and planned degradation at native resolution. Not yet measured. |
 | `visuals-2d-vfx-and-stylized` | 2D pixel-art, stylized 3D, shader/VFX, and UI motion guidance loads visuals and covers atlas extrusion, pixel grids, mobile shader precision/overdraw, VFX layering, and UI motion. Not yet measured. |
 | `visuals-accessibility` | Accessibility audit loads visuals and covers colorblind cues, WCAG/XAG contrast, reduced motion, 3 Hz flash limit, captions, focus routing, and store labels. Not yet measured. |
 | `visuals-feet-skate` | Foot sliding loads visuals and is measured at the foot, not guessed. Not yet measured. |

@@ -143,6 +143,12 @@ guards (adapted from Richard `Lemarchand`'s *A Playful Production Process*):
   live captures in `docs/screenshots/`) on the default branch whenever mechanics or art
   direction pivot mid-run, and instruct active workers to re-read it so long-running
   swarms do not drift on stale briefs.
+- **Shared notes for agents with no shared memory.** Keep a request inbox for each system
+  (who asks, what, and the frame that proves it), a taste file with the owner's exact words
+  and settled decisions, and a log of rejected ideas so that nobody repeats them.
+- **Guard against feature creep.** Many parallel builders add too many systems. Give shared
+  concerns such as difficulty one owner, put unproven features behind a switch, and review
+  the combined game, because systems that pass alone can fail together.
 
 ## Hand over
 

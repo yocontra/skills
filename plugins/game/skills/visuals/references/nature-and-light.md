@@ -36,6 +36,15 @@ Judge them in motion and in the background, where nobody has checked.
 - Fix hero or brand color drift in the **material**, never by tinting the key light (that
   shifts the whole scene). Before committing to a look, compare three lighting setups side
   by side on one beat frame.
+- **Use light to direct attention.** When a fight or key moment starts, move the brightest
+  existing light onto it and dim the ground around it, before you add a lamp. On a route,
+  lay pools at crossings and steps ahead of the player. Hold the average brightness of the
+  frame, and fade lamps over about half a second so that none pops on in view.
+- **A character too dark to read:** switch off each light and correction in turn to find the
+  cause, then lift only the dark tones near that character. A global fill flattens the scene.
+- **Shadow faults:** tune bias against both detached shadows and striped surfaces, and
+  check that screen-space occlusion does not print a shifted copy of a character on the
+  floor.
 - If the game outputs HDR, give players a calibration screen and check the SDR version by
   itself.
 - Choose antialiasing by its faults: smear and ghosts behind moving things for temporal
@@ -76,7 +85,8 @@ Give each effect a cause in the scene and an amount.
 - Fog separates near from far and carries the light's color. Thicken it low and in the
   distance, and take its color from the sky behind it.
 - Shafts of light need something to block them and something in the air to catch them.
-- A sky matches the sun's direction, the ambient light, and the reflections. Clouds move.
+- A sky matches the sun's direction, the ambient light, and the reflections. Clouds move. Their
+  shadows crossing the ground give a large outdoor scene life at a low cost.
 
 ## Trees and plants
 
@@ -120,6 +130,26 @@ mobile/web, and Space Colonization or Weber-Penn growth for custom silhouettes.
 - **Distance scaling (`LOD`s → Octahedral Impostors):** pair `3–4` geometric `LOD`
   tiers with **octahedral impostor** billboards for distant forest bands (multi-angle
   parallax plus baked normal/depth maps), GPU instancing, and frustum/`Hi-Z` culling.
+
+### Grass and ground cover
+
+Grass that looks like plastic spikes usually has a shading or motion fault, not a mesh fault.
+
+- **Root color comes from the ground.** Sample the terrain color at the blade's world
+  position, blend to the tip color up the blade, and match the terrain normal at the root.
+- **Root depth is free.** Darken by blade height with a cool tint, not with black. Let
+  blades receive shadows, and stop small blades from casting them.
+- **Wind is one field.** Scroll one world-space noise along the wind direction and weight
+  it by height squared so roots stay still. A plain `sin(time)` rocks the field like a
+  metronome. Brighten tips slightly on a gust so that the wave reads.
+- **Feet part it.** Push blades away from the character and lower them as they bend, or
+  they stretch like rubber. For many walkers, draw the bends into a small fading texture.
+- **Fade by height, not by a cut.** Shrink blades into the ground over a distance band, and
+  let terrain color and detail carry the field beyond it.
+- **Translucency follows thickness:** strong at leaf tips, none on trunks. In stylized
+  worlds, a few large leaf clusters read better than many small leaves.
+- **A few motes, same wind.** Some tens of petals or pollen specks are enough; hundreds
+  look like snow and hide threats. Fade them out near the camera.
 
 ## Water
 

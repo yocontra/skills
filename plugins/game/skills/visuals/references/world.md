@@ -34,6 +34,12 @@ spreads to the set.
   still belongs together.
 - Keep the player's path clear and the collision smooth, even where the visible surface
   is rough.
+- **Design a landmark at the size the camera shows.** Do not shrink a tall building to fit
+  the frame, because its doors shrink too. Build a lower, wider one with openings taller than
+  the hero, or ease the camera toward it.
+- **One group of props names a place,** such as nets on a pier. Put the group beside the
+  path and leave quiet ground between groups; evenly spread clutter says nothing. Show a
+  place's state, such as abandoned, in its silhouette.
 - **Lived-in 3-tier set dressing:** for realistic interiors and props, pair primary
   furniture with functional clutter (cables, outlets, vents, switches, mugs, trays) and
   micro wear (edge scuffs, dust, contact shadows) — see

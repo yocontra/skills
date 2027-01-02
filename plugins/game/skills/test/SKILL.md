@@ -21,7 +21,7 @@ bots, perf/size/native-res, LQA, cert, and human playtests); use
 - [Performance](references/performance.md): frame rate, stutter, thermal soak, and `frame_times.ts`.
 - [Native resolution by engine](references/native-resolution.md): settings that silently lower DPI, plus `native_res_lint.ts`.
 - [Memory and size](references/memory-and-size.md): RAM ceilings, asset compression, and the `800 MB` budget (`bundle_budget.ts`).
-- [QA harnesses](references/qa-harnesses.md): deterministic hooks, headless runners, balance bots (`sim_stats.ts`), and network chaos.
+- [QA harnesses](references/qa-harnesses.md): deterministic hooks, headless runners, balance bots (`sim_stats.ts`), network chaos, and an overload scene.
 - [Playtesting, LQA, and cert](references/playtesting-lqa-and-cert.md): human playtest protocols, pseudo-localization (`pseudo_loc.ts`), and console cert edge cases (XR/TRC/Lotcheck).
 - [Agent playtest](../playtest/SKILL.md): spawn blind AI agents using `frame_times.ts`, `flicker.ts`, and `native_res_lint.ts`.
 

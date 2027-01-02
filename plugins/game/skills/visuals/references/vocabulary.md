@@ -15,6 +15,7 @@ come up most.
 | "blurry up close" | texel density, mip bias, streaming | a checker texture; the mip view |
 | "copy-paste" | instance variation, tiling, procedural noise, repeated silhouettes | gray buildings against the sky |
 | "sparkles", "crawls" | specular aliasing, thin geometry, shadow shimmer | consecutive frames, not a still |
+| "crunchy", "harsh", "tiring" | normal maps too strong, sharpening, noisy scans, local contrast | the normal map at half strength; the earliest build in the same view |
 | "everything is in focus", "too much blur" | depth of field, focal length | the depth buffer |
 | "stiff", "robotic" | skeletal rig, weight transfer, overlap, easing | the bones alone, at half speed |
 | "skating" | foot slip, root motion | the foot against a mark on the ground |
